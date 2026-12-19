@@ -56,6 +56,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | III.3.1 | `content/docs/decouper/carte/motifs/demo.sh` | une carte fautive, refusée par le programme | Go |
 | III.3.2 | `content/docs/decouper/carte/compagnie/demo.sh` | la carte des contextes de la compagnie | Go |
 | III.3.3 | `content/docs/decouper/carte/impact/demo.sh` | ce que touche un changement de modèle | Go |
+| III.4.1 | `content/docs/decouper/equipes/conway/demo.sh` | les équipes mobilisées par chaque changement, selon l'organisation | Go |
+| III.4.2 | `content/docs/decouper/equipes/topologies/demo.sh` | les relations de la carte, devenues relations entre équipes | Go |
+| III.4.3 | `content/docs/decouper/equipes/proprietaire/demo.sh` | une organisation fautive, refusée par le programme | Go |
 
 ## Licence
 

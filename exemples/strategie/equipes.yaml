@@ -1,0 +1,31 @@
+# Deux organisations pour les mêmes contextes, et les changements de
+# l'année. Une équipe est responsable des couples (contexte, couche) qu'elle
+# couvre ; une liste vide veut dire « tous ».
+couches: [écran, api, base]
+organisations:
+  - nom: par couche
+    equipes:
+      - {nom: Écrans, couches: [écran]}
+      - {nom: Services, couches: [api]}
+      - {nom: Données, couches: [base]}
+  - nom: par contexte
+    equipes:
+      - {nom: Souscription, type: alignée, contextes: [Souscription]}
+      - {nom: Contrats, type: alignée, contextes: [Contrats]}
+      - {nom: Sinistres, type: alignée, contextes: [Sinistres]}
+      - {nom: Indemnisation, type: alignée, contextes: [Indemnisation]}
+      - {nom: Espace assuré, type: alignée, contextes: [Espace assuré]}
+      - {nom: Plateforme, type: plateforme, contextes: [Identité]}
+changements:
+  - nom: Tarif selon la surface
+    touche: {Souscription: [écran, api, base]}
+  - nom: Nouveau motif de résiliation
+    touche: {Contrats: [api, base]}
+  - nom: Délai de 2 jours pour le vol
+    touche: {Sinistres: [api]}
+  - nom: Indemnisation en valeur à neuf
+    touche: {Indemnisation: [api, base]}
+  - nom: Afficher la franchise au dossier
+    touche: {Sinistres: [api], Espace assuré: [écran, api]}
+  - nom: Garantie bris de glace
+    touche: {Souscription: [api, base], Contrats: [api, base], Sinistres: [api], Espace assuré: [écran]}

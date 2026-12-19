@@ -1,0 +1,15 @@
+== go run . equipes relations premier-jet.yaml "premier jet" carte.yaml
+  attention Back-office porte 3 contextes : charge cognitive à surveiller
+  ÉCHEC   Sinistres est partagé par Déclarations et Expertise
+Relations entre équipes, d'après la carte :
+  (Gestion historique)   → Back-office    aucune influence : anticorruption
+  Back-office            → Déclarations+Expertise service (X-as-a-Service)
+  Déclarations+Expertise → Back-office    collaboration
+  (Comptabilité)         → Back-office    aucune influence : conformiste
+  Back-office            → Espace assuré  service (X-as-a-Service)
+  Déclarations+Expertise → Espace assuré  service (X-as-a-Service)
+  (Identité)             → Espace assuré  aucune influence : conformiste
+(code de sortie : 1)
+== go run . equipes detail premier-jet.yaml "premier jet"
+Organisation premier jet :
+  Délai de 2 jours pour le vol       Déclarations, Expertise

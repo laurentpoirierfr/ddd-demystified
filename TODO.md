@@ -1,0 +1,185 @@
+# Chapitres à rédiger
+
+Ce livre explique le Domain-Driven Design par une **démarche complète**, suivie
+de bout en bout sur un même domaine : explorer le métier en atelier (Event
+Storming), le découper en contextes, le modéliser en Go, construire le backend,
+le BFF et le frontend React, sécuriser l'ensemble et le rendre traçable, puis
+le déployer dans Kubernetes. Format du
+skill `livre-technique` : chaque chapitre a une introduction (`_index.md` : fil
+rouge, résultats clés, plan) et **trois pages**, du problème vers la solution,
+la dernière se terminant par « Ce qu'il faut retenir du chapitre ».
+
+Parties : `content/docs/comprendre/` (I), `explorer/` (II), `decouper/` (III),
+`modeliser/` (IV), `backend/` (V), `interface/` (VI), `securiser/` (VII),
+`deployer/` (VIII) et `annexes/`. Numérotation par partie, stable :
+chapitres IV.3, pages IV.3.2, annexes A, B… Un nouveau chapitre prend le
+numéro suivant dans sa partie ; aucun autre ne change.
+
+**Fil rouge** : une compagnie d'assurance de biens (habitation et automobile),
+fictive. Ses contextes : souscription (devis, tarification, contrat), gestion
+des contrats (avenants, échéances, résiliation), sinistres (déclaration,
+expertise, décision), indemnisation (règlement, franchise, plafond), et
+l'espace assuré (le site où l'assuré consulte ses contrats et déclare un
+sinistre). Chaque chapitre choisit une situation de cette compagnie (le
+dégât des eaux déclaré un dimanche, le changement d'adresse en cours d'année,
+le plafond de garantie dépassé) et la suit du problème à la solution.
+
+**Code** : Go pour le backend et le BFF, TypeScript et React pour le frontend,
+dans `exemples/`. Le backend part du squelette `go-api-skeleton` (architecture
+hexagonale, Huma, PostgreSQL et sqlc, outbox, NATS JetStream, OpenTelemetry),
+le BFF du squelette `go-bff-skeleton` (React Vite TypeScript embarqué, proxy,
+API de composition). Le code grandit d'une partie à l'autre : l'application de
+la partie VIII est celle qu'on a construite depuis la partie IV.
+
+**Démonstrations** : `demo.sh` dans le dossier de la page, sortie recopiée
+dans `resultats.txt`, PostgreSQL 18 et NATS dans des conteneurs jetables,
+graine fixe pour tout tirage. Pour les ateliers (partie II), l'artefact est le
+tableau lui-même : les post-it sont une donnée (`tableau.yaml`), le SVG en est
+généré, et un programme Go vérifie ce que l'atelier affirme (chaque commande
+produit un événement, chaque politique réagit à un événement existant).
+
+Ce fichier n'est pas publié (il est hors de `content/`). Cocher un chapitre
+quand il est fusionné dans `develop`. Schémas en SVG, à côté de la page qui les
+utilise, avec un style clair et un style sombre.
+
+Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
+
+## En cours
+
+- [~] **Mise en place du livre**
+  - [x] Site Hugo et thème hugo-book, au format des autres livres
+  - [x] Couverture SVG (`static/couverture.svg`) : le parapluie de l'assureur,
+    une ligne de temps Event Storming, deux contextes reliés par un événement
+  - [x] Livre PDF (modèle `pdf/` du skill), `Makefile`, workflow GitHub Pages
+  - [x] Licence : contenu en CC BY-NC-ND 4.0, code en MIT
+  - [x] Préface avec le plan prévu, huit parties vides
+  - [ ] Dépôt GitHub, git flow, première publication
+
+## À faire
+
+### Partie I — Comprendre
+
+- [ ] **I.1 Pourquoi le DDD** : la complexité est dans le métier, pas dans la
+  technique ; ce que le DDD apporte, ce qu'il coûte, quand s'en passer
+- [ ] **I.2 Le domaine de l'assurance** : contrat, garantie, prime, franchise,
+  plafond, sinistre, indemnité ; les acteurs ; le vocabulaire qui piège
+- [ ] **I.3 La démarche du livre** : de l'atelier au cluster, les artefacts de
+  chaque étape, l'application finale vue d'avion
+
+### Partie II — Explorer le domaine
+
+- [ ] **II.1 Event Storming, la vue d'ensemble** : les événements du métier
+  sur un mur, les points chauds, les acteurs et les systèmes externes
+- [ ] **II.2 Event Storming de processus** : la déclaration de sinistre,
+  commandes, politiques, lectures, les règles qui apparaissent
+- [ ] **II.3 Event Storming de conception** : des post-it aux agrégats, les
+  invariants, les frontières de cohérence
+- [ ] **II.4 Domain Storytelling et Example Mapping** : raconter un cas, en
+  tirer des règles et des exemples, qui deviennent des tests
+- [ ] **II.5 Le langage omniprésent** : un mot, un sens, par contexte ;
+  le glossaire vivant ; le même mot dans le code, l'API et l'écran
+
+### Partie III — Découper
+
+- [ ] **III.1 Les sous-domaines** : cœur, support, générique ; où investir
+- [ ] **III.2 Les contextes délimités** : « contrat » en souscription, en
+  gestion et en comptabilité ; trouver les frontières
+- [ ] **III.3 La carte des contextes** : partenariat, client-fournisseur,
+  conformiste, hôte ouvert, langage publié, noyau partagé
+- [ ] **III.4 Contextes et équipes** : la loi de Conway, Team Topologies,
+  un contexte par équipe
+- [ ] **III.5 La couche anticorruption** : intégrer le système de gestion
+  historique sans en adopter le modèle
+
+### Partie IV — Modéliser en Go
+
+- [ ] **IV.1 Les objets-valeurs** : montant, période de garantie, franchise ;
+  immuables, valides dès la construction
+- [ ] **IV.2 Entités et agrégats** : le contrat et ses garanties, la racine,
+  la taille d'un agrégat
+- [ ] **IV.3 Invariants et concurrence** : deux avenants simultanés, le
+  verrou optimiste sur PostgreSQL
+- [ ] **IV.4 Les événements du domaine** : nommer au passé, ce qu'ils portent,
+  leur publication
+- [ ] **IV.5 Règles et politiques** : la tarification, l'éligibilité, les
+  spécifications ; une règle métier testable seule
+- [ ] **IV.6 Le temps dans le domaine** : date d'effet et date de saisie,
+  l'avenant rétroactif, la bitemporalité
+
+### Partie V — Construire le backend
+
+- [ ] **V.1 L'architecture hexagonale** : le domaine au centre, ports et
+  adaptateurs, à partir de `go-api-skeleton`
+- [ ] **V.2 La persistance** : dépôts, PostgreSQL, sqlc, un agrégat par
+  transaction
+- [ ] **V.3 L'API** : Huma et OpenAPI, des commandes plutôt que du CRUD,
+  les erreurs métier en HTTP
+- [ ] **V.4 L'intégration entre contextes** : événements d'intégration,
+  outbox, NATS JetStream, consommateurs idempotents
+- [ ] **V.5 Le processus d'indemnisation** : une saga de la déclaration au
+  règlement, les compensations, les délais
+- [ ] **V.6 CQRS et projections** : le tableau de bord des sinistres, lire
+  autrement qu'on écrit
+- [ ] **V.7 Tester le domaine et le service** : des tests en
+  étant donné-quand-alors, Testcontainers, de bout en bout
+
+### Partie VI — L'interface
+
+- [ ] **VI.1 Le BFF** : une passerelle par interface, composition et proxy,
+  à partir de `go-bff-skeleton`
+- [ ] **VI.2 Le frontend React** : l'espace assuré, consulter ses contrats,
+  déclarer un sinistre
+- [ ] **VI.3 Le langage du métier jusqu'à l'écran** : types générés depuis
+  OpenAPI, états et erreurs métier affichés tels quels
+- [ ] **VI.4 Tester l'interface** : composants, parcours de bout en bout
+
+### Partie VII — Sécuriser
+
+- [ ] **VII.1 Menaces et exigences** : le modèle de menaces du domaine (la
+  fausse déclaration, l'usurpation d'un assuré, le gestionnaire trop
+  généreux), les obligations légales, la sécurité dès la conception
+- [ ] **VII.2 Authentifier** : OpenID Connect avec Keycloak, trois populations
+  (assurés, gestionnaires, experts), le BFF qui garde les jetons côté serveur
+  (cookie de session, CSRF)
+- [ ] **VII.3 Autoriser selon le domaine** : les rôles ne suffisent pas ;
+  l'assuré voit ses dossiers, le gestionnaire son portefeuille, l'expert ses
+  missions ; le plafond de délégation, règle métier et règle de sécurité
+- [ ] **VII.4 Traçabilité et audit** : qui a décidé quoi, quand, et sur
+  quelle base ; le journal d'audit métier distinct des journaux techniques ;
+  un journal chaîné qu'on ne peut pas réécrire sans le voir
+- [ ] **VII.5 Les données personnelles** : le RGPD contexte par contexte,
+  minimisation, chiffrement des champs sensibles, pseudonymisation des
+  projections et des traces, l'effacement face aux événements
+  (crypto-shredding)
+- [ ] **VII.6 Les échanges entre services** : l'identité des services,
+  l'identité de l'utilisateur propagée dans les appels et les événements,
+  des messages validés à l'entrée de chaque contexte
+
+### Partie VIII — Déployer
+
+- [ ] **VIII.1 Les images** : une image par service, petite et reproductible
+- [ ] **VIII.2 Kubernetes** : un espace de noms, les manifestes avec Kustomize,
+  la configuration et les secrets
+- [ ] **VIII.3 Les dépendances dans le cluster** : PostgreSQL, NATS, Keycloak,
+  une base par contexte
+- [ ] **VIII.4 Sécuriser le cluster** : politiques réseau entre contextes,
+  Pod Security, comptes de service, secrets chiffrés
+- [ ] **VIII.5 L'observabilité** : traces OpenTelemetry d'un sinistre, de
+  l'écran à l'indemnisation, sans donnée personnelle
+- [ ] **VIII.6 La livraison continue** : intégration continue, analyse des
+  vulnérabilités, images signées et SBOM, GitOps
+- [ ] **VIII.7 Faire évoluer le domaine** : une nouvelle garantie, versionner
+  les événements, migrer sans interruption
+
+### Annexes
+
+- [ ] **A Glossaire DDD** : les termes du DDD et de la sécurité, en français
+  et en anglais
+- [ ] **B Glossaire de l'assurance** : le vocabulaire métier du fil rouge
+- [ ] **C Aide-mémoire** : la légende de l'Event Storming, les motifs
+  tactiques, les relations de la carte des contextes
+
+### Plus tard
+
+- [ ] Diapositives Marp, comme pour *Golang Demystified*
+- [ ] Exercices corrigés par partie

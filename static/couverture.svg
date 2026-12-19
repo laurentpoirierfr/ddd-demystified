@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900" role="img" aria-labelledby="titre">
+  <title id="titre">Couverture : DDD Demystified, le Domain-Driven Design, de la découverte du domaine au déploiement</title>
+  <style>
+    .serif{font-family:"Source Serif 4","Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+    .sans{font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    .mono{font-family:"Go Mono",ui-monospace,"SFMono-Regular","JetBrains Mono",Menlo,Consolas,monospace}
+    .toile{fill:#2f8f86;stroke:#7fd6cc;stroke-width:2.5;stroke-linejoin:round}
+    .baleine{fill:none;stroke:#1d5e58;stroke-width:2}
+    .contexte{fill:#13273a;stroke:#6fa8dc;stroke-width:2;stroke-dasharray:7 5}
+    .postit{fill:#f4a63a;stroke:#b8741a;stroke-width:1}
+  </style>
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#bfeee8" stop-opacity="0.35"/>
+      <stop offset="0.6" stop-color="#3fb6a8" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#3fb6a8" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#f4a63a" stroke-width="1.6"/>
+    </marker>
+  </defs>
+
+  <!-- Fond et cadre -->
+  <rect width="600" height="900" fill="#0e1923"/>
+  <rect x="28" y="28" width="544" height="844" fill="none" stroke="#24384a" stroke-width="1.5"/>
+  <rect x="36" y="36" width="528" height="828" fill="none" stroke="#24384a" stroke-width="0.75"/>
+
+  <!-- Titre -->
+  <text x="300" y="112" text-anchor="middle" class="sans" font-size="15" letter-spacing="5" fill="#7fd6cc">LE DOMAIN-DRIVEN DESIGN EXPLIQUÉ</text>
+  <text x="300" y="226" text-anchor="middle" class="serif" font-size="96" fill="#f4f7fa">DDD</text>
+  <text x="300" y="314" text-anchor="middle" class="serif" font-size="80" fill="#f4f7fa">Demystified</text>
+  <line x1="240" y1="350" x2="360" y2="350" stroke="#3fb6a8" stroke-width="1.5"/>
+  <text x="300" y="392" text-anchor="middle" class="serif" font-size="22" font-style="italic" fill="#d3dde6">Du langage du métier au déploiement</text>
+  <text x="300" y="428" text-anchor="middle" class="sans" font-size="12" letter-spacing="3" fill="#8aa0b4">UNE ASSURANCE · GO · REACT · KUBERNETES</text>
+
+  <!-- Event Storming : une ligne de temps d'événements du domaine -->
+  <line x1="96" y1="512" x2="508" y2="512" stroke="#f4a63a" stroke-width="1.5" stroke-dasharray="4 5" marker-end="url(#fleche)"/>
+  <g transform="rotate(-4 150 494)"><rect class="postit" x="104" y="466" width="92" height="56" rx="2"/>
+    <text x="150" y="490" text-anchor="middle" class="sans" font-size="12" fill="#3a2508">Contrat</text>
+    <text x="150" y="507" text-anchor="middle" class="sans" font-size="12" fill="#3a2508">souscrit</text></g>
+  <g transform="rotate(3 300 494)"><rect class="postit" x="254" y="466" width="92" height="56" rx="2"/>
+    <text x="300" y="490" text-anchor="middle" class="sans" font-size="12" fill="#3a2508">Sinistre</text>
+    <text x="300" y="507" text-anchor="middle" class="sans" font-size="12" fill="#3a2508">déclaré</text></g>
+  <g transform="rotate(-2 450 494)"><rect class="postit" x="404" y="466" width="92" height="56" rx="2"/>
+    <text x="450" y="490" text-anchor="middle" class="sans" font-size="12" fill="#3a2508">Indemnité</text>
+    <text x="450" y="507" text-anchor="middle" class="sans" font-size="12" fill="#3a2508">versée</text></g>
+
+  <!-- Le parapluie de l'assureur, qui abrite le domaine -->
+  <circle cx="300" cy="680" r="210" fill="url(#halo)"/>
+  <line x1="300" y1="556" x2="300" y2="566" stroke="#7fd6cc" stroke-width="3" stroke-linecap="round"/>
+  <path class="toile" d="M110,640 C130,590 210,566 300,566 C390,566 470,590 490,640
+    C470,628 446,628 426,642 C406,628 380,628 363,642 C346,628 318,626 300,642
+    C282,626 254,628 237,642 C220,628 194,628 174,642 C154,628 130,628 110,640 Z"/>
+  <path class="baleine" d="M300,566 C268,590 246,616 237,642"/>
+  <path class="baleine" d="M300,566 C332,590 354,616 363,642"/>
+  <path class="baleine" d="M300,566 C220,580 184,610 174,642"/>
+  <path class="baleine" d="M300,566 C380,580 416,610 426,642"/>
+  <path d="M300,642 L300,790 C300,812 274,812 272,794" fill="none" stroke="#7fd6cc" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Deux contextes délimités, reliés par un événement -->
+  <ellipse class="contexte" cx="190" cy="722" rx="86" ry="46"/>
+  <text x="190" y="718" text-anchor="middle" class="sans" font-size="14" fill="#d3dde6">Souscription</text>
+  <text x="190" y="738" text-anchor="middle" class="mono" font-size="11" fill="#8aa0b4">Contrat</text>
+  <ellipse class="contexte" cx="410" cy="722" rx="86" ry="46"/>
+  <text x="410" y="718" text-anchor="middle" class="sans" font-size="14" fill="#d3dde6">Sinistres</text>
+  <text x="410" y="738" text-anchor="middle" class="mono" font-size="11" fill="#8aa0b4">Dossier</text>
+  <path d="M278,722 L322,722" fill="none" stroke="#f4a63a" stroke-width="1.8" marker-end="url(#fleche)"/>
+
+  <!-- Pied -->
+  <text x="300" y="844" text-anchor="middle" class="sans" font-size="11" letter-spacing="2.2" fill="#5f7689">DÉCOUVRIR · MODÉLISER · CONSTRUIRE · SÉCURISER · DÉPLOYER</text>
+</svg>

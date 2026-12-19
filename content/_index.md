@@ -1,0 +1,167 @@
+---
+title: DDD Demystified
+bookToC: false
+---
+
+# DDD Demystified
+
+*Le Domain-Driven Design, du langage du métier au déploiement. Une compagnie d'assurance pour fil rouge, Go, React et Kubernetes.*
+
+## Préface
+
+Ce livre présente le Domain-Driven Design (DDD) par une démarche complète,
+suivie de bout en bout sur un même domaine. On commence par faire parler le
+métier en atelier, avec l'Event Storming ; on découpe le domaine en contextes
+; on le modélise en Go ; on construit le backend, le BFF et le frontend React
+; on sécurise l'ensemble et on rend chaque décision traçable ; et on déploie
+le tout dans Kubernetes. Il s'adresse à des développeurs et à des architectes
+qui ont entendu parler d'agrégats et de contextes délimités, et veulent voir
+ce que ces notions deviennent dans une vraie application.
+
+Un même fil rouge traverse les chapitres : **une compagnie d'assurance de
+biens**, fictive, qui assure des habitations et des voitures. On y souscrit
+des contrats, on les modifie, on déclare des sinistres, on indemnise. C'est un
+domaine riche en règles et en vocabulaire, où le même mot (« contrat »,
+« date ») ne veut pas dire la même chose d'un service à l'autre, et où chaque
+décision doit pouvoir être justifiée des années plus tard : le terrain idéal
+pour le DDD.
+
+Chaque notion est montrée sur une situation concrète de la compagnie, puis
+démontrée : par un atelier dont le tableau est vérifié par un programme, par
+du code Go qui compile et dont les tests passent, par une application qui
+tourne dans un cluster. Les résultats sont recopiés tels quels des
+démonstrations.
+
+## Table des matières
+
+Huit parties et trois annexes, dans l'ordre de la démarche ; chaque chapitre
+devient un lien quand il est publié.
+
+### Partie I — Comprendre
+
+- **I.1** Pourquoi le DDD : la complexité est dans le métier, pas dans la
+  technique ; ce que le DDD apporte, ce qu'il coûte, quand s'en passer.
+- **I.2** Le domaine de l'assurance : contrat, garantie, prime, franchise,
+  plafond, sinistre, indemnité ; les acteurs ; le vocabulaire qui piège.
+- **I.3** La démarche du livre : de l'atelier au cluster, les artefacts de
+  chaque étape, l'application finale vue d'avion.
+
+### Partie II — Explorer le domaine
+
+- **II.1** Event Storming, la vue d'ensemble : les événements du métier sur un
+  mur, les points chauds, les acteurs et les systèmes externes.
+- **II.2** Event Storming de processus : la déclaration de sinistre,
+  commandes, politiques, lectures, les règles qui apparaissent.
+- **II.3** Event Storming de conception : des post-it aux agrégats, les
+  invariants, les frontières de cohérence.
+- **II.4** Domain Storytelling et Example Mapping : raconter un cas, en tirer
+  des règles et des exemples, qui deviennent des tests.
+- **II.5** Le langage omniprésent : un mot, un sens, par contexte ; le
+  glossaire vivant ; le même mot dans le code, l'API et l'écran.
+
+### Partie III — Découper
+
+- **III.1** Les sous-domaines : cœur, support, générique ; où investir.
+- **III.2** Les contextes délimités : « contrat » en souscription, en gestion
+  et en comptabilité ; trouver les frontières.
+- **III.3** La carte des contextes : partenariat, client-fournisseur,
+  conformiste, hôte ouvert, langage publié, noyau partagé.
+- **III.4** Contextes et équipes : la loi de Conway, Team Topologies, un
+  contexte par équipe.
+- **III.5** La couche anticorruption : intégrer le système de gestion
+  historique sans en adopter le modèle.
+
+### Partie IV — Modéliser en Go
+
+- **IV.1** Les objets-valeurs : montant, période de garantie, franchise ;
+  immuables, valides dès la construction.
+- **IV.2** Entités et agrégats : le contrat et ses garanties, la racine, la
+  taille d'un agrégat.
+- **IV.3** Invariants et concurrence : deux avenants simultanés, le verrou
+  optimiste sur PostgreSQL.
+- **IV.4** Les événements du domaine : nommer au passé, ce qu'ils portent,
+  leur publication.
+- **IV.5** Règles et politiques : la tarification, l'éligibilité, les
+  spécifications ; une règle métier testable seule.
+- **IV.6** Le temps dans le domaine : date d'effet et date de saisie,
+  l'avenant rétroactif, la bitemporalité.
+
+### Partie V — Construire le backend
+
+- **V.1** L'architecture hexagonale : le domaine au centre, ports et
+  adaptateurs, à partir de `go-api-skeleton`.
+- **V.2** La persistance : dépôts, PostgreSQL, sqlc, un agrégat par
+  transaction.
+- **V.3** L'API : Huma et OpenAPI, des commandes plutôt que du CRUD, les
+  erreurs métier en HTTP.
+- **V.4** L'intégration entre contextes : événements d'intégration, outbox,
+  NATS JetStream, consommateurs idempotents.
+- **V.5** Le processus d'indemnisation : une saga de la déclaration au
+  règlement, les compensations, les délais.
+- **V.6** CQRS et projections : le tableau de bord des sinistres, lire
+  autrement qu'on écrit.
+- **V.7** Tester le domaine et le service : des tests en étant
+  donné-quand-alors, Testcontainers, de bout en bout.
+
+### Partie VI — L'interface
+
+- **VI.1** Le BFF : une passerelle par interface, composition et proxy, à
+  partir de `go-bff-skeleton`.
+- **VI.2** Le frontend React : l'espace assuré, consulter ses contrats,
+  déclarer un sinistre.
+- **VI.3** Le langage du métier jusqu'à l'écran : types générés depuis
+  OpenAPI, états et erreurs métier affichés tels quels.
+- **VI.4** Tester l'interface : composants, parcours de bout en bout.
+
+### Partie VII — Sécuriser
+
+- **VII.1** Menaces et exigences : le modèle de menaces du domaine (la fausse
+  déclaration, l'usurpation d'un assuré, le gestionnaire trop généreux), les
+  obligations légales, la sécurité dès la conception.
+- **VII.2** Authentifier : OpenID Connect avec Keycloak, trois populations
+  (assurés, gestionnaires, experts), le BFF qui garde les jetons côté serveur
+  (cookie de session, CSRF).
+- **VII.3** Autoriser selon le domaine : les rôles ne suffisent pas ; l'assuré
+  voit ses dossiers, le gestionnaire son portefeuille, l'expert ses missions ;
+  le plafond de délégation, règle métier et règle de sécurité.
+- **VII.4** Traçabilité et audit : qui a décidé quoi, quand, et sur quelle
+  base ; le journal d'audit métier distinct des journaux techniques ; un
+  journal chaîné qu'on ne peut pas réécrire sans le voir.
+- **VII.5** Les données personnelles : le RGPD contexte par contexte,
+  minimisation, chiffrement des champs sensibles, pseudonymisation des
+  projections et des traces, l'effacement face aux événements
+  (crypto-shredding).
+- **VII.6** Les échanges entre services : l'identité des services, l'identité
+  de l'utilisateur propagée dans les appels et les événements, des messages
+  validés à l'entrée de chaque contexte.
+
+### Partie VIII — Déployer
+
+- **VIII.1** Les images : une image par service, petite et reproductible.
+- **VIII.2** Kubernetes : un espace de noms, les manifestes avec Kustomize, la
+  configuration et les secrets.
+- **VIII.3** Les dépendances dans le cluster : PostgreSQL, NATS, Keycloak, une
+  base par contexte.
+- **VIII.4** Sécuriser le cluster : politiques réseau entre contextes, Pod
+  Security, comptes de service, secrets chiffrés.
+- **VIII.5** L'observabilité : traces OpenTelemetry d'un sinistre, de l'écran
+  à l'indemnisation, sans donnée personnelle.
+- **VIII.6** La livraison continue : intégration continue, analyse des
+  vulnérabilités, images signées et SBOM, GitOps.
+- **VIII.7** Faire évoluer le domaine : une nouvelle garantie, versionner les
+  événements, migrer sans interruption.
+
+### Annexes
+
+- **A** Glossaire DDD : les termes du DDD et de la sécurité, en français et en
+  anglais.
+- **B** Glossaire de l'assurance : le vocabulaire métier du fil rouge.
+- **C** Aide-mémoire : la légende de l'Event Storming, les motifs tactiques,
+  les relations de la carte des contextes.
+
+## Licence
+
+Le livre (textes, schémas, site, PDF) est sous licence [CC BY-NC-ND
+4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.fr) ; le code des
+exemples sous licence MIT. Détails dans
+[`LICENSE.md`](https://github.com/laurentpoirierfr/ddd-demystified/blob/main/LICENSE.md).

@@ -1,0 +1,152 @@
+/* Mise en page du livre PDF (layouts/home.livre.html, paginé par Paged.js).
+   Le texte garde le style du site (custom.css) ; cette feuille ne règle que
+   les pages : format, marges, titres courants, sauts de page, couverture. */
+
+/* Polices embarquées, servies par book/pdf/imprime.js : le rendu ne dépend
+   pas des polices de la machine qui construit le livre. */
+@font-face { font-family: "Source Serif 4"; src: url("/polices/SourceSerif4-Regular.otf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("/polices/SourceSerif4-It.otf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Source Serif 4"; src: url("/polices/SourceSerif4-Semibold.otf"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("/polices/SourceSerif4-Bold.otf"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("/polices/SourceSerif4-BoldIt.otf"); font-weight: 700; font-style: italic; }
+@font-face { font-family: "Source Sans 3"; src: url("/polices/SourceSans3-Regular.otf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Source Sans 3"; src: url("/polices/SourceSans3-It.otf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Source Sans 3"; src: url("/polices/SourceSans3-Semibold.otf"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Source Sans 3"; src: url("/polices/SourceSans3-Bold.otf"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Go Mono"; src: url("/polices/Go-Mono.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Go Mono"; src: url("/polices/Go-Mono-Bold.ttf"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Go Mono"; src: url("/polices/Go-Mono-Italic.ttf"); font-weight: 400; font-style: italic; }
+/* Symboles absents des trois polices (★, ◇, ↳, ␣…) : DejaVu Sans, placée
+   juste après la police principale de chaque famille, ne sert qu'aux
+   caractères que celle-ci n'a pas. Les emojis viennent de la police emoji du
+   conteneur d'impression. */
+@font-face {
+  font-family: "Symboles";
+  src: url("/polices/DejaVuSans.ttf");
+  unicode-range: U+2190-21FF, U+2300-23FF, U+2423, U+2500-257F, U+25A0-25FF, U+2600-26FF, U+2700-27BF;
+}
+
+:root {
+  --book-serif: "Source Serif 4", "Symboles", "Iowan Old Style", Palatino, Georgia, serif;
+  --book-mono: "Go Mono", "Symboles", ui-monospace, monospace;
+  --book-sans: "Source Sans 3", "Symboles", system-ui, sans-serif;
+  --book-measure: none;          /* toute la largeur de la page */
+  font-size: 9.5pt;
+}
+
+/* Toutes les familles pointent vers les polices embarquées : une famille
+   système (system-ui, sans-serif) se résoudrait, dans le conteneur Chromium,
+   en une police de repli quelconque. */
+html, body {
+  font-family: var(--book-sans);
+  background: #fff;
+}
+code, kbd, samp, pre {
+  font-family: var(--book-mono);
+}
+.markdown table {
+  font-family: var(--book-sans);   /* custom.css : system-ui */
+}
+
+/* ==== Pages ==== */
+@page {
+  size: A4;
+  margin: 22mm 20mm 24mm 20mm;
+  @top-center {
+    content: string(chapitre);
+    font-family: var(--book-sans);
+    font-size: 8pt;
+    color: #64748b;
+  }
+  @bottom-center {
+    content: counter(page);
+    font-family: var(--book-sans);
+    font-size: 8.5pt;
+    color: #64748b;
+  }
+}
+@page couverture {
+  margin: 0;
+  @top-center { content: none; }
+  @bottom-center { content: none; }
+}
+@page liminaire {
+  @top-center { content: none; }
+  @bottom-center { content: none; }
+}
+@page partie {
+  @top-center { content: none; }
+}
+
+/* ==== Couverture ==== */
+.couverture {
+  page: couverture;
+  background: #0b2533;  /* secours : home.livre.html reprend le fond du SVG */
+}
+.couverture svg {
+  display: block;
+  width: 210mm;
+  height: 297mm;
+}
+
+/* ==== Page d'accueil : celle du site, avec les numéros de page ==== */
+.accueil {
+  page: liminaire;
+  break-before: page;
+}
+.accueil h3 { break-after: avoid; }
+/* La dernière phrase de l'accueil décrit le menu du site. */
+.accueil > p:nth-last-child(2) { display: none; }
+.accueil .colophon {
+  margin-top: 2em;
+  font-family: var(--book-sans);
+  font-size: 0.8rem;
+  color: #64748b;
+}
+.accueil li a.renvoi::after {
+  content: target-counter(attr(href url), page);
+  float: right;
+  margin-left: 1em;
+  font-size: 1em;
+  color: inherit;
+}
+
+/* ==== Parties et chapitres ==== */
+section.partie {
+  page: partie;
+  break-before: right;
+  padding-top: 40mm;
+}
+section.chapitre {
+  break-before: page;
+}
+section.chapitre h1 {
+  string-set: chapitre content(text);
+}
+section.partie h1 {
+  font-size: 2.6rem;
+}
+
+/* Le texte garde le style du site ; seuls les réglages propres au papier
+   changent. */
+.markdown h1, .markdown h2, .markdown h3, .markdown h4 {
+  break-after: avoid;
+}
+.markdown p { orphans: 3; widows: 3; }
+.markdown pre {
+  white-space: pre-wrap;          /* pas de défilement sur papier */
+  overflow-wrap: anywhere;
+  overflow: visible;
+}
+.markdown table, .markdown .book-hint, .markdown li, .markdown tr {
+  break-inside: avoid;
+}
+
+/* Liens : le site les imprime suivis de leur adresse (print.css de
+   hugo-book) ; dans le livre, un renvoi interne donne la page. */
+a::after { content: none; }
+section.partie a.renvoi::after, section.chapitre a.renvoi::after {
+  content: " (p. " target-counter(attr(href url), page) ")";
+  font-size: 0.85em;
+  color: #64748b;
+}

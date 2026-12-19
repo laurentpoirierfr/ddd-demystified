@@ -1,0 +1,101 @@
+{{- /*
+  Tout le livre sur une seule page, pour le PDF (environnement « pdf », voir
+  config/pdf/hugo.yaml). Les feuilles de style sont celles du site (hugo-book
+  et assets/styles/custom.css), complétées par assets/styles/livre.css pour
+  la mise en page : Paged.js pagine le document, puis pdf/imprime.js
+  l'imprime avec Chromium (pdf/construit.sh enchaîne le tout).
+*/ -}}
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Locale }}" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="data:,">
+  <title>{{ .Site.Title }}</title>
+  {{- $styles := slice -}}
+  {{- range resources.Get "styles/index.yaml" | transform.Unmarshal -}}
+    {{- $styles = $styles | append (resources.Get (printf "styles/%s" .)) -}}
+  {{- end -}}
+  {{- $styles = $styles | append (resources.Get "styles/livre.css") -}}
+  {{- $styles = $styles | resources.Concat "livre.css" | resources.Minify }}
+  <link rel="stylesheet" href="{{ $styles.RelPermalink }}">
+</head>
+<body>
+
+{{- /* Les pages dans l'ordre du menu : parties, chapitres, pages. */}}
+{{- $pages := slice -}}
+{{- $section := partialCached "docs/menu-section" .Site -}}
+{{- range partialCached "docs/menu-section-pages" $section -}}
+  {{- /* « pdf: false » exclut une page du livre. */ -}}
+  {{- if and (ne . $section) (ne .Params.pdf false) }}{{ $pages = $pages | append . }}{{ end -}}
+{{- end }}
+
+{{- /* Le fond de la page de couverture reprend celui du SVG (le fill du
+       premier <rect>) : le format 2:3 de la couverture laisse une bande
+       autour d'elle sur une page A4. Sinon, la couleur de livre.css. */ -}}
+{{- $couverture := readFile "static/couverture.svg" -}}
+{{- $fond := "" -}}
+{{- with findRESubmatch `<rect[^>]*\bfill="(#[0-9a-fA-F]{3,8})"` $couverture 1 }}{{ $fond = index (index . 0) 1 }}{{ end }}
+<section class="couverture"{{ with $fond }} style="{{ printf "background: %s" . | safeCSS }}"{{ end }}>
+  {{- /* Incorporée plutôt que chargée par <img> : une image SVG n'a pas
+         accès aux polices de la page (@font-face de livre.css). */}}
+  {{ $couverture | safeHTML }}
+</section>
+
+{{- /* La page d'accueil du site, telle quelle : titre, préface et table des
+       matières. Les liens des chapitres deviennent des renvois internes, et
+       livre.css leur ajoute le numéro de page. */}}
+<section class="accueil markdown" id="accueil" data-url="{{ ($.OutputFormats.Get "html").RelPermalink }}">
+  {{ .Content }}
+  <p class="colophon">
+    {{- /* pdf/construit.sh passe la version par HUGO_PARAMS_VERSION. */}}
+    Version {{ .Site.Params.version | default "de développement" }} · {{ now.Format "2006-01-02" }}
+    {{- with .Site.Params.enLigne }} · en ligne : {{ . }}{{ end }}
+    {{- with .Site.Copyright }}<br>{{ $.RenderString . }}{{ end }}
+  </p>
+</section>
+
+{{- /* Une partie (section directement sous docs/) commence sur une page de
+       droite ; chapitres et pages, sur une nouvelle page. */}}
+{{- range $pages }}
+<section class="{{ if and .IsSection (eq .Parent $section) }}partie{{ else }}chapitre{{ end }} markdown" id="{{ .RelPermalink | anchorize }}" data-url="{{ .RelPermalink }}">
+  {{- /* Les images relatives (schémas rangés à côté de leur page) sont
+         résolues depuis l'adresse de leur page, avant tout chargement. */}}
+  {{ .Content | replaceRE `(<img[^>]*\ssrc=")([^"/#][^":]*")` (printf "${1}%s${2}" .RelPermalink) | safeHTML }}
+</section>
+{{- end }}
+
+<script>
+// Le contenu de chaque page est écrit pour son adresse sur le site ; ici,
+// toutes les pages sont réunies sur /livre/.
+// - Les identifiants des titres sont préfixés par celui de leur section :
+//   « exercices » ou « a-retenir » existent dans plusieurs pages.
+// - Les liens internes pointent vers la section correspondante (classe
+//   « renvoi », à laquelle livre.css ajoute le numéro de page).
+(function () {
+  const sections = new Map();
+  for (const s of document.querySelectorAll("section[data-url]")) {
+    sections.set(s.dataset.url, s);
+    for (const e of s.querySelectorAll("[id]")) e.id = s.id + "--" + e.id;
+  }
+  const base = (e) => new URL(e.closest("section").dataset.url, location.origin);
+  for (const a of document.querySelectorAll("section[data-url] a[href]")) {
+    const href = a.getAttribute("href");
+    if (/^[a-z]+:/i.test(href) || href.startsWith("#")) continue;
+    const cible = new URL(href, base(a));
+    if (cible.origin !== location.origin) continue;
+    const s = sections.get(cible.pathname);
+    if (!s) continue;
+    const ancre = decodeURIComponent(cible.hash.slice(1));
+    const id = ancre && document.getElementById(s.id + "--" + ancre) ? s.id + "--" + ancre : s.id;
+    a.setAttribute("href", "#" + id);
+    a.classList.add("renvoi");
+  }
+})();
+// Sur papier, rien n'est replié : les indices et solutions des exercices
+// (blocs <details>) sont imprimés ouverts.
+for (const d of document.querySelectorAll("details")) d.open = true;
+window.PagedConfig = { after: () => { window.livrePagine = true; } };
+</script>
+<script src="/paged.polyfill.min.js"></script>
+</body>
+</html>

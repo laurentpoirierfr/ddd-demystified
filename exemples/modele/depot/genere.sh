@@ -4,10 +4,12 @@
 # requêtes ; le code généré est versionné.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# Avec podman sans privilèges, --userns=keep-id garde le propriétaire des
-# fichiers générés ; avec docker, --user fait de même.
+# Avec podman sans privilèges, --userns=keep-id fait correspondre son
+# identité dans le conteneur, et --user la fait utiliser : l'image tourne
+# sinon en root, et un fichier nouveau appartiendrait à un uid du sous-espace
+# (100000). Avec docker, --user suffit.
 case "$(docker --version 2>&1)" in
-  *[Pp]odman*) utilisateur=(--userns=keep-id) ;;
+  *[Pp]odman*) utilisateur=(--userns=keep-id --user "$(id -u):$(id -g)") ;;
   *) utilisateur=(--user "$(id -u):$(id -g)") ;;
 esac
 docker run --rm --volume "$PWD:/src:Z" --workdir /src "${utilisateur[@]}" \

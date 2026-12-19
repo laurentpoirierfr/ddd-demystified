@@ -97,8 +97,8 @@ devient un lien quand il est publié.
 
 - **V.1** [L'architecture hexagonale](docs/backend/hexagonale/) : le domaine
   au centre, ports et adaptateurs, à partir de `go-api-skeleton`.
-- **V.2** La persistance : dépôts, PostgreSQL, sqlc, un agrégat par
-  transaction.
+- **V.2** [La persistance](docs/backend/persistance/) : dépôts, PostgreSQL,
+  sqlc, un agrégat par transaction.
 - **V.3** L'API : Huma et OpenAPI, des commandes plutôt que du CRUD, les
   erreurs métier en HTTP.
 - **V.4** L'intégration entre contextes : événements d'intégration, outbox,

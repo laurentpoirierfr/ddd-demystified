@@ -83,6 +83,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | V.1.1 | `content/docs/backend/hexagonale/couches/demo.sh` | les couches du service Contrats et leur règle de dépendance | Go |
 | V.1.2 | `content/docs/backend/hexagonale/ports/demo.sh` | une suite de contrat, en mémoire et sur PostgreSQL | Go, Testcontainers |
 | V.1.3 | `content/docs/backend/hexagonale/cas-d-usage/demo.sh` | domaine, cas d'usage et API testés sans base ni broker | Go |
+| V.2.1 | `content/docs/backend/persistance/depot/demo.sh` | une commande vue de PostgreSQL, et une liste sans N+1 | Go, Testcontainers |
+| V.2.2 | `content/docs/backend/persistance/sqlc/demo.sh` | migrations, code généré par sqlc, requêtes fautives à la génération | Go, sqlc en conteneur, Testcontainers |
+| V.2.3 | `content/docs/backend/persistance/transaction/demo.sh` | huit conseillers sur un même contrat, ou chacun le sien | Go, Testcontainers |
 
 ## Licence
 

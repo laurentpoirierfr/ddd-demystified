@@ -1,6 +1,6 @@
 # Configuration de sqlc : https://docs.sqlc.dev/en/latest/reference/config.html
-# make generate régénère internal/adapters/postgres/db ; la CI vérifie que le
-# code versionné est à jour.
+# make generate régénère internal/adapters/postgres/db ; le code généré est
+# versionné, et make generate suivi de git diff vérifie qu'il est à jour.
 version: "2"
 sql:
   - engine: "postgresql"

@@ -1,0 +1,10 @@
+== go run . identite
+Deux contrats aux attributs identiques :
+  H-1042 et H-3001, même assurée, même bien, mêmes garanties
+  même contrat ? false
+Le contrat H-1042 après un déménagement :
+  avant : 12 rue des Lilas, Lyon, 300 000,00 €
+  après : 4 allée des Pins, Bordeaux, 320 000,00 €
+  même contrat ? true
+Deux montants de même valeur :
+  Euros(300) == Euros(300) : true

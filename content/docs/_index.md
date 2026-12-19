@@ -28,6 +28,7 @@ reprend celui de la précédente.
   - **III.5** [La couche anticorruption](decouper/anticorruption/)
 - **[Partie IV — Modéliser en Go](modeliser/)**
   - **IV.1** [Les objets-valeurs](modeliser/objets-valeurs/)
+  - **IV.2** [Entités et agrégats](modeliser/agregats/)
 - **[Partie V — Construire le backend](backend/)**
 - **[Partie VI — L'interface](interface/)**
 - **[Partie VII — Sécuriser](securiser/)**

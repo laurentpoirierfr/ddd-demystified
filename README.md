@@ -65,6 +65,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | IV.1.1 | `content/docs/modeliser/objets-valeurs/primitifs/demo.sh` | la règle d'indemnité en types primitifs, et en objets-valeurs | Go |
 | IV.1.2 | `content/docs/modeliser/objets-valeurs/construction/demo.sh` | construire, comparer et répartir des objets-valeurs | Go |
 | IV.1.3 | `content/docs/modeliser/objets-valeurs/franchise/demo.sh` | la franchise fixe et la franchise proportionnelle | Go |
+| IV.2.1 | `content/docs/modeliser/agregats/entites/demo.sh` | identité d'une entité, égalité d'un objet-valeur | Go |
+| IV.2.2 | `content/docs/modeliser/agregats/racine/demo.sh` | un contrat sans racine, une racine qui fuit, et la racine | Go |
+| IV.2.3 | `content/docs/modeliser/agregats/taille/demo.sh` | un grand agrégat ou trois petits, sur une année simulée | Go |
 
 ## Licence
 

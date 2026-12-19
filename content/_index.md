@@ -82,8 +82,8 @@ devient un lien quand il est publié.
 
 - **IV.1** [Les objets-valeurs](docs/modeliser/objets-valeurs/) : montant,
   période de garantie, franchise ; immuables, valides dès la construction.
-- **IV.2** Entités et agrégats : le contrat et ses garanties, la racine, la
-  taille d'un agrégat.
+- **IV.2** [Entités et agrégats](docs/modeliser/agregats/) : le contrat et ses
+  garanties, la racine, la taille d'un agrégat.
 - **IV.3** Invariants et concurrence : deux avenants simultanés, le verrou
   optimiste sur PostgreSQL.
 - **IV.4** Les événements du domaine : nommer au passé, ce qu'ils portent,

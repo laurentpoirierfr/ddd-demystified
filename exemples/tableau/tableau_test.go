@@ -50,3 +50,16 @@ func TestProcessus(t *testing.T) {
 		t.Errorf("règle de conception appliquée au niveau processus")
 	}
 }
+
+func TestLignes(t *testing.T) {
+	got := lignes("En dessous de 1 500 €, qui chiffre ?", 15)
+	want := []string{"En dessous de", "1 500 €, qui", "chiffre ?"}
+	if len(got) != len(want) {
+		t.Fatalf("%q, attendu %q", got, want)
+	}
+	for i := range got {
+		if got[i] != want[i] {
+			t.Fatalf("%q, attendu %q", got, want)
+		}
+	}
+}

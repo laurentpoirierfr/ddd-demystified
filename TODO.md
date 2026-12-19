@@ -70,7 +70,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 
 - [x] **II.1 Event Storming, la vue d'ensemble** : les événements du métier
   sur un mur, les points chauds, les acteurs et les systèmes externes
-- [ ] **II.2 Event Storming de processus** : la déclaration de sinistre,
+- [x] **II.2 Event Storming de processus** : la déclaration de sinistre,
   commandes, politiques, lectures, les règles qui apparaissent
 - [ ] **II.3 Event Storming de conception** : des post-it aux agrégats, les
   invariants, les frontières de cohérence

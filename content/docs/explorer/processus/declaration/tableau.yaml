@@ -1,0 +1,51 @@
+# Le processus de déclaration de sinistre, de la déclaration en ligne à la
+# clôture du dossier, après un atelier de processus avec deux gestionnaires
+# de sinistres, un expert et la comptable.
+titre: Déclaration de sinistre, processus
+niveau: processus
+colonnes:
+  - phase: Déclaration
+    acteur: Assuré
+    lecture: Mes contrats en cours
+    commande: Déclarer le sinistre
+    evenement: Sinistre déclaré
+    politique: Dès qu'un sinistre est déclaré
+    point-chaud: Déclaration par téléphone, qui la saisit ?
+  - commande: Ouvrir le dossier
+    evenement: Dossier ouvert
+    politique: Dès qu'un dossier est ouvert
+  - lecture: Contrat à la date de survenance
+    commande: Vérifier la garantie
+    evenement: Garantie confirmée
+    politique: Si dommages estimés au-delà de 1 500 €
+    point-chaud: Si refusée, qui signe le courrier ?
+  - phase: Expertise
+    commande: Missionner un expert
+    systeme: Cabinet d'expertise
+    evenement: Expert missionné
+    politique: Dès qu'un expert est missionné
+    point-chaud: En dessous de 1 500 €, qui chiffre ?
+  - commande: Prévenir l'assuré
+    systeme: Service SMS
+    evenement: Assuré prévenu
+  - acteur: Expert
+    lecture: Dossier et photos
+    commande: Chiffrer les dommages
+    evenement: Dommages chiffrés
+  - phase: Décision
+    acteur: Gestionnaire
+    lecture: Dommages, garanties, franchise
+    commande: Décider la prise en charge
+    evenement: Prise en charge décidée
+    politique: Dès qu'une prise en charge est décidée
+    point-chaud: Plafond de délégation du gestionnaire ?
+  - phase: Indemnisation
+    commande: Établir le décompte
+    evenement: Décompte établi
+    politique: Dès qu'un décompte est établi
+  - commande: Verser l'indemnité
+    systeme: Banque
+    evenement: Indemnité versée
+    politique: Dès qu'une indemnité est versée
+  - commande: Clore le dossier
+    evenement: Dossier clos

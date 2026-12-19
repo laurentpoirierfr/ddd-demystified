@@ -36,6 +36,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | II.1.1 | `content/docs/explorer/vue-ensemble/atelier/demo.sh` | la légende de l'Event Storming, dessinée et vérifiée | Go |
 | II.1.2 | `content/docs/explorer/vue-ensemble/ligne-temps/demo.sh` | le premier jet refusé, puis le mur de la vue d'ensemble | Go |
 | II.1.3 | `content/docs/explorer/vue-ensemble/lecture/demo.sh` | les phases et les points chauds du mur | Go |
+| II.2.1 | `content/docs/explorer/processus/grammaire/demo.sh` | un morceau de processus refusé, puis corrigé | Go |
+| II.2.2 | `content/docs/explorer/processus/declaration/demo.sh` | le processus de déclaration de sinistre | Go |
+| II.2.3 | `content/docs/explorer/processus/regles/demo.sh` | les politiques, lectures et points chauds du processus | Go |
 
 ## Licence
 

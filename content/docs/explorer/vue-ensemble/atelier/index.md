@@ -65,6 +65,7 @@ Cette légende est elle-même un tableau, vérifié par le programme
   ok      chaque événement est un fait passé
   ok      chaque commande produit un événement
   ok      chaque commande a un déclencheur (acteur ou politique)
+  ok      chaque événement a une cause (commande ou système externe)
   ok      chaque politique réagit à un événement
   ok      chaque politique déclenche une commande
   ok      chaque commande est traitée par un agrégat ou un système

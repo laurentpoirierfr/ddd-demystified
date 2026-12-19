@@ -1,0 +1,16 @@
+# Un morceau de processus mal formé, tel qu'on le trouve en fin de premier
+# passage : chaque faute est une question à poser au groupe.
+titre: Déclaration, premier passage
+niveau: processus
+colonnes:
+  - phase: Déclaration
+    acteur: Assuré
+    commande: Déclarer le sinistre
+    evenement: Sinistre déclaré
+  - commande: Ouvrir le dossier
+    evenement: Dossier ouvert
+    politique: Dès qu'un dossier est ouvert
+  - acteur: Gestionnaire
+    evenement: Expert missionné
+  - acteur: Expert
+    commande: Chiffrer les dommages

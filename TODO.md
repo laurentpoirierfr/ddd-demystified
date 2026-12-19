@@ -120,7 +120,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 
 ### Partie V — Construire le backend
 
-- [ ] **V.1 L'architecture hexagonale** : le domaine au centre, ports et
+- [x] **V.1 L'architecture hexagonale** : le domaine au centre, ports et
   adaptateurs, à partir de `go-api-skeleton`
 - [ ] **V.2 La persistance** : dépôts, PostgreSQL, sqlc, un agrégat par
   transaction

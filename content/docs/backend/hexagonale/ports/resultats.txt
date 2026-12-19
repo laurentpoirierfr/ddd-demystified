@@ -1,0 +1,32 @@
+== go test -run TestContract ./internal/adapters/memory
+--- PASS: TestContract
+    --- PASS: TestContract/CreerEtLire
+    --- PASS: TestContract/LireAbsent
+    --- PASS: TestContract/CreerEnDouble
+    --- PASS: TestContract/Annulation
+    --- PASS: TestContract/VerrouOptimiste
+    --- PASS: TestContract/EnregistrerAbsent
+    --- PASS: TestContract/Lister
+    --- PASS: TestContract/Inbox
+    --- PASS: TestContract/Courriers
+PASS
+durée : 400 ms environ (compilation et conteneur compris)
+
+== go test -run TestContract ./internal/adapters/postgres
+--- PASS: TestContract
+    --- PASS: TestContract/CreerEtLire
+    --- PASS: TestContract/LireAbsent
+    --- PASS: TestContract/CreerEnDouble
+    --- PASS: TestContract/Annulation
+    --- PASS: TestContract/VerrouOptimiste
+    --- PASS: TestContract/EnregistrerAbsent
+    --- PASS: TestContract/Lister
+    --- PASS: TestContract/Inbox
+    --- PASS: TestContract/Courriers
+PASS
+durée : 6500 ms environ (compilation et conteneur compris)
+
+== le reste de la suite PostgreSQL
+--- PASS: TestMigrateIdempotent
+--- PASS: TestNoOutbox
+PASS

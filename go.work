@@ -5,6 +5,7 @@ use (
 	./exemples/assurance
 	./exemples/ateliers
 	./exemples/contextes
+	./exemples/contrats
 	./exemples/langage
 	./exemples/modele
 	./exemples/pourquoi

@@ -1,0 +1,716 @@
+components:
+  schemas:
+    AssureCorps:
+      additionalProperties: false
+      properties:
+        courriel:
+          examples:
+            - martin@example.com
+          format: email
+          maxLength: 254
+          type: string
+        nom:
+          examples:
+            - Mme Martin
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - nom
+        - courriel
+      type: object
+    BienCorps:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/BienCorps.json
+          format: uri
+          readOnly: true
+          type: string
+        adresse:
+          examples:
+            - 12 rue des Lilas, Lyon
+          maxLength: 300
+          minLength: 1
+          type: string
+        valeur_centimes:
+          description: Valeur déclarée, en centimes
+          examples:
+            - 30000000
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - adresse
+        - valeur_centimes
+      type: object
+    ContratCorps:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/ContratCorps.json
+          format: uri
+          readOnly: true
+          type: string
+        assure:
+          $ref: "#/components/schemas/AssureCorps"
+        bien:
+          $ref: "#/components/schemas/BienCorps"
+        effet:
+          format: date
+          type: string
+        fin:
+          description: Absente tant que le contrat court
+          format: date
+          type: string
+        garanties:
+          items:
+            $ref: "#/components/schemas/GarantieCorps"
+          type:
+            - array
+            - "null"
+        modifie_le:
+          format: date-time
+          type: string
+        numero:
+          examples:
+            - H-1042
+          type: string
+        souscrit_le:
+          format: date-time
+          type: string
+        statut:
+          enum:
+            - en-cours
+            - resilie
+          type: string
+        version:
+          description: Incrémentée à chaque changement ; aussi dans l'en-tête ETag
+          format: int64
+          type: integer
+      required:
+        - numero
+        - assure
+        - bien
+        - effet
+        - statut
+        - garanties
+        - version
+        - souscrit_le
+        - modifie_le
+      type: object
+    ErrorDetail:
+      additionalProperties: false
+      properties:
+        location:
+          description: Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id'
+          type: string
+        message:
+          description: Error message text
+          type: string
+        value:
+          description: The value at the given location
+      type: object
+    ErrorModel:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/ErrorModel.json
+          format: uri
+          readOnly: true
+          type: string
+        detail:
+          description: A human-readable explanation specific to this occurrence of the problem.
+          examples:
+            - Property foo is required but is missing.
+          type: string
+        errors:
+          description: Optional list of individual error details
+          items:
+            $ref: "#/components/schemas/ErrorDetail"
+          type:
+            - array
+            - "null"
+        instance:
+          description: A URI reference that identifies the specific occurrence of the problem.
+          examples:
+            - https://example.com/error-log/abc123
+          format: uri
+          type: string
+        status:
+          description: HTTP status code
+          examples:
+            - 400
+          format: int64
+          type: integer
+        title:
+          description: A short, human-readable summary of the problem type. This value should not change between occurrences of the error.
+          examples:
+            - Bad Request
+          type: string
+        type:
+          default: about:blank
+          description: A URI reference to human-readable documentation for the error.
+          examples:
+            - https://example.com/errors/example
+          format: uri
+          type: string
+      type: object
+    FranchiseCorps:
+      additionalProperties: false
+      properties:
+        fixe_centimes:
+          description: Franchise fixe, en centimes
+          examples:
+            - 30000
+          format: int64
+          minimum: 0
+          type: integer
+        max_centimes:
+          description: Maximum de la franchise proportionnelle
+          format: int64
+          minimum: 0
+          type: integer
+        min_centimes:
+          description: Minimum de la franchise proportionnelle
+          format: int64
+          minimum: 0
+          type: integer
+        pourcent:
+          description: "Franchise proportionnelle : pourcentage des dommages"
+          format: int64
+          maximum: 100
+          minimum: 0
+          type: integer
+      type: object
+    GarantieCorps:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/GarantieCorps.json
+          format: uri
+          readOnly: true
+          type: string
+        franchise:
+          $ref: "#/components/schemas/FranchiseCorps"
+        nature:
+          enum:
+            - incendie
+            - degat-des-eaux
+            - vol
+            - bris-de-glace
+            - catastrophe-naturelle
+          type: string
+        plafond_centimes:
+          description: Plafond d'indemnisation, en centimes
+          examples:
+            - 14000000
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - nature
+        - franchise
+        - plafond_centimes
+      type: object
+    ModifierPlafondEntreeBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/ModifierPlafondEntreeBody.json
+          format: uri
+          readOnly: true
+          type: string
+        plafond_centimes:
+          examples:
+            - 500000
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - plafond_centimes
+      type: object
+    PageSortieBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/PageSortieBody.json
+          format: uri
+          readOnly: true
+          type: string
+        contrats:
+          items:
+            $ref: "#/components/schemas/ContratCorps"
+          type:
+            - array
+            - "null"
+        suivant:
+          description: Curseur de la page suivante ; absent sur la dernière
+          type: string
+      required:
+        - contrats
+      type: object
+    ResilierEntreeBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/ResilierEntreeBody.json
+          format: uri
+          readOnly: true
+          type: string
+        fin:
+          description: Dernier jour couvert
+          examples:
+            - "2026-12-31"
+          format: date
+          type: string
+        motif:
+          examples:
+            - Vente du logement
+          maxLength: 500
+          type: string
+      required:
+        - fin
+      type: object
+    SouscrireEntreeBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/SouscrireEntreeBody.json
+          format: uri
+          readOnly: true
+          type: string
+        assure:
+          $ref: "#/components/schemas/AssureCorps"
+        bien:
+          $ref: "#/components/schemas/BienCorps"
+        effet:
+          description: Date d'effet
+          examples:
+            - "2026-01-01"
+          format: date
+          type: string
+        garanties:
+          items:
+            $ref: "#/components/schemas/GarantieCorps"
+          maxItems: 5
+          minItems: 1
+          type:
+            - array
+            - "null"
+        numero:
+          description: Numéro attribué par le service commercial
+          examples:
+            - H-1042
+          pattern: ^[HA]-[0-9]{4,10}$
+          type: string
+      required:
+        - numero
+        - assure
+        - bien
+        - effet
+        - garanties
+      type: object
+info:
+  description: Souscrire, consulter et faire évoluer les contrats d'assurance habitation. Chaque route de modification est une commande du métier ; chacune publie un événement (contrat.*.v1).
+  title: API Contrats
+  version: 1.0.0
+openapi: 3.1.0
+paths:
+  /v1/contrats:
+    get:
+      description: Par numéro croissant, paginés par curseur.
+      operationId: lister-contrats
+      parameters:
+        - description: Seulement les contrats de cet assuré
+          explode: false
+          in: query
+          name: courriel
+          schema:
+            description: Seulement les contrats de cet assuré
+            format: email
+            type: string
+        - description: "Curseur : la valeur suivant de la page précédente"
+          explode: false
+          in: query
+          name: apres
+          schema:
+            description: "Curseur : la valeur suivant de la page précédente"
+            type: string
+        - description: Taille de la page
+          explode: false
+          in: query
+          name: limite
+          schema:
+            default: 20
+            description: Taille de la page
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageSortieBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Lister les contrats
+      tags:
+        - contrats
+    post:
+      description: Publie contrat.souscrit.v1.
+      operationId: souscrire
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SouscrireEntreeBody"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContratCorps"
+          description: Created
+          headers:
+            ETag:
+              schema:
+                type: string
+            Location:
+              schema:
+                description: Adresse du nouveau contrat
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Souscrire un contrat
+      tags:
+        - contrats
+  /v1/contrats/{numero}:
+    get:
+      operationId: lire-contrat
+      parameters:
+        - description: Numéro du contrat
+          in: path
+          name: numero
+          required: true
+          schema:
+            description: Numéro du contrat
+            examples:
+              - H-1042
+            pattern: ^[HA]-[0-9]{4,10}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContratCorps"
+          description: OK
+          headers:
+            ETag:
+              schema:
+                description: Version du contrat, à renvoyer en If-Match
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Lire un contrat
+      tags:
+        - contrats
+  /v1/contrats/{numero}/changement-de-bien:
+    post:
+      description: Publie contrat.bien-change.v1.
+      operationId: changer-de-bien
+      parameters:
+        - description: Numéro du contrat
+          in: path
+          name: numero
+          required: true
+          schema:
+            description: Numéro du contrat
+            examples:
+              - H-1042
+            pattern: ^[HA]-[0-9]{4,10}$
+            type: string
+        - description: ETag lu avant la demande ; 412 si le contrat a changé depuis
+          in: header
+          name: If-Match
+          schema:
+            description: ETag lu avant la demande ; 412 si le contrat a changé depuis
+            examples:
+              - "\"3\""
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BienCorps"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContratCorps"
+          description: OK
+          headers:
+            ETag:
+              schema:
+                description: Version du contrat, à renvoyer en If-Match
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Déclarer un déménagement
+      tags:
+        - contrats
+  /v1/contrats/{numero}/garanties:
+    post:
+      description: Publie contrat.garantie-ajoutee.v1.
+      operationId: ajouter-garantie
+      parameters:
+        - description: Numéro du contrat
+          in: path
+          name: numero
+          required: true
+          schema:
+            description: Numéro du contrat
+            examples:
+              - H-1042
+            pattern: ^[HA]-[0-9]{4,10}$
+            type: string
+        - description: ETag lu avant la demande ; 412 si le contrat a changé depuis
+          in: header
+          name: If-Match
+          schema:
+            description: ETag lu avant la demande ; 412 si le contrat a changé depuis
+            examples:
+              - "\"3\""
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GarantieCorps"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContratCorps"
+          description: OK
+          headers:
+            ETag:
+              schema:
+                description: Version du contrat, à renvoyer en If-Match
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Ajouter une garantie
+      tags:
+        - contrats
+  /v1/contrats/{numero}/garanties/{nature}:
+    delete:
+      description: Publie contrat.garantie-retiree.v1.
+      operationId: retirer-garantie
+      parameters:
+        - description: Numéro du contrat
+          in: path
+          name: numero
+          required: true
+          schema:
+            description: Numéro du contrat
+            examples:
+              - H-1042
+            pattern: ^[HA]-[0-9]{4,10}$
+            type: string
+        - description: ETag lu avant la demande ; 412 si le contrat a changé depuis
+          in: header
+          name: If-Match
+          schema:
+            description: ETag lu avant la demande ; 412 si le contrat a changé depuis
+            examples:
+              - "\"3\""
+            type: string
+        - in: path
+          name: nature
+          required: true
+          schema:
+            enum:
+              - incendie
+              - degat-des-eaux
+              - vol
+              - bris-de-glace
+              - catastrophe-naturelle
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContratCorps"
+          description: OK
+          headers:
+            ETag:
+              schema:
+                description: Version du contrat, à renvoyer en If-Match
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Retirer une garantie
+      tags:
+        - contrats
+  /v1/contrats/{numero}/garanties/{nature}/plafond:
+    put:
+      description: Publie contrat.plafond-modifie.v1.
+      operationId: modifier-plafond
+      parameters:
+        - description: Numéro du contrat
+          in: path
+          name: numero
+          required: true
+          schema:
+            description: Numéro du contrat
+            examples:
+              - H-1042
+            pattern: ^[HA]-[0-9]{4,10}$
+            type: string
+        - description: ETag lu avant la demande ; 412 si le contrat a changé depuis
+          in: header
+          name: If-Match
+          schema:
+            description: ETag lu avant la demande ; 412 si le contrat a changé depuis
+            examples:
+              - "\"3\""
+            type: string
+        - in: path
+          name: nature
+          required: true
+          schema:
+            enum:
+              - incendie
+              - degat-des-eaux
+              - vol
+              - bris-de-glace
+              - catastrophe-naturelle
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModifierPlafondEntreeBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContratCorps"
+          description: OK
+          headers:
+            ETag:
+              schema:
+                description: Version du contrat, à renvoyer en If-Match
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Modifier le plafond d'une garantie
+      tags:
+        - contrats
+  /v1/contrats/{numero}/resiliation:
+    post:
+      description: Publie contrat.resilie.v1. Un contrat résilié refuse toute commande (409).
+      operationId: resilier
+      parameters:
+        - description: Numéro du contrat
+          in: path
+          name: numero
+          required: true
+          schema:
+            description: Numéro du contrat
+            examples:
+              - H-1042
+            pattern: ^[HA]-[0-9]{4,10}$
+            type: string
+        - description: ETag lu avant la demande ; 412 si le contrat a changé depuis
+          in: header
+          name: If-Match
+          schema:
+            description: ETag lu avant la demande ; 412 si le contrat a changé depuis
+            examples:
+              - "\"3\""
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResilierEntreeBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContratCorps"
+          description: OK
+          headers:
+            ETag:
+              schema:
+                description: Version du contrat, à renvoyer en If-Match
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Résilier le contrat
+      tags:
+        - contrats

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 486" width="880" height="486" role="img" aria-labelledby="t">
+<title id="t">L'architecture hexagonale du service Contrats : le domaine au centre, les cas d'usage et leurs ports autour, les adaptateurs à l'extérieur, ceux qui appellent à gauche et ceux qui sont appelés à droite ; toutes les dépendances pointent vers le centre, et les programmes de cmd assemblent le tout</title>
+<style>
+.txt{font:13px system-ui,sans-serif;fill:#1f2937}.sec{font:12px system-ui,sans-serif;fill:#4b5563}
+.b{font:600 13px system-ui,sans-serif;fill:#1f2937}.mono{font:11.5px ui-monospace,Menlo,Consolas,monospace;fill:#1f2937}
+.box{fill:#fff;stroke:#374151;stroke-width:1.2}.acc{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+.ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.2}.dif{fill:#fef3c7;stroke:#b45309;stroke-width:1.2}
+.fl{stroke:#374151;stroke-width:1.3;fill:none}.pt{fill:#374151}
+@media (prefers-color-scheme: dark){.txt,.b,.mono{fill:#e5e7eb}.sec{fill:#9ca3af}
+.box{fill:#1f2937;stroke:#9ca3af}.acc{fill:#0c4a6e;stroke:#7dd3fc}.ok{fill:#14532d;stroke:#4ade80}
+.dif{fill:#78350f;stroke:#fbbf24}.fl{stroke:#9ca3af}.pt{fill:#9ca3af}}
+</style>
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="pt" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<polygon class="acc" points="652.0,215.0 546.0,358.2 334.0,358.2 228.0,215.0 334.0,71.8 546.0,71.8"/>
+<polygon class="ok" points="540.0,215.0 490.0,282.5 390.0,282.5 340.0,215.0 390.0,147.5 490.0,147.5"/>
+<text class="b" x="440" y="197" text-anchor="middle">Domaine</text>
+<text class="mono" x="440" y="217" text-anchor="middle">domain/contrat</text>
+<text class="mono" x="440" y="235" text-anchor="middle">domain/valeur</text>
+<text class="sec" x="440" y="255" text-anchor="middle">aucun import</text>
+<text class="b" x="440" y="89" text-anchor="middle">Cas d'usage (app) et ports</text>
+<text class="mono" x="440" y="109" text-anchor="middle">ContratService · CourrierService</text>
+<text class="mono" x="440" y="321" text-anchor="middle">ports : ContratRepository · Outbox</text>
+<text class="mono" x="440" y="337" text-anchor="middle">Inbox · CourrierRepository · UnitOfWork</text>
+<rect class="box" x="16" y="80" width="170" height="62" rx="6"/>
+<text class="b" x="101.0" y="100" text-anchor="middle">API HTTP</text>
+<text class="mono" x="101.0" y="118" text-anchor="middle">adapters/httpapi</text>
+<text class="sec" x="101.0" y="134" text-anchor="middle">Huma, OpenAPI</text>
+<rect class="box" x="16" y="290" width="170" height="62" rx="6"/>
+<text class="b" x="101.0" y="310" text-anchor="middle">Consommateur</text>
+<text class="mono" x="101.0" y="328" text-anchor="middle">adapters/messaging</text>
+<text class="sec" x="101.0" y="344" text-anchor="middle">Watermill, NATS</text>
+<rect class="box" x="694" y="40" width="170" height="62" rx="6"/>
+<text class="b" x="779.0" y="60" text-anchor="middle">PostgreSQL</text>
+<text class="mono" x="779.0" y="78" text-anchor="middle">adapters/postgres</text>
+<text class="sec" x="779.0" y="94" text-anchor="middle">sqlc, pgx, migrations</text>
+<rect class="box" x="694" y="184" width="170" height="62" rx="6"/>
+<text class="b" x="779.0" y="204" text-anchor="middle">Outbox et relais</text>
+<text class="mono" x="779.0" y="222" text-anchor="middle">adapters/messaging</text>
+<text class="sec" x="779.0" y="238" text-anchor="middle">vers NATS ou Redpanda</text>
+<rect class="box" x="694" y="328" width="170" height="62" rx="6"/>
+<text class="b" x="779.0" y="348" text-anchor="middle">En mémoire</text>
+<text class="mono" x="779.0" y="366" text-anchor="middle">adapters/memory</text>
+<text class="sec" x="779.0" y="382" text-anchor="middle">pour les tests</text>
+<text class="sec" x="101.0" y="64" text-anchor="middle">appellent le centre</text>
+<text class="sec" x="779.0" y="26" text-anchor="middle">appelés par le centre</text>
+<line class="fl" x1="186" y1="111" x2="275.0" y2="153" marker-end="url(#f)"/>
+<line class="fl" x1="186" y1="321" x2="275.0" y2="277" marker-end="url(#f)"/>
+<line class="fl" x1="694" y1="71" x2="571.44" y2="119" marker-end="url(#f)"/>
+<line class="fl" x1="694" y1="215" x2="654" y2="215" marker-end="url(#f)"/>
+<line class="fl" x1="694" y1="359" x2="571.44" y2="311" marker-end="url(#f)"/>
+<rect class="dif" x="210" y="426" width="460" height="46" rx="6"/>
+<text class="b" x="440" y="444" text-anchor="middle">cmd/api, cmd/worker : assemblent adaptateurs et cas d'usage</text>
+<text class="sec" x="440" y="462" text-anchor="middle">le seul endroit qui connaît toutes les couches</text>
+<text class="sec" x="440" y="412" text-anchor="middle">toutes les flèches sont des imports : elles pointent vers le centre</text>
+</svg>

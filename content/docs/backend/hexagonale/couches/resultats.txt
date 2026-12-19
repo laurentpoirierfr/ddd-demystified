@@ -1,0 +1,36 @@
+== les paquets, ce qu'ils importent du module, et leurs bibliothèques tierces
+paquet               importe du module                                tierces
+domain/contrat       domain/valeur                                    0
+domain/valeur        —                                                0
+app                  domain/contrat domain/valeur                     0
+adapters/httpapi     app domain/contrat domain/valeur                 1
+adapters/memory      app domain/contrat                               0
+adapters/messaging   app domain/contrat domain/valeur platform        6
+adapters/postgres    adapters/postgres/db app domain/contrat domain/valeur 4
+platform/config      —                                                1
+platform/health      —                                                0
+platform/httpmw      —                                                2
+platform/logger      —                                                1
+platform/runner      —                                                1
+platform/telemetry   —                                                1
+platform/version     —                                                0
+cmd/api              adapters/httpapi adapters/messaging adapters/postgres app platform 2
+cmd/worker           adapters/messaging adapters/postgres app platform 2
+
+== lignes de Go par couche (hors tests et code généré)
+domain       656
+app          531
+adapters    2043
+platform     945
+cmd          310
+
+== go test ./internal (la règle de dépendance)
+--- PASS: TestRegleDeDependance
+PASS
+ok  	github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal
+
+== un domaine qui importe le pilote PostgreSQL
+architecture_test.go:49: internal/domain/contrat importe github.com/jackc/pgx/v5 : le domaine ne dépend de rien
+FAIL
+FAIL	github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal
+FAIL

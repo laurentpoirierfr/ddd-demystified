@@ -80,6 +80,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | IV.6.1 | `content/docs/modeliser/temps/dates/demo.sh` | trois façons de garder un plafond, face à un avenant rétroactif | Go |
 | IV.6.2 | `content/docs/modeliser/temps/retroactif/demo.sh` | le dossier réglé avant l'avenant rétroactif, et son complément | Go |
 | IV.6.3 | `content/docs/modeliser/temps/bitemporel/demo.sh` | l'historique bitemporel, ses lignes et ses lectures | Go |
+| V.1.1 | `content/docs/backend/hexagonale/couches/demo.sh` | les couches du service Contrats et leur règle de dépendance | Go |
+| V.1.2 | `content/docs/backend/hexagonale/ports/demo.sh` | une suite de contrat, en mémoire et sur PostgreSQL | Go, Testcontainers |
+| V.1.3 | `content/docs/backend/hexagonale/cas-d-usage/demo.sh` | domaine, cas d'usage et API testés sans base ni broker | Go |
 
 ## Licence
 

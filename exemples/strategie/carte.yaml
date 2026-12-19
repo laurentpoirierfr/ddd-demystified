@@ -1,0 +1,61 @@
+# La carte des contextes de la compagnie : les contextes, leur type, et les
+# relations entre eux. Dans une relation amont-aval, l'amont influence l'aval :
+# c'est son modèle qui s'impose, quel que soit le sens des données.
+titre: Compagnie d'assurance, carte des contextes
+contextes:
+  - {nom: Souscription, type: cœur, position: [0, 0]}
+  - {nom: Contrats, type: support, position: [1, 0]}
+  - {nom: Gestion historique, type: externe, position: [0, 1]}
+  - {nom: Sinistres, type: cœur, position: [2, 0]}
+  - {nom: Indemnisation, type: cœur, position: [3, 0]}
+  - {nom: Comptabilité, type: générique, position: [3, 1]}
+  - {nom: Espace assuré, type: interface, position: [2, 2]}
+  - {nom: Identité, type: générique, position: [1, 2]}
+relations:
+  - amont: Souscription
+    aval: Contrats
+    type: amont-aval
+    influence: client-fournisseur
+    amont-motifs: [langage publié]
+  - amont: Gestion historique
+    aval: Contrats
+    type: amont-aval
+    influence: aucune
+    aval-motif: anticorruption
+  - amont: Contrats
+    aval: Sinistres
+    type: amont-aval
+    influence: client-fournisseur
+    amont-motifs: [hôte ouvert, langage publié]
+    aval-motif: anticorruption
+  - amont: Sinistres
+    aval: Indemnisation
+    type: partenariat
+  - amont: Comptabilité
+    aval: Indemnisation
+    type: amont-aval
+    influence: aucune
+    aval-motif: conformiste
+  - amont: Comptabilité
+    aval: Contrats
+    type: amont-aval
+    influence: aucune
+    aval-motif: conformiste
+  - amont: Contrats
+    aval: Espace assuré
+    type: amont-aval
+    influence: client-fournisseur
+    amont-motifs: [hôte ouvert]
+    aval-motif: conformiste
+  - amont: Sinistres
+    aval: Espace assuré
+    type: amont-aval
+    influence: client-fournisseur
+    amont-motifs: [hôte ouvert]
+    aval-motif: conformiste
+  - amont: Identité
+    aval: Espace assuré
+    type: amont-aval
+    influence: aucune
+    amont-motifs: [langage publié]
+    aval-motif: conformiste

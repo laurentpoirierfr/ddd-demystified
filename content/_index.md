@@ -71,8 +71,8 @@ devient un lien quand il est publié.
   générique ; où investir.
 - **III.2** [Les contextes délimités](docs/decouper/contextes/) : « contrat »
   en souscription, en gestion et en comptabilité ; trouver les frontières.
-- **III.3** La carte des contextes : partenariat, client-fournisseur,
-  conformiste, hôte ouvert, langage publié, noyau partagé.
+- **III.3** [La carte des contextes](docs/decouper/carte/) : partenariat,
+  client-fournisseur, conformiste, hôte ouvert, langage publié, noyau partagé.
 - **III.4** Contextes et équipes : la loi de Conway, Team Topologies, un
   contexte par équipe.
 - **III.5** La couche anticorruption : intégrer le système de gestion

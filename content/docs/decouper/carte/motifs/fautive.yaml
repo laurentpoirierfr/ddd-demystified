@@ -1,0 +1,28 @@
+# Une première carte, dessinée trop vite : le programme la refuse.
+titre: Premier jet
+contextes:
+  - {nom: Souscription, type: cœur, position: [0, 0]}
+  - {nom: Contrats, type: support, position: [1, 0]}
+  - {nom: Sinistres, type: cœur, position: [2, 0]}
+  - {nom: Indemnisation, type: cœur, position: [3, 0]}
+  - {nom: Comptabilité, type: générique, position: [3, 1]}
+relations:
+  # Le partenariat est symétrique : pas d'amont qui impose son modèle.
+  - amont: Sinistres
+    aval: Indemnisation
+    type: partenariat
+    aval-motif: conformiste
+  # L'aval n'a aucune influence, et ne dit pas comment il s'en accommode.
+  - amont: Comptabilité
+    aval: Contrats
+    type: amont-aval
+    influence: aucune
+  # Un contexte qui n'existe pas sur la carte.
+  - amont: Contrats
+    aval: Encaissement
+    type: amont-aval
+    influence: client-fournisseur
+  # Souscription et contrats partagent le code du contrat.
+  - amont: Souscription
+    aval: Contrats
+    type: noyau-partagé

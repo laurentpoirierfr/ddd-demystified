@@ -88,8 +88,8 @@ devient un lien quand il est publié.
   avenants simultanés, le verrou optimiste sur PostgreSQL.
 - **IV.4** [Les événements du domaine](docs/modeliser/evenements/) : nommer au
   passé, ce qu'ils portent, leur publication.
-- **IV.5** Règles et politiques : la tarification, l'éligibilité, les
-  spécifications ; une règle métier testable seule.
+- **IV.5** [Règles et politiques](docs/modeliser/regles/) : la tarification,
+  l'éligibilité, les spécifications ; une règle métier testable seule.
 - **IV.6** Le temps dans le domaine : date d'effet et date de saisie,
   l'avenant rétroactif, la bitemporalité.
 

@@ -1,0 +1,10 @@
+== go run . eligibilite
+Souscriptible ?
+  Mme Martin  oui
+  M. Bernard  oui
+  Mme Petit   non : vol demandé sans serrure trois points ; résidence secondaire en zone inondable
+  M. Durand   non : surface de plus de 400 m² ; plus de 3 sinistre(s) en trois ans
+  Mme Leroy   oui
+Portefeuille de 10 000 risques (graine 7) :
+  souscriptibles selon les règles d'aujourd'hui : 6954
+  parmi eux, éligibles à l'offre bris de glace sans franchise : 3181

@@ -1,0 +1,14 @@
+== go run . politiques
+Même risque, deux dates d'effet :
+  effet 2026-12-31 : barème 2026, 334,80 €
+  effet 2027-01-01 : barème 2027, 348,84 €
+Politique : quand le bien change de valeur, proposer les plafonds à 80 %
+  BienChange H-1042 : 300 000,00 € → 150 000,00 €
+  → ProposerPlafond H-1042, incendie, 120 000,00 €
+  → ProposerPlafond H-1042, catastrophe naturelle, 120 000,00 €
+== go test -v ./regles
+--- PASS: TestPrime
+--- PASS: TestBaremeSelonLaDateDEffet
+--- PASS: TestSouscriptibleExpliqueSesRefus
+--- PASS: TestPolitiqueQuandBienChange
+PASS

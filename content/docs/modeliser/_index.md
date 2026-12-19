@@ -17,6 +17,8 @@ temps, écrits en Go et testés.
   simultanées, le verrou optimiste sur PostgreSQL, migrations et sqlc.
 - **IV.4** [Les événements du domaine](evenements/) : des faits au passé,
   l'enveloppe et le contenu, publier sans perdre ni inventer.
+- **IV.5** [Règles et politiques](regles/) : la tarification extraite, les
+  spécifications, les politiques et leurs tests.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

@@ -31,6 +31,7 @@ reprend celui de la précédente.
   - **IV.2** [Entités et agrégats](modeliser/agregats/)
   - **IV.3** [Invariants et concurrence](modeliser/concurrence/)
   - **IV.4** [Les événements du domaine](modeliser/evenements/)
+  - **IV.5** [Règles et politiques](modeliser/regles/)
 - **[Partie V — Construire le backend](backend/)**
 - **[Partie VI — L'interface](interface/)**
 - **[Partie VII — Sécuriser](securiser/)**

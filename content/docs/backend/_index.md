@@ -10,7 +10,8 @@ Le modèle dans une application : architecture hexagonale, persistance, API,
 intégration par événements, saga, CQRS et tests.
 
 Le contexte Contrats y devient un service, `exemples/contrats`, construit à
-partir du squelette `go-api-skeleton`.
+partir du squelette `go-api-skeleton` ; le contexte Sinistres en devient un
+second, `exemples/sinistres`, au chapitre V.4.
 
 - **V.1** [L'architecture hexagonale](hexagonale/) : le domaine au centre,
   ports et adaptateurs, la règle de dépendance vérifiée par un test.
@@ -18,6 +19,8 @@ partir du squelette `go-api-skeleton`.
   et les migrations, un agrégat par transaction.
 - **V.3** [L'API](api/) : des commandes plutôt que du CRUD, le contrat
   OpenAPI, les erreurs du métier en HTTP.
+- **V.4** [L'intégration entre contextes](integration/) : publier par
+  l'outbox, la vue locale de Sinistres, les doublons et l'ordre.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

@@ -1,0 +1,42 @@
+== 1. Souscrire chez Contrats, lire chez Sinistres
+POST /v1/contrats (Contrats)          → 201
+GET /v1/couvertures/H-1042 (Sinistres) → 200, 152 ms après
+{"contrat":"H-1042","effet":"2026-01-01","garanties":[{"nature":"incendie","plafond_centimes":14000000},{"nature":"degat-des-eaux","plafond_centimes":200000},{"nature":"catastrophe-naturelle","plafond_centimes":14000000}]}
+
+== 2. NATS s'arrête ; Contrats continue d'accepter les commandes
+sonde de Contrats                     → 503
+PUT plafond dégât des eaux 5 000 €    → 200
+POST garantie vol                     → 200
+POST changement de bien               → 200
+événements en attente dans l'outbox   : 3
+Sinistres, « le vol est-il couvert ? » → {"couvert":false,"motif":"contrat H-1042, vol : garantie non souscrite"}
+
+== 3. Un événement tel qu'il attend dans l'outbox
+{
+  "destination_topic": "contrats.plafond-modifie",
+  "metadata": {
+    "ce-id": "01a28f4c-c455-717e-80ea-16036f31408e",
+    "ce-source": "assurance/contrats",
+    "ce-specversion": "1.0",
+    "ce-subject": "H-1042",
+    "ce-time": "2026-12-19T17:15:02.613098613Z",
+    "ce-type": "contrat.plafond-modifie.v1",
+    "content-type": "application/json"
+  },
+  "donnees": {
+    "contrat": "H-1042",
+    "nature": "degat-des-eaux",
+    "ancien_centimes": 200000,
+    "nouveau_centimes": 500000,
+    "le": "2026-12-19T17:15:02.611501624Z"
+  }
+}
+
+== 4. NATS revient ; le relais vide l'outbox, Sinistres rattrape
+Sinistres à jour (version 4) après    : 152 ms
+événements en attente dans l'outbox   : 0
+  souscription
+  plafond degat-des-eaux : 2 000,00 € → 5 000,00 €
+  garantie vol ajoutée
+  déménagement
+Sinistres, « le vol est-il couvert ? » → {"couvert":true,"plafond":800000}

@@ -1,0 +1,17 @@
+# Binaires
+/bin/
+*.exe
+*.test
+*.out
+
+# Couverture et profils
+coverage.*
+*.prof
+
+# Réglages locaux
+.env
+.idea/
+# VS Code : les lancements et les tâches sont partagés, le reste est personnel.
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json

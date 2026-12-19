@@ -37,6 +37,7 @@ reprend celui de la précédente.
   - **V.1** [L'architecture hexagonale](backend/hexagonale/)
   - **V.2** [La persistance](backend/persistance/)
   - **V.3** [L'API](backend/api/)
+  - **V.4** [L'intégration entre contextes](backend/integration/)
 - **[Partie VI — L'interface](interface/)**
 - **[Partie VII — Sécuriser](securiser/)**
 - **[Partie VIII — Déployer](deployer/)**

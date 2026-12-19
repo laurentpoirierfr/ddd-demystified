@@ -1,0 +1,14 @@
+== go run . primitifs
+1. Trois int64 : dommages 2 800, franchise 300, plafond 2 000
+   Indemnite(2800, 300, 2000) = 2000
+   Indemnite(2800, 2000, 300) = 300  ← franchise et plafond intervertis, compile
+   Indemnite(-500, 300, 2000) = -800  ← dommages négatifs, acceptés
+   Indemnite(200, 300, 2000)  = -100  ← franchise plus grande que les dommages
+2. Une prime de 412 € en 12 mensualités, en float64
+   12 × 34.33 = 411.96 €, soit 4 centimes perdus
+   0.1 + 0.2 = 0.30000000000000004
+== go build -tags casse ./casse
+# github.com/laurentpoirierfr/ddd-demystified/exemples/modele/casse
+casse/casse.go:13:36: cannot use plafond (variable of struct type valeur.Montant) as valeur.Franchise value in argument to valeur.Indemnite
+casse/casse.go:13:45: cannot use franchise (variable of struct type valeur.Franchise) as valeur.Montant value in argument to valeur.Indemnite
+(code de sortie : 1)

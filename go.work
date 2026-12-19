@@ -6,6 +6,7 @@ use (
 	./exemples/ateliers
 	./exemples/contextes
 	./exemples/langage
+	./exemples/modele
 	./exemples/pourquoi
 	./exemples/strategie
 	./exemples/tableau

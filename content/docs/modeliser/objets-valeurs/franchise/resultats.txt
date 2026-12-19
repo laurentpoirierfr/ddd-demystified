@@ -1,0 +1,17 @@
+== go run . franchise
+Franchise A : fixe 300,00 €
+Franchise B : 10 % des dommages, entre 300,00 € et 1 500,00 €
+Plafond     : 20 000,00 €
+dommages      franchise A   indemnité A   franchise B   indemnité B
+200,00 €      200,00 €      0,00 €        200,00 €      0,00 €
+800,00 €      300,00 €      500,00 €      300,00 €      500,00 €
+2 800,00 €    300,00 €      2 500,00 €    300,00 €      2 500,00 €
+9 000,00 €    300,00 €      8 700,00 €    900,00 €      8 100,00 €
+25 000,00 €   300,00 €      20 000,00 €   1 500,00 €    20 000,00 €
+Franchise de 10 %, minimum 1 500 €, maximum 300 € : franchise : maximum 300,00 € sous le minimum 1 500,00 €
+== go test -v ./valeur
+--- PASS: TestLireMontant
+--- PASS: TestRepartirNePerdAucunCentime
+--- PASS: TestFranchiseNeDepassePasLesDommages
+--- PASS: TestPeriodeFinExclue
+PASS

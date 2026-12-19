@@ -80,8 +80,8 @@ devient un lien quand il est publié.
 
 ### Partie IV — Modéliser en Go
 
-- **IV.1** Les objets-valeurs : montant, période de garantie, franchise ;
-  immuables, valides dès la construction.
+- **IV.1** [Les objets-valeurs](docs/modeliser/objets-valeurs/) : montant,
+  période de garantie, franchise ; immuables, valides dès la construction.
 - **IV.2** Entités et agrégats : le contrat et ses garanties, la racine, la
   taille d'un agrégat.
 - **IV.3** Invariants et concurrence : deux avenants simultanés, le verrou

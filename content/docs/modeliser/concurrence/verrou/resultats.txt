@@ -1,0 +1,22 @@
+== go run . verrou
+1. Verrou optimiste
+  départ   : version 1, bien 300 000,00 €, plafond incendie 140 000,00 €
+  Alice lit le contrat ; Bruno lit le contrat
+  Alice : déménagement vers un bien de 150 000 € : ok
+  Bruno : plafond incendie porté à 280 000 €     : ok
+  Alice enregistre : ok
+  Bruno enregistre : refusé : contrat H-1042, version 1 : conflit : le contrat a changé depuis sa lecture
+  conflit détecté  : true
+  en base  : version 2, bien 150 000,00 €, plafond incendie 140 000,00 €
+  Bruno relit et rejoue sa commande
+  Bruno relit      : version 2, bien 150 000,00 €, plafond incendie 140 000,00 €
+  Bruno : plafond incendie porté à 280 000 €     : refusé : contrat H-1042 : le plafond dépasse la valeur déclarée du bien : incendie, 280 000,00 € pour un bien de 150 000,00 €
+2. Verrou optimiste, sur des changements compatibles
+  départ   : version 1, bien 300 000,00 €, plafond incendie 140 000,00 €
+  Alice lit le contrat
+  Alice : déménagement vers un bien de 150 000 € : ok
+  Chloé lit le contrat, et ajoute la garantie vol : ok
+  Alice enregistre : ok
+  Chloé enregistre : refusé : contrat H-1042, version 1 : conflit : le contrat a changé depuis sa lecture
+  Chloé relit, rejoue et enregistre, essai 2 : ok
+  en base  : version 3, bien 150 000,00 €, plafond incendie 140 000,00 €, 4 garanties

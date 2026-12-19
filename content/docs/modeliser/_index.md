@@ -13,6 +13,8 @@ temps, écrits en Go et testés.
   primitifs, le montant et la période, la franchise qui calcule.
 - **IV.2** [Entités et agrégats](agregats/) : l'identité, la racine qui garde
   les invariants, et la taille d'un agrégat.
+- **IV.3** [Invariants et concurrence](concurrence/) : deux modifications
+  simultanées, le verrou optimiste sur PostgreSQL, migrations et sqlc.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

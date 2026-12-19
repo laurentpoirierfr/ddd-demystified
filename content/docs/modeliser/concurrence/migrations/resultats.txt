@@ -1,0 +1,8 @@
+== go run . migrations
+migrer jusqu'à la 1          version 1 ; contrat : numero, assure, adresse, valeur_bien, debut, fin, resilie
+migrer jusqu'au bout         version 2 ; contrat : numero, assure, adresse, valeur_bien, debut, fin, resilie, version
+migrer encore                version 2 ; contrat : numero, assure, adresse, valeur_bien, debut, fin, resilie, version
+revenir à la 1               version 1 ; contrat : numero, assure, adresse, valeur_bien, debut, fin, resilie
+migrer jusqu'au bout         version 2 ; contrat : numero, assure, adresse, valeur_bien, debut, fin, resilie, version
+== depot/genere.sh diff
+(code de sortie : 0 : le code généré est à jour)

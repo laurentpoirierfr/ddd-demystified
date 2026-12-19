@@ -1,0 +1,16 @@
+== go run . concurrence
+1. Chacun enregistre tout le contrat, sans verrou
+  départ   : version 1, bien 300 000,00 €, plafond incendie 140 000,00 €
+  Alice lit le contrat ; Bruno lit le contrat
+  Alice : déménagement vers un bien de 150 000 € : ok
+  Bruno : plafond incendie porté à 280 000 €     : ok
+  Alice enregistre : ok
+  Bruno enregistre : ok
+  en base  : version 1, bien 300 000,00 €, plafond incendie 280 000,00 €
+  → le déménagement d'Alice est perdu
+2. Chacun met à jour sa colonne, sans passer par l'agrégat
+  départ   : version 1, bien 300 000,00 €, plafond incendie 140 000,00 €
+  Alice met à jour le bien    : ok
+  Bruno met à jour le plafond : ok
+  relecture : refusé : contrat H-1042 en base : le plafond dépasse la valeur déclarée du bien : incendie, 280 000,00 € pour un bien de 150 000,00 €
+  → les deux changements sont passés ; ensemble, ils violent un invariant

@@ -25,6 +25,12 @@ func FranchiseProportionnelle(p int64, min, max Montant) (Franchise, error) {
 	return Franchise{pourcent: p, min: min, max: max}, nil
 }
 
+// Parametres renvoie de quoi reconstruire la franchise, pour la
+// persistance : un montant fixe, ou un taux avec son minimum et son maximum.
+func (f Franchise) Parametres() (fixe Montant, pourcent int64, min, max Montant) {
+	return f.fixe, f.pourcent, f.min, f.max
+}
+
 // Sur renvoie la franchise appliquée à ces dommages.
 func (f Franchise) Sur(dommages Montant) Montant {
 	m := f.fixe

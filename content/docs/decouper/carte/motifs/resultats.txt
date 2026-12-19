@@ -1,0 +1,11 @@
+== go run . carte rapport fautive.yaml
+Premier jet : 5 contextes, 4 relations
+  ÉCHEC   Sinistres → Indemnisation : un partenariat est symétrique, sans amont ni aval
+  ÉCHEC   Comptabilité → Contrats : l'aval n'a aucune influence, il doit se conformer ou se protéger
+  ÉCHEC   Contrats → Encaissement : contexte inconnu "Encaissement"
+  attention Souscription → Contrats : un noyau partagé soude les deux équipes
+  Sinistres          ⇄ Indemnisation  partenariat
+  Comptabilité       → Contrats       aucune
+  Contrats           → Encaissement   client-fournisseur
+  Souscription       ⇄ Contrats       noyau-partagé
+(code de sortie : 1)

@@ -53,6 +53,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | III.2.1 | `content/docs/decouper/contextes/unique/demo.sh` | les champs du contrat unique utilisés par chaque métier | Go |
 | III.2.2 | `content/docs/decouper/contextes/delimite/demo.sh` | le modèle unique et les modèles par contexte | Go |
 | III.2.3 | `content/docs/decouper/contextes/frontieres/demo.sh` | la part de champs communs entre deux métiers | Go |
+| III.3.1 | `content/docs/decouper/carte/motifs/demo.sh` | une carte fautive, refusée par le programme | Go |
+| III.3.2 | `content/docs/decouper/carte/compagnie/demo.sh` | la carte des contextes de la compagnie | Go |
+| III.3.3 | `content/docs/decouper/carte/impact/demo.sh` | ce que touche un changement de modèle | Go |
 
 ## Licence
 

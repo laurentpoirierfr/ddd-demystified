@@ -96,7 +96,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [x] **III.1 Les sous-domaines** : cœur, support, générique ; où investir
 - [x] **III.2 Les contextes délimités** : « contrat » en souscription, en
   gestion et en comptabilité ; trouver les frontières
-- [ ] **III.3 La carte des contextes** : partenariat, client-fournisseur,
+- [x] **III.3 La carte des contextes** : partenariat, client-fournisseur,
   conformiste, hôte ouvert, langage publié, noyau partagé
 - [ ] **III.4 Contextes et équipes** : la loi de Conway, Team Topologies,
   un contexte par équipe

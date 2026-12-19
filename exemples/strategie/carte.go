@@ -137,7 +137,7 @@ func (c *CarteContextes) Rapport(w io.Writer) bool {
 // une couche anticorruption absorbe le changement ; un partenaire se
 // coordonne.
 func (c *CarteContextes) Impact(w io.Writer, depart string) {
-	fmt.Fprintf(w, "Le modèle de %s change :\n", depart)
+	fmt.Fprintf(w, "Le modèle %s change :\n", de(depart))
 	vus := map[string]bool{depart: true}
 	file := []string{depart}
 	var lignes []string
@@ -153,13 +153,13 @@ func (c *CarteContextes) Impact(w io.Writer, depart string) {
 				}
 				if !vus[autre] {
 					vus[autre] = true
-					lignes = append(lignes, fmt.Sprintf("  %-14s se coordonne : partenaire de %s", autre, x))
+					lignes = append(lignes, fmt.Sprintf("  %-14s se coordonne : partenaire %s", autre, de(x)))
 				}
 			case r.Type == "amont-aval" && r.Amont == x && !vus[r.Aval]:
 				vus[r.Aval] = true
 				switch r.AvalMotif {
 				case "conformiste":
-					lignes = append(lignes, fmt.Sprintf("  %-14s change son modèle : conformiste de %s", r.Aval, x))
+					lignes = append(lignes, fmt.Sprintf("  %-14s change son modèle : conformiste %s", r.Aval, de(x)))
 					file = append(file, r.Aval)
 				case "anticorruption":
 					lignes = append(lignes, fmt.Sprintf("  %-14s adapte sa couche anticorruption, son modèle ne bouge pas", r.Aval))
@@ -262,4 +262,13 @@ func abs(v float64) float64 {
 		return -v
 	}
 	return v
+}
+
+// de élide la préposition devant une voyelle : « de Contrats »,
+// « d'Indemnisation ».
+func de(nom string) string {
+	if strings.ContainsRune("AEIOUÉaeioué", []rune(nom)[0]) {
+		return "d'" + nom
+	}
+	return "de " + nom
 }

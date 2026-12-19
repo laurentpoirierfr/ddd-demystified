@@ -3,9 +3,12 @@ package main
 import (
 	"bytes"
 	"io"
+	"regexp"
 	"strings"
 	"unicode"
 )
+
+var milliers = regexp.MustCompile(`(\d) (\d{3})`)
 
 func bytesReader(b []byte) io.Reader { return bytes.NewReader(b) }
 
@@ -36,7 +39,9 @@ func lignes(texte string, n int) []string {
 	var out []string
 	cur := ""
 	// Une ponctuation haute reste avec le mot qui la précède.
-	texte = strings.NewReplacer(" ?", "\x00?", " !", "\x00!", " :", "\x00:").Replace(texte)
+	// De même pour « 1 500 € » : ni le nombre ni l'unité ne se coupent.
+	texte = strings.NewReplacer(" ?", "\x00?", " !", "\x00!", " :", "\x00:", " €", "\x00€").Replace(texte)
+	texte = milliers.ReplaceAllString(texte, "$1\x00$2")
 	defer func() {
 		for i := range out {
 			out[i] = strings.ReplaceAll(out[i], "\x00", " ")

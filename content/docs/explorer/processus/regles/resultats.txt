@@ -1,0 +1,19 @@
+== go run . verifie ../declaration/tableau.yaml
+Politiques (règles réactives) :
+  - Dès qu'un sinistre est déclaré
+  - Dès qu'un dossier est ouvert
+  - Si dommages estimés au-delà de 1 500 €
+  - Dès qu'un expert est missionné
+  - Dès qu'une prise en charge est décidée
+  - Dès qu'un décompte est établi
+  - Dès qu'une indemnité est versée
+Lectures (informations pour décider) :
+  - Mes contrats en cours
+  - Contrat à la date de survenance
+  - Dossier et photos
+  - Dommages, garanties, franchise
+Questions ouvertes (points chauds) :
+  - Déclaration par téléphone, qui la saisit ?
+  - Si refusée, qui signe le courrier ?
+  - En dessous de 1 500 €, qui chiffre ?
+  - Plafond de délégation du gestionnaire ?

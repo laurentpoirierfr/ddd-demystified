@@ -1,0 +1,36 @@
+== go run . verifie fautif.yaml
+Tableau : Déclaration, premier passage (niveau processus, 4 colonnes)
+  ok      chaque événement est un fait passé
+  ÉCHEC   chaque commande produit un événement
+            colonne 4 : « Chiffrer les dommages »
+  ÉCHEC   chaque commande a un déclencheur (acteur ou politique)
+            colonne 2 : « Ouvrir le dossier »
+  ÉCHEC   chaque événement a une cause (commande ou système externe)
+            colonne 3 : « Expert missionné »
+  ok      chaque politique réagit à un événement
+  ÉCHEC   chaque politique déclenche une commande
+            colonne 2 : « Dès qu'un dossier est ouvert »
+Post-it : 3 événements, 3 commandes, 1 politique, 3 acteurs, 0 point chaud
+Phases (1) : Déclaration
+Politiques (règles réactives) :
+  - Dès qu'un dossier est ouvert
+(code de sortie : 1)
+
+== go run . verifie corrige.yaml
+Tableau : Déclaration, corrigé (niveau processus, 4 colonnes)
+  ok      chaque événement est un fait passé
+  ok      chaque commande produit un événement
+  ok      chaque commande a un déclencheur (acteur ou politique)
+  ok      chaque événement a une cause (commande ou système externe)
+  ok      chaque politique réagit à un événement
+  ok      chaque politique déclenche une commande
+Post-it : 4 événements, 4 commandes, 2 politiques, 2 acteurs, 1 système, 2 lectures, 0 point chaud
+Phases (1) : Déclaration
+Politiques (règles réactives) :
+  - Dès qu'un sinistre est déclaré
+  - Dès qu'un dossier est ouvert
+Lectures (informations pour décider) :
+  - Mes contrats en cours
+  - Dossier et photos
+(code de sortie : 0)
+

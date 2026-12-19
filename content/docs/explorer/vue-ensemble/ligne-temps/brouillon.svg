@@ -40,7 +40,7 @@
 <line class="temps" x1="20" y1="346" x2="860" y2="346"/>
 <rect x="20" y="366" width="14" height="14" rx="2" fill="#fff38a"/>
 <text class="leg" x="40" y="378">acteur</text>
-<rect x="92" y="366" width="14" height="14" rx="2" fill="#f9a64a"/>
-<text class="leg" x="112" y="378">événement</text>
+<rect x="101" y="366" width="14" height="14" rx="2" fill="#f9a64a"/>
+<text class="leg" x="121" y="378">événement</text>
 <text class="leg" x="20" y="398">barre bleue : événement pivot, début d'une phase ; le temps va de gauche à droite</text>
 </svg>

@@ -38,12 +38,16 @@ func Verifie(t *Tableau) []Constat {
 	decl := Constat{Regle: "chaque commande a un déclencheur (acteur ou politique)"}
 	pol := Constat{Regle: "chaque politique réagit à un événement"}
 	suite := Constat{Regle: "chaque politique déclenche une commande"}
+	cause := Constat{Regle: "chaque événement a une cause (commande ou système externe)"}
 	for i, c := range t.Colonnes {
 		if c.Commande != "" && c.Evenement == "" {
 			prod.Fautes = append(prod.Fautes, fmt.Sprintf("%s : « %s »", at(i), c.Commande))
 		}
 		if c.Commande != "" && c.Acteur == "" && (i == 0 || t.Colonnes[i-1].Politique == "") {
 			decl.Fautes = append(decl.Fautes, fmt.Sprintf("%s : « %s »", at(i), c.Commande))
+		}
+		if c.Evenement != "" && c.Commande == "" && c.Systeme == "" {
+			cause.Fautes = append(cause.Fautes, fmt.Sprintf("%s : « %s »", at(i), c.Evenement))
 		}
 		if c.Politique != "" && c.Evenement == "" {
 			pol.Fautes = append(pol.Fautes, fmt.Sprintf("%s : « %s »", at(i), c.Politique))
@@ -52,7 +56,7 @@ func Verifie(t *Tableau) []Constat {
 			suite.Fautes = append(suite.Fautes, fmt.Sprintf("%s : « %s »", at(i), c.Politique))
 		}
 	}
-	cs = append(cs, prod, decl, pol, suite)
+	cs = append(cs, prod, decl, cause, pol, suite)
 	if t.Niveau == "processus" {
 		return cs
 	}
@@ -115,6 +119,10 @@ func Rapport(w io.Writer, t *Tableau) bool {
 		fmt.Fprintf(w, "%s %s", sep, p)
 	}
 	fmt.Fprintln(w)
+	if t.Niveau != "vue-ensemble" {
+		liste(w, "Politiques (règles réactives) :", t.Colonnes, func(c Colonne) string { return c.Politique })
+		liste(w, "Lectures (informations pour décider) :", t.Colonnes, func(c Colonne) string { return c.Lecture })
+	}
 	if len(chauds) > 0 {
 		fmt.Fprintln(w, "Questions ouvertes (points chauds) :")
 		for _, q := range chauds {
@@ -134,4 +142,20 @@ func pluriel(n int, nom string) string {
 		mots[i] += "s"
 	}
 	return fmt.Sprintf("%d %s", n, strings.Join(mots, " "))
+}
+
+func liste(w io.Writer, titre string, cols []Colonne, f func(Colonne) string) {
+	var vs []string
+	for _, c := range cols {
+		if v := f(c); v != "" {
+			vs = append(vs, v)
+		}
+	}
+	if len(vs) == 0 {
+		return
+	}
+	fmt.Fprintln(w, titre)
+	for _, v := range vs {
+		fmt.Fprintf(w, "  - %s\n", v)
+	}
 }

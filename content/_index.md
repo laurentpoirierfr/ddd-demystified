@@ -53,8 +53,9 @@ devient un lien quand il est publié.
 - **II.1** [Event Storming, la vue d'ensemble](docs/explorer/vue-ensemble/) :
   les événements du métier sur un mur, les points chauds, les acteurs et les
   systèmes externes.
-- **II.2** Event Storming de processus : la déclaration de sinistre,
-  commandes, politiques, lectures, les règles qui apparaissent.
+- **II.2** [Event Storming de processus](docs/explorer/processus/) : la
+  déclaration de sinistre, commandes, politiques, lectures, les règles qui
+  apparaissent.
 - **II.3** Event Storming de conception : des post-it aux agrégats, les
   invariants, les frontières de cohérence.
 - **II.4** Domain Storytelling et Example Mapping : raconter un cas, en tirer

@@ -57,6 +57,14 @@ const (
 // SVG dessine le tableau : les colonnes vont à la ligne quand la largeur est
 // atteinte ; seules les rangées utilisées quelque part sont dessinées.
 func SVG(w io.Writer, t *Tableau) {
+	legende := map[string]bool{}
+	for _, g := range genres {
+		for _, c := range t.Colonnes {
+			if c.valeur(g.cle) != "" {
+				legende[g.cle] = true
+			}
+		}
+	}
 	// Dans la vue d'ensemble, un système externe est une source, comme un
 	// acteur : il prend la rangée des acteurs.
 	if t.Niveau == "vue-ensemble" {
@@ -83,7 +91,6 @@ func SVG(w io.Writer, t *Tableau) {
 		t = &Tableau{Titre: t.Titre, Niveau: t.Niveau, Colonnes: cols}
 	}
 	var rangs []genre
-	legende := map[string]bool{}
 	for _, g := range genres {
 		for _, c := range t.Colonnes {
 			if c.valeur(g.cle) != "" {
@@ -91,14 +98,6 @@ func SVG(w io.Writer, t *Tableau) {
 				break
 			}
 		}
-	}
-	for _, c := range t.Colonnes {
-		if c.acteurEstSysteme || c.agregatEstSysteme {
-			legende["systeme"] = true
-		}
-	}
-	for _, g := range rangs {
-		legende[g.cle] = true
 	}
 	hRangee := 26 // bandeau de phase
 	for _, g := range rangs {
@@ -156,7 +155,7 @@ func SVG(w io.Writer, t *Tableau) {
 		}
 		p(`<rect x="%d" y="%d" width="14" height="14" rx="2" fill="%s"/>`, x, y, g.fond)
 		p(`<text class="leg" x="%d" y="%d">%s</text>`, x+20, y+12, g.nom)
-		x += 30 + 7*len([]rune(g.nom))
+		x += 36 + 15*len([]rune(g.nom))/2
 	}
 	p(`<text class="leg" x="%d" y="%d">barre bleue : événement pivot, début d'une phase ; le temps va de gauche à droite</text>`, marge, y+32)
 	p(`</svg>`)

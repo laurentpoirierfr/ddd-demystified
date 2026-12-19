@@ -1,0 +1,21 @@
+# Le même morceau, une fois les questions posées : chaque commande a un
+# déclencheur et un résultat, chaque politique une cause et une suite.
+titre: Déclaration, corrigé
+niveau: processus
+colonnes:
+  - phase: Déclaration
+    acteur: Assuré
+    lecture: Mes contrats en cours
+    commande: Déclarer le sinistre
+    evenement: Sinistre déclaré
+    politique: Dès qu'un sinistre est déclaré
+  - commande: Ouvrir le dossier
+    evenement: Dossier ouvert
+    politique: Dès qu'un dossier est ouvert
+  - commande: Missionner un expert
+    systeme: Cabinet d'expertise
+    evenement: Expert missionné
+  - acteur: Expert
+    lecture: Dossier et photos
+    commande: Chiffrer les dommages
+    evenement: Dommages chiffrés

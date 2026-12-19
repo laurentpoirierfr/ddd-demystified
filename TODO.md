@@ -76,7 +76,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   invariants, les frontières de cohérence
 - [x] **II.4 Domain Storytelling et Example Mapping** : raconter un cas, en
   tirer des règles et des exemples, qui deviennent des tests
-- [ ] **II.5 Le langage omniprésent** : un mot, un sens, par contexte ;
+- [x] **II.5 Le langage omniprésent** : un mot, un sens, par contexte ;
   le glossaire vivant ; le même mot dans le code, l'API et l'écran
 
 ### Partie III — Découper

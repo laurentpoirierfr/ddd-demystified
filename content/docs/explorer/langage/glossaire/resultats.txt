@@ -1,0 +1,14 @@
+== go run . table glossaire.yaml sinistres
+Contexte sinistres (6 termes)
+  Dossier de sinistre  code DossierSinistre  interdits : claim, sinistre client, ticket
+                       le travail de la compagnie sur un sinistre, de la déclaration à la clôture
+  Survenance           code Survenance       interdits : date sinistre, date incident, occurred at
+                       le jour où l'événement couvert s'est produit
+  Garantie             code Garantie         interdits : couverture, coverage
+                       l'engagement de la compagnie pour un type d'événement, avec sa franchise et son plafond
+  Prise en charge      code PriseEnCharge    interdits : validation, accord, approval
+                       la décision du gestionnaire d'indemniser le sinistre
+  Assuré               code Assure           interdits : client, customer
+                       la personne dont les biens sont couverts
+  Réclamation          code Reclamation      interdits : plainte
+                       la contestation, par l'assuré, d'une décision de la compagnie

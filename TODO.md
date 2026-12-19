@@ -113,7 +113,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   verrou optimiste sur PostgreSQL
 - [x] **IV.4 Les événements du domaine** : nommer au passé, ce qu'ils portent,
   leur publication
-- [ ] **IV.5 Règles et politiques** : la tarification, l'éligibilité, les
+- [x] **IV.5 Règles et politiques** : la tarification, l'éligibilité, les
   spécifications ; une règle métier testable seule
 - [ ] **IV.6 Le temps dans le domaine** : date d'effet et date de saisie,
   l'avenant rétroactif, la bitemporalité

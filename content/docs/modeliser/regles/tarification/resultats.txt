@@ -1,0 +1,29 @@
+== go run . tarif
+Tarification, barème 2026
+Mme Martin  334,80 €
+    base maison, 120 m² × 2,10 €
+    zone 2 : × 115 %
+    option vol : + 45,00 €
+M. Bernard  120,00 €
+    base appartement, 45 m² × 1,60 €
+    zone 1 : × 100 %
+    minimum de prime : 120,00 €
+Mme Petit   836,58 €
+    base maison, 180 m² × 2,10 €
+    zone 3 : × 130 %
+    2 sinistre(s) en trois ans : + 30 %
+    résidence secondaire : + 20 %
+    option vol : + 45,00 €
+    option bris de glace : + 25,00 €
+M. Durand   1 512,00 €
+    base maison, 450 m² × 2,10 €
+    zone 1 : × 100 %
+    4 sinistre(s) en trois ans : + 60 %
+Mme Leroy   120,00 €
+    base appartement, 30 m² × 1,60 €
+    zone 1 : × 100 %
+    option bris de glace : + 25,00 €
+    minimum de prime : 120,00 €
+== go list -f {{.ImportPath}} : {{join .Imports ", "}} ./enfouie ./regles
+modele/enfouie : database/sql, encoding/json, net/http, strconv
+modele/regles : fmt, modele/contrat, modele/valeur, time

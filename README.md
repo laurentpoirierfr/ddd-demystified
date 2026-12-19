@@ -74,6 +74,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | IV.4.1 | `content/docs/modeliser/evenements/passe/demo.sh` | les événements produits par une suite de commandes | Go |
 | IV.4.2 | `content/docs/modeliser/evenements/contenu/demo.sh` | un événement dans son enveloppe ; événements maigres ou riches | Go |
 | IV.4.3 | `content/docs/modeliser/evenements/publication/demo.sh` | trois façons de publier, avec des pannes | Go |
+| IV.5.1 | `content/docs/modeliser/regles/tarification/demo.sh` | la prime de cinq prospects, et ses dépendances | Go |
+| IV.5.2 | `content/docs/modeliser/regles/specifications/demo.sh` | une spécification pour valider, expliquer et sélectionner | Go |
+| IV.5.3 | `content/docs/modeliser/regles/politiques/demo.sh` | le barème selon la date, une politique réactive, et les tests | Go |
 
 ## Licence
 

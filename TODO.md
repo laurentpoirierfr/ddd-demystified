@@ -61,7 +61,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 
 - [x] **I.1 Pourquoi le DDD** : la complexité est dans le métier, pas dans la
   technique ; ce que le DDD apporte, ce qu'il coûte, quand s'en passer
-- [ ] **I.2 Le domaine de l'assurance** : contrat, garantie, prime, franchise,
+- [x] **I.2 Le domaine de l'assurance** : contrat, garantie, prime, franchise,
   plafond, sinistre, indemnité ; les acteurs ; le vocabulaire qui piège
 - [ ] **I.3 La démarche du livre** : de l'atelier au cluster, les artefacts de
   chaque étape, l'application finale vue d'avion

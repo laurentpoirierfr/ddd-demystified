@@ -1,0 +1,13 @@
+== go version go1.27.4 linux/amd64
+== go run . dates
+Sinistre du contrat H-1042, résilié au sam. 28/02/2026
+  survenance    ven. 20/02/2026
+  connaissance  ven. 27/02/2026
+  déclaration   mar. 03/03/2026
+  saisie        mer. 04/03/2026
+
+Question                           date utilisée   réponse
+Couvert ?                          survenance      oui
+Couvert ?                          saisie          non
+Déclaré dans les 5 jours ouvrés ?  connaissance    oui (2 jours ouvrés)
+Déclaré dans les 5 jours ouvrés ?  survenance      non (7 jours ouvrés)

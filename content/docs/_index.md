@@ -21,6 +21,7 @@ reprend celui de la précédente.
   - **II.4** [Domain Storytelling et Example Mapping](explorer/recits-exemples/)
   - **II.5** [Le langage omniprésent](explorer/langage/)
 - **[Partie III — Découper](decouper/)**
+  - **III.1** [Les sous-domaines](decouper/sous-domaines/)
 - **[Partie IV — Modéliser en Go](modeliser/)**
 - **[Partie V — Construire le backend](backend/)**
 - **[Partie VI — L'interface](interface/)**

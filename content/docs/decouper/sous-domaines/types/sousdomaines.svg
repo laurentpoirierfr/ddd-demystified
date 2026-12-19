@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 520" width="880" height="520" role="img" aria-labelledby="t">
+<title id="t">Compagnie d&#39;assurance, sous-domaines : différenciation en abscisse, complexité en ordonnée ; trois zones, générique, support et cœur</title>
+<style>
+.txt{font:12px system-ui,sans-serif;fill:#1f2937}.sec{font:12px system-ui,sans-serif;fill:#4b5563}
+.b{font:600 13px system-ui,sans-serif;fill:#1f2937}.num{font:600 11px system-ui,sans-serif;fill:#fff}.ax{stroke:#374151;stroke-width:1.2}
+.gr{stroke:#d1d5db;stroke-width:1;stroke-dasharray:3 4}
+.zg{fill:#f3f4f6}.zs{fill:#e0f2fe}.zc{fill:#fde2d3}
+.pg{fill:#6b7280}.ps{fill:#0369a1}.pc{fill:#c2410c}
+@media (prefers-color-scheme: dark){.txt,.b{fill:#e5e7eb}.sec{fill:#9ca3af}.ax{stroke:#9ca3af}.gr{stroke:#4b5563}
+.zg{fill:#1f2937}.zs{fill:#0c4a6e}.zc{fill:#7c2d12}.pg{fill:#9ca3af}.ps{fill:#7dd3fc}.pc{fill:#fb923c}}
+</style>
+<rect class="zg" x="70" y="70" width="80" height="400"/>
+<rect class="zs" x="150" y="70" width="160" height="400"/>
+<rect class="zc" x="310" y="70" width="160" height="400"/>
+<text class="b" x="110" y="88" text-anchor="middle">générique</text>
+<text class="b" x="230" y="88" text-anchor="middle">support</text>
+<text class="b" x="390" y="88" text-anchor="middle">cœur</text>
+<line class="gr" x1="110" y1="470" x2="110" y2="70"/>
+<line class="gr" x1="70" y1="430" x2="470" y2="430"/>
+<text class="sec" x="110" y="488" text-anchor="middle">1</text>
+<text class="sec" x="62" y="434" text-anchor="end">1</text>
+<line class="gr" x1="190" y1="470" x2="190" y2="70"/>
+<line class="gr" x1="70" y1="350" x2="470" y2="350"/>
+<text class="sec" x="190" y="488" text-anchor="middle">2</text>
+<text class="sec" x="62" y="354" text-anchor="end">2</text>
+<line class="gr" x1="270" y1="470" x2="270" y2="70"/>
+<line class="gr" x1="70" y1="270" x2="470" y2="270"/>
+<text class="sec" x="270" y="488" text-anchor="middle">3</text>
+<text class="sec" x="62" y="274" text-anchor="end">3</text>
+<line class="gr" x1="350" y1="470" x2="350" y2="70"/>
+<line class="gr" x1="70" y1="190" x2="470" y2="190"/>
+<text class="sec" x="350" y="488" text-anchor="middle">4</text>
+<text class="sec" x="62" y="194" text-anchor="end">4</text>
+<line class="gr" x1="430" y1="470" x2="430" y2="70"/>
+<line class="gr" x1="70" y1="110" x2="470" y2="110"/>
+<text class="sec" x="430" y="488" text-anchor="middle">5</text>
+<text class="sec" x="62" y="114" text-anchor="end">5</text>
+<line class="ax" x1="70" y1="470" x2="470" y2="470"/>
+<line class="ax" x1="70" y1="470" x2="70" y2="70"/>
+<text class="sec" x="270" y="512" text-anchor="middle">différenciation face aux concurrents</text>
+<text class="sec" x="24" y="270" text-anchor="middle" transform="rotate(-90 24 270)">complexité du modèle</text>
+<circle class="pc" cx="430" cy="110" r="10"/>
+<text class="num" x="430" y="114" text-anchor="middle">1</text>
+<circle class="pc" cx="350" cy="190" r="10"/>
+<text class="num" x="350" y="194" text-anchor="middle">2</text>
+<circle class="pc" cx="372" cy="190" r="10"/>
+<text class="num" x="372" y="194" text-anchor="middle">3</text>
+<circle class="pc" cx="350" cy="270" r="10"/>
+<text class="num" x="350" y="274" text-anchor="middle">4</text>
+<circle class="ps" cx="270" cy="270" r="10"/>
+<text class="num" x="270" y="274" text-anchor="middle">5</text>
+<circle class="ps" cx="190" cy="270" r="10"/>
+<text class="num" x="190" y="274" text-anchor="middle">6</text>
+<circle class="ps" cx="190" cy="350" r="10"/>
+<text class="num" x="190" y="354" text-anchor="middle">7</text>
+<circle class="pg" cx="110" cy="190" r="10"/>
+<text class="num" x="110" y="194" text-anchor="middle">8</text>
+<circle class="pg" cx="132" cy="190" r="10"/>
+<text class="num" x="132" y="194" text-anchor="middle">9</text>
+<circle class="pg" cx="110" cy="430" r="10"/>
+<text class="num" x="110" y="434" text-anchor="middle">10</text>
+<circle class="pg" cx="132" cy="430" r="10"/>
+<text class="num" x="132" y="434" text-anchor="middle">11</text>
+<text class="b" x="498" y="84">cœur</text>
+<circle class="pc" cx="507" cy="102" r="9"/>
+<text class="num" x="507" y="106" text-anchor="middle">1</text>
+<text class="txt" x="524" y="106">Tarification</text>
+<circle class="pc" cx="507" cy="124" r="9"/>
+<text class="num" x="507" y="128" text-anchor="middle">2</text>
+<text class="txt" x="524" y="128">Gestion des sinistres</text>
+<circle class="pc" cx="507" cy="146" r="9"/>
+<text class="num" x="507" y="150" text-anchor="middle">3</text>
+<text class="txt" x="524" y="150">Indemnisation</text>
+<circle class="pc" cx="507" cy="168" r="9"/>
+<text class="num" x="507" y="172" text-anchor="middle">4</text>
+<text class="txt" x="524" y="172">Souscription</text>
+<text class="b" x="498" y="202">support</text>
+<circle class="ps" cx="507" cy="220" r="9"/>
+<text class="num" x="507" y="224" text-anchor="middle">5</text>
+<text class="txt" x="524" y="224">Gestion des contrats</text>
+<circle class="ps" cx="507" cy="242" r="9"/>
+<text class="num" x="507" y="246" text-anchor="middle">6</text>
+<text class="txt" x="524" y="246">Recours</text>
+<circle class="ps" cx="507" cy="264" r="9"/>
+<text class="num" x="507" y="268" text-anchor="middle">7</text>
+<text class="txt" x="524" y="268">Encaissement des primes</text>
+<text class="b" x="498" y="298">générique</text>
+<circle class="pg" cx="507" cy="316" r="9"/>
+<text class="num" x="507" y="320" text-anchor="middle">8</text>
+<text class="txt" x="524" y="320">Identité et accès</text>
+<circle class="pg" cx="507" cy="338" r="9"/>
+<text class="num" x="507" y="342" text-anchor="middle">9</text>
+<text class="txt" x="524" y="342">Comptabilité générale</text>
+<circle class="pg" cx="507" cy="360" r="9"/>
+<text class="num" x="507" y="364" text-anchor="middle">10</text>
+<text class="txt" x="524" y="364">Courriers et SMS</text>
+<circle class="pg" cx="507" cy="382" r="9"/>
+<text class="num" x="507" y="386" text-anchor="middle">11</text>
+<text class="txt" x="524" y="386">Annuaire des agences</text>
+</svg>

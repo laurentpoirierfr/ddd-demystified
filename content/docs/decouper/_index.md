@@ -9,5 +9,8 @@ weight: 3
 Le DDD stratégique : sous-domaines, contextes délimités, carte des contextes,
 équipes, et la protection contre le système historique.
 
-*Les chapitres de cette partie sont en cours de rédaction : voir la table des
+- **III.1** [Les sous-domaines](sous-domaines/) : le problème et la solution,
+  cœur, support et générique, et où investir.
+
+*Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

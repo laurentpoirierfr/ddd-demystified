@@ -67,7 +67,8 @@ devient un lien quand il est publié.
 
 ### Partie III — Découper
 
-- **III.1** Les sous-domaines : cœur, support, générique ; où investir.
+- **III.1** [Les sous-domaines](docs/decouper/sous-domaines/) : cœur, support,
+  générique ; où investir.
 - **III.2** Les contextes délimités : « contrat » en souscription, en gestion
   et en comptabilité ; trouver les frontières.
 - **III.3** La carte des contextes : partenariat, client-fournisseur,

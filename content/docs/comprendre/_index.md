@@ -9,5 +9,9 @@ weight: 1
 Ce qu'est le DDD, le domaine de l'assurance qui sert de fil rouge, et la
 démarche suivie par le livre, de l'atelier au cluster.
 
-*Les chapitres de cette partie sont en cours de rédaction : voir la table des
+- **I.1** [Pourquoi le DDD](pourquoi-ddd/) : la même fuite calculée par trois
+  programmes, trois montants faux ; ce que le DDD y répond, ce qu'il coûte,
+  et quand s'en passer.
+
+*Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

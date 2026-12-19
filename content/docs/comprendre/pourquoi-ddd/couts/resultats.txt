@@ -1,0 +1,4 @@
+Fichiers                     Lignes
+anemique/*.go                    47
+domaine/*.go (hors tests)        96
+domaine/*_test.go                55

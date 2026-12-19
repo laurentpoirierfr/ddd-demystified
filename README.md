@@ -27,6 +27,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 
 | Chapitre | Script | Ce qu'il démontre | Prérequis |
 |---|---|---|---|
+| I.1.1 | `content/docs/comprendre/pourquoi-ddd/complexite/demo.sh` | le même sinistre calculé par trois programmes d'un modèle anémique | Go |
+| I.1.2 | `content/docs/comprendre/pourquoi-ddd/apports/demo.sh` | le même sinistre avec un modèle du domaine, et ses tests | Go |
+| I.1.3 | `content/docs/comprendre/pourquoi-ddd/couts/demo.sh` | le nombre de lignes des deux modèles | awk |
 
 ## Licence
 

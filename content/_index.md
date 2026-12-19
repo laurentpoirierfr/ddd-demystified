@@ -75,8 +75,8 @@ devient un lien quand il est publié.
   client-fournisseur, conformiste, hôte ouvert, langage publié, noyau partagé.
 - **III.4** [Contextes et équipes](docs/decouper/equipes/) : la loi de Conway,
   Team Topologies, un contexte par équipe.
-- **III.5** La couche anticorruption : intégrer le système de gestion
-  historique sans en adopter le modèle.
+- **III.5** [La couche anticorruption](docs/decouper/anticorruption/) :
+  intégrer le système de gestion historique sans en adopter le modèle.
 
 ### Partie IV — Modéliser en Go
 

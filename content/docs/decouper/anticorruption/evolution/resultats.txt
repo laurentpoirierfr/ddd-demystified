@@ -1,0 +1,21 @@
+== go test -v ./acl
+=== RUN   TestTraduitUnContratEnVigueur
+--- PASS: TestTraduitUnContratEnVigueur
+=== RUN   TestRefuseCeQuElleNeSaitPasTraduire
+=== RUN   TestRefuseCeQuElleNeSaitPasTraduire/état_inconnu
+=== RUN   TestRefuseCeQuElleNeSaitPasTraduire/garantie_inconnue
+=== RUN   TestRefuseCeQuElleNeSaitPasTraduire/date_impossible
+=== RUN   TestRefuseCeQuElleNeSaitPasTraduire/résilié_sans_date
+=== RUN   TestRefuseCeQuElleNeSaitPasTraduire/prime_nulle
+--- PASS: TestRefuseCeQuElleNeSaitPasTraduire
+PASS
+ok  	github.com/laurentpoirierfr/ddd-demystified/exemples/anticorruption/acl
+== go run . traduire historique/export-v2.csv
+ok      H-1042 habitation, en vigueur
+ok      H-2087 habitation, en vigueur
+ok      H-0311 habitation, résilié le 2024-01-10 (vente du bien)
+ok      A-5520 automobile, en vigueur
+ok      H-0777 habitation, suspendu
+REFUSÉ  H-1500 : traduction : état inconnu "05"
+REFUSÉ  H-1501 : traduction : garantie inconnue "PJ"
+5 traduits, 2 refusés, sur 7

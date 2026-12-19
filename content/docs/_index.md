@@ -25,6 +25,7 @@ reprend celui de la précédente.
   - **III.2** [Les contextes délimités](decouper/contextes/)
   - **III.3** [La carte des contextes](decouper/carte/)
   - **III.4** [Contextes et équipes](decouper/equipes/)
+  - **III.5** [La couche anticorruption](decouper/anticorruption/)
 - **[Partie IV — Modéliser en Go](modeliser/)**
 - **[Partie V — Construire le backend](backend/)**
 - **[Partie VI — L'interface](interface/)**

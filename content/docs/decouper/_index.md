@@ -17,6 +17,5 @@ Le DDD stratégique : sous-domaines, contextes délimités, carte des contextes,
   carte de la compagnie, et ce que touche un changement de modèle.
 - **III.4** [Contextes et équipes](equipes/) : la loi de Conway, Team
   Topologies, et un contexte par équipe.
-
-*Les chapitres suivants sont en cours de rédaction : voir la table des
-matières prévue dans la [préface](../../).*
+- **III.5** [La couche anticorruption](anticorruption/) : traduire l'export
+  du système historique, refuser ce qui ne se traduit pas, l'éteindre.

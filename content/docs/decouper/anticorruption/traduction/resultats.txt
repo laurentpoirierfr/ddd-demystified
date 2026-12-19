@@ -1,0 +1,21 @@
+== go run . traduire historique/export.csv
+ok      H-1042 habitation, en vigueur
+        effet 2023-03-01, 412,00 € par an en 1 fois
+        incendie, dégât des eaux, vol, bris de glace
+ok      H-2087 habitation, en vigueur
+        effet 2022-09-15, 389,00 € par an en 12 fois
+        incendie, dégât des eaux, catastrophe naturelle
+ok      H-0311 habitation, résilié le 2024-01-10 (vente du bien)
+        effet 2019-01-10, 290,00 € par an en 1 fois
+        incendie, dégât des eaux
+ok      A-5520 automobile, en vigueur
+        effet 2024-04-01, 620,00 € par an en 4 fois
+        responsabilité civile, bris de glace, vol, incendie
+ok      H-0777 habitation, suspendu
+        effet 2021-06-01, 350,00 € par an en 4 fois
+        incendie, dégât des eaux
+REFUSÉ  H-0999 : traduction : date d'effet "20240230" invalide
+REFUSÉ  H-1300 : traduction : garantie inconnue "XXX"
+REFUSÉ  H-0312 : invariant : résilié sans date de résiliation
+REFUSÉ  H-1200 : invariant : prime annuelle nulle
+5 traduits, 4 refusés, sur 9

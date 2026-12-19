@@ -100,7 +100,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   conformiste, hôte ouvert, langage publié, noyau partagé
 - [x] **III.4 Contextes et équipes** : la loi de Conway, Team Topologies,
   un contexte par équipe
-- [ ] **III.5 La couche anticorruption** : intégrer le système de gestion
+- [x] **III.5 La couche anticorruption** : intégrer le système de gestion
   historique sans en adopter le modèle
 
 ### Partie IV — Modéliser en Go

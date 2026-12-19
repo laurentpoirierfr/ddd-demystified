@@ -1,0 +1,10 @@
+== go run . brut historique/export.csv
+9 enregistrements, 11 colonnes
+Valeurs des colonnes codées :
+  CD_PROD       AUTO MRH
+  CD_ETAT       01 02 09
+  CD_FRAC       A M T
+  LST_GAR       BDG CAT DDE INC RC VOL XXX
+  CD_MOTIF_RES  02
+Exemple :
+  NUM_POL=H-1042 CD_ETAT=01 DT_EFF=20230301 DT_ECH=0301 MT_PRIME=000041200 CD_FRAC=A

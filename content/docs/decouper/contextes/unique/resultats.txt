@@ -1,0 +1,28 @@
+== go run . usages
+Contrat unique : 23 champs
+champ                sousc gesti sinis compt  métiers
+Numero                 x     x     x     x    4
+Assure                 x     x     x     .    3
+Adresse                x     x     .     .    2
+Bien                   x     .     x     .    2
+Surface                x     .     .     .    1
+Intermediaire          x     .     .     x    2
+DevisNumero            x     .     .     .    1
+ScoreRisque            x     .     .     .    1
+TarifCalcule           x     .     .     .    1
+Garanties              x     x     x     .    3
+Franchises             .     .     x     .    1
+Plafonds               .     .     x     .    1
+PrimeAnnuelle          .     x     .     x    2
+Fractionnement         .     x     .     .    1
+DateEffet              .     x     x     .    2
+DateEcheance           .     x     .     .    1
+Avenants               .     x     .     .    1
+Statut                 .     x     .     .    1
+DateResiliation        .     x     x     .    2
+MotifResiliation       .     x     .     .    1
+Commission             .     .     .     x    1
+CompteComptable        .     .     .     x    1
+ProvisionSinistres     .     .     .     x    1
+champs utilisés         10    12     8     6
+Champs utilisés par les quatre métiers : 1 sur 23

@@ -1,0 +1,14 @@
+== go run . similarite
+Part des champs communs entre deux métiers (Jaccard : communs / réunis)
+  souscription  gestion        4/18 = 0.22
+      Numero, Assure, Adresse, Garanties
+  souscription  sinistres      4/14 = 0.29
+      Numero, Assure, Bien, Garanties
+  souscription  comptabilite   2/14 = 0.14
+      Numero, Intermediaire
+  gestion       sinistres      5/15 = 0.33
+      Numero, Assure, Garanties, DateEffet, DateResiliation
+  gestion       comptabilite   2/16 = 0.12
+      Numero, PrimeAnnuelle
+  sinistres     comptabilite   1/13 = 0.08
+      Numero

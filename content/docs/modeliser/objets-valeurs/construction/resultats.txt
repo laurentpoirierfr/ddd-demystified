@@ -1,0 +1,19 @@
+== go run . valeurs
+Lire des montants :
+  "1 500,00 €" → 1 500,00 €
+  "412"        → 412,00 €
+  "34,5"       → 34,50 €
+  "-20 €"      refusé : montant invalide : "-20 €"
+  "12,345 €"   refusé : montant invalide : "12,345 €"
+  "douze"      refusé : montant invalide : "douze"
+Construire des périodes :
+  du 2026-01-01 au 2026-02-28 → du 2026-01-01 au 2026-02-28
+  du 2026-03-01 au 2026-02-01 → période invalide : du 2026-03-01 au 2026-02-01
+Égalité par valeur :
+  Euros(300) == Centimes(30000) : true
+Immuabilité :
+  ouverte              : depuis le 2026-01-01
+  ouverte.Close(28/02) : du 2026-01-01 au 2026-02-28
+  ouverte, après       : depuis le 2026-01-01
+Répartir 412 € en 12 mensualités :
+  4 × 34,34 € + 8 × 34,33 € = 412,00 €

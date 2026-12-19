@@ -105,7 +105,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 
 ### Partie IV — Modéliser en Go
 
-- [ ] **IV.1 Les objets-valeurs** : montant, période de garantie, franchise ;
+- [x] **IV.1 Les objets-valeurs** : montant, période de garantie, franchise ;
   immuables, valides dès la construction
 - [ ] **IV.2 Entités et agrégats** : le contrat et ses garanties, la racine,
   la taille d'un agrégat

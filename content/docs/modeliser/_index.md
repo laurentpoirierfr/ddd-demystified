@@ -15,6 +15,8 @@ temps, écrits en Go et testés.
   les invariants, et la taille d'un agrégat.
 - **IV.3** [Invariants et concurrence](concurrence/) : deux modifications
   simultanées, le verrou optimiste sur PostgreSQL, migrations et sqlc.
+- **IV.4** [Les événements du domaine](evenements/) : des faits au passé,
+  l'enveloppe et le contenu, publier sans perdre ni inventer.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

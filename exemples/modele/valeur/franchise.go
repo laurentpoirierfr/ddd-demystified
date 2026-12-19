@@ -1,6 +1,9 @@
 package valeur
 
-import "fmt"
+import (
+	"encoding/json"
+	"fmt"
+)
 
 // Franchise est la part des dommages qui reste à la charge de l'assuré.
 // Elle est fixe, ou proportionnelle aux dommages avec un minimum et un
@@ -52,4 +55,12 @@ func (f Franchise) String() string {
 // conditions générales, écrite avec les objets-valeurs.
 func Indemnite(dommages Montant, f Franchise, plafond Montant) Montant {
 	return dommages.AuDela(f.Sur(dommages)).AuPlus(plafond)
+}
+
+// MarshalJSON écrit la franchise en clair.
+func (f Franchise) MarshalJSON() ([]byte, error) {
+	if f.pourcent == 0 {
+		return json.Marshal(map[string]any{"fixe": f.fixe})
+	}
+	return json.Marshal(map[string]any{"pourcent": f.pourcent, "min": f.min, "max": f.max})
 }

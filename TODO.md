@@ -111,7 +111,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   la taille d'un agrégat
 - [x] **IV.3 Invariants et concurrence** : deux avenants simultanés, le
   verrou optimiste sur PostgreSQL
-- [ ] **IV.4 Les événements du domaine** : nommer au passé, ce qu'ils portent,
+- [x] **IV.4 Les événements du domaine** : nommer au passé, ce qu'ils portent,
   leur publication
 - [ ] **IV.5 Règles et politiques** : la tarification, l'éligibilité, les
   spécifications ; une règle métier testable seule

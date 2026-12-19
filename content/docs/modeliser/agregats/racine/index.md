@@ -62,14 +62,18 @@ tous les invariants, et ne garde le changement que s'ils tiennent :
 ```go
 	copie := *c
 	copie.garanties = append([]Garantie(nil), c.garanties...)
-	if err := f(&copie); err != nil {
+	e, err := f(&copie)
+	if err != nil {
 		return fmt.Errorf("contrat %s : %w", c.numero, err)
 	}
 	if err := copie.verifier(); err != nil {
 		return fmt.Errorf("contrat %s : %w", c.numero, err)
 	}
 	*c = copie
+	c.evenements = append(c.evenements, e)
 ```
+
+(La dernière ligne, l'événement consigné, vient du chapitre IV.4.)
 
 Un refus ne laisse donc jamais le contrat à moitié modifié. Les tests le
 vérifient : après un retrait refusé, les garanties sont intactes ; après un

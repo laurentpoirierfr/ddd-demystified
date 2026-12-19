@@ -1,0 +1,6 @@
+== go run . publication
+1 000 enregistrements, une panne sur cinquante au pire moment :
+                             enregistrés publiés  perdus fantômes doublons
+  enregistrer puis publier          1000     980      20        0        0
+  publier puis enregistrer           980    1000       0       20        0
+  boîte d'envoi (outbox)            1000    1020       0        0       20

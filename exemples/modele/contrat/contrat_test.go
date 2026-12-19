@@ -49,3 +49,19 @@ func TestGarantieEnDouble(t *testing.T) {
 		t.Errorf("erreur %v", err)
 	}
 }
+
+func TestUnRefusNeProduitAucunEvenement(t *testing.T) {
+	c := nouveau(t)
+	if n := len(c.RetirerEvenements()); n != 1 {
+		t.Fatalf("%d événements à la souscription, attendu 1", n)
+	}
+	_ = c.RetirerGarantie(CatastropheNaturelle)
+	if n := len(c.RetirerEvenements()); n != 0 {
+		t.Errorf("%d événements après un refus", n)
+	}
+	_ = c.ModifierPlafond(Incendie, valeur.Euros(200000))
+	evs := c.RetirerEvenements()
+	if len(evs) != 1 || evs[0].Nom() != "PlafondModifie" {
+		t.Errorf("événements : %v", evs)
+	}
+}

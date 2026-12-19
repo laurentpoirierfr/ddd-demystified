@@ -39,8 +39,9 @@ devient un lien quand il est publié.
 
 ### Partie I — Comprendre
 
-- **I.1** Pourquoi le DDD : la complexité est dans le métier, pas dans la
-  technique ; ce que le DDD apporte, ce qu'il coûte, quand s'en passer.
+- **I.1** [Pourquoi le DDD](docs/comprendre/pourquoi-ddd/) : la complexité est
+  dans le métier, pas dans la technique ; ce que le DDD apporte, ce qu'il
+  coûte, quand s'en passer.
 - **I.2** Le domaine de l'assurance : contrat, garantie, prime, franchise,
   plafond, sinistre, indemnité ; les acteurs ; le vocabulaire qui piège.
 - **I.3** La démarche du livre : de l'atelier au cluster, les artefacts de

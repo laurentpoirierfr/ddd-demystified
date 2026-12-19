@@ -1,0 +1,39 @@
+== go version go1.27.4 linux/amd64
+== go run . domaine
+Le même sinistre, une seule règle, appelée par les trois programmes :
+
+espace assuré      2000,00 €
+lot de règlement   2000,00 €
+export comptable   2000,00 €
+
+Les cas limites, tranchés par les conditions générales :
+fuite le 28/02, dernier jour   700,00 €
+fuite le 01/03, lendemain      refusé : sinistre survenu hors de la période de garantie
+dommages 200, franchise 300    0,00 €
+vol le 20/02                   refusé : garantie absente du contrat : vol
+
+Et le contrat incohérent ne se construit pas :
+franchise -150 : montant négatif : -15000 centimes
+fin au 01/06/2025 : résiliation du contrat H-1043 : la fin précède le début
+
+== go test -v ./domaine (durées masquées)
+=== RUN   TestIndemnite
+=== RUN   TestIndemnite/plafonnée_après_franchise
+=== RUN   TestIndemnite/sous_le_plafond
+=== RUN   TestIndemnite/franchise_plus_grande_que_les_dommages
+=== RUN   TestIndemnite/dernier_jour_couvert
+=== RUN   TestIndemnite/lendemain_de_la_fin
+=== RUN   TestIndemnite/avant_l'effet
+=== RUN   TestIndemnite/garantie_absente
+--- PASS: TestIndemnite (…s)
+    --- PASS: TestIndemnite/plafonnée_après_franchise (…s)
+    --- PASS: TestIndemnite/sous_le_plafond (…s)
+    --- PASS: TestIndemnite/franchise_plus_grande_que_les_dommages (…s)
+    --- PASS: TestIndemnite/dernier_jour_couvert (…s)
+    --- PASS: TestIndemnite/lendemain_de_la_fin (…s)
+    --- PASS: TestIndemnite/avant_l'effet (…s)
+    --- PASS: TestIndemnite/garantie_absente (…s)
+=== RUN   TestInvalidesRefuses
+--- PASS: TestInvalidesRefuses (…s)
+PASS
+ok  	github.com/laurentpoirierfr/ddd-demystified/exemples/pourquoi/domaine	…s

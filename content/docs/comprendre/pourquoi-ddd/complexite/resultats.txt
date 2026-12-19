@@ -1,0 +1,12 @@
+== go version go1.27.4 linux/amd64
+== go run . anemique
+Sinistre du 20/02/2026 sur H-1042 (résilié au 28/02),
+dommages 2800, franchise 300, plafond 2000 : attendu 2000,00 €
+
+espace assuré      refusé : contrat non actif
+lot de règlement   1700.00 €
+export comptable   2500.00 €
+
+Rien n'empêche un contrat incohérent :
+H-1043, fini avant d'avoir commencé, franchise -150 :
+export comptable   2950.00 € (plus que les dommages)

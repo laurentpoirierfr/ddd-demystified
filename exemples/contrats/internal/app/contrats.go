@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -104,15 +105,35 @@ func (s *ContratService) Lister(ctx context.Context, f Filtre) (Page, error) {
 // domaine.
 type Commande func(c *contrat.Contrat, maintenant time.Time) error
 
+// EssaisSurConflit est le nombre de tentatives d'une commande quand une
+// écriture concurrente l'a devancée.
+const EssaisSurConflit = 3
+
 // Modifier exécute une commande sur un contrat. attendue, si elle n'est pas
 // nulle, est la version sur laquelle l'appelant a fondé sa demande : si le
-// contrat a changé depuis, ErrVersionPerimee. Le verrou optimiste protège
-// en plus de l'écriture concurrente : ErrConflit.
+// contrat a changé depuis, ErrVersionPerimee, sans nouvel essai, car la
+// personne doit revoir sa décision. Sans version attendue, une écriture
+// concurrente (ErrConflit) relance la commande sur le contrat relu, jusqu'à
+// EssaisSurConflit fois : le domaine décide à nouveau, sur l'état à jour.
 func (s *ContratService) Modifier(ctx context.Context, n contrat.Numero, attendue *int, cmd Commande) (*contrat.Contrat, error) {
-	var c *contrat.Contrat
-	err := s.uow.Do(ctx, func(ctx context.Context, r Repositories) error {
-		var err error
-		if c, err = r.Contrats.Lire(ctx, n); err != nil {
+	var err error
+	for essai := 1; essai <= EssaisSurConflit; essai++ {
+		if err = s.tenter(ctx, n, attendue, cmd); !errors.Is(err, ErrConflit) || attendue != nil {
+			break
+		}
+	}
+	if err != nil {
+		return nil, fmt.Errorf("contrat %s : %w", n, err)
+	}
+	return s.Lire(ctx, n)
+}
+
+// tenter lit le contrat, lui passe la commande, et enregistre le contrat et
+// ses événements, dans une transaction.
+func (s *ContratService) tenter(ctx context.Context, n contrat.Numero, attendue *int, cmd Commande) error {
+	return s.uow.Do(ctx, func(ctx context.Context, r Repositories) error {
+		c, err := r.Contrats.Lire(ctx, n)
+		if err != nil {
 			return err
 		}
 		if attendue != nil && *attendue != c.Version() {
@@ -126,10 +147,6 @@ func (s *ContratService) Modifier(ctx context.Context, n contrat.Numero, attendu
 		}
 		return r.Outbox.Add(ctx, c.RetirerEvenements()...)
 	})
-	if err != nil {
-		return nil, fmt.Errorf("contrat %s : %w", n, err)
-	}
-	return s.Lire(ctx, n)
 }
 
 // Les commandes du contrat.

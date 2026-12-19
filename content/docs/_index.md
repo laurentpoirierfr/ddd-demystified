@@ -35,6 +35,7 @@ reprend celui de la précédente.
   - **IV.6** [Le temps dans le domaine](modeliser/temps/)
 - **[Partie V — Construire le backend](backend/)**
   - **V.1** [L'architecture hexagonale](backend/hexagonale/)
+  - **V.2** [La persistance](backend/persistance/)
 - **[Partie VI — L'interface](interface/)**
 - **[Partie VII — Sécuriser](securiser/)**
 - **[Partie VIII — Déployer](deployer/)**

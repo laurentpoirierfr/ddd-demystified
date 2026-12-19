@@ -1,0 +1,19 @@
+== 8 conseillers × 25 commandes « plafond + 10 € »
+  contrats modifiés           : 1
+  commandes                   : 200
+  réussies / refusées (409)   : 82 / 118
+  écritures tentées           : 502, dont 420 en conflit
+  plafonds = départ + 10 € × réussies : true
+  versions gagnées = réussies         : true
+  événements = réussies               : true
+  contrats modifiés           : 8
+  commandes                   : 200
+  réussies / refusées (409)   : 200 / 0
+  écritures tentées           : 200, dont 0 en conflit
+  plafonds = départ + 10 € × réussies : true
+  versions gagnées = réussies         : true
+  événements = réussies               : true
+--- PASS: TestUnAgregatParTransaction
+    --- PASS: TestUnAgregatParTransaction/MemeContrat
+    --- PASS: TestUnAgregatParTransaction/UnContratChacun
+PASS

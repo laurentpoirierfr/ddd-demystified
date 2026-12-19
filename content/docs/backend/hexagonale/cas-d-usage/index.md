@@ -29,12 +29,12 @@ La demande traverse les trois cercles, et chacun ne fait que sa part.
 ## Lire, décider, enregistrer, publier
 
 Tous les cas d'usage qui modifient un contrat suivent le même chemin, écrit
-une seule fois dans `ContratService.Modifier` :
+une seule fois dans `ContratService.tenter`, que `Modifier` appelle :
 
 ```go
-err := s.uow.Do(ctx, func(ctx context.Context, r Repositories) error {
-	var err error
-	if c, err = r.Contrats.Lire(ctx, n); err != nil {
+return s.uow.Do(ctx, func(ctx context.Context, r Repositories) error {
+	c, err := r.Contrats.Lire(ctx, n)
+	if err != nil {
 		return err
 	}
 	if attendue != nil && *attendue != c.Version() {

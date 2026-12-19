@@ -1,0 +1,21 @@
+== les instructions d'une modification de plafond
+   1  begin
+   2  LireContrat
+   3  ListerGaranties
+   4  EnregistrerContrat
+   5  SupprimerGaranties
+   6  COPY "garanties" (numero…)
+   7  INSERT INTO "watermill_outbox" …
+   8  commit
+   9  begin
+  10  LireContrat
+  11  ListerGaranties
+  12  commit
+--- PASS: TestTraceDUneCommande
+PASS
+
+== lister vingt contrats, ou les lire un par un
+  Lister(20)         :  2 requêtes
+  20 × Lire(numero)  : 40 requêtes
+--- PASS: TestListerSansNPlusUn
+PASS

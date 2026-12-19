@@ -1,0 +1,46 @@
+== les migrations, embarquées dans le binaire
+000001_init.down.sql
+000001_init.up.sql
+000002_outbox.down.sql
+000002_outbox.up.sql
+
+== les requêtes nommées, et ce que sqlc en génère
+-- name: CreerContrat :execrows
+-- name: LireContrat :one
+-- name: ListerContrats :many
+-- name: ListerGaranties :many
+-- name: SupprimerGaranties :exec
+-- name: AjouterGaranties :copyfrom
+-- name: EnregistrerContrat :execrows
+-- name: MarkProcessed :execrows
+-- name: CreerCourrier :exec
+-- name: ListerCourriersParContrat :many
+
+CreerContrat(arg CreerContratParams) (int64, error)
+EnregistrerContrat(arg EnregistrerContratParams) (int64, error)
+LireContrat(numero string) (Contrat, error)
+ListerContrats(arg ListerContratsParams) ([]Contrat, error)
+ListerGaranties(numeros []string) ([]Garantie, error)
+SupprimerGaranties(numero string) error
+AjouterGaranties(arg []AjouterGarantiesParams) (int64, error)
+WithTx(tx pgx.Tx) *Queries
+CreerCourrier(arg CreerCourrierParams) error
+ListerCourriersParContrat(numero string) ([]Courrier, error)
+MarkProcessed(arg MarkProcessedParams) (int64, error)
+
+== régénérer : le code versionné est-il à jour ?
+à jour : aucune différence
+
+== une colonne absente du schéma, citée directement
+SELECT plafond_max FROM garanties WHERE numero = @numero;
+# package db
+internal/adapters/postgres/queries/contrats.sql:44:14: column "plafond_max" does not exist
+→ génération refusée
+
+== la même colonne, dans l'argument d'une fonction
+SELECT sum(plafond_max) FROM garanties WHERE numero = @numero;
+→ générée sans erreur
+
+== les migrations, deux fois de suite sur une base neuve
+--- PASS: TestMigrateIdempotent
+PASS

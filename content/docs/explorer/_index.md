@@ -17,6 +17,9 @@ les exemples, et le langage commun qui en sort.
   les règles qui apparaissent.
 - **II.3** [Event Storming de conception](conception/) : les agrégats, leurs
   invariants, et les frontières de cohérence.
+- **II.4** [Domain Storytelling et Example Mapping](recits-exemples/) :
+  raconter un cas réel, préciser une règle par des exemples, et faire de ces
+  exemples des tests.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

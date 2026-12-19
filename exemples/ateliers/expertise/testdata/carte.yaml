@@ -1,0 +1,39 @@
+# Carte d'Example Mapping de la règle d'expertise, après vingt-cinq minutes
+# avec une gestionnaire de sinistres, un expert, une développeuse et un
+# testeur. Les exemples servent aussi de tests (expertise_test.go).
+histoire: Missionner un expert selon les dommages estimés à la déclaration
+regles:
+  - regle: Au-delà de 1 500 € de dommages estimés, un expert est missionné
+    exemples:
+      - cas: Dégât des eaux, 3 000 €
+        nature: degats-des-eaux
+        estimation: 3000
+        attendu: expert
+      - cas: Dégât des eaux, 800 €
+        nature: degats-des-eaux
+        estimation: 800
+        attendu: sans-expert
+      - cas: Dégât des eaux, 1 500 € pile
+        nature: degats-des-eaux
+        estimation: 1500
+        attendu: sans-expert
+  - regle: Le seuil porte sur l'estimation TTC, avant franchise
+    exemples:
+      - cas: 1 700 € estimés, franchise 300 €
+        nature: degats-des-eaux
+        estimation: 1700
+        franchise: 300
+        attendu: expert
+      - cas: 1 400 € estimés, franchise 0 €
+        nature: degats-des-eaux
+        estimation: 1400
+        attendu: sans-expert
+  - regle: Un vol avec effraction est toujours expertisé
+    exemples:
+      - cas: Vol avec effraction, 400 €
+        nature: vol-effraction
+        estimation: 400
+        attendu: expert
+questions:
+  - Le seuil change-t-il selon la garantie ?
+  - Qui peut modifier le seuil, et comment ?

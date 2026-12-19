@@ -42,6 +42,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | II.3.1 | `content/docs/explorer/conception/agregats/demo.sh` | un premier jet refusé, puis le processus avec ses agrégats | Go |
 | II.3.2 | `content/docs/explorer/conception/invariants/demo.sh` | les agrégats et leurs invariants | Go |
 | II.3.3 | `content/docs/explorer/conception/frontieres/demo.sh` | les passages d'un agrégat à l'autre | Go |
+| II.4.1 | `content/docs/explorer/recits-exemples/recit/demo.sh` | le récit de la déclaration par téléphone | Go |
+| II.4.2 | `content/docs/explorer/recits-exemples/carte/demo.sh` | la carte d'exemples de la règle d'expertise | Go |
+| II.4.3 | `content/docs/explorer/recits-exemples/tests/demo.sh` | les exemples joués contre deux versions de la règle, puis go test | Go |
 
 ## Licence
 

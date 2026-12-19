@@ -1,0 +1,4 @@
+== carte expertise/testdata/carte.yaml
+exemples : 6
+règles : 3
+questions : 2

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" width="880" height="500" role="img" aria-labelledby="t">
+<title id="t">Récit de Domain Storytelling : Déclarer un sinistre par téléphone</title>
+<style>
+.titre{font:600 14px system-ui,sans-serif;fill:#1f2937}.txt{font:13px system-ui,sans-serif;fill:#1f2937}
+.sec{font:12px system-ui,sans-serif;fill:#4b5563}.num{font:600 12px system-ui,sans-serif;fill:#fff}
+.act{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}.sys{fill:#f1f5f9;stroke:#475569;stroke-width:1.2;stroke-dasharray:4 3}
+.obj{fill:#fef3c7;stroke:#b45309;stroke-width:1.2}.fl{stroke:#374151;stroke-width:1.3}.pt{fill:#374151}.rond{fill:#0369a1}
+@media (prefers-color-scheme: dark){.titre,.txt{fill:#e5e7eb}.sec{fill:#9ca3af}
+.act{fill:#0c4a6e;stroke:#7dd3fc}.sys{fill:#1f2937;stroke:#9ca3af}.obj{fill:#78350f;stroke:#fbbf24}
+.fl{stroke:#9ca3af}.pt{fill:#9ca3af}.rond{fill:#0284c7}}
+</style>
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="pt" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<text class="titre" x="20" y="26">Déclarer un sinistre par téléphone</text>
+<rect class="act" x="20" y="50" width="150" height="32" rx="6"/>
+<text class="txt" x="95" y="71" text-anchor="middle">Assuré</text>
+<line class="fl" x1="170" y1="66" x2="438" y2="66" marker-end="url(#f)"/>
+<circle class="rond" cx="196" cy="66" r="10"/>
+<text class="num" x="196" y="70" text-anchor="middle">1</text>
+<text class="sec" x="214" y="60">raconte</text>
+<rect class="obj" x="440" y="50" width="190" height="32" rx="2"/>
+<text class="txt" x="535" y="71" text-anchor="middle">le sinistre</text>
+<line class="fl" x1="630" y1="66" x2="698" y2="66" marker-end="url(#f)"/>
+<rect class="act" x="700" y="50" width="160" height="32" rx="6"/>
+<text class="txt" x="780" y="71" text-anchor="middle">Téléconseillère</text>
+<rect class="act" x="20" y="100" width="150" height="32" rx="6"/>
+<text class="txt" x="95" y="121" text-anchor="middle">Téléconseillère</text>
+<line class="fl" x1="170" y1="116" x2="438" y2="116" marker-end="url(#f)"/>
+<circle class="rond" cx="196" cy="116" r="10"/>
+<text class="num" x="196" y="120" text-anchor="middle">2</text>
+<text class="sec" x="214" y="110">cherche</text>
+<rect class="obj" x="440" y="100" width="190" height="32" rx="2"/>
+<text class="txt" x="535" y="121" text-anchor="middle">le contrat</text>
+<line class="fl" x1="630" y1="116" x2="698" y2="116" marker-end="url(#f)"/>
+<rect class="sys" x="700" y="100" width="160" height="32" rx="6"/>
+<text class="txt" x="780" y="121" text-anchor="middle">Gestion des contrats</text>
+<rect class="act" x="20" y="150" width="150" height="32" rx="6"/>
+<text class="txt" x="95" y="171" text-anchor="middle">Téléconseillère</text>
+<line class="fl" x1="170" y1="166" x2="438" y2="166" marker-end="url(#f)"/>
+<circle class="rond" cx="196" cy="166" r="10"/>
+<text class="num" x="196" y="170" text-anchor="middle">3</text>
+<text class="sec" x="214" y="160">saisit</text>
+<rect class="obj" x="440" y="150" width="190" height="32" rx="2"/>
+<text class="txt" x="535" y="171" text-anchor="middle">la déclaration</text>
+<line class="fl" x1="630" y1="166" x2="698" y2="166" marker-end="url(#f)"/>
+<rect class="sys" x="700" y="150" width="160" height="32" rx="6"/>
+<text class="txt" x="780" y="171" text-anchor="middle">Outil sinistres</text>
+<rect class="sys" x="20" y="200" width="150" height="32" rx="6"/>
+<text class="txt" x="95" y="221" text-anchor="middle">Outil sinistres</text>
+<line class="fl" x1="170" y1="216" x2="438" y2="216" marker-end="url(#f)"/>
+<circle class="rond" cx="196" cy="216" r="10"/>
+<text class="num" x="196" y="220" text-anchor="middle">4</text>
+<text class="sec" x="214" y="210">ouvre</text>
+<rect class="obj" x="440" y="200" width="190" height="32" rx="2"/>
+<text class="txt" x="535" y="221" text-anchor="middle">le dossier de sinistre</text>
+<rect class="act" x="20" y="250" width="150" height="32" rx="6"/>
+<text class="txt" x="95" y="271" text-anchor="middle">Téléconseillère</text>
+<line class="fl" x1="170" y1="266" x2="438" y2="266" marker-end="url(#f)"/>
+<circle class="rond" cx="196" cy="266" r="10"/>
+<text class="num" x="196" y="270" text-anchor="middle">5</text>
+<text class="sec" x="214" y="260">lit</text>
+<rect class="obj" x="440" y="250" width="190" height="32" rx="2"/>
+<text class="txt" x="535" y="271" text-anchor="middle">le numéro de dossier</text>
+<line class="fl" x1="630" y1="266" x2="698" y2="266" marker-end="url(#f)"/>
+<rect class="act" x="700" y="250" width="160" height="32" rx="6"/>
+<text class="txt" x="780" y="271" text-anchor="middle">Assuré</text>
+<rect class="act" x="20" y="300" width="150" height="32" rx="6"/>
+<text class="txt" x="95" y="321" text-anchor="middle">Assuré</text>
+<line class="fl" x1="170" y1="316" x2="438" y2="316" marker-end="url(#f)"/>
+<circle class="rond" cx="196" cy="316" r="10"/>
+<text class="num" x="196" y="320" text-anchor="middle">6</text>
+<text class="sec" x="214" y="310">envoie par courriel</text>
+<rect class="obj" x="440" y="300" width="190" height="32" rx="2"/>
+<text class="txt" x="535" y="321" text-anchor="middle">les photos</text>
+<line class="fl" x1="630" y1="316" x2="698" y2="316" marker-end="url(#f)"/>
+<rect class="act" x="700" y="300" width="160" height="32" rx="6"/>
+<text class="txt" x="780" y="321" text-anchor="middle">Téléconseillère</text>
+<rect class="act" x="20" y="350" width="150" height="32" rx="6"/>
+<text class="txt" x="95" y="371" text-anchor="middle">Téléconseillère</text>
+<line class="fl" x1="170" y1="366" x2="438" y2="366" marker-end="url(#f)"/>
+<circle class="rond" cx="196" cy="366" r="10"/>
+<text class="num" x="196" y="370" text-anchor="middle">7</text>
+<text class="sec" x="214" y="360">transfère</text>
+<rect class="obj" x="440" y="350" width="190" height="32" rx="2"/>
+<text class="txt" x="535" y="371" text-anchor="middle">les photos</text>
+<line class="fl" x1="630" y1="366" x2="698" y2="366" marker-end="url(#f)"/>
+<rect class="act" x="700" y="350" width="160" height="32" rx="6"/>
+<text class="txt" x="780" y="371" text-anchor="middle">Gestionnaire</text>
+<rect class="act" x="20" y="400" width="150" height="32" rx="6"/>
+<text class="txt" x="95" y="421" text-anchor="middle">Gestionnaire</text>
+<line class="fl" x1="170" y1="416" x2="438" y2="416" marker-end="url(#f)"/>
+<circle class="rond" cx="196" cy="416" r="10"/>
+<text class="num" x="196" y="420" text-anchor="middle">8</text>
+<text class="sec" x="214" y="410">rattache</text>
+<rect class="obj" x="440" y="400" width="190" height="32" rx="2"/>
+<text class="txt" x="535" y="421" text-anchor="middle">les photos</text>
+<line class="fl" x1="630" y1="416" x2="698" y2="416" marker-end="url(#f)"/>
+<rect class="sys" x="700" y="400" width="160" height="32" rx="6"/>
+<text class="txt" x="780" y="421" text-anchor="middle">Outil sinistres</text>
+<text class="sec" x="20" y="486">bleu : personne ou rôle ; gris pointillé : système ; jaune : objet de travail ; le numéro donne l'ordre</text>
+</svg>

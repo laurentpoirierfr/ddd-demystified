@@ -1,0 +1,13 @@
+== go run . recit verifie recit.yaml
+Récit : Déclarer un sinistre par téléphone (8 phrases)
+ 1. Assuré raconte le sinistre → Téléconseillère
+ 2. Téléconseillère cherche le contrat → Gestion des contrats
+      (par nom et adresse, l'assuré n'a jamais son numéro de contrat)
+ 3. Téléconseillère saisit la déclaration → Outil sinistres
+ 4. Outil sinistres ouvre le dossier de sinistre
+ 5. Téléconseillère lit le numéro de dossier → Assuré
+ 6. Assuré envoie par courriel les photos → Téléconseillère
+      (à son adresse personnelle, faute de mieux)
+ 7. Téléconseillère transfère les photos → Gestionnaire
+ 8. Gestionnaire rattache les photos → Outil sinistres
+Objets de travail (6) : le sinistre, le contrat, la déclaration, le dossier de sinistre, le numéro de dossier, les photos

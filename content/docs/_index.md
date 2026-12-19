@@ -18,6 +18,7 @@ reprend celui de la précédente.
   - **II.1** [Event Storming, la vue d'ensemble](explorer/vue-ensemble/)
   - **II.2** [Event Storming de processus](explorer/processus/)
   - **II.3** [Event Storming de conception](explorer/conception/)
+  - **II.4** [Domain Storytelling et Example Mapping](explorer/recits-exemples/)
 - **[Partie III — Découper](decouper/)**
 - **[Partie IV — Modéliser en Go](modeliser/)**
 - **[Partie V — Construire le backend](backend/)**

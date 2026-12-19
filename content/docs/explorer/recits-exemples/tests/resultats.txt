@@ -1,0 +1,43 @@
+== go run . carte joue v1 expertise/testdata/carte.yaml
+Carte : Missionner un expert selon les dommages estimés à la déclaration, contre la version v1
+  Au-delà de 1 500 € de dommages estimés, un expert est missionné
+    ok      Dégât des eaux, 3 000 €            expert
+    ok      Dégât des eaux, 800 €              sans-expert
+    ok      Dégât des eaux, 1 500 € pile       sans-expert
+  Le seuil porte sur l'estimation TTC, avant franchise
+    ÉCHEC   1 700 € estimés, franchise 300 €   sans-expert, attendu expert
+    ok      1 400 € estimés, franchise 0 €     sans-expert
+  Un vol avec effraction est toujours expertisé
+    ÉCHEC   Vol avec effraction, 400 €         sans-expert, attendu expert
+(code de sortie : 1)
+
+== go run . carte joue v2 expertise/testdata/carte.yaml
+Carte : Missionner un expert selon les dommages estimés à la déclaration, contre la version v2
+  Au-delà de 1 500 € de dommages estimés, un expert est missionné
+    ok      Dégât des eaux, 3 000 €            expert
+    ok      Dégât des eaux, 800 €              sans-expert
+    ok      Dégât des eaux, 1 500 € pile       sans-expert
+  Le seuil porte sur l'estimation TTC, avant franchise
+    ok      1 700 € estimés, franchise 300 €   expert
+    ok      1 400 € estimés, franchise 0 €     sans-expert
+  Un vol avec effraction est toujours expertisé
+    ok      Vol avec effraction, 400 €         expert
+(code de sortie : 0)
+
+== go test -v ./expertise (durées masquées)
+=== RUN   TestCarte
+=== RUN   TestCarte/Dégât_des_eaux,_3_000_€
+=== RUN   TestCarte/Dégât_des_eaux,_800_€
+=== RUN   TestCarte/Dégât_des_eaux,_1_500_€_pile
+=== RUN   TestCarte/1_700_€_estimés,_franchise_300_€
+=== RUN   TestCarte/1_400_€_estimés,_franchise_0_€
+=== RUN   TestCarte/Vol_avec_effraction,_400_€
+--- PASS: TestCarte (…s)
+    --- PASS: TestCarte/Dégât_des_eaux,_3_000_€ (…s)
+    --- PASS: TestCarte/Dégât_des_eaux,_800_€ (…s)
+    --- PASS: TestCarte/Dégât_des_eaux,_1_500_€_pile (…s)
+    --- PASS: TestCarte/1_700_€_estimés,_franchise_300_€ (…s)
+    --- PASS: TestCarte/1_400_€_estimés,_franchise_0_€ (…s)
+    --- PASS: TestCarte/Vol_avec_effraction,_400_€ (…s)
+PASS
+ok  	github.com/laurentpoirierfr/ddd-demystified/exemples/ateliers/expertise	…s

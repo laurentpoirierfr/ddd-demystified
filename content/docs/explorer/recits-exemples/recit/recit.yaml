@@ -1,0 +1,46 @@
+# La déclaration par téléphone, racontée par une téléconseillère pendant
+# l'atelier : le point chaud « Déclaration par téléphone, qui la saisit ? »
+# de la vue d'ensemble.
+titre: Déclarer un sinistre par téléphone
+acteurs:
+  - nom: Assuré
+  - nom: Téléconseillère
+  - nom: Gestionnaire
+  - nom: Gestion des contrats
+    systeme: true
+  - nom: Outil sinistres
+    systeme: true
+phrases:
+  - acteur: Assuré
+    activite: raconte
+    objet: le sinistre
+    destinataire: Téléconseillère
+  - acteur: Téléconseillère
+    activite: cherche
+    objet: le contrat
+    destinataire: Gestion des contrats
+    note: par nom et adresse, l'assuré n'a jamais son numéro de contrat
+  - acteur: Téléconseillère
+    activite: saisit
+    objet: la déclaration
+    destinataire: Outil sinistres
+  - acteur: Outil sinistres
+    activite: ouvre
+    objet: le dossier de sinistre
+  - acteur: Téléconseillère
+    activite: lit
+    objet: le numéro de dossier
+    destinataire: Assuré
+  - acteur: Assuré
+    activite: envoie par courriel
+    objet: les photos
+    destinataire: Téléconseillère
+    note: à son adresse personnelle, faute de mieux
+  - acteur: Téléconseillère
+    activite: transfère
+    objet: les photos
+    destinataire: Gestionnaire
+  - acteur: Gestionnaire
+    activite: rattache
+    objet: les photos
+    destinataire: Outil sinistres

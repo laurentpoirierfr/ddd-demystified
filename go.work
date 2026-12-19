@@ -2,6 +2,7 @@ go 1.27.4
 
 use (
 	./exemples/assurance
+	./exemples/ateliers
 	./exemples/pourquoi
 	./exemples/tableau
 )

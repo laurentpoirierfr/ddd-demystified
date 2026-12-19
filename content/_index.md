@@ -58,8 +58,9 @@ devient un lien quand il est publié.
   apparaissent.
 - **II.3** [Event Storming de conception](docs/explorer/conception/) : des
   post-it aux agrégats, les invariants, les frontières de cohérence.
-- **II.4** Domain Storytelling et Example Mapping : raconter un cas, en tirer
-  des règles et des exemples, qui deviennent des tests.
+- **II.4** [Domain Storytelling et Example
+  Mapping](docs/explorer/recits-exemples/) : raconter un cas, en tirer des
+  règles et des exemples, qui deviennent des tests.
 - **II.5** Le langage omniprésent : un mot, un sens, par contexte ; le
   glossaire vivant ; le même mot dans le code, l'API et l'écran.
 

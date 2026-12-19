@@ -30,6 +30,7 @@ reprend celui de la précédente.
   - **IV.1** [Les objets-valeurs](modeliser/objets-valeurs/)
   - **IV.2** [Entités et agrégats](modeliser/agregats/)
   - **IV.3** [Invariants et concurrence](modeliser/concurrence/)
+  - **IV.4** [Les événements du domaine](modeliser/evenements/)
 - **[Partie V — Construire le backend](backend/)**
 - **[Partie VI — L'interface](interface/)**
 - **[Partie VII — Sécuriser](securiser/)**

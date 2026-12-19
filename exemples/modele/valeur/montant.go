@@ -117,3 +117,8 @@ func (m Montant) String() string {
 	}
 	return fmt.Sprintf("%s,%02d €", b.String(), m.centimes%100)
 }
+
+// MarshalJSON écrit le montant en centimes : un entier, sans ambiguïté.
+func (m Montant) MarshalJSON() ([]byte, error) {
+	return []byte(strconv.FormatInt(m.centimes, 10)), nil
+}

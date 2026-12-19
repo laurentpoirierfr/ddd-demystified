@@ -8,6 +8,7 @@
 //	go run . racine
 //	go run . taille
 //	DATABASE_URL=… go run . concurrence|verrou|migrations
+//	go run . evenements|contenu|publication
 package main
 
 import (
@@ -23,7 +24,7 @@ func date(a int, m time.Month, j int) time.Time { return time.Date(a, m, j, 0, 0
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage : modele primitifs|valeurs|franchise|identite|racine|taille|concurrence|verrou|migrations")
+		fmt.Fprintln(os.Stderr, "usage : modele primitifs|valeurs|franchise|identite|racine|taille|concurrence|verrou|migrations|evenements|contenu|publication")
 		os.Exit(2)
 	}
 	switch os.Args[1] {
@@ -45,6 +46,12 @@ func main() {
 		verrou()
 	case "migrations":
 		migrations()
+	case "evenements":
+		evenements()
+	case "contenu":
+		contenu()
+	case "publication":
+		publier()
 	default:
 		os.Exit(2)
 	}

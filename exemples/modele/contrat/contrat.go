@@ -39,15 +39,15 @@ var (
 // Garantie est une entité locale à l'agrégat : elle n'a d'identité qu'à
 // l'intérieur de son contrat, par sa nature.
 type Garantie struct {
-	Nature    Nature
-	Franchise valeur.Franchise
-	Plafond   valeur.Montant
+	Nature    Nature           `json:"nature"`
+	Franchise valeur.Franchise `json:"franchise"`
+	Plafond   valeur.Montant   `json:"plafond"`
 }
 
 // Bien est le logement assuré : un objet-valeur.
 type Bien struct {
-	Adresse string
-	Valeur  valeur.Montant
+	Adresse string         `json:"adresse"`
+	Valeur  valeur.Montant `json:"valeur"`
 }
 
 // Contrat est la racine de l'agrégat. Ses champs sont privés.
@@ -59,6 +59,8 @@ type Contrat struct {
 	garanties []Garantie
 	resilie   bool
 	version   int // version lue en base ; 0 pour un contrat jamais enregistré
+
+	evenements []Evenement // survenus depuis la lecture, pas encore publiés
 }
 
 // Nouveau ouvre un contrat, ou refuse s'il ne respecte pas les invariants.
@@ -68,6 +70,8 @@ func Nouveau(n Numero, assure string, bien Bien, effet time.Time, garanties ...G
 	if err := c.verifier(); err != nil {
 		return nil, fmt.Errorf("contrat %s : %w", n, err)
 	}
+	c.evenements = []Evenement{ContratSouscrit{Contrat: n, Assure: assure, Bien: bien,
+		Effet: c.periode.Debut(), Garanties: c.Garanties()}}
 	return c, nil
 }
 
@@ -94,74 +98,78 @@ func (c *Contrat) verifier() error {
 }
 
 // modifier applique un changement à une copie, vérifie les invariants, et
-// ne garde le changement que s'ils tiennent : tout ou rien.
-func (c *Contrat) modifier(f func(*Contrat) error) error {
+// ne garde le changement que s'ils tiennent : tout ou rien. Le changement
+// gardé est consigné par son événement.
+func (c *Contrat) modifier(f func(*Contrat) (Evenement, error)) error {
 	if c.resilie {
 		return fmt.Errorf("contrat %s : %w", c.numero, ErrContratResilie)
 	}
 	copie := *c
 	copie.garanties = append([]Garantie(nil), c.garanties...)
-	if err := f(&copie); err != nil {
+	e, err := f(&copie)
+	if err != nil {
 		return fmt.Errorf("contrat %s : %w", c.numero, err)
 	}
 	if err := copie.verifier(); err != nil {
 		return fmt.Errorf("contrat %s : %w", c.numero, err)
 	}
 	*c = copie
+	c.evenements = append(c.evenements, e)
 	return nil
 }
 
 // AjouterGarantie souscrit une garantie de plus.
 func (c *Contrat) AjouterGarantie(g Garantie) error {
-	return c.modifier(func(x *Contrat) error {
+	return c.modifier(func(x *Contrat) (Evenement, error) {
 		x.garanties = append(x.garanties, g)
-		return nil
+		return GarantieAjoutee{Contrat: x.numero, Garantie: g}, nil
 	})
 }
 
 // RetirerGarantie retire une garantie.
 func (c *Contrat) RetirerGarantie(n Nature) error {
-	return c.modifier(func(x *Contrat) error {
+	return c.modifier(func(x *Contrat) (Evenement, error) {
 		for i, g := range x.garanties {
 			if g.Nature == n {
 				x.garanties = append(x.garanties[:i], x.garanties[i+1:]...)
-				return nil
+				return GarantieRetiree{Contrat: x.numero, Nature: n}, nil
 			}
 		}
-		return fmt.Errorf("%w : %s", ErrGarantieAbsente, n)
+		return nil, fmt.Errorf("%w : %s", ErrGarantieAbsente, n)
 	})
 }
 
 // ModifierPlafond change le plafond d'une garantie.
 func (c *Contrat) ModifierPlafond(n Nature, plafond valeur.Montant) error {
-	return c.modifier(func(x *Contrat) error {
+	return c.modifier(func(x *Contrat) (Evenement, error) {
 		for i, g := range x.garanties {
 			if g.Nature == n {
 				x.garanties[i].Plafond = plafond
-				return nil
+				return PlafondModifie{Contrat: x.numero, Nature: n, Ancien: g.Plafond, Nouveau: plafond}, nil
 			}
 		}
-		return fmt.Errorf("%w : %s", ErrGarantieAbsente, n)
+		return nil, fmt.Errorf("%w : %s", ErrGarantieAbsente, n)
 	})
 }
 
 // ChangerBien enregistre un déménagement, ou une nouvelle valeur du bien.
 func (c *Contrat) ChangerBien(b Bien) error {
-	return c.modifier(func(x *Contrat) error {
+	return c.modifier(func(x *Contrat) (Evenement, error) {
+		ancien := x.bien
 		x.bien = b
-		return nil
+		return BienChange{Contrat: x.numero, Ancien: ancien, Nouveau: b}, nil
 	})
 }
 
 // Resilier met fin au contrat le jour fin.
 func (c *Contrat) Resilier(fin time.Time) error {
-	return c.modifier(func(x *Contrat) error {
+	return c.modifier(func(x *Contrat) (Evenement, error) {
 		p, err := x.periode.Close(fin)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		x.periode, x.resilie = p, true
-		return nil
+		return ContratResilie{Contrat: x.numero, Fin: fin}, nil
 	})
 }
 
@@ -211,3 +219,11 @@ func Reconstituer(e Etat) (*Contrat, error) {
 
 // Version renvoie la version lue en base.
 func (c *Contrat) Version() int { return c.version }
+
+// RetirerEvenements renvoie les événements survenus depuis la lecture, et
+// les oublie : le dépôt les enregistre avec le contrat, une seule fois.
+func (c *Contrat) RetirerEvenements() []Evenement {
+	e := c.evenements
+	c.evenements = nil
+	return e
+}

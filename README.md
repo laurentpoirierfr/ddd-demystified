@@ -71,6 +71,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | IV.3.1 | `content/docs/modeliser/concurrence/simultanes/demo.sh` | deux modifications simultanées, sans verrou | Go, PostgreSQL 18 |
 | IV.3.2 | `content/docs/modeliser/concurrence/verrou/demo.sh` | le verrou optimiste, le conflit et la reprise | Go, PostgreSQL 18 |
 | IV.3.3 | `content/docs/modeliser/concurrence/migrations/demo.sh` | les migrations du schéma, et le code sqlc à jour | Go, PostgreSQL 18, sqlc |
+| IV.4.1 | `content/docs/modeliser/evenements/passe/demo.sh` | les événements produits par une suite de commandes | Go |
+| IV.4.2 | `content/docs/modeliser/evenements/contenu/demo.sh` | un événement dans son enveloppe ; événements maigres ou riches | Go |
+| IV.4.3 | `content/docs/modeliser/evenements/publication/demo.sh` | trois façons de publier, avec des pannes | Go |
 
 ## Licence
 

@@ -1,0 +1,18 @@
+== go run . evenements
+Commandes sur H-1042, et événements produits :
+  Nouveau(H-1042, incendie, catastrophe naturelle) : ok
+  AjouterGarantie(vol)                 : ok
+  ModifierPlafond(incendie, 200 000 €) : ok
+  RetirerGarantie(catastrophe naturelle) : refusé
+  ChangerBien(Bordeaux, 320 000 €)     : ok
+  Resilier(2026-12-31)                 : ok
+5 événements :
+  ContratSouscrit  H-1042, effet 2026-01-01, 2 garanties
+  GarantieAjoutee  H-1042, vol, plafond 8 000,00 €
+  PlafondModifie   H-1042, incendie, de 140 000,00 € à 200 000,00 €
+  BienChange       H-1042, 300 000,00 € → 320 000,00 €
+  ContratResilie   H-1042, fin 2026-12-31
+Retirés une seconde fois : 0
+== go test -v -run Evenement ./contrat
+--- PASS: TestUnRefusNeProduitAucunEvenement
+PASS

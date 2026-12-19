@@ -86,8 +86,8 @@ devient un lien quand il est publié.
   garanties, la racine, la taille d'un agrégat.
 - **IV.3** [Invariants et concurrence](docs/modeliser/concurrence/) : deux
   avenants simultanés, le verrou optimiste sur PostgreSQL.
-- **IV.4** Les événements du domaine : nommer au passé, ce qu'ils portent,
-  leur publication.
+- **IV.4** [Les événements du domaine](docs/modeliser/evenements/) : nommer au
+  passé, ce qu'ils portent, leur publication.
 - **IV.5** Règles et politiques : la tarification, l'éligibilité, les
   spécifications ; une règle métier testable seule.
 - **IV.6** Le temps dans le domaine : date d'effet et date de saisie,

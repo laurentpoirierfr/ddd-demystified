@@ -96,14 +96,14 @@ et code généré ([`resultats.txt`](resultats.txt)) :
 
 ```text
 == lignes de Go par couche (hors tests et code généré)
-domain       656
-app          531
-adapters    2043
+domain       684
+app          548
+adapters    2065
 platform     945
 cmd          310
 ```
 
-Le domaine est petit : 656 lignes, dont les objets-valeurs du chapitre IV.1.
+Le domaine est petit : 684 lignes, dont les objets-valeurs du chapitre IV.1.
 C'est pourtant là que se prennent toutes les décisions du métier. Les
 adaptateurs pèsent trois fois plus : traduire du JSON, du SQL et des
 messages coûte des lignes, mais aucune ne décide de rien. Une revue qui

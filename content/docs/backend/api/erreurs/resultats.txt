@@ -1,0 +1,22 @@
+== TestLesRefusEnHTTP
+  mal formée (schéma)   422 Unprocessable Entity — demande invalide
+            body.plafond_centimes : expected number >= 0
+  mal formée (domaine)  422 Unprocessable Entity — demande invalide
+            body.adresse : de 1 à 300 caractères
+  règle du contrat      409 Règle du contrat — le plafond dépasse la valeur déclarée du bien : degat-des-eaux, 990 000,00 € pour un bien de 300 000,00 €
+            type : urn:contrats:regle:plafond-superieur
+  version dépassée      412 Precondition Failed — le contrat a changé depuis votre lecture : relisez-le
+  contrat inconnu       404 Not Found — contrat introuvable
+  déjà existant         409 Conflict — un contrat porte déjà ce numéro
+--- PASS: TestLesRefusEnHTTP
+PASS
+
+== TestDialogueETag
+  conseillère A lit           ETag "1"
+  conseiller B lit            ETag "1"
+  A : plafond 5 000 €         If-Match "1" → 200, ETag "2"
+  B : plafond 3 000 €         If-Match "1" → 412
+  B relit                     ETag "2", plafond 500000 centimes
+--- PASS: TestDialogueETag
+PASS
+

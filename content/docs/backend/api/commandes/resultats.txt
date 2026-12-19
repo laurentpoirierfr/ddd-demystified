@@ -1,0 +1,10 @@
+== les routes de l'API, dans l'ordre de la vie du contrat H-1042
+  POST   /contrats                                            201  contrat.souscrit.v1
+  POST   /contrats/H-1042/garanties                           200  contrat.garantie-ajoutee.v1
+  PUT    /contrats/H-1042/garanties/degat-des-eaux/plafond    200  contrat.plafond-modifie.v1
+  POST   /contrats/H-1042/changement-de-bien                  200  contrat.bien-change.v1
+  DELETE /contrats/H-1042/garanties/vol                       200  contrat.garantie-retiree.v1
+  POST   /contrats/H-1042/resiliation                         200  contrat.resilie.v1
+  GET    /contrats/H-1042                                     200  —
+--- PASS: TestChaqueRouteSonEvenement
+PASS

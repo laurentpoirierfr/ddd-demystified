@@ -124,7 +124,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   adaptateurs, à partir de `go-api-skeleton`
 - [x] **V.2 La persistance** : dépôts, PostgreSQL, sqlc, un agrégat par
   transaction
-- [ ] **V.3 L'API** : Huma et OpenAPI, des commandes plutôt que du CRUD,
+- [x] **V.3 L'API** : Huma et OpenAPI, des commandes plutôt que du CRUD,
   les erreurs métier en HTTP
 - [ ] **V.4 L'intégration entre contextes** : événements d'intégration,
   outbox, NATS JetStream, consommateurs idempotents

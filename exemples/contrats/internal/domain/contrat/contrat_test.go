@@ -101,3 +101,16 @@ func TestReconstituerVerifieLesInvariants(t *testing.T) {
 		t.Errorf("erreur : %v", err)
 	}
 }
+
+func TestRefusExplique(t *testing.T) {
+	c := souscrire(t)
+	err := c.ModifierPlafond(DegatDesEaux, valeur.Euros(990000), t0)
+	code, msg, ok := Refus(err)
+	if !ok || code != "plafond-superieur" || !errors.Is(err, ErrPlafondSuperieur) ||
+		msg != "le plafond dépasse la valeur déclarée du bien : degat-des-eaux, 990 000,00 € pour un bien de 300 000,00 €" {
+		t.Errorf("%q %q %v", code, msg, ok)
+	}
+	if _, _, ok := Refus(errors.New("panne")); ok {
+		t.Error("une panne n'est pas un refus")
+	}
+}

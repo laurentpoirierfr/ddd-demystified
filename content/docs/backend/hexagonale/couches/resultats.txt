@@ -18,9 +18,9 @@ cmd/api              adapters/httpapi adapters/messaging adapters/postgres app p
 cmd/worker           adapters/messaging adapters/postgres app platform 2
 
 == lignes de Go par couche (hors tests et code généré)
-domain       656
-app          531
-adapters    2043
+domain       684
+app          548
+adapters    2065
 platform     945
 cmd          310
 

@@ -29,12 +29,29 @@ type ContratService interface {
 	Modifier(ctx context.Context, n contrat.Numero, attendue *int, cmd app.Commande) (*contrat.Contrat, error)
 }
 
+// TypeRegle préfixe le type (RFC 9457) d'un refus par une règle du contrat :
+// urn:contrats:regle:plafond-superieur.
+const TypeRegle = "urn:contrats:regle:"
+
+// erreurHuma est le constructeur d'erreurs d'origine de Huma.
+var erreurHuma = huma.NewError
+
+// erreur traduit le message des refus du schéma, pour qu'ils ressemblent à
+// ceux du domaine.
+func erreur(status int, msg string, errs ...error) huma.StatusError {
+	if msg == "validation failed" {
+		msg = "demande invalide"
+	}
+	return erreurHuma(status, msg, errs...)
+}
+
 // New enregistre l'API sur mux : les routes /v1/…, le contrat (/openapi.json,
 // /openapi.yaml) et sa documentation (/docs).
 func New(mux *http.ServeMux, contrats ContratService, log *slog.Logger) huma.API {
 	cfg := huma.DefaultConfig("API Contrats", APIVersion)
 	cfg.Info.Description = "Souscrire, consulter et faire évoluer les contrats d'assurance habitation. " +
 		"Chaque route de modification est une commande du métier ; chacune publie un événement (contrat.*.v1)."
+	huma.NewError = erreur
 	api := humago.New(mux, cfg)
 	h := handlers{contrats: contrats, log: log}
 	h.register(api)

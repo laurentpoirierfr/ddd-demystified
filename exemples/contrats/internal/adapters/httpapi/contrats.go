@@ -180,8 +180,9 @@ func (h handlers) resilier(ctx context.Context, in *ResilierEntree) (*ContratSor
 // RFC 9457. location préfixe les champs invalides (« body », « query »).
 //
 //   - 422 : la demande est mal formée (champ par champ) ;
-//   - 409 : elle est bien formée, mais une règle du contrat la refuse, ou le
-//     contrat existe déjà, ou une écriture concurrente l'a devancée ;
+//   - 409 : elle est bien formée, mais une règle du contrat la refuse (type
+//     urn:contrats:regle:<code>), ou le contrat existe déjà, ou une écriture
+//     concurrente l'a devancée trois fois ;
 //   - 412 : elle se fonde sur une version que le contrat a dépassée ;
 //   - 404 : le contrat n'existe pas.
 //
@@ -190,7 +191,7 @@ func (h handlers) resilier(ctx context.Context, in *ResilierEntree) (*ContratSor
 // un message générique.
 func (h handlers) probleme(ctx context.Context, err error, location string) error {
 	var verr *contrat.ErreurValidation
-	var regle *contrat.ErreurRegle
+	code, motif, refus := contrat.Refus(err)
 	switch {
 	case errors.As(err, &verr):
 		details := make([]error, len(verr.Champs))
@@ -204,8 +205,12 @@ func (h handlers) probleme(ctx context.Context, err error, location string) erro
 		return huma.Error422UnprocessableEntity("demande invalide", details...)
 	case errors.Is(err, app.ErrIntrouvable):
 		return huma.Error404NotFound("contrat introuvable")
-	case errors.As(err, &regle):
-		return huma.Error409Conflict(regle.Error())
+	case refus:
+		// Le type nomme la règle enfreinte : l'écran peut réagir au code
+		// (proposer d'ajouter la garantie catastrophe naturelle), le détail
+		// s'adresse à la personne.
+		return &huma.ErrorModel{Type: TypeRegle + code, Title: "Règle du contrat",
+			Status: http.StatusConflict, Detail: motif}
 	case errors.Is(err, app.ErrDejaExistant):
 		return huma.Error409Conflict("un contrat porte déjà ce numéro")
 	case errors.Is(err, app.ErrVersionPerimee):

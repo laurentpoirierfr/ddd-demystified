@@ -45,8 +45,8 @@ devient un lien quand il est publié.
 - **I.2** [Le domaine de l'assurance](docs/comprendre/assurance/) : contrat,
   garantie, prime, franchise, plafond, sinistre, indemnité ; les acteurs ; le
   vocabulaire qui piège.
-- **I.3** La démarche du livre : de l'atelier au cluster, les artefacts de
-  chaque étape, l'application finale vue d'avion.
+- **I.3** [La démarche du livre](docs/comprendre/demarche/) : de l'atelier au
+  cluster, les artefacts de chaque étape, l'application finale vue d'avion.
 
 ### Partie II — Explorer le domaine
 

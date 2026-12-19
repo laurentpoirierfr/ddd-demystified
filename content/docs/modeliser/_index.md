@@ -11,6 +11,8 @@ temps, écrits en Go et testés.
 
 - **IV.1** [Les objets-valeurs](objets-valeurs/) : le piège des types
   primitifs, le montant et la période, la franchise qui calcule.
+- **IV.2** [Entités et agrégats](agregats/) : l'identité, la racine qui garde
+  les invariants, et la taille d'un agrégat.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

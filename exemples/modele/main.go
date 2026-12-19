@@ -4,6 +4,9 @@
 //	go run . primitifs
 //	go run . valeurs
 //	go run . franchise
+//	go run . identite
+//	go run . racine
+//	go run . taille
 package main
 
 import (
@@ -19,7 +22,7 @@ func date(a int, m time.Month, j int) time.Time { return time.Date(a, m, j, 0, 0
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage : modele primitifs|valeurs|franchise")
+		fmt.Fprintln(os.Stderr, "usage : modele primitifs|valeurs|franchise|identite|racine|taille")
 		os.Exit(2)
 	}
 	switch os.Args[1] {
@@ -29,6 +32,12 @@ func main() {
 		valeurs()
 	case "franchise":
 		franchise()
+	case "identite":
+		identite()
+	case "racine":
+		racine()
+	case "taille":
+		tailles()
 	default:
 		os.Exit(2)
 	}

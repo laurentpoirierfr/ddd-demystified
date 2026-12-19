@@ -1,0 +1,6 @@
+== go run . taille
+Une année, 10 000 contrats (graine 42)
+                                           un agrégat        trois
+opérations                                     149160       149160
+conflits (même agrégat, même moment)               74            3
+entités chargées par opération                   82.2          6.8

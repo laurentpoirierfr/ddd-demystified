@@ -107,7 +107,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 
 - [x] **IV.1 Les objets-valeurs** : montant, période de garantie, franchise ;
   immuables, valides dès la construction
-- [ ] **IV.2 Entités et agrégats** : le contrat et ses garanties, la racine,
+- [x] **IV.2 Entités et agrégats** : le contrat et ses garanties, la racine,
   la taille d'un agrégat
 - [ ] **IV.3 Invariants et concurrence** : deux avenants simultanés, le
   verrou optimiste sur PostgreSQL

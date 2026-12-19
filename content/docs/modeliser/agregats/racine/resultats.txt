@@ -1,0 +1,18 @@
+== go run . racine
+1. Sans racine : les garanties sont publiques
+   garanties : incendie, dégât des eaux
+   accepté : plus de catastrophe naturelle, et personne ne l'a vu
+2. Racine qui fuit : champs privés, mais l'accesseur rend la tranche interne
+   plafond dégât des eaux du contrat : 900 000,00 €
+3. Avec la racine
+   RetirerGarantie(catastrophe naturelle) : refusé : contrat H-1042 : la garantie catastrophe naturelle accompagne toute garantie de dommages aux biens
+   copie modifiée ; plafond dégât des eaux du contrat : 2 000,00 €
+   AjouterGarantie(vol, plafond 400 000 €) : refusé : contrat H-1042 : le plafond dépasse la valeur déclarée du bien : vol, 400 000,00 € pour un bien de 300 000,00 €
+   AjouterGarantie(vol, plafond 8 000 €)    : ok
+   après résiliation, RetirerGarantie(vol) : refusé : contrat H-1042 : contrat résilié : il ne se modifie plus
+   garanties : incendie, dégât des eaux, catastrophe naturelle, vol
+== go test -v ./contrat
+--- PASS: TestUnRefusNeModifieRien
+--- PASS: TestDemenagementVersUnBienMoinsCher
+--- PASS: TestGarantieEnDouble
+PASS

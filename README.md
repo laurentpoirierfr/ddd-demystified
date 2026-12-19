@@ -32,6 +32,7 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | I.1.3 | `content/docs/comprendre/pourquoi-ddd/couts/demo.sh` | le nombre de lignes des deux modèles | awk |
 | I.2.2 | `content/docs/comprendre/assurance/sinistre/demo.sh` | le décompte d'une indemnité, avec et sans règle proportionnelle | Go |
 | I.2.3 | `content/docs/comprendre/assurance/vocabulaire/demo.sh` | les quatre dates d'un sinistre et les décisions qu'elles changent | Go |
+| I.3.3 | `content/docs/comprendre/demarche/outils/demo.sh` | les versions des outils sur la machine de l'auteur | — |
 
 ## Licence
 

@@ -15,6 +15,6 @@ démarche suivie par le livre, de l'atelier au cluster.
 - **I.2** [Le domaine de l'assurance](assurance/) : les rôles d'un contrat,
   ses garanties, le décompte d'une indemnité, les quatre dates d'un sinistre
   et les mots à double sens.
-
-*Les chapitres suivants sont en cours de rédaction : voir la table des
-matières prévue dans la [préface](../../).*
+- **I.3** [La démarche du livre](demarche/) : huit étapes et leurs
+  artefacts, l'application visée vue d'avion, les outils et les squelettes
+  de départ.

@@ -1,0 +1,34 @@
+== go test -v ./internal/domain/contrat ./internal/app ./internal/adapters/httpapi
+--- PASS: TestSouscrireValideToutEnUneFois
+--- PASS: TestSouscrireAppliqueLesRegles
+--- PASS: TestUnRefusNeModifieRienEtNeProduitRien
+--- PASS: TestChaqueCommandeProduitSonEvenement
+--- PASS: TestReconstituerVerifieLesInvariants
+ok   github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/contrat
+--- PASS: TestSouscrire
+--- PASS: TestSouscriptionRefusee
+--- PASS: TestModifier
+--- PASS: TestLister
+--- PASS: TestCourrierIdempotent
+ok   github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/app
+--- PASS: TestSouscrireEtLire
+--- PASS: TestValidation
+--- PASS: TestRegle
+--- PASS: TestIntrouvable
+--- PASS: TestCommandes
+--- PASS: TestIfMatch
+--- PASS: TestLister
+--- PASS: TestConflitEtErreurInterne
+--- PASS: TestOpenAPISpec
+ok   github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/adapters/httpapi
+durée totale : moins de 1 s, compilation comprise
+
+== les opérations du contrat OpenAPI (api/openapi.yaml)
+  lister-contrats
+  souscrire
+  lire-contrat
+  changer-de-bien
+  ajouter-garantie
+  retirer-garantie
+  modifier-plafond
+  resilier

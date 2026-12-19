@@ -95,8 +95,8 @@ devient un lien quand il est publié.
 
 ### Partie V — Construire le backend
 
-- **V.1** L'architecture hexagonale : le domaine au centre, ports et
-  adaptateurs, à partir de `go-api-skeleton`.
+- **V.1** [L'architecture hexagonale](docs/backend/hexagonale/) : le domaine
+  au centre, ports et adaptateurs, à partir de `go-api-skeleton`.
 - **V.2** La persistance : dépôts, PostgreSQL, sqlc, un agrégat par
   transaction.
 - **V.3** L'API : Huma et OpenAPI, des commandes plutôt que du CRUD, les

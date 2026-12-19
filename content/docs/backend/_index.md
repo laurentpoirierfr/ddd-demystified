@@ -9,5 +9,11 @@ weight: 5
 Le modèle dans une application : architecture hexagonale, persistance, API,
 intégration par événements, saga, CQRS et tests.
 
-*Les chapitres de cette partie sont en cours de rédaction : voir la table des
+Le contexte Contrats y devient un service, `exemples/contrats`, construit à
+partir du squelette `go-api-skeleton`.
+
+- **V.1** [L'architecture hexagonale](hexagonale/) : le domaine au centre,
+  ports et adaptateurs, la règle de dépendance vérifiée par un test.
+
+*Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

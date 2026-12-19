@@ -34,6 +34,7 @@ reprend celui de la précédente.
   - **IV.5** [Règles et politiques](modeliser/regles/)
   - **IV.6** [Le temps dans le domaine](modeliser/temps/)
 - **[Partie V — Construire le backend](backend/)**
+  - **V.1** [L'architecture hexagonale](backend/hexagonale/)
 - **[Partie VI — L'interface](interface/)**
 - **[Partie VII — Sécuriser](securiser/)**
 - **[Partie VIII — Déployer](deployer/)**

@@ -1,0 +1,11 @@
+Tableau : La légende, sur deux moments d'un sinistre (niveau conception, 2 colonnes)
+  ok      chaque événement est un fait passé
+  ok      chaque commande produit un événement
+  ok      chaque commande a un déclencheur (acteur ou politique)
+  ok      chaque politique réagit à un événement
+  ok      chaque politique déclenche une commande
+  ok      chaque commande est traitée par un agrégat ou un système
+Post-it : 2 événements, 2 commandes, 1 politique, 1 acteur, 1 système, 1 lecture, 1 agrégat, 1 point chaud
+Phases (1) : Expertise
+Questions ouvertes (points chauds) :
+  - Et s'il n'a pas de portable ?

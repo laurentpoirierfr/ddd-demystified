@@ -33,6 +33,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | I.2.2 | `content/docs/comprendre/assurance/sinistre/demo.sh` | le décompte d'une indemnité, avec et sans règle proportionnelle | Go |
 | I.2.3 | `content/docs/comprendre/assurance/vocabulaire/demo.sh` | les quatre dates d'un sinistre et les décisions qu'elles changent | Go |
 | I.3.3 | `content/docs/comprendre/demarche/outils/demo.sh` | les versions des outils sur la machine de l'auteur | — |
+| II.1.1 | `content/docs/explorer/vue-ensemble/atelier/demo.sh` | la légende de l'Event Storming, dessinée et vérifiée | Go |
+| II.1.2 | `content/docs/explorer/vue-ensemble/ligne-temps/demo.sh` | le premier jet refusé, puis le mur de la vue d'ensemble | Go |
+| II.1.3 | `content/docs/explorer/vue-ensemble/lecture/demo.sh` | les phases et les points chauds du mur | Go |
 
 ## Licence
 

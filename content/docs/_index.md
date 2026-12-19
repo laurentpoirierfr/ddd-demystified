@@ -15,6 +15,7 @@ reprend celui de la précédente.
   - **I.2** [Le domaine de l'assurance](comprendre/assurance/)
   - **I.3** [La démarche du livre](comprendre/demarche/)
 - **[Partie II — Explorer le domaine](explorer/)**
+  - **II.1** [Event Storming, la vue d'ensemble](explorer/vue-ensemble/)
 - **[Partie III — Découper](decouper/)**
 - **[Partie IV — Modéliser en Go](modeliser/)**
 - **[Partie V — Construire le backend](backend/)**

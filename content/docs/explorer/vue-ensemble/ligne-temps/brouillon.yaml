@@ -1,0 +1,17 @@
+# Le mur au bout de vingt minutes d'exploration chaotique : chacun a collé
+# ses post-it, l'ordre est approximatif, et certains ne sont pas des
+# événements.
+titre: Vue d'ensemble, premier jet
+niveau: vue-ensemble
+colonnes:
+  - phase: Souscription
+    acteur: Prospect
+    evenement: Devis demandé
+  - evenement: Calcul du tarif
+  - evenement: Contrat souscrit
+  - evenement: Paiement de la prime
+  - acteur: Assuré
+    evenement: Déclarer un sinistre
+  - evenement: Expert missionné
+  - evenement: Envoi de l'attestation
+  - evenement: Indemnité versée

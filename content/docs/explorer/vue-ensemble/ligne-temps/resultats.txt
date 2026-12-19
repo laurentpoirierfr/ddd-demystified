@@ -1,0 +1,27 @@
+== go run . verifie brouillon.yaml
+Tableau : Vue d'ensemble, premier jet (niveau vue-ensemble, 8 colonnes)
+  ÉCHEC   chaque événement est un fait passé
+            colonne 2 : « Calcul du tarif »
+            colonne 4 : « Paiement de la prime »
+            colonne 5 : « Déclarer un sinistre »
+            colonne 7 : « Envoi de l'attestation »
+Post-it : 8 événements, 2 acteurs, 0 point chaud
+Phases (1) : Souscription
+(code de sortie : 1)
+
+== go run . verifie tableau.yaml
+Tableau : Compagnie d'assurance, vue d'ensemble (niveau vue-ensemble, 28 colonnes)
+  ok      chaque événement est un fait passé
+Post-it : 28 événements, 12 acteurs, 6 systèmes, 8 points chauds
+Phases (6) : Souscription → Vie du contrat → Sinistre → Indemnisation → Recours → Fin du contrat
+Questions ouvertes (points chauds) :
+  - Qui valide un tarif hors grille ?
+  - Délai pour un risque aggravé ?
+  - La prime change-t-elle en cours d'année ?
+  - Combien de relances avant suspension ?
+  - Déclaration par téléphone, qui la saisit ?
+  - Contrat résilié depuis, couvert ?
+  - Plafond de délégation du gestionnaire ?
+  - Qui peut réviser une décision ?
+(code de sortie : 0)
+

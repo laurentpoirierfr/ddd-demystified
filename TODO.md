@@ -82,7 +82,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 ### Partie III — Découper
 
 - [x] **III.1 Les sous-domaines** : cœur, support, générique ; où investir
-- [ ] **III.2 Les contextes délimités** : « contrat » en souscription, en
+- [x] **III.2 Les contextes délimités** : « contrat » en souscription, en
   gestion et en comptabilité ; trouver les frontières
 - [ ] **III.3 La carte des contextes** : partenariat, client-fournisseur,
   conformiste, hôte ouvert, langage publié, noyau partagé

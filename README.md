@@ -50,6 +50,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | II.5.3 | `content/docs/explorer/langage/code/demo.sh` | le langage du glossaire dans le code, l'API et l'écran | Go |
 | III.1.2 | `content/docs/decouper/sous-domaines/types/demo.sh` | les sous-domaines classés, et leur carte | Go |
 | III.1.3 | `content/docs/decouper/sous-domaines/investir/demo.sh` | la stratégie par sous-domaine | Go |
+| III.2.1 | `content/docs/decouper/contextes/unique/demo.sh` | les champs du contrat unique utilisés par chaque métier | Go |
+| III.2.2 | `content/docs/decouper/contextes/delimite/demo.sh` | le modèle unique et les modèles par contexte | Go |
+| III.2.3 | `content/docs/decouper/contextes/frontieres/demo.sh` | la part de champs communs entre deux métiers | Go |
 
 ## Licence
 

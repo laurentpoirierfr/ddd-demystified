@@ -22,6 +22,7 @@ reprend celui de la précédente.
   - **II.5** [Le langage omniprésent](explorer/langage/)
 - **[Partie III — Découper](decouper/)**
   - **III.1** [Les sous-domaines](decouper/sous-domaines/)
+  - **III.2** [Les contextes délimités](decouper/contextes/)
 - **[Partie IV — Modéliser en Go](modeliser/)**
 - **[Partie V — Construire le backend](backend/)**
 - **[Partie VI — L'interface](interface/)**

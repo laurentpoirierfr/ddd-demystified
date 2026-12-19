@@ -11,6 +11,8 @@ Le DDD stratégique : sous-domaines, contextes délimités, carte des contextes,
 
 - **III.1** [Les sous-domaines](sous-domaines/) : le problème et la solution,
   cœur, support et générique, et où investir.
+- **III.2** [Les contextes délimités](contextes/) : le modèle unique et ses
+  coûts, un modèle par contexte, et les indices d'une frontière.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

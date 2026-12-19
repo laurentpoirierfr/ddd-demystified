@@ -1,0 +1,20 @@
+== go run . parcontexte
+Modèle unique : 1 type, 23 champs
+Modèle par contexte :
+  souscription  Contrat           6 champs
+      Numero, Souscripteur, Risque, Devis, Tarif, Intermediaire
+  souscription  Risque            4 champs
+      Adresse, Bien, Surface, Score
+  contrats      Contrat          10 champs
+      Numero, Assure, Adresse, Garanties, PrimeAnnuelle,
+      Fractionnement, Effet, Echeance, Avenants, Resiliation
+  contrats      Avenant           2 champs
+      Effet, Objet
+  contrats      Resiliation       2 champs
+      Fin, Motif
+  sinistres     ContratCouvrant   6 champs
+      Numero, Assure, Bien, Debut, Fin, Garanties
+  sinistres     Garantie          2 champs
+      Franchise, Plafond
+  comptabilite  Engagement        5 champs
+      Contrat, Compte, Prime, Commission, Provision

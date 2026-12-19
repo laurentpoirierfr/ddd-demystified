@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 504" width="880" height="504" role="img" aria-labelledby="t">
+<title id="t">Tableau d'Event Storming : Déclaration de sinistre, conception, premier jet</title>
+<style>
+.titre{font:600 14px system-ui,sans-serif;fill:#1f2937}.phase{font:600 12px system-ui,sans-serif;fill:#0369a1}
+.leg{font:12px system-ui,sans-serif;fill:#4b5563}.pivot{stroke:#0369a1;stroke-width:3}
+.temps{stroke:#9ca3af;stroke-width:1;stroke-dasharray:4 4}
+.pi{font:11.5px system-ui,sans-serif}
+@media (prefers-color-scheme: dark){.titre{fill:#e5e7eb}.phase{fill:#7dd3fc}.leg{fill:#9ca3af}.pivot{stroke:#7dd3fc}}
+</style>
+<text class="titre" x="20" y="26">Déclaration de sinistre, conception, premier jet</text>
+<line class="pivot" x1="16" y1="44" x2="16" y2="424"/>
+<text class="phase" x="22" y="56">Déclaration</text>
+<rect x="24" y="120" width="104" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="76" y="141" text-anchor="middle" fill="#3d3500">Assuré</text>
+<rect x="24" y="162" width="104" height="62" rx="2" fill="#7cc3f5"/>
+<text class="pi" x="76" y="190" text-anchor="middle" fill="#0b2d48">Déclarer le</text>
+<text class="pi" x="76" y="204" text-anchor="middle" fill="#0b2d48">sinistre</text>
+<rect x="24" y="232" width="104" height="46" rx="2" fill="#fde68a"/>
+<text class="pi" x="76" y="259" text-anchor="middle" fill="#3f2d00">Sinistre</text>
+<rect x="24" y="286" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="76" y="314" text-anchor="middle" fill="#3b1d00">Sinistre</text>
+<text class="pi" x="76" y="328" text-anchor="middle" fill="#3b1d00">déclaré</text>
+<rect x="24" y="356" width="104" height="62" rx="2" fill="#cfb3f0"/>
+<text class="pi" x="76" y="377" text-anchor="middle" fill="#2c1250">Dès qu&#39;un</text>
+<text class="pi" x="76" y="391" text-anchor="middle" fill="#2c1250">sinistre est</text>
+<text class="pi" x="76" y="405" text-anchor="middle" fill="#2c1250">déclaré</text>
+<rect x="144" y="162" width="104" height="62" rx="2" fill="#7cc3f5"/>
+<text class="pi" x="196" y="190" text-anchor="middle" fill="#0b2d48">Ouvrir le</text>
+<text class="pi" x="196" y="204" text-anchor="middle" fill="#0b2d48">dossier</text>
+<rect x="144" y="232" width="104" height="46" rx="2" fill="#fde68a"/>
+<text class="pi" x="196" y="259" text-anchor="middle" fill="#3f2d00">Dossier</text>
+<rect x="144" y="286" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="196" y="321" text-anchor="middle" fill="#3b1d00">Dossier ouvert</text>
+<rect x="144" y="356" width="104" height="62" rx="2" fill="#cfb3f0"/>
+<text class="pi" x="196" y="377" text-anchor="middle" fill="#2c1250">Dès qu&#39;un</text>
+<text class="pi" x="196" y="391" text-anchor="middle" fill="#2c1250">dossier est</text>
+<text class="pi" x="196" y="405" text-anchor="middle" fill="#2c1250">ouvert</text>
+<rect x="264" y="66" width="104" height="46" rx="2" fill="#9be3a4"/>
+<text class="pi" x="316" y="79" text-anchor="middle" fill="#11351a">Contrat à la</text>
+<text class="pi" x="316" y="93" text-anchor="middle" fill="#11351a">date de</text>
+<text class="pi" x="316" y="107" text-anchor="middle" fill="#11351a">survenance</text>
+<rect x="264" y="162" width="104" height="62" rx="2" fill="#7cc3f5"/>
+<text class="pi" x="316" y="190" text-anchor="middle" fill="#0b2d48">Vérifier la</text>
+<text class="pi" x="316" y="204" text-anchor="middle" fill="#0b2d48">garantie</text>
+<rect x="264" y="286" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="316" y="314" text-anchor="middle" fill="#3b1d00">Garantie</text>
+<text class="pi" x="316" y="328" text-anchor="middle" fill="#3b1d00">confirmée</text>
+<line class="pivot" x1="376" y1="44" x2="376" y2="424"/>
+<text class="phase" x="382" y="56">Décision</text>
+<rect x="384" y="120" width="104" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="436" y="141" text-anchor="middle" fill="#3d3500">Gestionnaire</text>
+<rect x="384" y="162" width="104" height="62" rx="2" fill="#7cc3f5"/>
+<text class="pi" x="436" y="190" text-anchor="middle" fill="#0b2d48">Décider la</text>
+<text class="pi" x="436" y="204" text-anchor="middle" fill="#0b2d48">prise en charge</text>
+<rect x="384" y="286" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="436" y="314" text-anchor="middle" fill="#3b1d00">Prise en charge</text>
+<text class="pi" x="436" y="328" text-anchor="middle" fill="#3b1d00">décidée</text>
+<line class="temps" x1="20" y1="434" x2="860" y2="434"/>
+<rect x="20" y="454" width="14" height="14" rx="2" fill="#9be3a4"/>
+<text class="leg" x="40" y="466">lecture</text>
+<rect x="108" y="454" width="14" height="14" rx="2" fill="#fff38a"/>
+<text class="leg" x="128" y="466">acteur</text>
+<rect x="189" y="454" width="14" height="14" rx="2" fill="#7cc3f5"/>
+<text class="leg" x="209" y="466">commande</text>
+<rect x="285" y="454" width="14" height="14" rx="2" fill="#fde68a"/>
+<text class="leg" x="305" y="466">agrégat</text>
+<rect x="373" y="454" width="14" height="14" rx="2" fill="#f9a64a"/>
+<text class="leg" x="393" y="466">événement</text>
+<rect x="476" y="454" width="14" height="14" rx="2" fill="#cfb3f0"/>
+<text class="leg" x="496" y="466">politique</text>
+<text class="leg" x="20" y="486">barre bleue : événement pivot, début d'une phase ; le temps va de gauche à droite</text>
+</svg>

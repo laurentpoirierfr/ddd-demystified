@@ -1,0 +1,6 @@
+== go run . verifie ../agregats/tableau.yaml
+Passages d'un agrégat à l'autre (cohérence à terme) :
+  - Dossier de sinistre → Cabinet d'expertise, par « Garantie confirmée »
+  - Dossier de sinistre → Décompte, par « Prise en charge décidée »
+  - Décompte → Banque, par « Décompte établi »
+  - Banque → Dossier de sinistre, par « Indemnité versée »

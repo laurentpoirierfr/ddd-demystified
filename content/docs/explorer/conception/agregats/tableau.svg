@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 574" width="880" height="574" role="img" aria-labelledby="t">
+<title id="t">Tableau d'Event Storming : Déclaration de sinistre, conception</title>
+<style>
+.titre{font:600 14px system-ui,sans-serif;fill:#1f2937}.phase{font:600 12px system-ui,sans-serif;fill:#0369a1}
+.leg{font:12px system-ui,sans-serif;fill:#4b5563}.pivot{stroke:#0369a1;stroke-width:3}
+.temps{stroke:#9ca3af;stroke-width:1;stroke-dasharray:4 4}
+.pi{font:11.5px system-ui,sans-serif}
+@media (prefers-color-scheme: dark){.titre{fill:#e5e7eb}.phase{fill:#7dd3fc}.leg{fill:#9ca3af}.pivot{stroke:#7dd3fc}}
+</style>
+<text class="titre" x="20" y="26">Déclaration de sinistre, conception</text>
+<line class="pivot" x1="16" y1="44" x2="16" y2="494"/>
+<text class="phase" x="22" y="56">Déclaration</text>
+<rect x="24" y="66" width="89" height="46" rx="2" fill="#9be3a4"/>
+<text class="pi" x="68" y="86" text-anchor="middle" fill="#11351a">Mes contrats</text>
+<text class="pi" x="68" y="100" text-anchor="middle" fill="#11351a">en cours</text>
+<rect x="24" y="120" width="89" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="68" y="141" text-anchor="middle" fill="#3d3500">Assuré</text>
+<rect x="24" y="162" width="89" height="62" rx="2" fill="#7cc3f5"/>
+<text class="pi" x="68" y="190" text-anchor="middle" fill="#0b2d48">Déclarer le</text>
+<text class="pi" x="68" y="204" text-anchor="middle" fill="#0b2d48">sinistre</text>
+<rect x="24" y="232" width="89" height="46" rx="2" fill="#fde68a"/>
+<text class="pi" x="68" y="252" text-anchor="middle" fill="#3f2d00">Dossier de</text>
+<text class="pi" x="68" y="266" text-anchor="middle" fill="#3f2d00">sinistre</text>
+<rect x="24" y="286" width="89" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="68" y="314" text-anchor="middle" fill="#3b1d00">Sinistre</text>
+<text class="pi" x="68" y="328" text-anchor="middle" fill="#3b1d00">déclaré</text>
+<rect x="24" y="356" width="89" height="62" rx="2" fill="#cfb3f0"/>
+<text class="pi" x="68" y="377" text-anchor="middle" fill="#2c1250">Dès qu&#39;un</text>
+<text class="pi" x="68" y="391" text-anchor="middle" fill="#2c1250">sinistre est</text>
+<text class="pi" x="68" y="405" text-anchor="middle" fill="#2c1250">déclaré</text>
+<rect x="129" y="66" width="89" height="46" rx="2" fill="#9be3a4"/>
+<text class="pi" x="173" y="79" text-anchor="middle" fill="#11351a">Contrat à la</text>
+<text class="pi" x="173" y="93" text-anchor="middle" fill="#11351a">date de</text>
+<text class="pi" x="173" y="107" text-anchor="middle" fill="#11351a">survenance</text>
+<rect x="129" y="162" width="89" height="62" rx="2" fill="#7cc3f5"/>
+<text class="pi" x="173" y="190" text-anchor="middle" fill="#0b2d48">Vérifier la</text>
+<text class="pi" x="173" y="204" text-anchor="middle" fill="#0b2d48">garantie</text>
+<rect x="129" y="232" width="89" height="46" rx="2" fill="#fde68a"/>
+<text class="pi" x="173" y="252" text-anchor="middle" fill="#3f2d00">Dossier de</text>
+<text class="pi" x="173" y="266" text-anchor="middle" fill="#3f2d00">sinistre</text>
+<rect x="129" y="286" width="89" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="173" y="314" text-anchor="middle" fill="#3b1d00">Garantie</text>
+<text class="pi" x="173" y="328" text-anchor="middle" fill="#3b1d00">confirmée</text>
+<rect x="129" y="356" width="89" height="62" rx="2" fill="#cfb3f0"/>
+<text class="pi" x="173" y="370" text-anchor="middle" fill="#2c1250">Si dommages</text>
+<text class="pi" x="173" y="384" text-anchor="middle" fill="#2c1250">estimés</text>
+<text class="pi" x="173" y="398" text-anchor="middle" fill="#2c1250">au-delà de</text>
+<text class="pi" x="173" y="412" text-anchor="middle" fill="#2c1250">1 500 €</text>
+<line class="pivot" x1="226" y1="44" x2="226" y2="494"/>
+<text class="phase" x="232" y="56">Expertise</text>
+<rect x="234" y="162" width="89" height="62" rx="2" fill="#7cc3f5"/>
+<text class="pi" x="278" y="190" text-anchor="middle" fill="#0b2d48">Missionner un</text>
+<text class="pi" x="278" y="204" text-anchor="middle" fill="#0b2d48">expert</text>
+<rect x="234" y="232" width="89" height="46" rx="2" fill="#f7b2d0"/>
+<text class="pi" x="278" y="252" text-anchor="middle" fill="#4a0d27">Cabinet</text>
+<text class="pi" x="278" y="266" text-anchor="middle" fill="#4a0d27">d&#39;expertise</text>
+<rect x="234" y="286" width="89" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="278" y="314" text-anchor="middle" fill="#3b1d00">Expert</text>
+<text class="pi" x="278" y="328" text-anchor="middle" fill="#3b1d00">missionné</text>
+<rect x="339" y="66" width="89" height="46" rx="2" fill="#9be3a4"/>
+<text class="pi" x="383" y="86" text-anchor="middle" fill="#11351a">Dossier et</text>
+<text class="pi" x="383" y="100" text-anchor="middle" fill="#11351a">photos</text>
+<rect x="339" y="120" width="89" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="383" y="141" text-anchor="middle" fill="#3d3500">Expert</text>
+<rect x="339" y="162" width="89" height="62" rx="2" fill="#7cc3f5"/>
+<text class="pi" x="383" y="190" text-anchor="middle" fill="#0b2d48">Enregistrer</text>
+<text class="pi" x="383" y="204" text-anchor="middle" fill="#0b2d48">le rapport</text>
+<rect x="339" y="232" width="89" height="46" rx="2" fill="#fde68a"/>
+<text class="pi" x="383" y="252" text-anchor="middle" fill="#3f2d00">Dossier de</text>
+<text class="pi" x="383" y="266" text-anchor="middle" fill="#3f2d00">sinistre</text>
+<rect x="339" y="286" width="89" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="383" y="314" text-anchor="middle" fill="#3b1d00">Dommages</text>
+<text class="pi" x="383" y="328" text-anchor="middle" fill="#3b1d00">chiffrés</text>
+<line class="pivot" x1="436" y1="44" x2="436" y2="494"/>
+<text class="phase" x="442" y="56">Décision</text>
+<rect x="444" y="66" width="89" height="46" rx="2" fill="#9be3a4"/>
+<text class="pi" x="488" y="79" text-anchor="middle" fill="#11351a">Dommages,</text>
+<text class="pi" x="488" y="93" text-anchor="middle" fill="#11351a">garanties,</text>
+<text class="pi" x="488" y="107" text-anchor="middle" fill="#11351a">franchise</text>
+<rect x="444" y="120" width="89" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="488" y="141" text-anchor="middle" fill="#3d3500">Gestionnaire</text>
+<rect x="444" y="162" width="89" height="62" rx="2" fill="#7cc3f5"/>
+<text class="pi" x="488" y="183" text-anchor="middle" fill="#0b2d48">Décider la</text>
+<text class="pi" x="488" y="197" text-anchor="middle" fill="#0b2d48">prise en</text>
+<text class="pi" x="488" y="211" text-anchor="middle" fill="#0b2d48">charge</text>
+<rect x="444" y="232" width="89" height="46" rx="2" fill="#fde68a"/>
+<text class="pi" x="488" y="252" text-anchor="middle" fill="#3f2d00">Dossier de</text>
+<text class="pi" x="488" y="266" text-anchor="middle" fill="#3f2d00">sinistre</text>
+<rect x="444" y="286" width="89" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="488" y="307" text-anchor="middle" fill="#3b1d00">Prise en</text>
+<text class="pi" x="488" y="321" text-anchor="middle" fill="#3b1d00">charge</text>
+<text class="pi" x="488" y="335" text-anchor="middle" fill="#3b1d00">décidée</text>
+<rect x="444" y="356" width="89" height="62" rx="2" fill="#cfb3f0"/>
+<text class="pi" x="488" y="370" text-anchor="middle" fill="#2c1250">Dès qu&#39;une</text>
+<text class="pi" x="488" y="384" text-anchor="middle" fill="#2c1250">prise en</text>
+<text class="pi" x="488" y="398" text-anchor="middle" fill="#2c1250">charge est</text>
+<text class="pi" x="488" y="412" text-anchor="middle" fill="#2c1250">décidée</text>
+<rect x="444" y="426" width="89" height="62" rx="2" fill="#e5487f"/>
+<text class="pi" x="488" y="447" text-anchor="middle" fill="#ffffff">Plafond de</text>
+<text class="pi" x="488" y="461" text-anchor="middle" fill="#ffffff">délégation du</text>
+<text class="pi" x="488" y="475" text-anchor="middle" fill="#ffffff">gestionnaire ?</text>
+<line class="pivot" x1="541" y1="44" x2="541" y2="494"/>
+<text class="phase" x="547" y="56">Indemnisation</text>
+<rect x="549" y="162" width="89" height="62" rx="2" fill="#7cc3f5"/>
+<text class="pi" x="593" y="190" text-anchor="middle" fill="#0b2d48">Établir le</text>
+<text class="pi" x="593" y="204" text-anchor="middle" fill="#0b2d48">décompte</text>
+<rect x="549" y="232" width="89" height="46" rx="2" fill="#fde68a"/>
+<text class="pi" x="593" y="259" text-anchor="middle" fill="#3f2d00">Décompte</text>
+<rect x="549" y="286" width="89" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="593" y="314" text-anchor="middle" fill="#3b1d00">Décompte</text>
+<text class="pi" x="593" y="328" text-anchor="middle" fill="#3b1d00">établi</text>
+<rect x="549" y="356" width="89" height="62" rx="2" fill="#cfb3f0"/>
+<text class="pi" x="593" y="377" text-anchor="middle" fill="#2c1250">Dès qu&#39;un</text>
+<text class="pi" x="593" y="391" text-anchor="middle" fill="#2c1250">décompte est</text>
+<text class="pi" x="593" y="405" text-anchor="middle" fill="#2c1250">établi</text>
+<rect x="654" y="162" width="89" height="62" rx="2" fill="#7cc3f5"/>
+<text class="pi" x="698" y="190" text-anchor="middle" fill="#0b2d48">Verser</text>
+<text class="pi" x="698" y="204" text-anchor="middle" fill="#0b2d48">l&#39;indemnité</text>
+<rect x="654" y="232" width="89" height="46" rx="2" fill="#f7b2d0"/>
+<text class="pi" x="698" y="259" text-anchor="middle" fill="#4a0d27">Banque</text>
+<rect x="654" y="286" width="89" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="698" y="314" text-anchor="middle" fill="#3b1d00">Indemnité</text>
+<text class="pi" x="698" y="328" text-anchor="middle" fill="#3b1d00">versée</text>
+<rect x="654" y="356" width="89" height="62" rx="2" fill="#cfb3f0"/>
+<text class="pi" x="698" y="377" text-anchor="middle" fill="#2c1250">Dès qu&#39;une</text>
+<text class="pi" x="698" y="391" text-anchor="middle" fill="#2c1250">indemnité est</text>
+<text class="pi" x="698" y="405" text-anchor="middle" fill="#2c1250">versée</text>
+<rect x="759" y="162" width="89" height="62" rx="2" fill="#7cc3f5"/>
+<text class="pi" x="803" y="190" text-anchor="middle" fill="#0b2d48">Clore le</text>
+<text class="pi" x="803" y="204" text-anchor="middle" fill="#0b2d48">dossier</text>
+<rect x="759" y="232" width="89" height="46" rx="2" fill="#fde68a"/>
+<text class="pi" x="803" y="252" text-anchor="middle" fill="#3f2d00">Dossier de</text>
+<text class="pi" x="803" y="266" text-anchor="middle" fill="#3f2d00">sinistre</text>
+<rect x="759" y="286" width="89" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="803" y="321" text-anchor="middle" fill="#3b1d00">Dossier clos</text>
+<line class="temps" x1="20" y1="504" x2="860" y2="504"/>
+<rect x="20" y="524" width="14" height="14" rx="2" fill="#9be3a4"/>
+<text class="leg" x="40" y="536">lecture</text>
+<rect x="108" y="524" width="14" height="14" rx="2" fill="#fff38a"/>
+<text class="leg" x="128" y="536">acteur</text>
+<rect x="189" y="524" width="14" height="14" rx="2" fill="#7cc3f5"/>
+<text class="leg" x="209" y="536">commande</text>
+<rect x="285" y="524" width="14" height="14" rx="2" fill="#fde68a"/>
+<text class="leg" x="305" y="536">agrégat</text>
+<rect x="373" y="524" width="14" height="14" rx="2" fill="#f7b2d0"/>
+<text class="leg" x="393" y="536">système externe</text>
+<rect x="521" y="524" width="14" height="14" rx="2" fill="#f9a64a"/>
+<text class="leg" x="541" y="536">événement</text>
+<rect x="624" y="524" width="14" height="14" rx="2" fill="#cfb3f0"/>
+<text class="leg" x="644" y="536">politique</text>
+<rect x="727" y="524" width="14" height="14" rx="2" fill="#e5487f"/>
+<text class="leg" x="747" y="536">point chaud</text>
+<text class="leg" x="20" y="556">barre bleue : événement pivot, début d'une phase ; le temps va de gauche à droite</text>
+</svg>

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"sort"
 	"strings"
 )
 
@@ -67,7 +68,55 @@ func Verifie(t *Tableau) []Constat {
 			ag.Fautes = append(ag.Fautes, fmt.Sprintf("%s : « %s »", at(i), c.Commande))
 		}
 	}
-	return append(cs, ag)
+	cs = append(cs, ag)
+
+	inv := Constat{Regle: "chaque agrégat a au moins un invariant"}
+	utilises := map[string]bool{}
+	for _, c := range t.Colonnes {
+		if c.Agregat != "" && !utilises[c.Agregat] {
+			utilises[c.Agregat] = true
+			if len(t.Agregats[c.Agregat]) == 0 {
+				inv.Fautes = append(inv.Fautes, fmt.Sprintf("« %s »", c.Agregat))
+			}
+		}
+	}
+	orph := Constat{Regle: "chaque agrégat décrit reçoit une commande"}
+	for _, nom := range trie(t.Agregats) {
+		if !utilises[nom] {
+			orph.Fautes = append(orph.Fautes, fmt.Sprintf("« %s »", nom))
+		}
+	}
+	return append(cs, inv, orph)
+}
+
+func trie(m map[string][]string) []string {
+	var ks []string
+	for k := range m {
+		ks = append(ks, k)
+	}
+	sort.Strings(ks)
+	return ks
+}
+
+// passages liste les politiques qui relient deux colonnes traitées par des
+// agrégats (ou systèmes) différents : la cohérence entre les deux ne peut
+// être qu'à terme.
+func passages(t *Tableau) []string {
+	hote := func(c Colonne) string {
+		if c.Agregat != "" {
+			return c.Agregat
+		}
+		return c.Systeme
+	}
+	var out []string
+	for i := 0; i+1 < len(t.Colonnes); i++ {
+		a, b := t.Colonnes[i], t.Colonnes[i+1]
+		if a.Politique == "" || hote(a) == "" || hote(b) == "" || hote(a) == hote(b) {
+			continue
+		}
+		out = append(out, fmt.Sprintf("%s → %s, par « %s »", hote(a), hote(b), a.Evenement))
+	}
+	return out
 }
 
 // Rapport écrit les constats, les points chauds et un résumé, et dit si le
@@ -122,6 +171,35 @@ func Rapport(w io.Writer, t *Tableau) bool {
 	if t.Niveau != "vue-ensemble" {
 		liste(w, "Politiques (règles réactives) :", t.Colonnes, func(c Colonne) string { return c.Politique })
 		liste(w, "Lectures (informations pour décider) :", t.Colonnes, func(c Colonne) string { return c.Lecture })
+	}
+	if t.Niveau == "conception" {
+		fmt.Fprintln(w, "Agrégats, leurs commandes et leurs invariants :")
+		cmds := map[string][]string{}
+		var ordre []string
+		for _, c := range t.Colonnes {
+			if c.Agregat == "" {
+				continue
+			}
+			if _, ok := cmds[c.Agregat]; !ok {
+				ordre = append(ordre, c.Agregat)
+			}
+			cmds[c.Agregat] = append(cmds[c.Agregat], c.Commande)
+		}
+		for _, a := range ordre {
+			fmt.Fprintf(w, "  %s\n", a)
+			for _, c := range cmds[a] {
+				fmt.Fprintf(w, "    commande   %s\n", c)
+			}
+			for _, r := range t.Agregats[a] {
+				fmt.Fprintf(w, "    invariant  %s\n", r)
+			}
+		}
+		if ps := passages(t); len(ps) > 0 {
+			fmt.Fprintln(w, "Passages d'un agrégat à l'autre (cohérence à terme) :")
+			for _, p := range ps {
+				fmt.Fprintf(w, "  - %s\n", p)
+			}
+		}
 	}
 	if len(chauds) > 0 {
 		fmt.Fprintln(w, "Questions ouvertes (points chauds) :")

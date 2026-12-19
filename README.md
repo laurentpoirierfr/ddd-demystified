@@ -39,6 +39,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | II.2.1 | `content/docs/explorer/processus/grammaire/demo.sh` | un morceau de processus refusé, puis corrigé | Go |
 | II.2.2 | `content/docs/explorer/processus/declaration/demo.sh` | le processus de déclaration de sinistre | Go |
 | II.2.3 | `content/docs/explorer/processus/regles/demo.sh` | les politiques, lectures et points chauds du processus | Go |
+| II.3.1 | `content/docs/explorer/conception/agregats/demo.sh` | un premier jet refusé, puis le processus avec ses agrégats | Go |
+| II.3.2 | `content/docs/explorer/conception/invariants/demo.sh` | les agrégats et leurs invariants | Go |
+| II.3.3 | `content/docs/explorer/conception/frontieres/demo.sh` | les passages d'un agrégat à l'autre | Go |
 
 ## Licence
 

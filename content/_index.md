@@ -101,8 +101,8 @@ devient un lien quand il est publié.
   sqlc, un agrégat par transaction.
 - **V.3** [L'API](docs/backend/api/) : Huma et OpenAPI, des commandes plutôt
   que du CRUD, les erreurs métier en HTTP.
-- **V.4** L'intégration entre contextes : événements d'intégration, outbox,
-  NATS JetStream, consommateurs idempotents.
+- **V.4** [L'intégration entre contextes](docs/backend/integration/) :
+  événements d'intégration, outbox, NATS JetStream, consommateurs idempotents.
 - **V.5** Le processus d'indemnisation : une saga de la déclaration au
   règlement, les compensations, les délais.
 - **V.6** CQRS et projections : le tableau de bord des sinistres, lire

@@ -9,6 +9,7 @@ use (
 	./exemples/langage
 	./exemples/modele
 	./exemples/pourquoi
+	./exemples/sinistres
 	./exemples/strategie
 	./exemples/tableau
 )

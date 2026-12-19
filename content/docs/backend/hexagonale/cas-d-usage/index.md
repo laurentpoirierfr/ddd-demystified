@@ -58,7 +58,8 @@ Quatre propriétés tiennent dans ces lignes :
   (chapitre IV.5).
 - **L'événement part avec la donnée** : `Enregistrer` et `Outbox.Add` sont
   dans la même transaction. Si l'une échoue, rien n'est écrit, ni le
-  plafond ni l'annonce ; c'est l'outbox, que le chapitre V.4 détaille.
+  plafond ni l'annonce ; c'est l'outbox, que le chapitre
+  [V.4](../../integration/publier/) détaille.
 - **La décision reste au domaine** : la commande est une fonction du
   langage du métier, `app.ModifierPlafond(nature, plafond)`, qui appelle
   `c.ModifierPlafond`. Le service ne sait pas pourquoi elle peut échouer.

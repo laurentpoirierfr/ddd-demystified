@@ -75,7 +75,7 @@ Les deux brokers n'offrent pas les mêmes garanties :
 | Doublons à la publication | éliminés par le broker (`Nats-Msg-Id`) | possibles : l'idempotence du worker les absorbe |
 | Relivraison après échec | différée par le broker, sans bloquer les autres messages | émulée par le worker : la partition attend le délai |
 | Nombre de livraisons | compté par le broker | compté par le worker (remis à zéro au redémarrage) |
-| Ordre | celui du stream | par contrat (clé de partition = numéro du contrat) |
+| Ordre | celui du stream, pour tous les événements | par contrat dans un topic (clé de partition = numéro du contrat), mais pas d'un topic à l'autre : un topic par type d'événement |
 | Topologie | streams `CONTRATS` et `DLQ` | un topic par événement (`contrats.souscrit`…), `dlq.<consommateur>` |
 
 Les mêmes tests d'intégration tournent contre les deux brokers.

@@ -4,7 +4,11 @@
 # requêtes ; le code généré est versionné.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-utilisateur=(--user "$(id -u):$(id -g)")
-docker --version 2>/dev/null | grep -qi podman && utilisateur=(--userns=keep-id)
+# Avec podman sans privilèges, --userns=keep-id garde le propriétaire des
+# fichiers générés ; avec docker, --user fait de même.
+case "$(docker --version 2>&1)" in
+  *[Pp]odman*) utilisateur=(--userns=keep-id) ;;
+  *) utilisateur=(--user "$(id -u):$(id -g)") ;;
+esac
 docker run --rm --volume "$PWD:/src:Z" --workdir /src "${utilisateur[@]}" \
   docker.io/sqlc/sqlc:1.31.1 "${1:-generate}"

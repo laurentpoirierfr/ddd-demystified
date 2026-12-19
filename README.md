@@ -68,6 +68,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | IV.2.1 | `content/docs/modeliser/agregats/entites/demo.sh` | identité d'une entité, égalité d'un objet-valeur | Go |
 | IV.2.2 | `content/docs/modeliser/agregats/racine/demo.sh` | un contrat sans racine, une racine qui fuit, et la racine | Go |
 | IV.2.3 | `content/docs/modeliser/agregats/taille/demo.sh` | un grand agrégat ou trois petits, sur une année simulée | Go |
+| IV.3.1 | `content/docs/modeliser/concurrence/simultanes/demo.sh` | deux modifications simultanées, sans verrou | Go, PostgreSQL 18 |
+| IV.3.2 | `content/docs/modeliser/concurrence/verrou/demo.sh` | le verrou optimiste, le conflit et la reprise | Go, PostgreSQL 18 |
+| IV.3.3 | `content/docs/modeliser/concurrence/migrations/demo.sh` | les migrations du schéma, et le code sqlc à jour | Go, PostgreSQL 18, sqlc |
 
 ## Licence
 

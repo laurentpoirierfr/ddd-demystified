@@ -109,7 +109,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   immuables, valides dès la construction
 - [x] **IV.2 Entités et agrégats** : le contrat et ses garanties, la racine,
   la taille d'un agrégat
-- [ ] **IV.3 Invariants et concurrence** : deux avenants simultanés, le
+- [x] **IV.3 Invariants et concurrence** : deux avenants simultanés, le
   verrou optimiste sur PostgreSQL
 - [ ] **IV.4 Les événements du domaine** : nommer au passé, ce qu'ils portent,
   leur publication

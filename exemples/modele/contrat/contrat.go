@@ -58,6 +58,7 @@ type Contrat struct {
 	periode   valeur.Periode
 	garanties []Garantie
 	resilie   bool
+	version   int // version lue en base ; 0 pour un contrat jamais enregistré
 }
 
 // Nouveau ouvre un contrat, ou refuse s'il ne respecte pas les invariants.
@@ -131,6 +132,19 @@ func (c *Contrat) RetirerGarantie(n Nature) error {
 	})
 }
 
+// ModifierPlafond change le plafond d'une garantie.
+func (c *Contrat) ModifierPlafond(n Nature, plafond valeur.Montant) error {
+	return c.modifier(func(x *Contrat) error {
+		for i, g := range x.garanties {
+			if g.Nature == n {
+				x.garanties[i].Plafond = plafond
+				return nil
+			}
+		}
+		return fmt.Errorf("%w : %s", ErrGarantieAbsente, n)
+	})
+}
+
 // ChangerBien enregistre un déménagement, ou une nouvelle valeur du bien.
 func (c *Contrat) ChangerBien(b Bien) error {
 	return c.modifier(func(x *Contrat) error {
@@ -166,3 +180,34 @@ func (c *Contrat) Garanties() []Garantie {
 // MemeContrat compare deux contrats par leur identité, pas par leurs
 // attributs.
 func (c *Contrat) MemeContrat(d *Contrat) bool { return c.numero == d.numero }
+
+// Etat est la photographie d'un contrat, pour la persistance : le dépôt
+// l'écrit et la relit, sans connaître les règles.
+type Etat struct {
+	Numero    Numero
+	Assure    string
+	Bien      Bien
+	Periode   valeur.Periode
+	Garanties []Garantie
+	Resilie   bool
+	Version   int
+}
+
+// Etat renvoie la photographie du contrat.
+func (c *Contrat) Etat() Etat {
+	return Etat{c.numero, c.assure, c.bien, c.periode, c.Garanties(), c.resilie, c.version}
+}
+
+// Reconstituer refait un contrat à partir de sa photographie, et vérifie
+// ses invariants : un contrat invalide en base ne se charge pas en silence.
+func Reconstituer(e Etat) (*Contrat, error) {
+	c := &Contrat{numero: e.Numero, assure: e.Assure, bien: e.Bien, periode: e.Periode,
+		garanties: append([]Garantie(nil), e.Garanties...), resilie: e.Resilie, version: e.Version}
+	if err := c.verifier(); err != nil {
+		return nil, fmt.Errorf("contrat %s en base : %w", e.Numero, err)
+	}
+	return c, nil
+}
+
+// Version renvoie la version lue en base.
+func (c *Contrat) Version() int { return c.version }

@@ -1,0 +1,17 @@
+# Configuration de sqlc : sqlc lit les migrations (fichiers *.up.sql) comme
+# schéma, et les requêtes nommées de depot/requetes ; il écrit le code Go
+# dans depot/db. Régénérer : voir depot/genere.sh.
+version: "2"
+sql:
+  - engine: "postgresql"
+    schema: "depot/migrations"
+    queries: "depot/requetes"
+    gen:
+      go:
+        package: "db"
+        out: "depot/db"
+        sql_package: "pgx/v5"
+        emit_empty_slices: true
+        output_files_suffix: ".gen"
+        output_db_file_name: "db.gen.go"
+        output_models_file_name: "models.gen.go"

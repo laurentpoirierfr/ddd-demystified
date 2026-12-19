@@ -31,6 +31,18 @@ le BFF du squelette `go-bff-skeleton` (React Vite TypeScript embarqué, proxy,
 API de composition). Le code grandit d'une partie à l'autre : l'application de
 la partie VIII est celle qu'on a construite depuis la partie IV.
 
+**Persistance** : tout accès à PostgreSQL dans les exemples passe par
+**sqlc**, et le schéma évolue par **migrations** (demandes de
+l'utilisateur) : migrations golang-migrate versionnées
+(`migrations/000001_init.up.sql` et `.down.sql`), embarquées par `go:embed`
+et appliquées au démarrage ; sqlc lit ces migrations comme schéma, et les
+requêtes nommées dans `requetes/*.sql` ; `sqlc.yaml` (pgx/v5), code généré
+versionné. sqlc tourne dans un conteneur (`docker.io/sqlc/sqlc:1.31.1`),
+comme dans `go-api-skeleton`. Le chapitre VIII.7 (migrer sans interruption)
+s'appuie sur ces migrations.
+Le dépôt convertit entre les lignes générées et l'agrégat : le domaine ne
+voit jamais les types de sqlc.
+
 **Démonstrations** : `demo.sh` dans le dossier de la page, sortie recopiée
 dans `resultats.txt`, PostgreSQL 18 et NATS dans des conteneurs jetables,
 graine fixe pour tout tirage. Pour les ateliers (partie II), l'artefact est le
@@ -84,7 +96,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [x] **III.1 Les sous-domaines** : cœur, support, générique ; où investir
 - [x] **III.2 Les contextes délimités** : « contrat » en souscription, en
   gestion et en comptabilité ; trouver les frontières
-- [ ] **III.3 La carte des contextes** : partenariat, client-fournisseur,
+- [x] **III.3 La carte des contextes** : partenariat, client-fournisseur,
   conformiste, hôte ouvert, langage publié, noyau partagé
 - [ ] **III.4 Contextes et équipes** : la loi de Conway, Team Topologies,
   un contexte par équipe

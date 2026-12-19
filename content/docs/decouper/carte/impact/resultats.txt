@@ -1,0 +1,16 @@
+== go run . impact "Contrats" carte.yaml
+Le modèle de Contrats change :
+  Espace assuré  change son modèle : conformiste de Contrats
+  Sinistres      adapte sa couche anticorruption, son modèle ne bouge pas
+== go run . impact "Comptabilité" carte.yaml
+Le modèle de Comptabilité change :
+  Contrats       change son modèle : conformiste de Comptabilité
+  Espace assuré  change son modèle : conformiste de Contrats
+  Indemnisation  change son modèle : conformiste de Comptabilité
+  Sinistres      se coordonne : partenaire d'Indemnisation
+== go run . impact "Gestion historique" carte.yaml
+Le modèle de Gestion historique change :
+  Contrats       adapte sa couche anticorruption, son modèle ne bouge pas
+== go run . impact "Souscription" carte.yaml
+Le modèle de Souscription change :
+  Contrats       négocie avec Souscription (client-fournisseur)

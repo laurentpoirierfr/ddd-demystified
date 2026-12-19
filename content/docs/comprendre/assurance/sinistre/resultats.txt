@@ -1,0 +1,15 @@
+== go version go1.27.4 linux/amd64
+== go run . decompte
+Contrat H-2087, dégât des eaux du 9 mars 2026
+
+Canapé et livres, valeur à neuf                     4000,00 €
+  vétusté 25 %                                     -1000,00 €
+Peintures du séjour, valeur à neuf                  1200,00 €
+Mobilier, valeur d'usage                            3000,00 €
+  règle proportionnelle 15000,00 € / 25000,00 €    -1200,00 €
+Immobilier, valeur d'usage                          1200,00 €
+Dommages indemnisables                              3000,00 €
+  franchise                                         -300,00 €
+Indemnité                                           2700,00 €
+
+Même décompte, règle proportionnelle écartée        3900,00 €

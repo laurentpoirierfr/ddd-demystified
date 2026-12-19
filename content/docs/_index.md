@@ -12,6 +12,7 @@ reprend celui de la précédente.
 
 - **[Partie I — Comprendre](comprendre/)**
   - **I.1** [Pourquoi le DDD](comprendre/pourquoi-ddd/)
+  - **I.2** [Le domaine de l'assurance](comprendre/assurance/)
 - **[Partie II — Explorer le domaine](explorer/)**
 - **[Partie III — Découper](decouper/)**
 - **[Partie IV — Modéliser en Go](modeliser/)**

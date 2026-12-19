@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-labelledby="t">
+<title id="t">La vie d'un contrat : devis, souscription, prise d'effet, avenant, échéance, résiliation, avec le document produit à chaque étape et la période de garantie</title>
+<style>
+.txt{font:13px system-ui,sans-serif;fill:#1f2937}.sec{font:12px system-ui,sans-serif;fill:#4b5563}
+.b{font:600 13px system-ui,sans-serif;fill:#1f2937}
+.acc{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}.ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.2}
+.doc{fill:#fff;stroke:#374151;stroke-width:1.2}.fl{stroke:#374151;stroke-width:1.5}.pt{fill:#374151}
+.dot{fill:#0369a1}
+@media (prefers-color-scheme: dark){.txt,.b{fill:#e5e7eb}.sec{fill:#9ca3af}
+.acc{fill:#0c4a6e;stroke:#7dd3fc}.ok{fill:#14532d;stroke:#4ade80}.doc{fill:#1f2937;stroke:#9ca3af}
+.fl{stroke:#9ca3af}.pt{fill:#9ca3af}.dot{fill:#7dd3fc}}
+</style>
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="pt" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="ok" x="358" y="36" width="432" height="30" rx="4"/>
+<text class="b" x="574.0" y="56" text-anchor="middle">Période de garantie : les sinistres survenus ici sont couverts</text>
+<line class="fl" x1="30" y1="110" x2="836" y2="110" marker-end="url(#f)"/>
+<text class="sec" x="836" y="96" text-anchor="end">temps</text>
+<circle class="dot" cx="70" cy="110" r="6"/>
+<text class="b" x="70" y="140" text-anchor="middle">Devis</text>
+<text class="sec" x="70" y="160" text-anchor="middle">tarif proposé</text>
+<rect class="doc" x="8" y="186" width="124" height="40" rx="3"/>
+<text class="txt" x="70" y="211" text-anchor="middle">devis</text>
+<circle class="dot" cx="214" cy="110" r="6"/>
+<text class="b" x="214" y="140" text-anchor="middle">Souscription</text>
+<text class="sec" x="214" y="160" text-anchor="middle">contrat signé</text>
+<rect class="doc" x="152" y="186" width="124" height="56" rx="3"/>
+<text class="txt" x="214" y="211" text-anchor="middle">conditions part.</text>
+<text class="txt" x="214" y="229" text-anchor="middle">et générales</text>
+<circle class="dot" cx="358" cy="110" r="6"/>
+<text class="b" x="358" y="140" text-anchor="middle">Prise d'effet</text>
+<text class="sec" x="358" y="160" text-anchor="middle">garanties actives</text>
+<rect class="doc" x="296" y="186" width="124" height="40" rx="3"/>
+<text class="txt" x="358" y="211" text-anchor="middle">attestation</text>
+<circle class="dot" cx="502" cy="110" r="6"/>
+<text class="b" x="502" y="140" text-anchor="middle">Avenant</text>
+<text class="sec" x="502" y="160" text-anchor="middle">contrat modifié</text>
+<rect class="doc" x="440" y="186" width="124" height="40" rx="3"/>
+<text class="txt" x="502" y="211" text-anchor="middle">avenant</text>
+<circle class="dot" cx="646" cy="110" r="6"/>
+<text class="b" x="646" y="140" text-anchor="middle">Échéance</text>
+<text class="sec" x="646" y="160" text-anchor="middle">prime annuelle</text>
+<rect class="doc" x="584" y="186" width="124" height="40" rx="3"/>
+<text class="txt" x="646" y="211" text-anchor="middle">avis d'échéance</text>
+<circle class="dot" cx="790" cy="110" r="6"/>
+<text class="b" x="790" y="140" text-anchor="middle">Résiliation</text>
+<text class="sec" x="790" y="160" text-anchor="middle">fin de garantie</text>
+<rect class="doc" x="728" y="186" width="124" height="56" rx="3"/>
+<text class="txt" x="790" y="211" text-anchor="middle">lettre de</text>
+<text class="txt" x="790" y="229" text-anchor="middle">résiliation</text>
+<text class="sec" x="430.0" y="276" text-anchor="middle">Chaque étape produit un document ; le contrat en vigueur est la somme des conditions générales, des conditions particulières et des avenants.</text>
+</svg>

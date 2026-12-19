@@ -90,8 +90,8 @@ devient un lien quand il est publié.
   passé, ce qu'ils portent, leur publication.
 - **IV.5** [Règles et politiques](docs/modeliser/regles/) : la tarification,
   l'éligibilité, les spécifications ; une règle métier testable seule.
-- **IV.6** Le temps dans le domaine : date d'effet et date de saisie,
-  l'avenant rétroactif, la bitemporalité.
+- **IV.6** [Le temps dans le domaine](docs/modeliser/temps/) : date d'effet et
+  date de saisie, l'avenant rétroactif, la bitemporalité.
 
 ### Partie V — Construire le backend
 

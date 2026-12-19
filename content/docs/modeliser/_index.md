@@ -19,6 +19,5 @@ temps, écrits en Go et testés.
   l'enveloppe et le contenu, publier sans perdre ni inventer.
 - **IV.5** [Règles et politiques](regles/) : la tarification extraite, les
   spécifications, les politiques et leurs tests.
-
-*Les chapitres suivants sont en cours de rédaction : voir la table des
-matières prévue dans la [préface](../../).*
+- **IV.6** [Le temps dans le domaine](temps/) : date d'effet et date de
+  saisie, l'avenant rétroactif, la bitemporalité.

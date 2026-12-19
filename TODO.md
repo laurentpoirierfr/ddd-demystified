@@ -115,7 +115,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   leur publication
 - [x] **IV.5 Règles et politiques** : la tarification, l'éligibilité, les
   spécifications ; une règle métier testable seule
-- [ ] **IV.6 Le temps dans le domaine** : date d'effet et date de saisie,
+- [x] **IV.6 Le temps dans le domaine** : date d'effet et date de saisie,
   l'avenant rétroactif, la bitemporalité
 
 ### Partie V — Construire le backend

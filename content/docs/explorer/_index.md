@@ -9,5 +9,9 @@ weight: 2
 Faire parler le métier : l'Event Storming à ses trois niveaux, les récits et
 les exemples, et le langage commun qui en sort.
 
-*Les chapitres de cette partie sont en cours de rédaction : voir la table des
+- **II.1** [Event Storming, la vue d'ensemble](vue-ensemble/) : préparer
+  l'atelier, de l'exploration chaotique au mur ordonné, et ce que le mur
+  apprend sur les contextes.
+
+*Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

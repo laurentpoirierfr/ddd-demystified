@@ -1,0 +1,16 @@
+# La légende de l'Event Storming, sur un morceau du processus de sinistre :
+# un post-it de chaque couleur, dans l'ordre où on les lit.
+titre: La légende, sur deux moments d'un sinistre
+niveau: conception
+colonnes:
+  - phase: Expertise
+    acteur: Gestionnaire
+    lecture: Dossier du sinistre
+    commande: Missionner un expert
+    agregat: Dossier de sinistre
+    evenement: Expert missionné
+    politique: Dès qu'un expert est missionné
+  - commande: Prévenir l'assuré
+    systeme: Service SMS
+    evenement: Assuré prévenu
+    point-chaud: Et s'il n'a pas de portable ?

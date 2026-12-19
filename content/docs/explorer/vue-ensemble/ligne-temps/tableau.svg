@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 1016" width="880" height="1016" role="img" aria-labelledby="t">
+<title id="t">Tableau d'Event Storming : Compagnie d&#39;assurance, vue d&#39;ensemble</title>
+<style>
+.titre{font:600 14px system-ui,sans-serif;fill:#1f2937}.phase{font:600 12px system-ui,sans-serif;fill:#0369a1}
+.leg{font:12px system-ui,sans-serif;fill:#4b5563}.pivot{stroke:#0369a1;stroke-width:3}
+.temps{stroke:#9ca3af;stroke-width:1;stroke-dasharray:4 4}
+.pi{font:11.5px system-ui,sans-serif}
+@media (prefers-color-scheme: dark){.titre{fill:#e5e7eb}.phase{fill:#7dd3fc}.leg{fill:#9ca3af}.pivot{stroke:#7dd3fc}}
+</style>
+<text class="titre" x="20" y="26">Compagnie d&#39;assurance, vue d&#39;ensemble</text>
+<line class="pivot" x1="16" y1="44" x2="16" y2="246"/>
+<text class="phase" x="22" y="56">Souscription</text>
+<rect x="24" y="66" width="104" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="76" y="87" text-anchor="middle" fill="#3d3500">Prospect</text>
+<rect x="24" y="108" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="76" y="143" text-anchor="middle" fill="#3b1d00">Devis demandé</text>
+<rect x="144" y="108" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="196" y="143" text-anchor="middle" fill="#3b1d00">Tarif calculé</text>
+<rect x="144" y="178" width="104" height="62" rx="2" fill="#e5487f"/>
+<text class="pi" x="196" y="199" text-anchor="middle" fill="#ffffff">Qui valide un</text>
+<text class="pi" x="196" y="213" text-anchor="middle" fill="#ffffff">tarif hors</text>
+<text class="pi" x="196" y="227" text-anchor="middle" fill="#ffffff">grille ?</text>
+<rect x="264" y="108" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="316" y="143" text-anchor="middle" fill="#3b1d00">Devis envoyé</text>
+<rect x="384" y="66" width="104" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="436" y="87" text-anchor="middle" fill="#3d3500">Prospect</text>
+<rect x="384" y="108" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="436" y="143" text-anchor="middle" fill="#3b1d00">Devis accepté</text>
+<rect x="504" y="66" width="104" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="556" y="87" text-anchor="middle" fill="#3d3500">Souscripteur</text>
+<rect x="504" y="108" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="556" y="143" text-anchor="middle" fill="#3b1d00">Risque accepté</text>
+<rect x="504" y="178" width="104" height="62" rx="2" fill="#e5487f"/>
+<text class="pi" x="556" y="199" text-anchor="middle" fill="#ffffff">Délai pour un</text>
+<text class="pi" x="556" y="213" text-anchor="middle" fill="#ffffff">risque</text>
+<text class="pi" x="556" y="227" text-anchor="middle" fill="#ffffff">aggravé ?</text>
+<line class="pivot" x1="616" y1="44" x2="616" y2="246"/>
+<text class="phase" x="622" y="56">Vie du contrat</text>
+<rect x="624" y="66" width="104" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="676" y="87" text-anchor="middle" fill="#3d3500">Prospect</text>
+<rect x="624" y="108" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="676" y="136" text-anchor="middle" fill="#3b1d00">Contrat</text>
+<text class="pi" x="676" y="150" text-anchor="middle" fill="#3b1d00">souscrit</text>
+<rect x="744" y="66" width="104" height="34" rx="2" fill="#f7b2d0"/>
+<text class="pi" x="796" y="87" text-anchor="middle" fill="#4a0d27">Banque</text>
+<rect x="744" y="108" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="796" y="136" text-anchor="middle" fill="#3b1d00">Prélèvement mis</text>
+<text class="pi" x="796" y="150" text-anchor="middle" fill="#3b1d00">en place</text>
+<rect x="24" y="338" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="76" y="366" text-anchor="middle" fill="#3b1d00">Attestation</text>
+<text class="pi" x="76" y="380" text-anchor="middle" fill="#3b1d00">envoyée</text>
+<rect x="144" y="296" width="104" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="196" y="317" text-anchor="middle" fill="#3d3500">Assuré</text>
+<rect x="144" y="338" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="196" y="359" text-anchor="middle" fill="#3b1d00">Changement</text>
+<text class="pi" x="196" y="373" text-anchor="middle" fill="#3b1d00">d&#39;adresse</text>
+<text class="pi" x="196" y="387" text-anchor="middle" fill="#3b1d00">déclaré</text>
+<rect x="264" y="338" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="316" y="373" text-anchor="middle" fill="#3b1d00">Avenant émis</text>
+<rect x="264" y="408" width="104" height="62" rx="2" fill="#e5487f"/>
+<text class="pi" x="316" y="422" text-anchor="middle" fill="#ffffff">La prime</text>
+<text class="pi" x="316" y="436" text-anchor="middle" fill="#ffffff">change-t-elle</text>
+<text class="pi" x="316" y="450" text-anchor="middle" fill="#ffffff">en cours</text>
+<text class="pi" x="316" y="464" text-anchor="middle" fill="#ffffff">d&#39;année ?</text>
+<rect x="384" y="338" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="436" y="366" text-anchor="middle" fill="#3b1d00">Avis d&#39;échéance</text>
+<text class="pi" x="436" y="380" text-anchor="middle" fill="#3b1d00">envoyé</text>
+<rect x="504" y="296" width="104" height="34" rx="2" fill="#f7b2d0"/>
+<text class="pi" x="556" y="317" text-anchor="middle" fill="#4a0d27">Banque</text>
+<rect x="504" y="338" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="556" y="373" text-anchor="middle" fill="#3b1d00">Prime encaissée</text>
+<rect x="624" y="296" width="104" height="34" rx="2" fill="#f7b2d0"/>
+<text class="pi" x="676" y="317" text-anchor="middle" fill="#4a0d27">Banque</text>
+<rect x="624" y="338" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="676" y="373" text-anchor="middle" fill="#3b1d00">Prime impayée</text>
+<rect x="624" y="408" width="104" height="62" rx="2" fill="#e5487f"/>
+<text class="pi" x="676" y="429" text-anchor="middle" fill="#ffffff">Combien de</text>
+<text class="pi" x="676" y="443" text-anchor="middle" fill="#ffffff">relances avant</text>
+<text class="pi" x="676" y="457" text-anchor="middle" fill="#ffffff">suspension ?</text>
+<rect x="744" y="338" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="796" y="366" text-anchor="middle" fill="#3b1d00">Garanties</text>
+<text class="pi" x="796" y="380" text-anchor="middle" fill="#3b1d00">suspendues</text>
+<line class="pivot" x1="16" y1="504" x2="16" y2="706"/>
+<text class="phase" x="22" y="516">Sinistre</text>
+<rect x="24" y="526" width="104" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="76" y="547" text-anchor="middle" fill="#3d3500">Assuré</text>
+<rect x="24" y="568" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="76" y="596" text-anchor="middle" fill="#3b1d00">Sinistre</text>
+<text class="pi" x="76" y="610" text-anchor="middle" fill="#3b1d00">déclaré</text>
+<rect x="24" y="638" width="104" height="62" rx="2" fill="#e5487f"/>
+<text class="pi" x="76" y="659" text-anchor="middle" fill="#ffffff">Déclaration par</text>
+<text class="pi" x="76" y="673" text-anchor="middle" fill="#ffffff">téléphone, qui</text>
+<text class="pi" x="76" y="687" text-anchor="middle" fill="#ffffff">la saisit ?</text>
+<rect x="144" y="526" width="104" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="196" y="547" text-anchor="middle" fill="#3d3500">Gestionnaire</text>
+<rect x="144" y="568" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="196" y="603" text-anchor="middle" fill="#3b1d00">Dossier ouvert</text>
+<rect x="264" y="568" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="316" y="596" text-anchor="middle" fill="#3b1d00">Garantie</text>
+<text class="pi" x="316" y="610" text-anchor="middle" fill="#3b1d00">vérifiée</text>
+<rect x="264" y="638" width="104" height="62" rx="2" fill="#e5487f"/>
+<text class="pi" x="316" y="659" text-anchor="middle" fill="#ffffff">Contrat résilié</text>
+<text class="pi" x="316" y="673" text-anchor="middle" fill="#ffffff">depuis,</text>
+<text class="pi" x="316" y="687" text-anchor="middle" fill="#ffffff">couvert ?</text>
+<rect x="384" y="526" width="104" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="436" y="547" text-anchor="middle" fill="#3d3500">Gestionnaire</text>
+<rect x="384" y="568" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="436" y="596" text-anchor="middle" fill="#3b1d00">Expert</text>
+<text class="pi" x="436" y="610" text-anchor="middle" fill="#3b1d00">missionné</text>
+<rect x="504" y="526" width="104" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="556" y="547" text-anchor="middle" fill="#3d3500">Expert</text>
+<rect x="504" y="568" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="556" y="596" text-anchor="middle" fill="#3b1d00">Dommages</text>
+<text class="pi" x="556" y="610" text-anchor="middle" fill="#3b1d00">chiffrés</text>
+<rect x="624" y="526" width="104" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="676" y="547" text-anchor="middle" fill="#3d3500">Gestionnaire</text>
+<rect x="624" y="568" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="676" y="596" text-anchor="middle" fill="#3b1d00">Prise en charge</text>
+<text class="pi" x="676" y="610" text-anchor="middle" fill="#3b1d00">décidée</text>
+<rect x="624" y="638" width="104" height="62" rx="2" fill="#e5487f"/>
+<text class="pi" x="676" y="659" text-anchor="middle" fill="#ffffff">Plafond de</text>
+<text class="pi" x="676" y="673" text-anchor="middle" fill="#ffffff">délégation du</text>
+<text class="pi" x="676" y="687" text-anchor="middle" fill="#ffffff">gestionnaire ?</text>
+<line class="pivot" x1="736" y1="504" x2="736" y2="706"/>
+<text class="phase" x="742" y="516">Indemnisation</text>
+<rect x="744" y="568" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="796" y="603" text-anchor="middle" fill="#3b1d00">Décompte établi</text>
+<rect x="24" y="756" width="104" height="34" rx="2" fill="#f7b2d0"/>
+<text class="pi" x="76" y="777" text-anchor="middle" fill="#4a0d27">Banque</text>
+<rect x="24" y="798" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="76" y="826" text-anchor="middle" fill="#3b1d00">Indemnité</text>
+<text class="pi" x="76" y="840" text-anchor="middle" fill="#3b1d00">versée</text>
+<rect x="144" y="756" width="104" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="196" y="777" text-anchor="middle" fill="#3d3500">Assuré</text>
+<rect x="144" y="798" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="196" y="826" text-anchor="middle" fill="#3b1d00">Réclamation</text>
+<text class="pi" x="196" y="840" text-anchor="middle" fill="#3b1d00">reçue</text>
+<rect x="144" y="868" width="104" height="62" rx="2" fill="#e5487f"/>
+<text class="pi" x="196" y="889" text-anchor="middle" fill="#ffffff">Qui peut</text>
+<text class="pi" x="196" y="903" text-anchor="middle" fill="#ffffff">réviser une</text>
+<text class="pi" x="196" y="917" text-anchor="middle" fill="#ffffff">décision ?</text>
+<line class="pivot" x1="256" y1="734" x2="256" y2="936"/>
+<text class="phase" x="262" y="746">Recours</text>
+<rect x="264" y="756" width="104" height="34" rx="2" fill="#f7b2d0"/>
+<text class="pi" x="316" y="770" text-anchor="middle" fill="#4a0d27">Assureur</text>
+<text class="pi" x="316" y="784" text-anchor="middle" fill="#4a0d27">adverse</text>
+<rect x="264" y="798" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="316" y="833" text-anchor="middle" fill="#3b1d00">Recours exercé</text>
+<rect x="384" y="756" width="104" height="34" rx="2" fill="#f7b2d0"/>
+<text class="pi" x="436" y="770" text-anchor="middle" fill="#4a0d27">Assureur</text>
+<text class="pi" x="436" y="784" text-anchor="middle" fill="#4a0d27">adverse</text>
+<rect x="384" y="798" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="436" y="833" text-anchor="middle" fill="#3b1d00">Somme récupérée</text>
+<rect x="504" y="798" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="556" y="833" text-anchor="middle" fill="#3b1d00">Dossier clos</text>
+<line class="pivot" x1="616" y1="734" x2="616" y2="936"/>
+<text class="phase" x="622" y="746">Fin du contrat</text>
+<rect x="624" y="756" width="104" height="34" rx="2" fill="#fff38a"/>
+<text class="pi" x="676" y="777" text-anchor="middle" fill="#3d3500">Assuré</text>
+<rect x="624" y="798" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="676" y="826" text-anchor="middle" fill="#3b1d00">Résiliation</text>
+<text class="pi" x="676" y="840" text-anchor="middle" fill="#3b1d00">demandée</text>
+<rect x="744" y="798" width="104" height="62" rx="2" fill="#f9a64a"/>
+<text class="pi" x="796" y="833" text-anchor="middle" fill="#3b1d00">Contrat résilié</text>
+<line class="temps" x1="20" y1="256" x2="860" y2="256"/>
+<line class="temps" x1="20" y1="486" x2="860" y2="486"/>
+<line class="temps" x1="20" y1="716" x2="860" y2="716"/>
+<line class="temps" x1="20" y1="946" x2="860" y2="946"/>
+<rect x="20" y="966" width="14" height="14" rx="2" fill="#fff38a"/>
+<text class="leg" x="40" y="978">acteur</text>
+<rect x="92" y="966" width="14" height="14" rx="2" fill="#f7b2d0"/>
+<text class="leg" x="112" y="978">système externe</text>
+<rect x="227" y="966" width="14" height="14" rx="2" fill="#f9a64a"/>
+<text class="leg" x="247" y="978">événement</text>
+<rect x="320" y="966" width="14" height="14" rx="2" fill="#e5487f"/>
+<text class="leg" x="340" y="978">point chaud</text>
+<text class="leg" x="20" y="998">barre bleue : événement pivot, début d'une phase ; le temps va de gauche à droite</text>
+</svg>

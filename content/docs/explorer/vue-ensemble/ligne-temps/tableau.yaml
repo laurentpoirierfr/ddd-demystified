@@ -1,0 +1,67 @@
+# La vue d'ensemble de la compagnie, après deux heures d'atelier : les
+# événements sont au passé, remis dans l'ordre, regroupés en phases par les
+# événements pivots, avec les acteurs, les systèmes externes et les points
+# chauds.
+titre: Compagnie d'assurance, vue d'ensemble
+niveau: vue-ensemble
+colonnes:
+  - phase: Souscription
+    acteur: Prospect
+    evenement: Devis demandé
+  - evenement: Tarif calculé
+    point-chaud: Qui valide un tarif hors grille ?
+  - evenement: Devis envoyé
+  - acteur: Prospect
+    evenement: Devis accepté
+  - acteur: Souscripteur
+    evenement: Risque accepté
+    point-chaud: Délai pour un risque aggravé ?
+  - phase: Vie du contrat
+    acteur: Prospect
+    evenement: Contrat souscrit
+  - systeme: Banque
+    evenement: Prélèvement mis en place
+  - evenement: Attestation envoyée
+  - acteur: Assuré
+    evenement: Changement d'adresse déclaré
+  - evenement: Avenant émis
+    point-chaud: La prime change-t-elle en cours d'année ?
+  - evenement: Avis d'échéance envoyé
+  - systeme: Banque
+    evenement: Prime encaissée
+  - systeme: Banque
+    evenement: Prime impayée
+    point-chaud: Combien de relances avant suspension ?
+  - evenement: Garanties suspendues
+  - phase: Sinistre
+    acteur: Assuré
+    evenement: Sinistre déclaré
+    point-chaud: Déclaration par téléphone, qui la saisit ?
+  - acteur: Gestionnaire
+    evenement: Dossier ouvert
+  - evenement: Garantie vérifiée
+    point-chaud: Contrat résilié depuis, couvert ?
+  - acteur: Gestionnaire
+    evenement: Expert missionné
+  - acteur: Expert
+    evenement: Dommages chiffrés
+  - acteur: Gestionnaire
+    evenement: Prise en charge décidée
+    point-chaud: Plafond de délégation du gestionnaire ?
+  - phase: Indemnisation
+    evenement: Décompte établi
+  - systeme: Banque
+    evenement: Indemnité versée
+  - acteur: Assuré
+    evenement: Réclamation reçue
+    point-chaud: Qui peut réviser une décision ?
+  - phase: Recours
+    systeme: Assureur adverse
+    evenement: Recours exercé
+  - systeme: Assureur adverse
+    evenement: Somme récupérée
+  - evenement: Dossier clos
+  - phase: Fin du contrat
+    acteur: Assuré
+    evenement: Résiliation demandée
+  - evenement: Contrat résilié

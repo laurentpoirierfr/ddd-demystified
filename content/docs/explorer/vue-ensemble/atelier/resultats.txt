@@ -6,11 +6,19 @@ Tableau : La légende, sur deux moments d'un sinistre (niveau conception, 2 colo
   ok      chaque politique réagit à un événement
   ok      chaque politique déclenche une commande
   ok      chaque commande est traitée par un agrégat ou un système
+  ok      chaque agrégat a au moins un invariant
+  ok      chaque agrégat décrit reçoit une commande
 Post-it : 2 événements, 2 commandes, 1 politique, 1 acteur, 1 système, 1 lecture, 1 agrégat, 1 point chaud
 Phases (1) : Expertise
 Politiques (règles réactives) :
   - Dès qu'un expert est missionné
 Lectures (informations pour décider) :
   - Dossier du sinistre
+Agrégats, leurs commandes et leurs invariants :
+  Dossier de sinistre
+    commande   Missionner un expert
+    invariant  un seul expert missionné à la fois
+Passages d'un agrégat à l'autre (cohérence à terme) :
+  - Dossier de sinistre → Service SMS, par « Expert missionné »
 Questions ouvertes (points chauds) :
   - Et s'il n'a pas de portable ?

@@ -1,0 +1,27 @@
+# Le processus de déclaration repris au niveau conception : le groupe
+# commence à coller des agrégats, et s'arrête sur les commandes dont
+# personne ne sait qui les reçoit.
+titre: Déclaration de sinistre, conception, premier jet
+niveau: conception
+colonnes:
+  - phase: Déclaration
+    acteur: Assuré
+    commande: Déclarer le sinistre
+    agregat: Sinistre
+    evenement: Sinistre déclaré
+    politique: Dès qu'un sinistre est déclaré
+  - commande: Ouvrir le dossier
+    agregat: Dossier
+    evenement: Dossier ouvert
+    politique: Dès qu'un dossier est ouvert
+  - lecture: Contrat à la date de survenance
+    commande: Vérifier la garantie
+    evenement: Garantie confirmée
+  - phase: Décision
+    acteur: Gestionnaire
+    commande: Décider la prise en charge
+    evenement: Prise en charge décidée
+agregats:
+  Sinistre:
+    - un sinistre a une date de survenance
+  Dossier: []

@@ -13,6 +13,9 @@ type Tableau struct {
 	Titre    string    `yaml:"titre"`
 	Niveau   string    `yaml:"niveau"` // vue-ensemble, processus, conception
 	Colonnes []Colonne `yaml:"colonnes"`
+	// Agregats donne, au niveau conception, les invariants de chaque agrégat :
+	// les règles qu'il garantit à tout instant.
+	Agregats map[string][]string `yaml:"agregats"`
 }
 
 // Colonne est un moment de l'histoire. Ses post-it se lisent de haut en bas :

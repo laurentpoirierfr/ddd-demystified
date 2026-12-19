@@ -1,0 +1,57 @@
+# Le processus de déclaration au niveau conception : chaque commande est
+# reçue par un agrégat, qui garde les règles, ou par un système externe.
+titre: Déclaration de sinistre, conception
+niveau: conception
+colonnes:
+  - phase: Déclaration
+    acteur: Assuré
+    lecture: Mes contrats en cours
+    commande: Déclarer le sinistre
+    agregat: Dossier de sinistre
+    evenement: Sinistre déclaré
+    politique: Dès qu'un sinistre est déclaré
+  - lecture: Contrat à la date de survenance
+    commande: Vérifier la garantie
+    agregat: Dossier de sinistre
+    evenement: Garantie confirmée
+    politique: Si dommages estimés au-delà de 1 500 €
+  - phase: Expertise
+    commande: Missionner un expert
+    systeme: Cabinet d'expertise
+    evenement: Expert missionné
+  - acteur: Expert
+    lecture: Dossier et photos
+    commande: Enregistrer le rapport
+    agregat: Dossier de sinistre
+    evenement: Dommages chiffrés
+  - phase: Décision
+    acteur: Gestionnaire
+    lecture: Dommages, garanties, franchise
+    commande: Décider la prise en charge
+    agregat: Dossier de sinistre
+    evenement: Prise en charge décidée
+    politique: Dès qu'une prise en charge est décidée
+    point-chaud: Plafond de délégation du gestionnaire ?
+  - phase: Indemnisation
+    commande: Établir le décompte
+    agregat: Décompte
+    evenement: Décompte établi
+    politique: Dès qu'un décompte est établi
+  - commande: Verser l'indemnité
+    systeme: Banque
+    evenement: Indemnité versée
+    politique: Dès qu'une indemnité est versée
+  - commande: Clore le dossier
+    agregat: Dossier de sinistre
+    evenement: Dossier clos
+agregats:
+  Dossier de sinistre:
+    - la garantie est vérifiée sur le contrat à la date de survenance
+    - une seule décision de prise en charge par dossier
+    - pas de décision avant la garantie confirmée
+    - pas de décision au-delà du plafond de délégation du gestionnaire
+    - un dossier clos ne change plus
+  Décompte:
+    - l'indemnité n'est jamais négative
+    - l'indemnité ne dépasse pas le plafond de la garantie
+    - chaque étape du calcul est conservée

@@ -1,0 +1,81 @@
+== go run . verifie premier-jet.yaml
+Tableau : Déclaration de sinistre, conception, premier jet (niveau conception, 4 colonnes)
+  ok      chaque événement est un fait passé
+  ok      chaque commande produit un événement
+  ok      chaque commande a un déclencheur (acteur ou politique)
+  ok      chaque événement a une cause (commande ou système externe)
+  ok      chaque politique réagit à un événement
+  ok      chaque politique déclenche une commande
+  ÉCHEC   chaque commande est traitée par un agrégat ou un système
+            colonne 3 : « Vérifier la garantie »
+            colonne 4 : « Décider la prise en charge »
+  ÉCHEC   chaque agrégat a au moins un invariant
+            « Dossier »
+  ok      chaque agrégat décrit reçoit une commande
+Post-it : 4 événements, 4 commandes, 2 politiques, 2 acteurs, 1 lecture, 2 agrégats, 0 point chaud
+Phases (2) : Déclaration → Décision
+Politiques (règles réactives) :
+  - Dès qu'un sinistre est déclaré
+  - Dès qu'un dossier est ouvert
+Lectures (informations pour décider) :
+  - Contrat à la date de survenance
+Agrégats, leurs commandes et leurs invariants :
+  Sinistre
+    commande   Déclarer le sinistre
+    invariant  un sinistre a une date de survenance
+  Dossier
+    commande   Ouvrir le dossier
+Passages d'un agrégat à l'autre (cohérence à terme) :
+  - Sinistre → Dossier, par « Sinistre déclaré »
+(code de sortie : 1)
+
+== go run . verifie tableau.yaml
+Tableau : Déclaration de sinistre, conception (niveau conception, 8 colonnes)
+  ok      chaque événement est un fait passé
+  ok      chaque commande produit un événement
+  ok      chaque commande a un déclencheur (acteur ou politique)
+  ok      chaque événement a une cause (commande ou système externe)
+  ok      chaque politique réagit à un événement
+  ok      chaque politique déclenche une commande
+  ok      chaque commande est traitée par un agrégat ou un système
+  ok      chaque agrégat a au moins un invariant
+  ok      chaque agrégat décrit reçoit une commande
+Post-it : 8 événements, 8 commandes, 5 politiques, 3 acteurs, 2 systèmes, 4 lectures, 6 agrégats, 1 point chaud
+Phases (4) : Déclaration → Expertise → Décision → Indemnisation
+Politiques (règles réactives) :
+  - Dès qu'un sinistre est déclaré
+  - Si dommages estimés au-delà de 1 500 €
+  - Dès qu'une prise en charge est décidée
+  - Dès qu'un décompte est établi
+  - Dès qu'une indemnité est versée
+Lectures (informations pour décider) :
+  - Mes contrats en cours
+  - Contrat à la date de survenance
+  - Dossier et photos
+  - Dommages, garanties, franchise
+Agrégats, leurs commandes et leurs invariants :
+  Dossier de sinistre
+    commande   Déclarer le sinistre
+    commande   Vérifier la garantie
+    commande   Enregistrer le rapport
+    commande   Décider la prise en charge
+    commande   Clore le dossier
+    invariant  la garantie est vérifiée sur le contrat à la date de survenance
+    invariant  une seule décision de prise en charge par dossier
+    invariant  pas de décision avant la garantie confirmée
+    invariant  pas de décision au-delà du plafond de délégation du gestionnaire
+    invariant  un dossier clos ne change plus
+  Décompte
+    commande   Établir le décompte
+    invariant  l'indemnité n'est jamais négative
+    invariant  l'indemnité ne dépasse pas le plafond de la garantie
+    invariant  chaque étape du calcul est conservée
+Passages d'un agrégat à l'autre (cohérence à terme) :
+  - Dossier de sinistre → Cabinet d'expertise, par « Garantie confirmée »
+  - Dossier de sinistre → Décompte, par « Prise en charge décidée »
+  - Décompte → Banque, par « Décompte établi »
+  - Banque → Dossier de sinistre, par « Indemnité versée »
+Questions ouvertes (points chauds) :
+  - Plafond de délégation du gestionnaire ?
+(code de sortie : 0)
+

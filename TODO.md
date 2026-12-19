@@ -72,7 +72,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   sur un mur, les points chauds, les acteurs et les systèmes externes
 - [x] **II.2 Event Storming de processus** : la déclaration de sinistre,
   commandes, politiques, lectures, les règles qui apparaissent
-- [ ] **II.3 Event Storming de conception** : des post-it aux agrégats, les
+- [x] **II.3 Event Storming de conception** : des post-it aux agrégats, les
   invariants, les frontières de cohérence
 - [ ] **II.4 Domain Storytelling et Example Mapping** : raconter un cas, en
   tirer des règles et des exemples, qui deviennent des tests

@@ -1,0 +1,18 @@
+== go run . verifie ../agregats/tableau.yaml
+Agrégats, leurs commandes et leurs invariants :
+  Dossier de sinistre
+    commande   Déclarer le sinistre
+    commande   Vérifier la garantie
+    commande   Enregistrer le rapport
+    commande   Décider la prise en charge
+    commande   Clore le dossier
+    invariant  la garantie est vérifiée sur le contrat à la date de survenance
+    invariant  une seule décision de prise en charge par dossier
+    invariant  pas de décision avant la garantie confirmée
+    invariant  pas de décision au-delà du plafond de délégation du gestionnaire
+    invariant  un dossier clos ne change plus
+  Décompte
+    commande   Établir le décompte
+    invariant  l'indemnité n'est jamais négative
+    invariant  l'indemnité ne dépasse pas le plafond de la garantie
+    invariant  chaque étape du calcul est conservée

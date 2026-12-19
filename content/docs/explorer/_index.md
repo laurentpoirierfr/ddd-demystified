@@ -15,6 +15,8 @@ les exemples, et le langage commun qui en sort.
 - **II.2** [Event Storming de processus](processus/) : la grammaire des
   commandes, des politiques et des lectures, la déclaration de sinistre, et
   les règles qui apparaissent.
+- **II.3** [Event Storming de conception](conception/) : les agrégats, leurs
+  invariants, et les frontières de cohérence.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

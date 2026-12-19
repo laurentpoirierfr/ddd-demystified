@@ -48,10 +48,11 @@ func (c Colonne) valeur(cle string) string {
 }
 
 const (
-	largeur = 880
-	marge   = 20
-	pas     = 120 // largeur d'une colonne
-	ecart   = 8   // entre deux post-it d'une colonne
+	largeur  = 880
+	marge    = 20
+	pasLarge = 120 // largeur d'une colonne
+	pasSerre = 105 // pour faire tenir huit colonnes sur une ligne
+	ecart    = 8   // entre deux post-it d'une colonne
 )
 
 // SVG dessine le tableau : les colonnes vont à la ligne quand la largeur est
@@ -104,6 +105,10 @@ func SVG(w io.Writer, t *Tableau) {
 		hRangee += g.h + ecart
 	}
 	hRangee += 22
+	pas, reduit := pasLarge, 0
+	if n := len(t.Colonnes); n > (largeur-2*marge)/pasLarge && n*pasSerre <= largeur-2*marge {
+		pas, reduit = pasSerre, pasLarge-pasSerre
+	}
 	parLigne := (largeur - 2*marge) / pas
 	nLignes := (len(t.Colonnes) + parLigne - 1) / parLigne
 	hLegende := 56
@@ -132,13 +137,14 @@ func SVG(w io.Writer, t *Tableau) {
 		y := y0 + 26
 		for _, g := range rangs {
 			if v := c.valeur(g.cle); v != "" {
+				d := g
 				if (g.cle == "acteur" && c.acteurEstSysteme) || (g.cle == "agregat" && c.agregatEstSysteme) {
-					s := systeme()
-					s.h = g.h
-					postit(w, s, x0+4, y, v)
-				} else {
-					postit(w, g, x0+4, y, v)
+					d = systeme()
+					d.h = g.h
 				}
+				d.l -= reduit
+				d.lettres -= reduit / 7
+				postit(w, d, x0+4, y, v)
 			}
 			y += g.h + ecart
 		}

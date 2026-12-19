@@ -14,3 +14,6 @@ colonnes:
     systeme: Service SMS
     evenement: Assuré prévenu
     point-chaud: Et s'il n'a pas de portable ?
+agregats:
+  Dossier de sinistre:
+    - un seul expert missionné à la fois

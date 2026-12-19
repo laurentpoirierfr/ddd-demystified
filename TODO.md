@@ -166,6 +166,16 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [ ] **VII.6 Les échanges entre services** : l'identité des services,
   l'identité de l'utilisateur propagée dans les appels et les événements,
   des messages validés à l'entrée de chaque contexte
+- [ ] **Idée à étudier (demande de l'utilisateur, à placer en temps
+  voulu)** : mettre à disposition dans l'IHM les fonctions selon les droits
+  accordés par plusieurs services. Le BFF interroge les contextes concernés
+  (contrats, sinistres, indemnisation) et compose, pour l'utilisateur
+  connecté, la liste des actions permises (« déclarer un sinistre »,
+  « modifier une garantie », « valider un règlement sous mon plafond ») ;
+  l'écran n'affiche que celles-là, et chaque service revérifie quand même
+  à l'appel. Pistes : un point d'entrée « capacités » par contexte, leur
+  agrégation dans le BFF (VI.1), le lien avec VII.3 (autorisation métier)
+  et VI.3 (le langage jusqu'à l'écran)
 
 ### Partie VIII — Déployer
 

@@ -1,0 +1,13 @@
+# Premier jet de l'organisation par contexte : les sinistres sont coupés en
+# deux équipes, et une équipe « back-office » ramasse trois contextes.
+couches: [écran, api, base]
+organisations:
+  - nom: premier jet
+    equipes:
+      - {nom: Back-office, type: alignée, contextes: [Souscription, Contrats, Indemnisation]}
+      - {nom: Déclarations, type: alignée, contextes: [Sinistres]}
+      - {nom: Expertise, type: alignée, contextes: [Sinistres]}
+      - {nom: Espace assuré, type: alignée, contextes: [Espace assuré]}
+changements:
+  - nom: Délai de 2 jours pour le vol
+    touche: {Sinistres: [api]}

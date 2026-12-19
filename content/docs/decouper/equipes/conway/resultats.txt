@@ -1,0 +1,26 @@
+== go run . equipes compare equipes.yaml
+changement                         par couche   par contexte
+Tarif selon la surface             3            1
+Nouveau motif de résiliation       2            1
+Délai de 2 jours pour le vol       1            1
+Indemnisation en valeur à neuf     2            1
+Afficher la franchise au dossier   2            2
+Garantie bris de glace             3            4
+équipes mobilisées, au total       13           10
+changements faits par une équipe   1 sur 6      4 sur 6
+== go run . equipes detail equipes.yaml "par couche"
+Organisation par couche :
+  Tarif selon la surface             Données, Services, Écrans
+  Nouveau motif de résiliation       Données, Services
+  Délai de 2 jours pour le vol       Services
+  Indemnisation en valeur à neuf     Données, Services
+  Afficher la franchise au dossier   Services, Écrans
+  Garantie bris de glace             Données, Services, Écrans
+== go run . equipes detail equipes.yaml "par contexte"
+Organisation par contexte :
+  Tarif selon la surface             Souscription
+  Nouveau motif de résiliation       Contrats
+  Délai de 2 jours pour le vol       Sinistres
+  Indemnisation en valeur à neuf     Indemnisation
+  Afficher la franchise au dossier   Espace assuré, Sinistres
+  Garantie bris de glace             Contrats, Espace assuré, Sinistres, Souscription

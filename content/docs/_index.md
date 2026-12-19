@@ -24,6 +24,7 @@ reprend celui de la précédente.
   - **III.1** [Les sous-domaines](decouper/sous-domaines/)
   - **III.2** [Les contextes délimités](decouper/contextes/)
   - **III.3** [La carte des contextes](decouper/carte/)
+  - **III.4** [Contextes et équipes](decouper/equipes/)
 - **[Partie IV — Modéliser en Go](modeliser/)**
 - **[Partie V — Construire le backend](backend/)**
 - **[Partie VI — L'interface](interface/)**

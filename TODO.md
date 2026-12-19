@@ -98,7 +98,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   gestion et en comptabilité ; trouver les frontières
 - [x] **III.3 La carte des contextes** : partenariat, client-fournisseur,
   conformiste, hôte ouvert, langage publié, noyau partagé
-- [ ] **III.4 Contextes et équipes** : la loi de Conway, Team Topologies,
+- [x] **III.4 Contextes et équipes** : la loi de Conway, Team Topologies,
   un contexte par équipe
 - [ ] **III.5 La couche anticorruption** : intégrer le système de gestion
   historique sans en adopter le modèle

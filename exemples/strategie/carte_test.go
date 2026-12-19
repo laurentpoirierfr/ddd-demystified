@@ -42,3 +42,26 @@ func TestImpactAnticorruptionArreteLeChangement(t *testing.T) {
 		t.Errorf("impact inattendu :\n%s", b.String())
 	}
 }
+
+func TestUneEquipeParContexte(t *testing.T) {
+	c, err := lireCarteContextes("carte.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	o, err := lireOrganisations("equipes.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b bytes.Buffer
+	if !o.Relations(&b, "par contexte", c) {
+		t.Fatalf("organisation refusée :\n%s", b.String())
+	}
+	f, err := lireOrganisations("../../content/docs/decouper/equipes/proprietaire/premier-jet.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.Reset()
+	if f.Relations(&b, "premier jet", c) {
+		t.Fatalf("premier jet accepté :\n%s", b.String())
+	}
+}

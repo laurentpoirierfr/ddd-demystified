@@ -1,0 +1,12 @@
+== go run . equipes relations equipes.yaml "par contexte" carte.yaml
+  ok      un contexte, une équipe
+Relations entre équipes, d'après la carte :
+  Souscription           → Contrats       client-fournisseur : négociation
+  (Gestion historique)   → Contrats       aucune influence : anticorruption
+  Contrats               → Sinistres      service (X-as-a-Service)
+  Sinistres              → Indemnisation  collaboration
+  (Comptabilité)         → Indemnisation  aucune influence : conformiste
+  (Comptabilité)         → Contrats       aucune influence : conformiste
+  Contrats               → Espace assuré  service (X-as-a-Service)
+  Sinistres              → Espace assuré  service (X-as-a-Service)
+  Plateforme             → Espace assuré  service (X-as-a-Service) : plateforme

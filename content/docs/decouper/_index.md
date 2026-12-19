@@ -15,6 +15,8 @@ Le DDD stratégique : sous-domaines, contextes délimités, carte des contextes,
   coûts, un modèle par contexte, et les indices d'une frontière.
 - **III.3** [La carte des contextes](carte/) : les motifs de relation, la
   carte de la compagnie, et ce que touche un changement de modèle.
+- **III.4** [Contextes et équipes](equipes/) : la loi de Conway, Team
+  Topologies, et un contexte par équipe.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

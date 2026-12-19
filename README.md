@@ -48,6 +48,8 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | II.5.1 | `content/docs/explorer/langage/sens/demo.sh` | le glossaire et ses homonymes | Go |
 | II.5.2 | `content/docs/explorer/langage/glossaire/demo.sh` | les termes du contexte des sinistres | Go |
 | II.5.3 | `content/docs/explorer/langage/code/demo.sh` | le langage du glossaire dans le code, l'API et l'écran | Go |
+| III.1.2 | `content/docs/decouper/sous-domaines/types/demo.sh` | les sous-domaines classés, et leur carte | Go |
+| III.1.3 | `content/docs/decouper/sous-domaines/investir/demo.sh` | la stratégie par sous-domaine | Go |
 
 ## Licence
 

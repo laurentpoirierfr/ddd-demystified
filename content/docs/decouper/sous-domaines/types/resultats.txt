@@ -1,0 +1,15 @@
+== go run . sousdomaines rapport sousdomaines.yaml
+Compagnie d'assurance, sous-domaines (11 sous-domaines)
+Sous-domaine             diff. cplx.  type       stratégie
+Tarification                 5     5  cœur       construire, DDD complet
+Gestion des sinistres        4     4  cœur       construire, DDD complet
+Indemnisation                4     4  cœur       construire, DDD complet
+Souscription                 4     3  cœur       construire, DDD complet
+Gestion des contrats         3     3  support    construire, modèle sobre
+Recours                      2     3  support    construire, modèle sobre
+Encaissement des primes      2     2  support    construire en CRUD
+Identité et accès            1     4  générique  acheter un logiciel éprouvé
+Comptabilité générale        1     4  générique  acheter un logiciel éprouvé
+Courriers et SMS             1     1  générique  service externe
+Annuaire des agences         1     1  générique  service externe
+Total : 4 cœur, 3 support, 4 générique

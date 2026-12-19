@@ -1,0 +1,39 @@
+# Les sous-domaines de la compagnie, notés en atelier par la direction, les
+# responsables métier et les architectes. Deux notes de 1 à 5 :
+#   differenciation : ce que le sous-domaine apporte face aux concurrents ;
+#   complexite      : la difficulté du modèle (règles, exceptions, évolutions).
+titre: Compagnie d'assurance, sous-domaines
+sousdomaines:
+  - nom: Tarification
+    differenciation: 5
+    complexite: 5
+  - nom: Gestion des sinistres
+    differenciation: 4
+    complexite: 4
+  - nom: Indemnisation
+    differenciation: 4
+    complexite: 4
+  - nom: Souscription
+    differenciation: 4
+    complexite: 3
+  - nom: Gestion des contrats
+    differenciation: 3
+    complexite: 3
+  - nom: Recours
+    differenciation: 2
+    complexite: 3
+  - nom: Encaissement des primes
+    differenciation: 2
+    complexite: 2
+  - nom: Identité et accès
+    differenciation: 1
+    complexite: 4
+  - nom: Comptabilité générale
+    differenciation: 1
+    complexite: 4
+  - nom: Courriers et SMS
+    differenciation: 1
+    complexite: 1
+  - nom: Annuaire des agences
+    differenciation: 1
+    complexite: 1

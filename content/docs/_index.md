@@ -29,6 +29,7 @@ reprend celui de la précédente.
 - **[Partie IV — Modéliser en Go](modeliser/)**
   - **IV.1** [Les objets-valeurs](modeliser/objets-valeurs/)
   - **IV.2** [Entités et agrégats](modeliser/agregats/)
+  - **IV.3** [Invariants et concurrence](modeliser/concurrence/)
 - **[Partie V — Construire le backend](backend/)**
 - **[Partie VI — L'interface](interface/)**
 - **[Partie VII — Sécuriser](securiser/)**

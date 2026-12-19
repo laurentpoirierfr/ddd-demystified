@@ -1,0 +1,6 @@
+== go run . retroactif
+Dossier S-0310 : survenu le 10/03, 2 800 € de dommages, franchise 300 €
+  réglé le 20/03 avec le plafond connu alors (2 000,00 €) : 2 000,00 €
+  avenant saisi le 05/04, effet au 01/03 : plafond 5 000,00 €
+  indemnité due avec le plafond réel             : 2 500,00 €
+  complément à verser                            : 500,00 €

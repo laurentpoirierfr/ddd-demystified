@@ -1,0 +1,9 @@
+== go run . modeles-temps
+Saisies sur le plafond dégât des eaux de H-1042 :
+  saisi le 01/01 : souscription           2 000,00 € à partir du 01/01
+  saisi le 05/04 : avenant rétroactif     5 000,00 € à partir du 01/03
+Le 15/04, après l'avenant rétroactif. Sinistre survenu le 10/03, réglé le 20/03.
+                                     écrasé         effet seul     bitemporel
+  plafond qui s'appliquait le 10/03  5 000,00 €     5 000,00 €     5 000,00 €
+  plafond connu le 20/03 (règlement) ?              ?              2 000,00 €
+  plafond qui s'appliquait le 10/02  ?              2 000,00 €     2 000,00 €

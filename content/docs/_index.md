@@ -32,6 +32,7 @@ reprend celui de la précédente.
   - **IV.3** [Invariants et concurrence](modeliser/concurrence/)
   - **IV.4** [Les événements du domaine](modeliser/evenements/)
   - **IV.5** [Règles et politiques](modeliser/regles/)
+  - **IV.6** [Le temps dans le domaine](modeliser/temps/)
 - **[Partie V — Construire le backend](backend/)**
 - **[Partie VI — L'interface](interface/)**
 - **[Partie VII — Sécuriser](securiser/)**

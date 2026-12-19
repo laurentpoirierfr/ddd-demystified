@@ -1,0 +1,21 @@
+== go run . bitemporel
+Saisies sur le plafond dégât des eaux de H-1042 :
+  saisi le 01/01 : souscription           2 000,00 € à partir du 01/01
+  saisi le 05/04 : avenant rétroactif     5 000,00 € à partir du 01/03
+  saisi le 01/06 : avenant à effet futur  3 000,00 € à partir du 01/07
+Lignes de l'historique (on n'efface jamais) :
+  valeur       effet  au     saisi le  remplacé le
+  2 000,00 €   01/01  —      01/01     05/04
+  2 000,00 €   01/01  01/03  05/04     —
+  5 000,00 €   01/03  —      05/04     01/06
+  5 000,00 €   01/03  01/07  01/06     —
+  3 000,00 €   01/07  —      01/06     —
+Plafond, selon la date d'effet (lignes) et la date de connaissance (colonnes) :
+  effet    connu le 20/03 connu le 01/05 connu le 15/07
+  10/02    2 000,00 €     2 000,00 €     2 000,00 €
+  10/03    2 000,00 €     5 000,00 €     5 000,00 €
+  01/08    2 000,00 €     5 000,00 €     3 000,00 €
+== go test -v ./temps
+--- PASS: TestLesQuatreQuestions
+--- PASS: TestOnNEffaceJamais
+PASS

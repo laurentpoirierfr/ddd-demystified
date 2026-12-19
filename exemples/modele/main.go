@@ -10,6 +10,7 @@
 //	DATABASE_URL=… go run . concurrence|verrou|migrations
 //	go run . evenements|contenu|publication
 //	go run . tarif|eligibilite|politiques
+//	go run . modeles-temps|retroactif|bitemporel
 package main
 
 import (
@@ -25,7 +26,7 @@ func date(a int, m time.Month, j int) time.Time { return time.Date(a, m, j, 0, 0
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage : modele primitifs|valeurs|franchise|identite|racine|taille|concurrence|verrou|migrations|evenements|contenu|publication|tarif|eligibilite|politiques")
+		fmt.Fprintln(os.Stderr, "usage : modele primitifs|valeurs|franchise|identite|racine|taille|concurrence|verrou|migrations|evenements|contenu|publication|tarif|eligibilite|politiques|modeles-temps|retroactif|bitemporel")
 		os.Exit(2)
 	}
 	switch os.Args[1] {
@@ -59,6 +60,12 @@ func main() {
 		eligibilite()
 	case "politiques":
 		politiques()
+	case "modeles-temps":
+		modeles()
+	case "retroactif":
+		retroactif()
+	case "bitemporel":
+		bitemporel()
 	default:
 		os.Exit(2)
 	}

@@ -77,6 +77,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | IV.5.1 | `content/docs/modeliser/regles/tarification/demo.sh` | la prime de cinq prospects, et ses dépendances | Go |
 | IV.5.2 | `content/docs/modeliser/regles/specifications/demo.sh` | une spécification pour valider, expliquer et sélectionner | Go |
 | IV.5.3 | `content/docs/modeliser/regles/politiques/demo.sh` | le barème selon la date, une politique réactive, et les tests | Go |
+| IV.6.1 | `content/docs/modeliser/temps/dates/demo.sh` | trois façons de garder un plafond, face à un avenant rétroactif | Go |
+| IV.6.2 | `content/docs/modeliser/temps/retroactif/demo.sh` | le dossier réglé avant l'avenant rétroactif, et son complément | Go |
+| IV.6.3 | `content/docs/modeliser/temps/bitemporel/demo.sh` | l'historique bitemporel, ses lignes et ses lectures | Go |
 
 ## Licence
 

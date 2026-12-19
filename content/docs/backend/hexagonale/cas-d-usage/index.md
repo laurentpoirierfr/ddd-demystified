@@ -119,7 +119,7 @@ conformité du contrat OpenAPI versionné ([`demo.sh`](demo.sh),
 durée totale : moins de 1 s, compilation comprise
 ```
 
-Dix-neuf tests en moins d'une seconde : c'est ce qui permet de les lancer à
+Vingt-trois tests en moins d'une seconde : c'est ce qui permet de les lancer à
 chaque enregistrement de fichier. Les tests face à PostgreSQL, NATS et
 Redpanda, et les tests de bout en bout qui lancent les vrais binaires,
 existent aussi (`make test`, `make e2e`) ; ils prouvent les adaptateurs, pas

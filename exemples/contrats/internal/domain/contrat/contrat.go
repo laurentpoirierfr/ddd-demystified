@@ -79,24 +79,52 @@ var (
 	ErrInvalide = errors.New("demande invalide")
 	ErrRegle    = errors.New("règle du contrat")
 
-	ErrSansGarantie      = regle("un contrat couvre au moins une garantie")
-	ErrGarantieEnDouble  = regle("garantie déjà souscrite")
-	ErrGarantieAbsente   = regle("garantie absente du contrat")
-	ErrCatNatObligatoire = regle("la garantie catastrophe naturelle accompagne toute garantie de dommages aux biens")
-	ErrPlafondSuperieur  = regle("le plafond dépasse la valeur déclarée du bien")
-	ErrContratResilie    = regle("contrat résilié : il ne se modifie plus")
-	ErrFinAvantEffet     = regle("la résiliation précède la date d'effet")
+	ErrSansGarantie      = regle("sans-garantie", "un contrat couvre au moins une garantie")
+	ErrGarantieEnDouble  = regle("garantie-en-double", "garantie déjà souscrite")
+	ErrGarantieAbsente   = regle("garantie-absente", "garantie absente du contrat")
+	ErrCatNatObligatoire = regle("catnat-obligatoire", "la garantie catastrophe naturelle accompagne toute garantie de dommages aux biens")
+	ErrPlafondSuperieur  = regle("plafond-superieur", "le plafond dépasse la valeur déclarée du bien")
+	ErrContratResilie    = regle("contrat-resilie", "contrat résilié : il ne se modifie plus")
+	ErrFinAvantEffet     = regle("fin-avant-effet", "la résiliation précède la date d'effet")
 )
 
 // ErreurRegle est une règle du contrat ; errors.Is la reconnaît comme
-// ErrRegle.
-type ErreurRegle struct{ msg string }
+// ErrRegle. Son code est stable : il nomme la règle pour les programmes
+// (l'API, l'écran), quand le message peut changer.
+type ErreurRegle struct{ code, msg string }
 
-func regle(msg string) *ErreurRegle        { return &ErreurRegle{msg} }
+func regle(code, msg string) *ErreurRegle  { return &ErreurRegle{code, msg} }
 func (e *ErreurRegle) Error() string       { return e.msg }
+func (e *ErreurRegle) Code() string        { return e.code }
 func (e *ErreurRegle) Is(cible error) bool { return cible == ErrRegle || cible == error(e) }
+
+// refus est une règle enfreinte, avec le détail du cas : quelle garantie,
+// quels montants.
+type refus struct {
+	regle  *ErreurRegle
+	detail string
+}
+
+func (r *refus) Error() string { return r.regle.msg + " : " + r.detail }
+func (r *refus) Unwrap() error { return r.regle }
+
 func avec(e *ErreurRegle, f string, a ...any) error {
-	return fmt.Errorf("%w : "+f, append([]any{e}, a...)...)
+	return &refus{e, fmt.Sprintf(f, a...)}
+}
+
+// Refus explique une règle enfreinte : son code, et le message le plus
+// précis disponible (la règle et son détail). ok est faux si err n'est pas
+// une règle du contrat.
+func Refus(err error) (code, message string, ok bool) {
+	var r *refus
+	if errors.As(err, &r) {
+		return r.regle.code, r.Error(), true
+	}
+	var e *ErreurRegle
+	if errors.As(err, &e) {
+		return e.code, e.msg, true
+	}
+	return "", "", false
 }
 
 // ErreurChamp décrit un champ invalide.

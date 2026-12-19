@@ -1,0 +1,27 @@
+== le contrat versionné : api/openapi.yaml
+lignes      : 716
+opérations  : 8
+schémas     : 19
+
+== le code et le contrat versionné concordent
+--- PASS: TestOpenAPISpec
+PASS
+ok  	github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/adapters/httpapi
+
+== renommer plafond_centimes en plafond, dans la commande modifier-plafond
+--- FAIL: TestOpenAPISpec
+api_test.go:259: api/openapi.yaml n'est plus à jour : lancer make openapi (<nil>)
+FAIL
+FAIL	github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/adapters/httpapi
+FAIL
+
+== ce que le contrat régénéré change
+-        plafond_centimes:
++        plafond:
+-        - plafond_centimes
++        - plafond
+
+== un client écrit pour l'ancien contrat
+api_test.go:154: PUT /v1/contrats/H-1042/garanties/degat-des-eaux/plafond : 422
+  location:body message:expected required property plafond to be present
+  location:body.plafond_centimes message:unexpected property

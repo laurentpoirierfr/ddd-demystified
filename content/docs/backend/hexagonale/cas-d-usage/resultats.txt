@@ -4,6 +4,7 @@
 --- PASS: TestUnRefusNeModifieRienEtNeProduitRien
 --- PASS: TestChaqueCommandeProduitSonEvenement
 --- PASS: TestReconstituerVerifieLesInvariants
+--- PASS: TestRefusExplique
 ok   github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/contrat
 --- PASS: TestSouscrire
 --- PASS: TestSouscriptionRefusee
@@ -20,6 +21,9 @@ ok   github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/app
 --- PASS: TestLister
 --- PASS: TestConflitEtErreurInterne
 --- PASS: TestOpenAPISpec
+--- PASS: TestChaqueRouteSonEvenement
+--- PASS: TestLesRefusEnHTTP
+--- PASS: TestDialogueETag
 ok   github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/adapters/httpapi
 durée totale : moins de 1 s, compilation comprise
 

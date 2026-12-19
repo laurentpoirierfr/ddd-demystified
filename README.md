@@ -86,6 +86,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | V.2.1 | `content/docs/backend/persistance/depot/demo.sh` | une commande vue de PostgreSQL, et une liste sans N+1 | Go, Testcontainers |
 | V.2.2 | `content/docs/backend/persistance/sqlc/demo.sh` | migrations, code généré par sqlc, requêtes fautives à la génération | Go, sqlc en conteneur, Testcontainers |
 | V.2.3 | `content/docs/backend/persistance/transaction/demo.sh` | huit conseillers sur un même contrat, ou chacun le sien | Go, Testcontainers |
+| V.3.1 | `content/docs/backend/api/commandes/demo.sh` | chaque route de l'API et l'événement qu'elle produit | Go |
+| V.3.2 | `content/docs/backend/api/openapi/demo.sh` | le contrat OpenAPI généré, et un champ renommé | Go |
+| V.3.3 | `content/docs/backend/api/erreurs/demo.sh` | les refus vus du client, et le dialogue de l'ETag | Go |
 
 ## Licence
 

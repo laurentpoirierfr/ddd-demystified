@@ -34,10 +34,10 @@ Résultats clés des démonstrations (Go 1.27.4, module `exemples/contrats`) :
 | Mesure | Résultat |
 |---|---|
 | Imports du domaine | aucune bibliothèque tierce, aucun autre paquet du service |
-| Lignes de Go, hors tests et code généré | domaine 656, cas d'usage 531, adaptateurs 2 043, plateforme 945, programmes 310 |
+| Lignes de Go, hors tests et code généré | domaine 684, cas d'usage 548, adaptateurs 2 065, plateforme 945, programmes 310 |
 | Un domaine qui importe `pgx` | refusé par un test, avec la règle enfreinte |
 | Suite de contrat des dépôts (9 cas) | identique en mémoire (0,4 s) et sur PostgreSQL (6,5 s, conteneur compris) |
-| Domaine, cas d'usage et API, sans base ni broker | 19 tests, moins d'une seconde |
+| Domaine, cas d'usage et API, sans base ni broker | 23 tests, moins d'une seconde |
 
 ## Plan du chapitre
 

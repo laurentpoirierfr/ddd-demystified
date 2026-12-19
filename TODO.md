@@ -31,6 +31,18 @@ le BFF du squelette `go-bff-skeleton` (React Vite TypeScript embarqué, proxy,
 API de composition). Le code grandit d'une partie à l'autre : l'application de
 la partie VIII est celle qu'on a construite depuis la partie IV.
 
+**Persistance** : tout accès à PostgreSQL dans les exemples passe par
+**sqlc**, et le schéma évolue par **migrations** (demandes de
+l'utilisateur) : migrations golang-migrate versionnées
+(`migrations/000001_init.up.sql` et `.down.sql`), embarquées par `go:embed`
+et appliquées au démarrage ; sqlc lit ces migrations comme schéma, et les
+requêtes nommées dans `requetes/*.sql` ; `sqlc.yaml` (pgx/v5), code généré
+versionné. sqlc tourne dans un conteneur (`docker.io/sqlc/sqlc:1.31.1`),
+comme dans `go-api-skeleton`. Le chapitre VIII.7 (migrer sans interruption)
+s'appuie sur ces migrations.
+Le dépôt convertit entre les lignes générées et l'agrégat : le domaine ne
+voit jamais les types de sqlc.
+
 **Démonstrations** : `demo.sh` dans le dossier de la page, sortie recopiée
 dans `resultats.txt`, PostgreSQL 18 et NATS dans des conteneurs jetables,
 graine fixe pour tout tirage. Pour les ateliers (partie II), l'artefact est le

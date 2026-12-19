@@ -1,6 +1,8 @@
 // Commande strategie : les outils du DDD stratégique de la partie III.
 //
 //	go run . sousdomaines rapport|svg sousdomaines.yaml
+//	go run . carte rapport|svg carte.yaml
+//	go run . impact Contrats carte.yaml
 package main
 
 import (
@@ -25,6 +27,23 @@ func main() {
 		default:
 			usage()
 		}
+	case "carte":
+		c, err := lireCarteContextes(a[2])
+		echoue(err)
+		switch a[1] {
+		case "rapport":
+			if !c.Rapport(os.Stdout) {
+				os.Exit(1)
+			}
+		case "svg":
+			c.SVG(os.Stdout)
+		default:
+			usage()
+		}
+	case "impact":
+		c, err := lireCarteContextes(a[2])
+		echoue(err)
+		c.Impact(os.Stdout, a[1])
 	default:
 		usage()
 	}
@@ -38,6 +57,6 @@ func echoue(err error) {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage : strategie sousdomaines rapport|svg f.yaml")
+	fmt.Fprintln(os.Stderr, "usage : strategie sousdomaines rapport|svg f.yaml | carte rapport|svg f.yaml | impact contexte f.yaml")
 	os.Exit(2)
 }

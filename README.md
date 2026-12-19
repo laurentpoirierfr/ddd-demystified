@@ -45,6 +45,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | II.4.1 | `content/docs/explorer/recits-exemples/recit/demo.sh` | le récit de la déclaration par téléphone | Go |
 | II.4.2 | `content/docs/explorer/recits-exemples/carte/demo.sh` | la carte d'exemples de la règle d'expertise | Go |
 | II.4.3 | `content/docs/explorer/recits-exemples/tests/demo.sh` | les exemples joués contre deux versions de la règle, puis go test | Go |
+| II.5.1 | `content/docs/explorer/langage/sens/demo.sh` | le glossaire et ses homonymes | Go |
+| II.5.2 | `content/docs/explorer/langage/glossaire/demo.sh` | les termes du contexte des sinistres | Go |
+| II.5.3 | `content/docs/explorer/langage/code/demo.sh` | le langage du glossaire dans le code, l'API et l'écran | Go |
 
 ## Licence
 

@@ -20,6 +20,6 @@ les exemples, et le langage commun qui en sort.
 - **II.4** [Domain Storytelling et Example Mapping](recits-exemples/) :
   raconter un cas réel, préciser une règle par des exemples, et faire de ces
   exemples des tests.
-
-*Les chapitres suivants sont en cours de rédaction : voir la table des
-matières prévue dans la [préface](../../).*
+- **II.5** [Le langage omniprésent](langage/) : un mot, un sens, par
+  contexte ; le glossaire vivant ; le même mot dans le code, l'API et
+  l'écran.

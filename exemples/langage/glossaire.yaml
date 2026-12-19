@@ -1,0 +1,56 @@
+# Le glossaire du langage omniprésent, contexte par contexte, après les
+# ateliers de la partie II. Pour chaque terme : sa définition, son nom dans
+# le code, et les mots à ne plus employer à sa place.
+contextes:
+  sinistres:
+    - terme: Dossier de sinistre
+      code: DossierSinistre
+      definition: le travail de la compagnie sur un sinistre, de la déclaration à la clôture
+      interdits: [claim, sinistre client, ticket]
+    - terme: Survenance
+      code: Survenance
+      definition: le jour où l'événement couvert s'est produit
+      interdits: [date sinistre, date incident, occurred at]
+    - terme: Garantie
+      code: Garantie
+      definition: l'engagement de la compagnie pour un type d'événement, avec sa franchise et son plafond
+      interdits: [couverture, coverage]
+    - terme: Prise en charge
+      code: PriseEnCharge
+      definition: la décision du gestionnaire d'indemniser le sinistre
+      interdits: [validation, accord, approval]
+    - terme: Assuré
+      code: Assure
+      definition: la personne dont les biens sont couverts
+      interdits: [client, customer]
+    - terme: Réclamation
+      code: Reclamation
+      definition: la contestation, par l'assuré, d'une décision de la compagnie
+      interdits: [plainte]
+  contrats:
+    - terme: Contrat
+      code: Contrat
+      definition: l'engagement en vigueur, avec ses conditions particulières et ses avenants
+      interdits: [police, policy]
+    - terme: Avenant
+      code: Avenant
+      definition: une modification du contrat, à une date d'effet
+      interdits: [amendment, modification contrat]
+  souscription:
+    - terme: Devis
+      code: Devis
+      definition: un tarif proposé pour un risque décrit par le prospect
+      interdits: [quote, cotation]
+    - terme: Contrat
+      code: Contrat
+      definition: le devis accepté, au moment de la signature
+      interdits: [police]
+  indemnisation:
+    - terme: Décompte
+      code: Decompte
+      definition: la suite d'étapes qui mène des dommages à l'indemnité
+      interdits: [settlement, calcul indemnisation]
+    - terme: Indemnité
+      code: Indemnite
+      definition: la somme versée au titre d'un sinistre
+      interdits: [remboursement, payout]

@@ -1,0 +1,5 @@
+== go run . glossaire glossaire.yaml
+Glossaire : 12 termes dans 4 contextes
+Homonyme « Contrat » :
+  - contrats : l'engagement en vigueur, avec ses conditions particulières et ses avenants
+  - souscription : le devis accepté, au moment de la signature

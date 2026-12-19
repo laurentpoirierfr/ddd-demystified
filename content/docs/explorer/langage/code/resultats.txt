@@ -1,0 +1,23 @@
+== go run . verifie glossaire.yaml sinistres,contrats,indemnisation ./avant
+Langage de sinistres, contrats, indemnisation dans ./avant :
+  code   dossier.go:8          Claim                    « claim » → Dossier de sinistre
+  api    dossier.go:9          claimId                  « claim » → Dossier de sinistre
+  code   dossier.go:10         Client                   « client » → Assuré
+  api    dossier.go:10         client                   « client » → Assuré
+  code   dossier.go:11         DateSinistre             « date sinistre » → Survenance
+  api    dossier.go:11         dateSinistre             « date sinistre » → Survenance
+  code   dossier.go:12         Couverture               « couverture » → Garantie
+  api    dossier.go:12         couverture               « couverture » → Garantie
+  code   dossier.go:13         Validation               « validation » → Prise en charge
+  écran  dossier.date          Date de l'incident       « date incident » → Survenance
+  écran  dossier.titre         Suivi de ma demande de … « remboursement » → Indemnité
+  écran  liste.titre           Mes polices              « police » → Contrat
+  écran  statut.valide         Validation accordée      « validation » → Prise en charge
+  ÉCHEC   13 mots interdits
+(code de sortie : 1)
+
+== go run . verifie glossaire.yaml sinistres,contrats,indemnisation ./apres
+Langage de sinistres, contrats, indemnisation dans ./apres :
+  ok      aucun mot interdit
+(code de sortie : 0)
+

@@ -43,6 +43,7 @@ reprend celui de la précédente.
   - **V.7** [Tester le domaine et le service](backend/tests/)
 - **[Partie VI — L'interface](interface/)**
   - **VI.1** [Le BFF](interface/bff/)
+  - **VI.2** [Le frontend React](interface/frontend/)
 - **[Partie VII — Sécuriser](securiser/)**
 - **[Partie VIII — Déployer](deployer/)**
 - **[Annexes](annexes/)**

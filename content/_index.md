@@ -115,8 +115,8 @@ devient un lien quand il est publié.
 
 - **VI.1** [Le BFF](docs/interface/bff/) : une passerelle par interface, des routes
   déclarées avec leurs méthodes, composer pour l'écran, traduire sans décider.
-- **VI.2** Le frontend React : l'espace assuré, consulter ses contrats,
-  déclarer un sinistre.
+- **VI.2** [Le frontend React](docs/interface/frontend/) : des écrans pour les
+  tâches de l'assuré, suivre un dossier qui avance seul, déclarer une fois.
 - **VI.3** Le langage du métier jusqu'à l'écran : types générés depuis
   OpenAPI, états et erreurs métier affichés tels quels.
 - **VI.4** Tester l'interface : composants, parcours de bout en bout.

@@ -46,7 +46,7 @@ func (u *UnitOfWork) Do(ctx context.Context, f func(ctx context.Context, r app.R
 			journal = u.sorties.Journal(tx)
 		}
 		return f(ctx, app.Repositories{Couvertures: couvertureRepository{q}, Sinistres: sinistreRepository{q},
-			Echeances: echeancier{q}, Outbox: outbox, Journal: journal, Inbox: inbox{q}})
+			Echeances: echeancier{q}, Outbox: outbox, Journal: journal, Inbox: inbox{q}, Idempotence: idempotence{q}})
 	})
 }
 

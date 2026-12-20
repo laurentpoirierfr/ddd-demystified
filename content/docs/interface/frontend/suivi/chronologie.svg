@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" width="880" height="330" role="img" aria-labelledby="titre">
+  <title id="titre">Chronologie d'un dossier suivi par l'écran : la saga le règle à 5,1 s, l'écran le montre réglé à 7,1 s, après des rechargements à 1,1 s, 3,1 s et 7,1 s ; ensuite, plus aucune requête</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}
+    .m{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:11.5px}
+    .s{font-size:12px;fill:#4b5563}
+    .att{fill:#fef3c7;stroke:#b45309;stroke-width:1.2}
+    .ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.2}
+    .acc{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    .ln{fill:none;stroke:#374151;stroke-width:1.4}
+    .ax{fill:none;stroke:#9ca3af;stroke-width:1}
+    .tick{fill:none;stroke:#0369a1;stroke-width:2.5}
+    .ev{fill:#374151}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}
+      .att{fill:#78350f;stroke:#fbbf24}.ok{fill:#14532d;stroke:#4ade80}.acc{fill:#0c4a6e;stroke:#7dd3fc}
+      .ln{stroke:#9ca3af}.ax{stroke:#4b5563}.tick{stroke:#7dd3fc}.ev{fill:#e5e7eb}
+    }
+  </style>
+  <line x1="150" y1="250" x2="838.0" y2="250" class="ax"/>
+  <line x1="150" y1="246" x2="150" y2="254" class="ax"/><text x="150" y="270" text-anchor="middle" class="s">0 s</text>
+  <line x1="230" y1="246" x2="230" y2="254" class="ax"/><text x="230" y="270" text-anchor="middle" class="s">1 s</text>
+  <line x1="310" y1="246" x2="310" y2="254" class="ax"/><text x="310" y="270" text-anchor="middle" class="s">2 s</text>
+  <line x1="390" y1="246" x2="390" y2="254" class="ax"/><text x="390" y="270" text-anchor="middle" class="s">3 s</text>
+  <line x1="470" y1="246" x2="470" y2="254" class="ax"/><text x="470" y="270" text-anchor="middle" class="s">4 s</text>
+  <line x1="550" y1="246" x2="550" y2="254" class="ax"/><text x="550" y="270" text-anchor="middle" class="s">5 s</text>
+  <line x1="630" y1="246" x2="630" y2="254" class="ax"/><text x="630" y="270" text-anchor="middle" class="s">6 s</text>
+  <line x1="710" y1="246" x2="710" y2="254" class="ax"/><text x="710" y="270" text-anchor="middle" class="s">7 s</text>
+  <line x1="790" y1="246" x2="790" y2="254" class="ax"/><text x="790" y="270" text-anchor="middle" class="s">8 s</text>
+  <text x="846.0" y="254" class="s">… 60 s</text>
+  <text x="20" y="54" class="b">Sinistres</text><text x="20" y="70" class="s">(la saga)</text>
+  <circle cx="150" cy="58" r="5" class="ev"/><text x="160" y="62" class="s">déclaré</text>
+  <circle cx="558.0" cy="58" r="5" class="ev"/><text x="568.0" y="62" class="s">expertisé, règlement demandé puis effectué</text>
+  <text x="544.0" y="38" text-anchor="end" class="s">l'expert envoie son rapport (5,0 s) ↘</text>
+  <text x="20" y="124" class="b">L'écran</text>
+  <rect x="158.0" y="104" width="560.0" height="30" rx="5" class="att"/><text x="438.0" y="124" text-anchor="middle">en expertise</text>
+  <rect x="718.0" y="104" width="120.0" height="30" rx="5" class="ok"/><text x="778.0" y="124" text-anchor="middle">réglé</text>
+  <line x1="558.0" y1="66" x2="558.0" y2="102" class="ax" style="stroke-dasharray:3 3"/>
+  <text x="638.0" y="96" text-anchor="middle" class="s">2 s de retard</text>
+  <text x="20" y="194" class="b">Requêtes</text><text x="20" y="210" class="s">GET /api/espace</text>
+  <line x1="150.0" y1="178" x2="150.0" y2="206" class="tick"/>
+  <line x1="238.0" y1="178" x2="238.0" y2="206" class="tick"/>
+  <line x1="398.0" y1="178" x2="398.0" y2="206" class="tick"/>
+  <line x1="718.0" y1="178" x2="718.0" y2="206" class="tick"/>
+  <text x="194.0" y="172" text-anchor="middle" class="s">1 s</text>
+  <text x="318.0" y="172" text-anchor="middle" class="s">2 s</text>
+  <text x="558.0" y="172" text-anchor="middle" class="s">4 s</text>
+  <text x="730.0" y="198" class="s">clos : plus rien</text>
+  <text x="20" y="300" class="s">L'écran recharge tant qu'un dossier avance sans l'assuré, en doublant l'attente (1 s, 2 s, 4 s… jusqu'à 30 s) ; il revient à 1 s dès que</text>
+  <text x="20" y="318" class="s">quelque chose bouge, et s'arrête quand tout est clos. Le prix : un état montré avec un peu de retard, ici 2 s.</text>
+</svg>

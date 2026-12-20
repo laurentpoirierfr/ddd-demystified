@@ -18,6 +18,7 @@ import (
 // app.SinistreService le satisfait.
 type SinistreService interface {
 	Declarer(ctx context.Context, d app.NouvelleDeclaration) (*sinistre.Sinistre, error)
+	DeclarerUneFois(ctx context.Context, cle string, d app.NouvelleDeclaration) (*sinistre.Sinistre, bool, error)
 	Expertiser(ctx context.Context, numero string, dommages valeur.Montant) (*sinistre.Sinistre, error)
 	RectifierCoordonnees(ctx context.Context, numero, iban string) (*sinistre.Sinistre, error)
 	Lire(ctx context.Context, numero string) (*sinistre.Sinistre, error)
@@ -43,6 +44,7 @@ type SinistreEntree struct {
 
 // DeclarerEntree est la déclaration de l'assuré.
 type DeclarerEntree struct {
+	Cle  string `header:"Idempotency-Key" pattern:"^[A-Za-z0-9_-]{8,64}$" doc:"Clé choisie par le client : la même déclaration rejouée avec la même clé rend le même dossier"`
 	Body struct {
 		Contrat     string `json:"contrat" pattern:"^[HA]-[0-9]{4,10}$" example:"H-1042"`
 		Nature      string `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle"`
@@ -88,6 +90,13 @@ type SinistreSortie struct {
 	Body SinistreCorps
 }
 
+// DeclarationSortie est le dossier ouvert ; Rejouee dit qu'il l'avait été
+// par une première demande sous la même clé.
+type DeclarationSortie struct {
+	Rejouee string `header:"Idempotent-Replayed" doc:"true si la déclaration avait déjà été traitée sous cette clé"`
+	Body    SinistreCorps
+}
+
 func versSinistre(s *sinistre.Sinistre) SinistreCorps {
 	b := SinistreCorps{Numero: s.Numero(), Contrat: s.Contrat(), Nature: string(s.Nature()), Survenu: s.Survenu().Format(formatJour),
 		Etat: string(s.Etat()), Motif: s.Motif(), Indemnite: s.Indemnite().EnCentimes(), IBAN: s.IBAN().Masque(),
@@ -114,17 +123,30 @@ func (h handlers) registerSinistres(api huma.API) {
 		Summary: "Rectifier l'IBAN après un rejet de la banque", Tags: tags}, h.rectifier)
 }
 
-func (h handlers) declarer(ctx context.Context, in *DeclarerEntree) (*SinistreSortie, error) {
+func (h handlers) declarer(ctx context.Context, in *DeclarerEntree) (*DeclarationSortie, error) {
 	jour, err := time.Parse(formatJour, in.Body.Survenu)
 	if err != nil {
 		return nil, huma.Error422UnprocessableEntity("demande invalide", &huma.ErrorDetail{Location: "body.survenu_le", Message: "date AAAA-MM-JJ attendue"})
 	}
-	s, err := h.sinistres.Declarer(ctx, app.NouvelleDeclaration{Contrat: in.Body.Contrat, Nature: couverture.Nature(in.Body.Nature),
-		Survenu: jour, Description: in.Body.Description, IBAN: in.Body.IBAN})
+	d := app.NouvelleDeclaration{Contrat: in.Body.Contrat, Nature: couverture.Nature(in.Body.Nature),
+		Survenu: jour, Description: in.Body.Description, IBAN: in.Body.IBAN}
+	var (
+		s       *sinistre.Sinistre
+		rejouee bool
+	)
+	if in.Cle == "" {
+		s, err = h.sinistres.Declarer(ctx, d)
+	} else {
+		s, rejouee, err = h.sinistres.DeclarerUneFois(ctx, in.Cle, d)
+	}
 	if err != nil {
 		return nil, h.problemeSinistre(ctx, err)
 	}
-	return &SinistreSortie{Body: versSinistre(s)}, nil
+	out := &DeclarationSortie{Body: versSinistre(s)}
+	if rejouee {
+		out.Rejouee = "true"
+	}
+	return out, nil
 }
 
 func (h handlers) lister(ctx context.Context, in *DuContratEntree) (*ListeSortie, error) {
@@ -170,7 +192,7 @@ func (h handlers) rectifier(ctx context.Context, in *CoordonneesEntree) (*Sinist
 
 func (h handlers) problemeSinistre(ctx context.Context, err error) error {
 	switch {
-	case errors.Is(err, valeur.ErrIBANInvalide), errors.Is(err, sinistre.ErrDeclaration):
+	case errors.Is(err, valeur.ErrIBANInvalide), errors.Is(err, sinistre.ErrDeclaration), errors.Is(err, app.ErrCleReutilisee):
 		return huma.Error422UnprocessableEntity(err.Error())
 	case errors.Is(err, sinistre.ErrEtat), errors.Is(err, app.ErrConflit):
 		return huma.Error409Conflict(err.Error())

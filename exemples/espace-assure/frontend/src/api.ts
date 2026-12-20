@@ -12,10 +12,10 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, headers: Record<string, string> = {}): Promise<T> {
   const res = await fetch(path, {
     ...init,
-    headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}), ...headers },
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) {
@@ -53,9 +53,14 @@ export type Declaration = { nature: string; survenu_le: string; description?: st
 export const api = {
   // Composition : le BFF appelle Contrats et Sinistres en parallèle.
   espace: (contrat: string) => request<Espace>(`/api/espace/${encodeURIComponent(contrat)}`),
-  // La déclaration passe par le BFF, qui la relaie à Sinistres.
-  declarer: (contrat: string, d: Declaration) =>
-    request<Sinistre>(`/api/espace/${encodeURIComponent(contrat)}/sinistres`, { method: 'POST', body: JSON.stringify(d) }),
+  // La déclaration passe par le BFF, qui la relaie à Sinistres avec sa clé
+  // d'idempotence : la même clé rend le même dossier, même envoyée deux fois.
+  declarer: (contrat: string, d: Declaration, cle: string) =>
+    request<Sinistre>(
+      `/api/espace/${encodeURIComponent(contrat)}/sinistres`,
+      { method: 'POST', body: JSON.stringify(d) },
+      { 'Idempotency-Key': cle },
+    ),
 }
 
 export const euros = (cents: number) =>
@@ -68,8 +73,15 @@ const natures: Record<string, string> = {
   'degat-des-eaux': 'Dégât des eaux',
   'catastrophe-naturelle': 'Catastrophe naturelle',
   vol: 'Vol',
+  'bris-de-glace': 'Bris de glace',
 }
 export const nature = (code: string) => natures[code] ?? code
+
+// Ce que Sinistres accepte de déclarer (l'énumération de son API), et non
+// ce que le contrat couvre : décider de la couverture est le travail de
+// Sinistres, qui refuse avec son motif. Le chapitre VI.3 tire cette liste
+// de l'OpenAPI au lieu de la recopier.
+export const naturesDeclarables = ['incendie', 'degat-des-eaux', 'vol', 'bris-de-glace', 'catastrophe-naturelle']
 
 const etats: Record<string, string> = {
   annulation_demandee: 'annulation demandée',

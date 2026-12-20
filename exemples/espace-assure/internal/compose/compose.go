@@ -124,7 +124,12 @@ type Espace struct {
 	Warnings  []string   `json:"warnings,omitempty"` // ce qui manque, et pourquoi
 }
 
-var numeroContrat = regexp.MustCompile(`^[HA]-[0-9]{4,10}$`)
+var (
+	numeroContrat = regexp.MustCompile(`^[HA]-[0-9]{4,10}$`)
+	// cleIdempotence : la clé que l'application tire pour chaque déclaration
+	// (un UUID), relayée à Sinistres, qui la retient avec le dossier.
+	cleIdempotence = regexp.MustCompile(`^[A-Za-z0-9_-]{8,64}$`)
+)
 
 func (c *Composer) espace(w http.ResponseWriter, r *http.Request) {
 	numero := r.PathValue("contrat")
@@ -187,6 +192,11 @@ func (c *Composer) declarer(w http.ResponseWriter, r *http.Request) {
 		proxy.Problem(w, http.StatusNotFound, "contract not found")
 		return
 	}
+	cle := r.Header.Get("Idempotency-Key")
+	if cle != "" && !cleIdempotence.MatchString(cle) {
+		proxy.Problem(w, http.StatusBadRequest, "invalid idempotency key")
+		return
+	}
 	var d Declaration
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
 	dec.DisallowUnknownFields() // pas de champ glissé en plus de ce que l'écran saisit
@@ -206,6 +216,9 @@ func (c *Composer) declarer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Header.Set("Content-Type", "application/json")
+	if cle != "" {
+		req.Header.Set("Idempotency-Key", cle)
+	}
 	resp, err := c.client.Do(req)
 	if err != nil {
 		c.fail(w, r, callFailed(c.sinistres, err))
@@ -218,6 +231,9 @@ func (c *Composer) declarer(w http.ResponseWriter, r *http.Request) {
 		if err := json.NewDecoder(resp.Body).Decode(&s); err != nil {
 			c.fail(w, r, &callError{backend: c.sinistres.Name, err: fmt.Errorf("invalid response: %w", err)})
 			return
+		}
+		if resp.Header.Get("Idempotent-Replayed") == "true" {
+			w.Header().Set("Idempotent-Replayed", "true")
 		}
 		reply(w, http.StatusCreated, versSinistre(s))
 	case resp.StatusCode >= 400 && resp.StatusCode < 500:

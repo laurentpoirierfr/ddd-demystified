@@ -2,6 +2,8 @@ package app
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"strings"
@@ -49,8 +51,75 @@ func (s *SinistreService) Declarer(ctx context.Context, d NouvelleDeclaration) (
 	if err != nil {
 		return nil, err
 	}
+	return s.declarer(ctx, d, iban, nil)
+}
+
+// ErrCleReutilisee : la clé d'idempotence a déjà servi, pour une autre
+// déclaration.
+var ErrCleReutilisee = errors.New("clé d'idempotence déjà utilisée pour une autre déclaration")
+
+// errCleRetenue : une déclaration concurrente a retenu la clé entre-temps.
+var errCleRetenue = errors.New("clé retenue entre-temps")
+
+// DeclarerUneFois déclare comme Declarer, sous la clé d'idempotence fournie
+// par le client. Rejouée avec la même clé et la même déclaration, elle rend
+// le dossier ouvert la première fois, sans en ouvrir un autre, et rejouee
+// vaut vrai ; avec la même clé et une autre déclaration, ErrCleReutilisee.
+func (s *SinistreService) DeclarerUneFois(ctx context.Context, cle string, d NouvelleDeclaration) (sin *sinistre.Sinistre, rejouee bool, err error) {
+	iban, err := valeur.LireIBAN(d.IBAN)
+	if err != nil {
+		return nil, false, err
+	}
+	e := empreinte(d, iban)
+	if sin, err := s.dejaDeclare(ctx, cle, e); !errors.Is(err, ErrIntrouvable) {
+		return sin, err == nil, err
+	}
+	sin, err = s.declarer(ctx, d, iban, func(ctx context.Context, r Repositories, sin *sinistre.Sinistre) error {
+		ok, err := r.Idempotence.Retenir(ctx, cle, e, sin.Numero(), s.now())
+		if err == nil && !ok {
+			return errCleRetenue // tout est annulé, le dossier aussi
+		}
+		return err
+	})
+	if errors.Is(err, errCleRetenue) {
+		sin, err := s.dejaDeclare(ctx, cle, e)
+		return sin, err == nil, err
+	}
+	return sin, false, err
+}
+
+// dejaDeclare rend le dossier ouvert sous la clé ; ErrIntrouvable si la clé
+// n'a pas servi.
+func (s *SinistreService) dejaDeclare(ctx context.Context, cle, e string) (*sinistre.Sinistre, error) {
 	var sin *sinistre.Sinistre
-	err = s.uow.Do(ctx, func(ctx context.Context, r Repositories) error {
+	err := s.uow.Do(ctx, func(ctx context.Context, r Repositories) error {
+		retenue, numero, err := r.Idempotence.Retrouver(ctx, cle)
+		if err != nil {
+			return err
+		}
+		if retenue != e {
+			return ErrCleReutilisee
+		}
+		sin, err = r.Sinistres.Lire(ctx, numero)
+		return err
+	})
+	return sin, err
+}
+
+// empreinte résume la déclaration : deux déclarations de même empreinte
+// sont la même demande.
+func empreinte(d NouvelleDeclaration, iban valeur.IBAN) string {
+	h := sha256.Sum256(fmt.Appendf(nil, "%s\x00%s\x00%s\x00%s\x00%s",
+		d.Contrat, d.Nature, d.Survenu.Format(time.DateOnly), d.Description, iban.Code()))
+	return hex.EncodeToString(h[:])
+}
+
+// declarer ouvre le dossier ; aussi, si elle n'est pas nulle, est appelée
+// dans la même transaction, après la création.
+func (s *SinistreService) declarer(ctx context.Context, d NouvelleDeclaration, iban valeur.IBAN,
+	aussi func(context.Context, Repositories, *sinistre.Sinistre) error) (*sinistre.Sinistre, error) {
+	var sin *sinistre.Sinistre
+	err := s.uow.Do(ctx, func(ctx context.Context, r Repositories) error {
 		c, err := r.Couvertures.Lire(ctx, d.Contrat)
 		if err != nil {
 			return fmt.Errorf("contrat %s : %w", d.Contrat, err)
@@ -66,6 +135,11 @@ func (s *SinistreService) Declarer(ctx context.Context, d NouvelleDeclaration) (
 		}
 		if err := r.Sinistres.Creer(ctx, sin); err != nil {
 			return err
+		}
+		if aussi != nil {
+			if err := aussi(ctx, r, sin); err != nil {
+				return err
+			}
 		}
 		return emporter(ctx, r, sin)
 	})

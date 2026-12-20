@@ -24,7 +24,10 @@ type state struct {
 	commandes   []sinistre.Commande
 	evenements  []sinistre.Evenement
 	inbox       map[string]bool
+	cles        map[string]cleRetenue
 }
+
+type cleRetenue struct{ empreinte, numero string }
 
 type echeance struct {
 	app.EcheanceDue
@@ -32,7 +35,7 @@ type echeance struct {
 }
 
 func (s state) clone() state {
-	c := state{couvertures: make(map[string]couverture.Etat, len(s.couvertures)), inbox: maps.Clone(s.inbox),
+	c := state{couvertures: make(map[string]couverture.Etat, len(s.couvertures)), inbox: maps.Clone(s.inbox), cles: maps.Clone(s.cles),
 		sinistres: make(map[string]sinistre.Photo, len(s.sinistres)),
 		echeances: slices.Clone(s.echeances), commandes: slices.Clone(s.commandes), evenements: slices.Clone(s.evenements)}
 	for n, e := range s.couvertures {
@@ -58,7 +61,8 @@ type Store struct {
 
 // NewStore crée une base vide.
 func NewStore() *Store {
-	return &Store{state: state{couvertures: map[string]couverture.Etat{}, sinistres: map[string]sinistre.Photo{}, inbox: map[string]bool{}}}
+	return &Store{state: state{couvertures: map[string]couverture.Etat{}, sinistres: map[string]sinistre.Photo{}, inbox: map[string]bool{},
+		cles: map[string]cleRetenue{}}}
 }
 
 // Evenements rend les événements publiés dans le journal, dans l'ordre.
@@ -81,7 +85,7 @@ func (s *Store) Do(ctx context.Context, f func(ctx context.Context, r app.Reposi
 	defer s.mu.Unlock()
 	tx := &txState{s.state.clone(), &s.numero}
 	if err := f(ctx, app.Repositories{Couvertures: tx, Sinistres: sinistres{tx}, Echeances: echeancier{tx},
-		Outbox: outbox{tx}, Journal: outbox{tx}, Inbox: tx}); err != nil {
+		Outbox: outbox{tx}, Journal: outbox{tx}, Inbox: tx, Idempotence: idempotence{tx}}); err != nil {
 		return err // la copie est abandonnée : annulation
 	}
 	s.state = tx.state
@@ -132,6 +136,24 @@ func (t *txState) MarkProcessed(_ context.Context, consumer, messageID string) (
 	}
 	t.inbox[cle] = true
 	return true, nil
+}
+
+type idempotence struct{ *txState }
+
+func (t idempotence) Retenir(_ context.Context, cle, empreinte, numero string, _ time.Time) (bool, error) {
+	if _, ok := t.cles[cle]; ok {
+		return false, nil
+	}
+	t.cles[cle] = cleRetenue{empreinte, numero}
+	return true, nil
+}
+
+func (t idempotence) Retrouver(_ context.Context, cle string) (string, string, error) {
+	c, ok := t.cles[cle]
+	if !ok {
+		return "", "", fmt.Errorf("clé %s : %w", cle, app.ErrIntrouvable)
+	}
+	return c.empreinte, c.numero, nil
 }
 
 type sinistres struct{ *txState }

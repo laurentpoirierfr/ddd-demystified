@@ -1,4 +1,5 @@
-import { AccueilPage, EspacePage, NotFoundPage } from './pages'
+import { EspacePage } from './espace/EspacePage'
+import { AccueilPage, NotFoundPage } from './pages'
 import { usePath } from './navigation'
 import { Link } from './router'
 

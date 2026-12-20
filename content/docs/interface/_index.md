@@ -12,6 +12,9 @@ va jusqu'à l'écran.
 1. **VI.1** [Le BFF](bff/) : une passerelle par interface, des routes
    déclarées avec leurs méthodes, une composition pour l'écran « mon
    contrat », et un BFF qui traduit sans décider.
+2. **VI.2** [Le frontend React](frontend/) : des écrans organisés par
+   tâche, le suivi d'un dossier que la saga fait avancer, et une
+   déclaration qui n'ouvre qu'un dossier, même envoyée deux fois.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

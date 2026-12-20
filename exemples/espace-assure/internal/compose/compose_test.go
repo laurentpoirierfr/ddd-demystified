@@ -132,3 +132,37 @@ func TestDeclarer(t *testing.T) {
 		t.Errorf("champ glissé : %d %v", code, recu)
 	}
 }
+
+func TestDeclarerIdempotent(t *testing.T) {
+	var cles []string
+	sinistres := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		cles = append(cles, r.Header.Get("Idempotency-Key"))
+		if len(cles) > 1 {
+			w.Header().Set("Idempotent-Replayed", "true")
+		}
+		fixe(201, sinistreS1)(w, r)
+	})
+	mux := newMux(backend(t, "contrats", fixe(200, contratH1042), "/v1/contrats", time.Second),
+		backend(t, "sinistres", sinistres, "/v1/sinistres", time.Second))
+	poster := func(cle string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		r := httptest.NewRequest("POST", "/api/espace/H-1042/sinistres", strings.NewReader(`{"nature":"degat-des-eaux","survenu_le":"2026-03-14","iban":"FR76"}`))
+		r.Header.Set("Idempotency-Key", cle)
+		mux.ServeHTTP(w, r)
+		return w
+	}
+	const cle = "4f1c2a9e-0b7d-4c55-9e1a-6d2b8f3c7a10"
+	if w := poster(cle); w.Code != 201 || w.Header().Get("Idempotent-Replayed") != "" {
+		t.Errorf("premier envoi : %d %v", w.Code, w.Header())
+	}
+	if w := poster(cle); w.Code != 201 || w.Header().Get("Idempotent-Replayed") != "true" {
+		t.Errorf("second envoi : %d %v", w.Code, w.Header())
+	}
+	if len(cles) != 2 || cles[0] != cle || cles[1] != cle {
+		t.Errorf("clés relayées : %v", cles)
+	}
+	// Une clé mal formée est refusée avant tout appel.
+	if w := poster("a b"); w.Code != 400 || len(cles) != 2 {
+		t.Errorf("clé mal formée : %d, %d appels", w.Code, len(cles))
+	}
+}

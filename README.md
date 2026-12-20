@@ -15,6 +15,7 @@ make serve      # prévisualisation sur http://localhost:1313/ddd-demystified/
 make verifie    # construction, liens, numérotation, licence, exemples, historique
 make pdf        # public/ddd-demystified.pdf (Docker ou Podman)
 make exemples   # gofmt, go vet et go test sur les modules de go.work
+make ihm        # tout le système et l'espace assuré, sur http://127.0.0.1:18145/contrats/H-1042
 ```
 
 Hugo extended et Go sont nécessaires ; le thème
@@ -104,6 +105,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VI.1.1 | `content/docs/interface/bff/passerelle/demo.sh` | six gestes devant un BFF qui relaie tout, puis devant celui de l'espace assuré | Go, curl, jq, Docker |
 | VI.1.2 | `content/docs/interface/bff/composition/demo.sh` | l'écran « mon contrat » en une requête, ses durées, puis Sinistres et Contrats arrêtés | Go, curl, jq, Docker |
 | VI.1.3 | `content/docs/interface/bff/traduire/demo.sh` | les champs écartés, les refus du métier relayés, les dépendances du BFF | Go, curl, jq, Docker |
+| VI.2.1 | `content/docs/interface/frontend/taches/demo.sh` | un parcours dans Chromium (Puppeteer) : les requêtes, les opérations atteintes, un vol déclaré puis refusé | Go, curl, jq, Docker |
+| VI.2.2 | `content/docs/interface/frontend/suivi/demo.sh` | un dossier réglé pendant que l'onglet est ouvert : ce que l'écran montre, et quand il recharge | Go, curl, Docker |
+| VI.2.3 | `content/docs/interface/frontend/une-fois/demo.sh` | la même déclaration deux fois, sans puis avec clé d'idempotence ; double clic et réponse perdue dans Chromium | Go, curl, jq, Docker, Testcontainers |
 
 ## Licence
 

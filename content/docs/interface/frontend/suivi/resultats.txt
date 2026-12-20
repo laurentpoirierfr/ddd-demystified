@@ -1,0 +1,18 @@
+== Ce que l'écran montre du dossier S-000001 (temps depuis le clic sur « Déclarer »)
+    0.1 s  en expertise
+    7.1 s  réglé
+  (l'expert envoie son rapport à   5.0 s)
+
+== Les mêmes étapes, selon l'historique de Sinistres
+    0.0 s  déclaration : degat-des-eaux le 14/03/2026
+    5.1 s  expertise : dommages 2 000,00 €, franchise 300,00 €, plafond 2 000,00 € → indemnité 1 700,00 €
+    5.1 s  règlement S-000001/R1 demandé : 1 700,00 € sur FR76 …
+    5.1 s  règlement S-000001/R1 effectué le 20/12/2026
+
+== Les requêtes de l'écran au BFF après la déclaration
+    0.0 s  POST /api/espace/H-1042/sinistres
+    0.0 s  GET /api/espace/H-1042
+    1.1 s  GET /api/espace/H-1042
+    3.1 s  GET /api/espace/H-1042
+    7.1 s  GET /api/espace/H-1042
+  dossier en cours (7 s) : 5 requête(s) ; dossier clos, pendant les 60 s suivantes : 0

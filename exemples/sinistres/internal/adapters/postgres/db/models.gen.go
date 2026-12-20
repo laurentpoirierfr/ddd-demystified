@@ -17,6 +17,13 @@ type Couverture struct {
 	ModifieLe time.Time
 }
 
+type DeclarationsIdempotente struct {
+	Cle       string
+	Empreinte string
+	Sinistre  string
+	RetenueLe time.Time
+}
+
 type DelaisExpertise struct {
 	Numero      string
 	DeclareLe   time.Time

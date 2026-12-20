@@ -186,7 +186,12 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   déduit par le frontend ; l'anonyme comme un profil à part entière, avec
   ses propres droits plutôt qu'une absence de droits ; un menu masqué ne
   protège rien : chaque service revérifie (VII.3) ; cache et invalidation
-  quand les droits changent ; tests par profil, anonyme compris
+  quand les droits changent ; tests par profil, anonyme compris.
+  Décision de l'utilisateur : le service de menu est **le seul à décoder le
+  jeton d'authentification** ; les autres services sont sécurisés par un
+  **side car** (choix à faire en temps voulu : oauth2-proxy, Envoy avec son
+  filtre JWT ou ext_authz, un maillage comme Istio ou Linkerd…), ce qui
+  touche aussi VII.2 (authentifier) et VII.6 (échanges entre services)
 
 ### Partie VIII — Déployer
 

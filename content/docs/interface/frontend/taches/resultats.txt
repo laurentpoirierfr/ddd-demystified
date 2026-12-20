@@ -2,8 +2,8 @@
   GET  /contrats/H-1042                  200
   GET  /assets/index-….js                200
   GET  /assets/index-….css               200
-  GET  /favicon.svg                      200
   GET  /api/espace/H-1042                200
+  GET  /favicon.svg                      200
   POST /api/espace/H-1042/sinistres      201
   GET  /api/espace/H-1042                200
 

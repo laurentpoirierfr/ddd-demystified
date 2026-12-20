@@ -17,6 +17,8 @@ async function remplir(page, selecteur, valeur) {
   const navigateur = await puppeteer.launch({ executablePath: "/usr/bin/chromium-browser", args: ["--no-sandbox", "--disable-gpu"] });
   const page = await navigateur.newPage();
   await page.setViewport({ width: 1000, height: 820 });
+  // Les captures du livre montrent l'application dans son thème sombre, gris.
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }]);
   const vues = [];
   page.on("response", (r) => {
     const u = new URL(r.url());

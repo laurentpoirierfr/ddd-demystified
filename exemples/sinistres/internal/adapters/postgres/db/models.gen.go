@@ -6,6 +6,8 @@ package db
 
 import (
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Couverture struct {
@@ -15,8 +17,35 @@ type Couverture struct {
 	ModifieLe time.Time
 }
 
+type Echeance struct {
+	ID        int64
+	Sinistre  string
+	Type      string
+	DueLe     time.Time
+	Ref       string
+	TraiteeLe pgtype.Timestamptz
+}
+
 type ProcessedMessage struct {
 	Consumer    string
 	MessageID   string
 	ProcessedAt time.Time
+}
+
+type Sinistre struct {
+	Numero    string
+	Contrat   string
+	Etat      string
+	Document  []byte
+	Version   int32
+	ModifieLe time.Time
+}
+
+type WatermillOutbox struct {
+	Offset    int32
+	Uuid      string
+	Payload   []byte
+	Metadata  []byte
+	Acked     bool
+	CreatedAt pgtype.Timestamptz
 }

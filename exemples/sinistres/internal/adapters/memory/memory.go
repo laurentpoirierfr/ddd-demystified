@@ -10,21 +10,38 @@ import (
 	"maps"
 	"slices"
 	"sync"
+	"time"
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/app"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/couverture"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/sinistre"
 )
 
 type state struct {
 	couvertures map[string]couverture.Etat
+	sinistres   map[string]sinistre.Photo
+	numero      int
+	echeances   []echeance
+	commandes   []sinistre.Commande
 	inbox       map[string]bool
 }
 
+type echeance struct {
+	app.EcheanceDue
+	traitee bool
+}
+
 func (s state) clone() state {
-	c := state{couvertures: make(map[string]couverture.Etat, len(s.couvertures)), inbox: maps.Clone(s.inbox)}
+	c := state{couvertures: make(map[string]couverture.Etat, len(s.couvertures)), inbox: maps.Clone(s.inbox),
+		sinistres: make(map[string]sinistre.Photo, len(s.sinistres)), numero: s.numero,
+		echeances: slices.Clone(s.echeances), commandes: slices.Clone(s.commandes)}
 	for n, e := range s.couvertures {
 		e.Garanties, e.Changements = slices.Clone(e.Garanties), slices.Clone(e.Changements)
 		c.couvertures[n] = e
+	}
+	for n, p := range s.sinistres {
+		p.Historique = slices.Clone(p.Historique)
+		c.sinistres[n] = p
 	}
 	return c
 }
@@ -38,7 +55,14 @@ type Store struct {
 
 // NewStore crée une base vide.
 func NewStore() *Store {
-	return &Store{state: state{couvertures: map[string]couverture.Etat{}, inbox: map[string]bool{}}}
+	return &Store{state: state{couvertures: map[string]couverture.Etat{}, sinistres: map[string]sinistre.Photo{}, inbox: map[string]bool{}}}
+}
+
+// Commandes rend les commandes écrites dans l'outbox, dans l'ordre.
+func (s *Store) Commandes() []sinistre.Commande {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.Clone(s.state.commandes)
 }
 
 // Do exécute f dans une transaction.
@@ -46,7 +70,8 @@ func (s *Store) Do(ctx context.Context, f func(ctx context.Context, r app.Reposi
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	tx := &txState{s.state.clone()}
-	if err := f(ctx, app.Repositories{Couvertures: tx, Inbox: tx}); err != nil {
+	if err := f(ctx, app.Repositories{Couvertures: tx, Sinistres: sinistres{tx}, Echeances: echeancier{tx},
+		Outbox: outbox{tx}, Inbox: tx}); err != nil {
 		return err // la copie est abandonnée : annulation
 	}
 	s.state = tx.state
@@ -94,4 +119,88 @@ func (t *txState) MarkProcessed(_ context.Context, consumer, messageID string) (
 	}
 	t.inbox[cle] = true
 	return true, nil
+}
+
+type sinistres struct{ *txState }
+
+func (t sinistres) Prochain(context.Context) (string, error) {
+	t.numero++
+	return fmt.Sprintf("S-%06d", t.numero), nil
+}
+
+func (t sinistres) Creer(_ context.Context, s *sinistre.Sinistre) error {
+	if _, existe := t.sinistres[s.Numero()]; existe {
+		return fmt.Errorf("sinistre %s : %w", s.Numero(), app.ErrDejaExistant)
+	}
+	p := s.Photo()
+	p.Version = 1
+	t.sinistres[s.Numero()] = p
+	return nil
+}
+
+func (t sinistres) Lire(_ context.Context, numero string) (*sinistre.Sinistre, error) {
+	p, ok := t.sinistres[numero]
+	if !ok {
+		return nil, fmt.Errorf("sinistre %s : %w", numero, app.ErrIntrouvable)
+	}
+	return sinistre.Reconstituer(p), nil
+}
+
+func (t sinistres) Enregistrer(_ context.Context, s *sinistre.Sinistre) error {
+	cur, ok := t.sinistres[s.Numero()]
+	if !ok {
+		return fmt.Errorf("sinistre %s : %w", s.Numero(), app.ErrIntrouvable)
+	}
+	if cur.Version != s.Version() {
+		return fmt.Errorf("sinistre %s : %w", s.Numero(), app.ErrConflit)
+	}
+	p := s.Photo()
+	p.Version++
+	t.sinistres[s.Numero()] = p
+	return nil
+}
+
+func (t sinistres) DuContrat(_ context.Context, contrat string) ([]*sinistre.Sinistre, error) {
+	var out []*sinistre.Sinistre
+	for _, n := range slices.Sorted(maps.Keys(t.sinistres)) {
+		if p := t.sinistres[n]; p.Contrat == contrat {
+			out = append(out, sinistre.Reconstituer(p))
+		}
+	}
+	return out, nil
+}
+
+type echeancier struct{ *txState }
+
+func (t echeancier) Planifier(_ context.Context, es ...sinistre.Echeance) error {
+	for _, e := range es {
+		t.echeances = append(t.echeances, echeance{EcheanceDue: app.EcheanceDue{ID: int64(len(t.echeances) + 1), Echeance: e}})
+	}
+	return nil
+}
+
+func (t echeancier) ProchaineDue(_ context.Context, maintenant time.Time) (app.EcheanceDue, error) {
+	var due *app.EcheanceDue
+	for i := range t.echeances {
+		e := &t.echeances[i]
+		if !e.traitee && !e.Le.After(maintenant) && (due == nil || e.Le.Before(due.Le)) {
+			due = &e.EcheanceDue
+		}
+	}
+	if due == nil {
+		return app.EcheanceDue{}, app.ErrIntrouvable
+	}
+	return *due, nil
+}
+
+func (t echeancier) Traitee(_ context.Context, id int64, _ time.Time) error {
+	t.echeances[id-1].traitee = true
+	return nil
+}
+
+type outbox struct{ *txState }
+
+func (t outbox) Add(_ context.Context, cs ...sinistre.Commande) error {
+	t.commandes = append(t.commandes, cs...)
+	return nil
 }

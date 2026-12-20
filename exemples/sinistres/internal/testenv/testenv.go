@@ -1,5 +1,5 @@
 // Package testenv démarre les dépendances des tests d'intégration
-// (PostgreSQL, Redpanda) avec Testcontainers : un conteneur par paquet
+// (PostgreSQL, Redpanda, NATS JetStream) avec Testcontainers : un conteneur par paquet
 // de tests, partagé par ses tests. Les tests sont sautés avec go test -short.
 //
 // Chaque paquet qui l'utilise appelle testenv.Main depuis son TestMain, pour
@@ -17,6 +17,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/testcontainers/testcontainers-go"
+	tcnats "github.com/testcontainers/testcontainers-go/modules/nats"
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
 	tcredpanda "github.com/testcontainers/testcontainers-go/modules/redpanda"
 
@@ -32,6 +33,9 @@ var (
 	pgErr    error
 	pgSerial atomic.Int64
 
+	natsOnce       sync.Once
+	natsURL        string
+	natsErr        error
 	redpandaOnce   sync.Once
 	redpandaBroker string
 	redpandaErr    error
@@ -130,4 +134,27 @@ func RedpandaBroker(t *testing.T) string {
 		t.Fatalf("Redpanda container: %v", redpandaErr)
 	}
 	return redpandaBroker
+}
+
+// NATSURL renvoie l'URL d'un serveur NATS avec JetStream. Le serveur est
+// partagé par les tests du paquet.
+func NATSURL(t *testing.T) string {
+	t.Helper()
+	skipShort(t)
+	natsOnce.Do(func() {
+		ctx := context.Background()
+		c, err := tcnats.Run(ctx, "docker.io/nats:2.12-alpine") // JetStream activé (-js)
+		if c != nil {
+			register(c)
+		}
+		if err != nil {
+			natsErr = err
+			return
+		}
+		natsURL, natsErr = c.ConnectionString(ctx)
+	})
+	if natsErr != nil {
+		t.Fatalf("NATS container: %v", natsErr)
+	}
+	return natsURL
 }

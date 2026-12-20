@@ -48,6 +48,12 @@ messaging:
     # Copies de chaque partition : 1 en développement, 3 en production
     # env : MESSAGING_REDPANDA_REPLICATION_FACTOR
     replication_factor: 1
+  # NATS JetStream : les commandes et les réponses de la saga d'indemnisation
+  nats:
+    # URL du serveur (plusieurs : séparées par des virgules)
+    # env : MESSAGING_NATS_URL
+    # secret : jamais affiché en clair
+    url: "nats://localhost:4222"
 
 # Consommation des événements (worker seulement)
 consumer:
@@ -66,6 +72,18 @@ consumer:
   # Délai avant chaque relivraison ; le dernier s'applique ensuite
   # env : CONSUMER_BACKOFF
   backoff: [1s, 5s, 30s, 2m]
+
+# Saga d'indemnisation (worker seulement)
+saga:
+  # Fréquence à laquelle le relais lit l'outbox des commandes
+  # env : SAGA_OUTBOX_POLL_INTERVAL
+  outbox_poll_interval: 200ms
+  # Fréquence à laquelle l'échéancier cherche les échéances arrivées à terme
+  # env : SAGA_ECHEANCIER_INTERVAL
+  echeancier_interval: 1m
+  # Réponses d'Indemnisation traitées en même temps
+  # env : SAGA_EN_VOL
+  en_vol: 16
 
 # Journal
 log:

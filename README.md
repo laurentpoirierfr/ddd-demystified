@@ -92,6 +92,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | V.4.1 | `content/docs/backend/integration/publier/demo.sh` | Contrats publie dans le journal, Sinistres suit ; Redpanda arrêté, l'outbox garde les événements | Go, PostgreSQL 18, Redpanda 25.2, curl, jq |
 | V.4.2 | `content/docs/backend/integration/consommer/demo.sh` | la vue locale de Sinistres, ce qu'il fait sans Contrats, et la vue reconstruite en relisant le journal | Go, PostgreSQL 18, Redpanda 25.2, curl, jq |
 | V.4.3 | `content/docs/backend/integration/idempotence/demo.sh` | doublons, événements inconnus, et l'ordre des relivraisons | Go, Testcontainers |
+| V.5.1 | `content/docs/backend/indemnisation/saga/demo.sh` | la saga sur le système complet : règlement, refus, compte clos, Indemnisation arrêtée | Go, PostgreSQL 18, Redpanda 25.2, NATS 2.12, curl, jq |
+| V.5.2 | `content/docs/backend/indemnisation/compensations/demo.sh` | la résiliation rétroactive, cinq dossiers à cinq étapes | Go, Testcontainers |
+| V.5.3 | `content/docs/backend/indemnisation/delais/demo.sh` | les échéances avec une horloge manuelle, le worker arrêté, deux workers | Go, Testcontainers |
 
 ## Licence
 

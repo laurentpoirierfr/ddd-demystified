@@ -24,14 +24,46 @@ var quiet = slog.New(slog.NewTextHandler(io.Discard, nil))
 
 func serveur(t *testing.T) http.Handler {
 	t.Helper()
-	s := app.NewCouvertureService(memory.NewStore())
+	store := memory.NewStore()
+	s := app.NewCouvertureService(store)
 	ctx := context.Background()
 	_, _ = s.Handle(ctx, "m1", apptest.Ouvert("H-1042"))
 	_, _ = s.Handle(ctx, "m2", couverture.ContratClos{Numero: "H-1042", Fin: time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC), Le: time.Now()})
 	_, _ = s.Handle(ctx, "m3", couverture.PlafondChange{Numero: "H-1042", Nature: "degat-des-eaux", Plafond: valeur.Euros(5000), Le: time.Now()})
 	mux := http.NewServeMux()
-	httpapi.New(mux, s, quiet)
+	httpapi.New(mux, s, app.NewSinistreService(store, func() time.Time { return time.Date(2026, 3, 16, 9, 0, 0, 0, time.UTC) }), quiet)
 	return mux
+}
+
+func send(t *testing.T, h http.Handler, method, path, body string) (int, map[string]any) {
+	t.Helper()
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest(method, path, bytes.NewBufferString(body)))
+	var b map[string]any
+	_ = json.Unmarshal(w.Body.Bytes(), &b)
+	return w.Code, b
+}
+
+func TestSinistre(t *testing.T) {
+	h := serveur(t)
+	code, b := send(t, h, "POST", "/v1/sinistres", `{"contrat":"H-1042","nature":"degat-des-eaux","survenu_le":"2026-03-14","iban":"FR76 3000 6000 0112 3456 7890 189"}`)
+	if code != 201 || b["etat"] != "en_expertise" || b["iban"] != "FR76 **** **** 0189" {
+		t.Fatalf("%d %v", code, b)
+	}
+	n := b["numero"].(string)
+	code, b = send(t, h, "POST", "/v1/sinistres/"+n+"/expertise", `{"dommages_centimes":345000}`)
+	if code != 200 || b["etat"] != "reglement_demande" || b["indemnite_centimes"] != 315000.0 {
+		t.Fatalf("%d %v", code, b)
+	}
+	if code, _ := send(t, h, "POST", "/v1/sinistres/"+n+"/expertise", `{"dommages_centimes":1}`); code != 409 {
+		t.Errorf("deuxième expertise : %d", code)
+	}
+	if code, b := send(t, h, "POST", "/v1/sinistres", `{"contrat":"H-1042","nature":"vol","survenu_le":"2026-03-14","iban":"FR76 3000 6000 0112 3456 7890 198"}`); code != 422 {
+		t.Errorf("IBAN faux : %d %v", code, b)
+	}
+	if code, b := send(t, h, "POST", "/v1/sinistres", `{"contrat":"H-9999","nature":"vol","survenu_le":"2026-03-14","iban":"FR76 3000 6000 0112 3456 7890 189"}`); code != 404 {
+		t.Errorf("contrat inconnu : %d %v", code, b)
+	}
 }
 
 func get(t *testing.T, h http.Handler, path string) (int, map[string]any) {
@@ -75,7 +107,7 @@ func TestVerifier(t *testing.T) {
 
 // Le contrat versionné (api/openapi.yaml) doit être celui que génère le code.
 func TestOpenAPISpec(t *testing.T) {
-	spec, err := httpapi.New(http.NewServeMux(), nil, quiet).OpenAPI().YAML()
+	spec, err := httpapi.New(http.NewServeMux(), nil, nil, quiet).OpenAPI().YAML()
 	if err != nil {
 		t.Fatal(err)
 	}

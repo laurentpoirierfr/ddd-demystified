@@ -6,7 +6,10 @@ import (
 	"context"
 	"errors"
 
+	"time"
+
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/couverture"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/sinistre"
 )
 
 // Erreurs des ports, reconnues par errors.Is.
@@ -32,9 +35,47 @@ type Inbox interface {
 	MarkProcessed(ctx context.Context, consumer, messageID string) (bool, error)
 }
 
+// SinistreRepository range les dossiers de sinistre.
+type SinistreRepository interface {
+	// Prochain réserve le numéro du prochain sinistre.
+	Prochain(ctx context.Context) (string, error)
+	Creer(ctx context.Context, s *sinistre.Sinistre) error
+	Lire(ctx context.Context, numero string) (*sinistre.Sinistre, error)
+	// Enregistrer écrit le sinistre si la base contient encore la version
+	// lue, et l'incrémente ; sinon ErrConflit.
+	Enregistrer(ctx context.Context, s *sinistre.Sinistre) error
+	// DuContrat rend les sinistres d'un contrat.
+	DuContrat(ctx context.Context, contrat string) ([]*sinistre.Sinistre, error)
+}
+
+// Outbox enregistre les commandes pour Indemnisation dans la transaction en
+// cours ; un relais les envoie ensuite.
+type Outbox interface {
+	Add(ctx context.Context, commandes ...sinistre.Commande) error
+}
+
+// EcheanceDue est une échéance arrivée à terme, réservée pour être traitée.
+type EcheanceDue struct {
+	ID int64
+	sinistre.Echeance
+}
+
+// Echeancier garde les échéances des sinistres.
+type Echeancier interface {
+	Planifier(ctx context.Context, echeances ...sinistre.Echeance) error
+	// ProchaineDue réserve la plus ancienne échéance arrivée à terme et non
+	// traitée, que n'a pas déjà réservée une autre transaction ; ErrIntrouvable
+	// s'il n'y en a pas.
+	ProchaineDue(ctx context.Context, maintenant time.Time) (EcheanceDue, error)
+	Traitee(ctx context.Context, id int64, le time.Time) error
+}
+
 // Repositories donne accès aux dépôts, tous dans la même transaction.
 type Repositories struct {
 	Couvertures CouvertureRepository
+	Sinistres   SinistreRepository
+	Echeances   Echeancier
+	Outbox      Outbox
 	Inbox       Inbox
 }
 

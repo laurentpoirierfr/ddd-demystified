@@ -6,6 +6,7 @@ package e2e_test
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"net"
@@ -21,7 +22,10 @@ import (
 
 	"github.com/ThreeDotsLabs/watermill"
 	"github.com/ThreeDotsLabs/watermill/message"
+	"github.com/nats-io/nats.go"
+	"github.com/nats-io/nats.go/jetstream"
 
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/commandes"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/messaging"
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/testenv"
@@ -186,10 +190,12 @@ func publier(t *testing.T, pub message.Publisher, typ, contrat, data string) {
 func TestCouverture(t *testing.T) {
 	dbURL := testenv.PostgresURL(t) // base vide, déjà migrée
 	redpanda := testenv.RedpandaBroker(t)
+	natsURL := testenv.NATSURL(t)
 	apiAddr, workerAddr := freeAddress(t), freeAddress(t)
 	env := func(addr string) map[string]string {
 		return map[string]string{"HTTP_ADDRESS": addr, "POSTGRES_URL": dbURL, "MESSAGING_REDPANDA_BROKERS": redpanda,
-			"LOG_FORMAT": "json", "TELEMETRY_ENABLED": "false", "SHUTDOWN_TIMEOUT": "5s"}
+			"MESSAGING_NATS_URL": natsURL,
+			"LOG_FORMAT":         "json", "TELEMETRY_ENABLED": "false", "SHUTDOWN_TIMEOUT": "5s"}
 	}
 	api := start(t, "api", env(apiAddr))
 	worker := start(t, "worker", env(workerAddr))
@@ -234,6 +240,68 @@ func TestCouverture(t *testing.T) {
 	if !strings.Contains(worker.out.String(), `"msg":"event handled"`) {
 		t.Errorf("journal du worker sans « event handled »")
 	}
+
+	// La saga : un sinistre déclaré et expertisé ; la commande de règlement
+	// part par NATS, le test joue Indemnisation et répond.
+	r = call(t, "POST", base+"/v1/sinistres", `{"contrat":"H-1042","nature":"degat-des-eaux","survenu_le":"2026-03-10","iban":"FR76 3000 6000 0112 3456 7890 189"}`)
+	if r.code != http.StatusCreated || r.body["etat"] != "en_expertise" {
+		t.Fatalf("déclaration : %d %v", r.code, r.body)
+	}
+	numero := r.body["numero"].(string)
+	if r = call(t, "POST", base+"/v1/sinistres/"+numero+"/expertise", `{"dommages_centimes":345000}`); r.code != http.StatusOK {
+		t.Fatalf("expertise : %d %v", r.code, r.body)
+	}
+	jouerIndemnisation(t, natsURL)
+	for range 300 {
+		if r = call(t, "GET", base+"/v1/sinistres/"+numero, ""); r.body["etat"] == "regle" {
+			break
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	if r.body["etat"] != "regle" || r.body["indemnite_centimes"] != 315000.0 {
+		t.Fatalf("sinistre : %v\n%s", r.body, worker.out.String())
+	}
 	api.stop(t)
 	worker.stop(t)
+}
+
+// jouerIndemnisation lit la commande de règlement dans le stream
+// INDEMNISATION et répond « effectué », comme le ferait Indemnisation.
+func jouerIndemnisation(t *testing.T, url string) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	nc, err := nats.Connect(url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer nc.Close()
+	js, err := jetstream.New(nc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cons, err := js.CreateOrUpdateConsumer(ctx, commandes.StreamIndemnisation, jetstream.ConsumerConfig{
+		Durable: commandes.ConsommateurCommandes, AckPolicy: jetstream.AckExplicitPolicy})
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := cons.Next(jetstream.FetchMaxWait(20 * time.Second))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var c struct {
+		Demande string `json:"demande"`
+		Montant int64  `json:"montant_centimes"`
+	}
+	if err := json.Unmarshal(m.Data(), &c); err != nil || m.Subject() != "indemnisation.regler" || m.Headers().Get("ce-type") != "indemnisation.regler.v1" {
+		t.Fatalf("commande : %s %s %v", m.Subject(), m.Data(), err)
+	}
+	rep := nats.NewMsg("sinistres.reglement-effectue")
+	rep.Data = []byte(fmt.Sprintf(`{"demande":%q,"le":"2026-03-20T10:00:00Z"}`, c.Demande))
+	rep.Header.Set("ce-id", "reponse-1")
+	rep.Header.Set("ce-type", "sinistres.reglement-effectue.v1")
+	if _, err := js.PublishMsg(ctx, rep); err != nil {
+		t.Fatal(err)
+	}
+	_ = m.Ack()
 }

@@ -21,6 +21,9 @@ second, `exemples/sinistres`, au chapitre V.4.
   OpenAPI, les erreurs du métier en HTTP.
 - **V.4** [L'intégration entre contextes](integration/) : publier par
   l'outbox, la vue locale de Sinistres, les doublons et l'ordre.
+- **V.5** [Le processus d'indemnisation](indemnisation/) : la saga
+  orchestrée par le sinistre, les commandes par NATS, les compensations
+  et les délais.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

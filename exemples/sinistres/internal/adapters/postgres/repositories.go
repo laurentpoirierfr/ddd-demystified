@@ -43,6 +43,24 @@ type changementDoc struct {
 
 const formatJour = "2006-01-02"
 
+func versGarantieDoc(g couverture.Garantie) garantieDoc {
+	fixe, pc, mn, mx := g.Franchise.Parametres()
+	return garantieDoc{Nature: string(g.Nature), FixeCentimes: fixe.EnCentimes(), Pourcent: pc,
+		MinCentimes: mn.EnCentimes(), MaxCentimes: mx.EnCentimes(), Plafond: g.Plafond.EnCentimes()}
+}
+
+func depuisGarantieDoc(g garantieDoc) (couverture.Garantie, error) {
+	centimes := func(c int64) valeur.Montant { m, _ := valeur.Centimes(c); return m }
+	f := valeur.FranchiseFixe(centimes(g.FixeCentimes))
+	if g.Pourcent != 0 {
+		var err error
+		if f, err = valeur.FranchiseProportionnelle(g.Pourcent, centimes(g.MinCentimes), centimes(g.MaxCentimes)); err != nil {
+			return couverture.Garantie{}, err
+		}
+	}
+	return couverture.Garantie{Nature: couverture.Nature(g.Nature), Franchise: f, Plafond: centimes(g.Plafond)}, nil
+}
+
 func versDocument(e couverture.Etat) ([]byte, error) {
 	d := document{Courriel: e.Courriel, Adresse: e.Adresse, Effet: e.Periode.Debut().Format(formatJour),
 		Garanties: make([]garantieDoc, len(e.Garanties)), Changements: make([]changementDoc, len(e.Changements))}
@@ -50,9 +68,7 @@ func versDocument(e couverture.Etat) ([]byte, error) {
 		d.Fin = fin.Format(formatJour)
 	}
 	for i, g := range e.Garanties {
-		fixe, pc, mn, mx := g.Franchise.Parametres()
-		d.Garanties[i] = garantieDoc{Nature: string(g.Nature), FixeCentimes: fixe.EnCentimes(), Pourcent: pc,
-			MinCentimes: mn.EnCentimes(), MaxCentimes: mx.EnCentimes(), Plafond: g.Plafond.EnCentimes()}
+		d.Garanties[i] = versGarantieDoc(g)
 	}
 	for i, c := range e.Changements {
 		d.Changements[i] = changementDoc{Le: c.Le, Quoi: c.Quoi}
@@ -65,7 +81,6 @@ func depuisDocument(contrat string, version int32, b []byte) (*couverture.Couver
 	if err := json.Unmarshal(b, &d); err != nil {
 		return nil, fmt.Errorf("couverture %s : document illisible : %w", contrat, err)
 	}
-	centimes := func(c int64) valeur.Montant { m, _ := valeur.Centimes(c); return m }
 	effet, err := time.Parse(formatJour, d.Effet)
 	if err != nil {
 		return nil, err
@@ -81,14 +96,12 @@ func depuisDocument(contrat string, version int32, b []byte) (*couverture.Couver
 		}
 	}
 	e := couverture.Etat{Contrat: contrat, Courriel: d.Courriel, Adresse: d.Adresse, Periode: periode, Version: int(version)}
-	for _, g := range d.Garanties {
-		f := valeur.FranchiseFixe(centimes(g.FixeCentimes))
-		if g.Pourcent != 0 {
-			if f, err = valeur.FranchiseProportionnelle(g.Pourcent, centimes(g.MinCentimes), centimes(g.MaxCentimes)); err != nil {
-				return nil, err
-			}
+	for _, d := range d.Garanties {
+		g, err := depuisGarantieDoc(d)
+		if err != nil {
+			return nil, err
 		}
-		e.Garanties = append(e.Garanties, couverture.Garantie{Nature: couverture.Nature(g.Nature), Franchise: f, Plafond: centimes(g.Plafond)})
+		e.Garanties = append(e.Garanties, g)
 	}
 	for _, c := range d.Changements {
 		e.Changements = append(e.Changements, couverture.Changement{Le: c.Le, Quoi: c.Quoi})

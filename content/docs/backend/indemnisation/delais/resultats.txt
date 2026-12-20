@@ -1,0 +1,21 @@
+== TestDemoDelais
+  1. Aucun rapport d'expertise : l'échéancier tourne chaque jour
+    J+10, relance_expert      → expert relancé : pas de rapport après 10 jours
+    J+20, escalade_expertise  → dossier confié à un gestionnaire senior : pas de rapport après 20 jours
+  2. Le rapport arrive à J+12, puis Indemnisation ne répond pas
+    J+10, relance_expert      → expert relancé : pas de rapport après 10 jours
+    J+12, rapport de l'expert → règlement S-000001/R1 demandé : 600,00 € sur FR76 **** **** 0189
+    J+15, relance_reglement   → règlement S-000001/R1 sans réponse : demande renvoyée (relance 1)
+    J+18, relance_reglement   → règlement S-000001/R1 sans réponse : demande renvoyée (relance 2)
+    J+20, escalade_expertise  → sans objet, rien à faire
+    J+21, relance_reglement   → règlement S-000001/R1 sans réponse : demande renvoyée (relance 3)
+    J+24, relance_reglement   → règlement S-000001/R1 sans réponse après 3 relances : dossier confié à un gestionnaire senior
+    Indemnisation se réveille : demande S-000001/R1 reçue 4 fois, 1 virement, état regle
+  3. Le worker est arrêté 30 jours, puis redémarre
+    J+30, relance_expert      → expert relancé : pas de rapport après 30 jours
+    J+30, escalade_expertise  → dossier confié à un gestionnaire senior : pas de rapport après 30 jours
+    passage suivant : 0 échéance(s)
+  4. Deux workers font échoir 100 échéances en même temps
+    premier worker : 47, second : 53 ; échéances traitées : 100 ; sinistres relancés deux fois : 0
+--- PASS: TestDemoDelais
+PASS

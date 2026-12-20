@@ -15,6 +15,7 @@ import (
 
 type handlers struct {
 	couvertures CouvertureService
+	sinistres   SinistreService
 	log         *slog.Logger
 }
 

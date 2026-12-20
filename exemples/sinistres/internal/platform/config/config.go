@@ -41,6 +41,7 @@ type Config struct {
 	Postgres  PostgresConfig  `mapstructure:"postgres" doc:"Base de données PostgreSQL"`
 	Messaging MessagingConfig `mapstructure:"messaging" doc:"Messagerie : publication et consommation des événements"`
 	Consumer  ConsumerConfig  `mapstructure:"consumer" doc:"Consommation des événements (worker seulement)"`
+	Saga      SagaConfig      `mapstructure:"saga" doc:"Saga d'indemnisation (worker seulement)"`
 	Log       LogConfig       `mapstructure:"log" doc:"Journal"`
 	Telemetry TelemetryConfig `mapstructure:"telemetry" doc:"Traces OpenTelemetry, envoyées au collecteur"`
 	Shutdown  ShutdownConfig  `mapstructure:"shutdown" doc:"Arrêt"`
@@ -64,6 +65,19 @@ type MessagingConfig struct {
 	// Sinistres lit le journal des événements de Contrats dans Redpanda :
 	// c'est du streaming (chapitre V.4).
 	Redpanda RedpandaConfig `mapstructure:"redpanda" doc:"Redpanda, ou tout broker Kafka : le journal des événements"`
+	// Les commandes de la saga d'indemnisation, et les réponses d'Indemnisation,
+	// passent par NATS JetStream : c'est de la messagerie (chapitre V.5).
+	NATS NATSConfig `mapstructure:"nats" doc:"NATS JetStream : les commandes et les réponses de la saga d'indemnisation"`
+}
+
+type NATSConfig struct {
+	URL string `mapstructure:"url" default:"nats://localhost:4222" secret:"true" doc:"URL du serveur (plusieurs : séparées par des virgules)"`
+}
+
+type SagaConfig struct {
+	OutboxPollInterval time.Duration `mapstructure:"outbox_poll_interval" default:"200ms" doc:"Fréquence à laquelle le relais lit l'outbox des commandes"`
+	EcheancierInterval time.Duration `mapstructure:"echeancier_interval" default:"1m" doc:"Fréquence à laquelle l'échéancier cherche les échéances arrivées à terme"`
+	EnVol              int           `mapstructure:"en_vol" default:"16" doc:"Réponses d'Indemnisation traitées en même temps"`
 }
 
 type RedpandaConfig struct {
@@ -201,6 +215,15 @@ func (c Config) validate() error {
 		errs = append(errs, fmt.Errorf("shutdown.timeout: %v, must be positive", c.Shutdown.Timeout))
 	}
 	errs = append(errs, c.Consumer.validate()...)
+	for _, u := range strings.Split(c.Messaging.NATS.URL, ",") {
+		if err := checkURL(strings.TrimSpace(u), "nats", "tls"); err != nil {
+			errs = append(errs, fmt.Errorf("messaging.nats.url: %w", err))
+		}
+	}
+	if c.Saga.OutboxPollInterval <= 0 || c.Saga.EcheancierInterval <= 0 || c.Saga.EnVol < 1 {
+		errs = append(errs, fmt.Errorf("saga: outbox_poll_interval %v, echeancier_interval %v and en_vol %d must be positive",
+			c.Saga.OutboxPollInterval, c.Saga.EcheancierInterval, c.Saga.EnVol))
+	}
 	if err := errors.Join(errs...); err != nil {
 		return fmt.Errorf("invalid configuration:\n%w", err)
 	}

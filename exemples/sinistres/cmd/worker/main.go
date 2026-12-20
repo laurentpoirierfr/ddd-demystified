@@ -1,5 +1,8 @@
 // Command worker lit le journal des événements du contexte Contrats dans
-// Redpanda, et tient les couvertures à jour. Il expose seulement ses sondes de santé en HTTP.
+// Redpanda, et tient les couvertures à jour. Il conduit aussi la saga
+// d'indemnisation en arrière-plan : il relaie vers NATS les commandes de
+// l'outbox, applique les réponses d'Indemnisation, et fait échoir les
+// échéances. Il expose seulement ses sondes de santé en HTTP.
 package main
 
 import (
@@ -7,6 +10,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -14,7 +18,9 @@ import (
 	"time"
 
 	"github.com/ThreeDotsLabs/watermill"
+	"github.com/jackc/pgx/v5"
 
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/commandes"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/messaging"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/postgres"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/app"
@@ -86,11 +92,12 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	}
 	defer pool.Close()
 
-	// Le worker tient les couvertures à jour, à partir des événements de
-	// Contrats. Il ne publie rien.
-	couvertures := app.NewCouvertureService(postgres.NewUnitOfWork(pool))
-
 	wmLogger := watermill.NewSlogLogger(log.With("component", "watermill"))
+	uow := postgres.NewUnitOfWork(pool, func(tx pgx.Tx) app.Outbox { return commandes.NewOutbox(tx, wmLogger) })
+	sinistres := app.NewSinistreService(uow, time.Now)
+	// Une résiliation reçue de Contrats revoit, dans la même transaction, les
+	// sinistres du contrat : c'est là que commencent les compensations.
+	couvertures := app.NewCouvertureService(uow, sinistres.PolitiqueResiliation())
 	broker, err := messaging.NewBroker(messaging.OptionsFrom(cfg), wmLogger)
 	if err != nil {
 		return err
@@ -109,9 +116,32 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 		return err
 	}
 
+	// La messagerie de la saga : NATS JetStream.
+	nc, err := commandes.Connect(cfg.Messaging.NATS.URL, cfg.Service.Name)
+	if err != nil {
+		return err
+	}
+	defer nc.Close()
+	natsPub, err := commandes.NewPublisher(nc, wmLogger)
+	if err != nil {
+		return err
+	}
+	forwarder, err := commandes.Forwarder(pool, natsPub, wmLogger, cfg.Saga.OutboxPollInterval)
+	if err != nil {
+		return err
+	}
+	reponses, err := commandes.Consumer(nc, sinistres, log, wmLogger, commandes.ConsumerConfig{
+		MaxDeliveries: cfg.Consumer.MaxDeliveries, AckWait: cfg.Consumer.AckWait, Retries: cfg.Consumer.Retries,
+		RetryInterval: cfg.Consumer.RetryInterval, Backoff: cfg.Consumer.Backoff, EnVol: cfg.Saga.EnVol,
+	})
+	if err != nil {
+		return err
+	}
+
 	h := health.New(2 * time.Second)
 	h.Add("postgres", pool.Ping)
 	h.Add(broker.Name(), broker.Check)
+	h.Add("nats", commandes.Check(nc))
 	mux := http.NewServeMux()
 	h.Register(mux)
 	srv := &http.Server{
@@ -121,8 +151,31 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	}
 	return runner.Run(ctx, log,
 		runner.HTTPServer(srv, cfg.Shutdown.Timeout, h.ShuttingDown),
-		consumer,
+		consumer, forwarder, reponses, echeancier(sinistres, cfg.Saga.EcheancierInterval, log),
 	)
+}
+
+// echeancier fait échoir, à intervalle régulier, les échéances arrivées à
+// terme. Plusieurs workers peuvent tourner ensemble : chaque échéance est
+// réservée par celui qui la traite.
+func echeancier(s *app.SinistreService, every time.Duration, log *slog.Logger) runner.Component {
+	return runner.Component{Name: "echeancier", Run: func(ctx context.Context) error {
+		t := time.NewTicker(every)
+		defer t.Stop()
+		for {
+			n, err := s.Echoir(ctx)
+			if err != nil && ctx.Err() == nil {
+				log.WarnContext(ctx, "echeancier", "err", err)
+			} else if n > 0 {
+				log.InfoContext(ctx, "echeances", "traitees", n)
+			}
+			select {
+			case <-ctx.Done():
+				return nil
+			case <-t.C:
+			}
+		}
+	}}
 }
 
 // configOptions lit les options de la ligne de commande : le fichier désigné

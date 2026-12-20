@@ -13,6 +13,10 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/ThreeDotsLabs/watermill"
+	"github.com/jackc/pgx/v5"
+
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/commandes"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/httpapi"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/postgres"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/app"
@@ -84,16 +88,21 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	}
 	defer pool.Close()
 
-	// L'API ne fait que lire les couvertures : elle ne publie rien et ne
-	// consomme rien, c'est le worker qui les tient à jour. Elle répond donc
-	// même si Contrats et le broker sont arrêtés.
-	couvertures := app.NewCouvertureService(postgres.NewUnitOfWork(pool))
+	// L'API lit les couvertures, que le worker tient à jour, et conduit les
+	// sinistres. Les commandes pour Indemnisation partent dans l'outbox, dans
+	// la transaction du sinistre ; c'est le worker qui les relaie vers NATS.
+	// L'API ne parle à aucun broker : elle répond même si Contrats, Redpanda
+	// et NATS sont arrêtés.
+	wmLogger := watermill.NewSlogLogger(log.With("component", "watermill"))
+	uow := postgres.NewUnitOfWork(pool, func(tx pgx.Tx) app.Outbox { return commandes.NewOutbox(tx, wmLogger) })
+	couvertures := app.NewCouvertureService(uow)
+	sinistres := app.NewSinistreService(uow, time.Now)
 
 	h := health.New(2 * time.Second)
 	h.Add("postgres", pool.Ping)
 	mux := http.NewServeMux()
 	h.Register(mux)
-	httpapi.New(mux, couvertures, log)
+	httpapi.New(mux, couvertures, sinistres, log)
 
 	srv := &http.Server{
 		Addr:              cfg.HTTP.Address,

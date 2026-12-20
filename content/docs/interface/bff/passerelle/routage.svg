@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 482" width="900" height="482" role="img" aria-labelledby="titre">
+  <title id="titre">Le routage des appels HTTP : le navigateur n’appelle que le BFF, qui sert l’application, relaie les routes déclarées avec leurs méthodes, compose les écrans, et refuse le reste sans appeler Contrats ni Sinistres</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}
+    .m{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:11.5px}
+    .s{font-size:12px;fill:#4b5563}
+    .box{fill:#fff;stroke:#374151;stroke-width:1.2}
+    .acc{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    .ko{fill:#fde2d3;stroke:#c2410c;stroke-width:1.2}
+    .ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.2}
+    .ln{fill:none;stroke:#374151;stroke-width:1.4}
+    .lko{fill:none;stroke:#c2410c;stroke-width:1.4}
+    .sep{fill:none;stroke:#d1d5db;stroke-dasharray:4 4}
+    .zone{fill:#f3f4f6;stroke:none}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}
+      .box{fill:#1f2937;stroke:#9ca3af}.acc{fill:#0c4a6e;stroke:#7dd3fc}
+      .ko{fill:#7c2d12;stroke:#fb923c}.ok{fill:#14532d;stroke:#4ade80}
+      .ln{stroke:#9ca3af}.lko{stroke:#fb923c}.sep{stroke:#4b5563}.zone{fill:#111827}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" class="ln"/></marker>
+    <marker id="fk" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" class="lko"/></marker>
+  </defs>
+
+  <rect x="331" y="44" width="258" height="382" rx="10" class="zone"/>
+  <text x="20" y="30" class="b">Navigateur : l’application React</text>
+  <text x="460.0" y="30" class="b" text-anchor="middle">BFF espace-assure</text>
+  <text x="617" y="30" class="b">Contrats et Sinistres</text>
+  <rect x="20" y="78" width="290" height="40" rx="6" class="box"/>
+  <text x="30" y="102.0" class="m">GET /contrats/H-1042</text>
+  <line x1="310" y1="98.0" x2="343" y2="98.0" class="ln" marker-end="url(#f)"/>
+  <rect x="345" y="78" width="230" height="40" rx="6" class="acc"/>
+  <text x="460.0" y="95.0" text-anchor="middle" class="b" style="font-size:12px">application</text>
+  <text x="460.0" y="111.0" text-anchor="middle" class="s">index.html</text>
+  <rect x="20" y="134" width="290" height="40" rx="6" class="box"/>
+  <text x="30" y="158.0" class="m">GET /api/contrats/H-1042</text>
+  <line x1="310" y1="154.0" x2="343" y2="154.0" class="ln" marker-end="url(#f)"/>
+  <rect x="345" y="134" width="230" height="40" rx="6" class="acc"/>
+  <text x="460.0" y="151.0" text-anchor="middle" class="b" style="font-size:12px">proxy</text>
+  <text x="460.0" y="167.0" text-anchor="middle" class="s">route contrats, GET</text>
+  <line x1="575" y1="150" x2="615" y2="150" class="ln" marker-end="url(#f)"/>
+  <rect x="617" y="138" width="263" height="24" rx="5" class="box"/>
+  <text x="625" y="154" class="m">GET /v1/contrats/H-1042</text>
+  <rect x="20" y="190" width="290" height="40" rx="6" class="box"/>
+  <text x="30" y="214.0" class="m">POST /api/contrats/H-1042/resiliation</text>
+  <line x1="310" y1="210.0" x2="343" y2="210.0" class="lko" marker-end="url(#fk)"/>
+  <rect x="345" y="190" width="230" height="40" rx="6" class="ko"/>
+  <text x="460.0" y="207.0" text-anchor="middle" class="b" style="font-size:12px">proxy</text>
+  <text x="460.0" y="223.0" text-anchor="middle" class="s">méthode non déclarée</text>
+  <text x="617" y="214.0" class="s">405, rien ne part</text>
+  <rect x="20" y="246" width="290" height="40" rx="6" class="box"/>
+  <text x="30" y="270.0" class="m">POST /api/sinistres/S-1/expertise</text>
+  <line x1="310" y1="266.0" x2="343" y2="266.0" class="lko" marker-end="url(#fk)"/>
+  <rect x="345" y="246" width="230" height="40" rx="6" class="ko"/>
+  <text x="460.0" y="263.0" text-anchor="middle" class="b" style="font-size:12px">route sans méthode</text>
+  <text x="460.0" y="279.0" text-anchor="middle" class="s">non relayée</text>
+  <text x="617" y="270.0" class="s">404, rien ne part</text>
+  <rect x="20" y="302" width="290" height="58" rx="6" class="box"/>
+  <text x="30" y="335.0" class="m">GET /api/espace/H-1042</text>
+  <line x1="310" y1="331.0" x2="343" y2="331.0" class="ln" marker-end="url(#f)"/>
+  <rect x="345" y="302" width="230" height="58" rx="6" class="ok"/>
+  <text x="460.0" y="328.0" text-anchor="middle" class="b" style="font-size:12px">composition</text>
+  <text x="460.0" y="344.0" text-anchor="middle" class="s">deux appels en parallèle</text>
+  <line x1="575" y1="318" x2="615" y2="318" class="ln" marker-end="url(#f)"/>
+  <rect x="617" y="306" width="263" height="24" rx="5" class="box"/>
+  <text x="625" y="322" class="m">GET /v1/contrats/H-1042</text>
+  <line x1="575" y1="344" x2="615" y2="344" class="ln" marker-end="url(#f)"/>
+  <rect x="617" y="332" width="263" height="24" rx="5" class="box"/>
+  <text x="625" y="348" class="m">GET /v1/sinistres?contrat=H-1042</text>
+  <rect x="20" y="376" width="290" height="40" rx="6" class="box"/>
+  <text x="30" y="400.0" class="m">POST /api/espace/H-1042/sinistres</text>
+  <line x1="310" y1="396.0" x2="343" y2="396.0" class="ln" marker-end="url(#f)"/>
+  <rect x="345" y="376" width="230" height="40" rx="6" class="ok"/>
+  <text x="460.0" y="393.0" text-anchor="middle" class="b" style="font-size:12px">composition</text>
+  <text x="460.0" y="409.0" text-anchor="middle" class="s">la déclaration seule</text>
+  <line x1="575" y1="392" x2="615" y2="392" class="ln" marker-end="url(#f)"/>
+  <rect x="617" y="380" width="263" height="24" rx="5" class="box"/>
+  <text x="625" y="396" class="m">POST /v1/sinistres</text>
+  <text x="20" y="448" class="s">Le navigateur ne connaît qu’une adresse, celle du BFF. La table de routage dit ce qui est relayé, et avec quelles méthodes ;</text>
+  <text x="20" y="466" class="s">les API de composition ne laissent passer que les gestes de l’assuré. Un appel refusé n’atteint aucun service.</text>
+</svg>

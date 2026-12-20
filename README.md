@@ -101,6 +101,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | V.7.1 | `content/docs/backend/tests/scenarios/demo.sh` | les règles du dossier en given-when-then, et quatre erreurs glissées par `-overlay` | Go |
 | V.7.2 | `content/docs/backend/tests/service/demo.sh` | le contrat des ports et les scénarios du service, en mémoire et sur PostgreSQL ; l'ancien faux | Go, Testcontainers |
 | V.7.3 | `content/docs/backend/tests/bout-en-bout/demo.sh` | tous les tests par niveau ; le relais du journal oublié, vu du seul test de bout en bout | Go, jq, Testcontainers |
+| VI.1.1 | `content/docs/interface/bff/passerelle/demo.sh` | six gestes devant un BFF qui relaie tout, puis devant celui de l'espace assuré | Go, curl, jq, Docker |
+| VI.1.2 | `content/docs/interface/bff/composition/demo.sh` | l'écran « mon contrat » en une requête, ses durées, puis Sinistres et Contrats arrêtés | Go, curl, jq, Docker |
+| VI.1.3 | `content/docs/interface/bff/traduire/demo.sh` | les champs écartés, les refus du métier relayés, les dépendances du BFF | Go, curl, jq, Docker |
 
 ## Licence
 

@@ -6,6 +6,7 @@ use (
 	./exemples/ateliers
 	./exemples/contextes
 	./exemples/contrats
+	./exemples/espace-assure
 	./exemples/indemnisation
 	./exemples/langage
 	./exemples/modele

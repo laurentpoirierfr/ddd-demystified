@@ -138,7 +138,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 
 ### Partie VI — L'interface
 
-- [ ] **VI.1 Le BFF** : une passerelle par interface, composition et proxy,
+- [x] **VI.1 Le BFF** : une passerelle par interface, composition et proxy,
   à partir de `go-bff-skeleton`
 - [ ] **VI.2 Le frontend React** : l'espace assuré, consulter ses contrats,
   déclarer un sinistre
@@ -177,6 +177,21 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   à l'appel. Pistes : un point d'entrée « capacités » par contexte, leur
   agrégation dans le BFF (VI.1), le lien avec VII.3 (autorisation métier)
   et VI.3 (le langage jusqu'à l'écran)
+- [ ] **VII.7 Le menu selon l'utilisateur** (demande de l'utilisateur) : un
+  service qui fournit le menu dynamique de l'application React selon le
+  profil de l'utilisateur authentifié (assuré, gestionnaire, expert), et qui
+  prend en charge un utilisateur anonyme, avec peu d'accès (devis,
+  documentation, déclaration d'urgence ?, connexion). Pistes : le menu
+  calculé côté serveur à partir des capacités de l'idée ci-dessus, jamais
+  déduit par le frontend ; l'anonyme comme un profil à part entière, avec
+  ses propres droits plutôt qu'une absence de droits ; un menu masqué ne
+  protège rien : chaque service revérifie (VII.3) ; cache et invalidation
+  quand les droits changent ; tests par profil, anonyme compris.
+  Décision de l'utilisateur : le service de menu est **le seul à décoder le
+  jeton d'authentification** ; les autres services sont sécurisés par un
+  **side car** (choix à faire en temps voulu : oauth2-proxy, Envoy avec son
+  filtre JWT ou ext_authz, un maillage comme Istio ou Linkerd…), ce qui
+  touche aussi VII.2 (authentifier) et VII.6 (échanges entre services)
 
 ### Partie VIII — Déployer
 

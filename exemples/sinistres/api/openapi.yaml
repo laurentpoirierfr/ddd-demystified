@@ -285,6 +285,25 @@ components:
         - nature
         - plafond_centimes
       type: object
+    ListeSortieBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/ListeSortieBody.json
+          format: uri
+          readOnly: true
+          type: string
+        items:
+          items:
+            $ref: "#/components/schemas/SinistreCorps"
+          type:
+            - array
+            - "null"
+      required:
+        - items
+      type: object
     SinistreCorps:
       additionalProperties: false
       properties:
@@ -499,6 +518,36 @@ paths:
       tags:
         - couvertures
   /v1/sinistres:
+    get:
+      operationId: lister-sinistres
+      parameters:
+        - description: Numéro du contrat
+          explode: false
+          in: query
+          name: contrat
+          required: true
+          schema:
+            description: Numéro du contrat
+            examples:
+              - H-1042
+            pattern: ^[HA]-[0-9]{4,10}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListeSortieBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Les sinistres d'un contrat
+      tags:
+        - sinistres
     post:
       description: Ouvre le dossier ; un sinistre que le contrat ne couvre pas est créé refusé, avec son motif.
       operationId: declarer-sinistre

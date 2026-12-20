@@ -42,6 +42,7 @@ reprend celui de la précédente.
   - **V.6** [CQRS et projections](backend/cqrs/)
   - **V.7** [Tester le domaine et le service](backend/tests/)
 - **[Partie VI — L'interface](interface/)**
+  - **VI.1** [Le BFF](interface/bff/)
 - **[Partie VII — Sécuriser](securiser/)**
 - **[Partie VIII — Déployer](deployer/)**
 - **[Annexes](annexes/)**

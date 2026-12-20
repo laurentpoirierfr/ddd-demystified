@@ -1,0 +1,23 @@
+== BFF naïf : tout ce qui commence par /api/contrats ou /api/sinistres est relayé
+  lire son contrat                           GET    /api/contrats/H-1042                                   200  en-cours
+  lire son sinistre                          GET    /api/sinistres/S-000001                                200  en_expertise 0
+  chiffrer soi-même ses dommages (l'expert)  POST   /api/sinistres/S-000001/expertise                      200  reglement_demande 200000
+  lire les contrats des autres               GET    /api/contrats                                          200  H-1042 Claire Martin, H-2077 Paul Durand
+  relever son plafond (le gestionnaire)      PUT    /api/contrats/H-1042/garanties/degat-des-eaux/plafond  200  en-cours
+  résilier (le service commercial)           POST   /api/contrats/H-1042/resiliation                       200  resilie
+
+== Le sinistre après le passage par le BFF naïf
+{"etat":"reglement_demande","indemnite_centimes":200000,"dernier":"règlement S-000001/R1 demandé : 2 000,00 € sur FR76 **** **** 0189"}
+
+== BFF de l'espace assuré : contrats en lecture seule, sinistres par l'espace seulement
+  lire son contrat                           GET    /api/contrats/H-1042                                   200  en-cours
+  lire son sinistre                          GET    /api/sinistres/S-000001                                404  no route for this path
+  chiffrer soi-même ses dommages (l'expert)  POST   /api/sinistres/S-000001/expertise                      404  no route for this path
+  lire les contrats des autres               GET    /api/contrats                                          200  H-1042 Claire Martin, H-2077 Paul Durand
+  relever son plafond (le gestionnaire)      PUT    /api/contrats/H-1042/garanties/degat-des-eaux/plafond  405  method not allowed on this route
+  résilier (le service commercial)           POST   /api/contrats/H-1042/resiliation                       405  method not allowed on this route
+  déclarer un sinistre                       POST   /api/espace/H-1042/sinistres                           201  en_expertise 0
+
+== Requêtes que Contrats et Sinistres ont reçues du BFF de l'espace assuré
+  contrats-api    1 GET /v1/contrats 200; 1 GET /v1/contrats/H-1042 200
+  sinistres-api   1 POST /v1/sinistres 201

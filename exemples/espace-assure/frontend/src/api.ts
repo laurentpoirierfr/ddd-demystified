@@ -1,8 +1,27 @@
 // Appels au BFF. Les chemins sont relatifs : en production, l'application est
 // servie par le BFF lui-même ; en développement, Vite relaie /api vers lui
 // (vite.config.ts).
+//
+// Les types ne sont pas écrits ici : ils sont générés à partir du contrat de
+// l'espace assuré (api/openapi.yaml, make web-types), lui-même généré à
+// partir du code du BFF (make openapi). Un champ renommé dans le BFF casse la
+// compilation de l'application, au lieu d'afficher « NaN € ».
+import type { components } from './generated/espace'
 
-export type Problem = { title: string; status: number; detail?: string }
+type Schemas = components['schemas']
+export type Espace = Schemas['Espace']
+export type Contrat = Schemas['Contrat']
+export type Garantie = Schemas['Garantie']
+export type Franchise = Schemas['Franchise']
+export type Sinistre = Schemas['Sinistre']
+export type Declaration = Schemas['Declaration']
+// Le langage publié par Sinistres, repris par le contrat de l'espace assuré.
+export type Nature = Declaration['nature']
+export type Etat = Sinistre['etat']
+
+// Les erreurs du BFF suivent la RFC 9457 (application/problem+json) ; les
+// refus du métier sont ceux de Sinistres, avec leur type et leurs champs.
+export type Problem = Schemas['ErrorModel']
 
 export class ApiError extends Error {
   problem: Problem
@@ -19,36 +38,10 @@ async function request<T>(path: string, init?: RequestInit, headers: Record<stri
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) {
-    // Les erreurs du BFF suivent la RFC 9457 (application/problem+json).
     throw new ApiError({ title: res.statusText, status: res.status, ...body })
   }
   return body as T
 }
-
-// Les vues de l'espace assuré, telles que le BFF les compose
-// (internal/compose).
-export type Franchise = { fixe_centimes?: number; pourcent?: number; min_centimes?: number; max_centimes?: number }
-export type Garantie = { nature: string; franchise: Franchise; plafond_centimes: number }
-export type Contrat = {
-  numero: string
-  titulaire: string
-  adresse: string
-  effet: string
-  fin?: string
-  statut: string
-  garanties: Garantie[]
-}
-export type Sinistre = {
-  numero: string
-  nature: string
-  survenu_le: string
-  etat: string
-  motif?: string
-  indemnite_centimes: number
-  depuis: string
-}
-export type Espace = { contrat: Contrat; sinistres: Sinistre[] | null; partial: boolean; warnings?: string[] }
-export type Declaration = { nature: string; survenu_le: string; description?: string; iban: string }
 
 export const api = {
   // Composition : le BFF appelle Contrats et Sinistres en parallèle.
@@ -66,31 +59,45 @@ export const api = {
 export const euros = (cents: number) =>
   (cents / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })
 
-// Les codes des contextes, dits comme l'assuré les lit. Un code inconnu
-// s'affiche tel quel : le BFF ne filtre pas les états que Sinistres ajoute.
-const natures: Record<string, string> = {
+// Les natures, dites comme l'assuré les lit. Record<Nature, …> : une nature
+// que Sinistres ajoute à son langage, et que l'écran ne sait pas dire, est
+// une erreur de compilation.
+const natures: Record<Nature, string> = {
   incendie: 'Incendie',
   'degat-des-eaux': 'Dégât des eaux',
-  'catastrophe-naturelle': 'Catastrophe naturelle',
   vol: 'Vol',
   'bris-de-glace': 'Bris de glace',
+  'catastrophe-naturelle': 'Catastrophe naturelle',
 }
-export const nature = (code: string) => natures[code] ?? code
+// Une garantie vient de Contrats, dont la nature n'est pas typée : un code
+// inconnu s'affiche tel quel.
+export const nature = (code: string) => natures[code as Nature] ?? code
 
-// Ce que Sinistres accepte de déclarer (l'énumération de son API), et non
-// ce que le contrat couvre : décider de la couverture est le travail de
-// Sinistres, qui refuse avec son motif. Le chapitre VI.3 tire cette liste
-// de l'OpenAPI au lieu de la recopier.
-export const naturesDeclarables = ['incendie', 'degat-des-eaux', 'vol', 'bris-de-glace', 'catastrophe-naturelle']
+// Ce que Sinistres accepte de déclarer : les natures de son langage, pas
+// celles que le contrat couvre (décider de la couverture est son travail).
+export const naturesDeclarables = Object.keys(natures) as Nature[]
 
-const etats: Record<string, string> = {
-  annulation_demandee: 'annulation demandée',
-  en_expertise: 'en expertise',
-  reglement_demande: 'règlement demandé',
-  regle: 'réglé',
-  refuse: 'refusé',
-  sans_indemnite: 'sans indemnité',
-  coordonnees_a_rectifier: 'coordonnées à rectifier',
-  a_recouvrer: 'à recouvrer',
+// Les états d'un dossier : le mot, et ce qu'il veut dire pour l'assuré. Ici
+// aussi, un état sans explication ne compile pas.
+export const etats: Record<Etat, { mot: string; explication: string }> = {
+  en_expertise: { mot: 'en expertise', explication: 'Un expert va chiffrer les dommages.' },
+  reglement_demande: { mot: 'règlement demandé', explication: "L'indemnité est chiffrée ; le virement est en cours." },
+  coordonnees_a_rectifier: {
+    mot: 'coordonnées à rectifier',
+    explication: 'Votre banque a refusé le virement : il nous faut un autre IBAN.',
+  },
+  regle: { mot: 'réglé', explication: "L'indemnité vous a été versée." },
+  sans_indemnite: { mot: 'sans indemnité', explication: 'Les dommages ne dépassent pas la franchise.' },
+  refuse: { mot: 'refusé', explication: 'Le contrat ne couvre pas ce sinistre.' },
+  annulation_demandee: {
+    mot: 'annulation demandée',
+    explication: "Le contrat a été résilié avant le sinistre : le règlement est en cours d'annulation.",
+  },
+  a_recouvrer: { mot: 'à recouvrer', explication: 'Une indemnité a été versée à tort ; elle doit être remboursée.' },
 }
-export const etat = (code: string) => etats[code] ?? code
+
+// etat : le mot d'un état, et son explication. Le compilateur garantit qu'un
+// état du contrat a les siens ; il ne garantit pas l'ordre des déploiements.
+// Un état que Sinistres envoie avant que l'écran ne le connaisse s'affiche
+// tel quel, au lieu de casser la page.
+export const etat = (code: string) => etats[code as Etat] ?? { mot: code.replaceAll('_', ' '), explication: '' }

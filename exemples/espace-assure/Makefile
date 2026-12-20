@@ -3,7 +3,7 @@ GOLANGCI_IMAGE := docker.io/golangci/golangci-lint:v2.15.0
 # Podman sans root : keep-id garde l'identité de l'utilisateur dans le conteneur.
 CONTAINER_USER := $(if $(shell docker --version 2>/dev/null | grep -i podman),--userns=keep-id,--user $(shell id -u):$(shell id -g))
 
-.PHONY: help build test check lint vuln cover clean config-reference run up down web web-dev web-lint images up-apps e2e
+.PHONY: help build test check lint vuln cover clean config-reference openapi web-types run up down web web-dev web-lint images up-apps e2e
 
 ## help : liste les cibles
 help:
@@ -20,6 +20,10 @@ test:
 ## config-reference : régénère configs/reference.yaml et configs/bff.env.example à partir du code
 config-reference:
 	UPDATE_CONFIG_REFERENCE=1 go test -count=1 -run 'TestReferenceUpToDate|TestEnvExample' ./internal/platform/config
+
+## openapi : régénère le contrat de l'espace assuré, api/openapi.yaml, à partir du code (internal/compose)
+openapi:
+	UPDATE_OPENAPI=1 go test -count=1 -run TestOpenAPISpec ./internal/compose
 
 # La version des images : le dernier tag, et le commit s'il y en a d'autres depuis.
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
@@ -53,6 +57,11 @@ NODE = docker run --rm $(CONTAINER_USER) -e HOME=/tmp -e npm_config_cache=/tmp/.
 ## web : construit l'application React (frontend/dist), qu'embarque ensuite le BFF
 web:
 	$(NODE) $(NODE_IMAGE) sh -c 'npm ci --no-audit --no-fund && npm run build'
+
+## web-types : régénère les types TypeScript de l'application (frontend/src/generated/espace.ts) à partir de api/openapi.yaml
+# openapi-typescript attend TypeScript 5 : lancé par npx, en version fixée, il apporte le sien sans toucher à celui du projet.
+web-types:
+	$(NODE) --volume "$(CURDIR)/api:/api:ro" $(NODE_IMAGE) npx --yes openapi-typescript@7.13.0 /api/openapi.yaml -o src/generated/espace.ts
 
 ## web-dev : serveur Vite (http://localhost:5173) avec rechargement à chaud ; /api vers le BFF (make run)
 web-dev:

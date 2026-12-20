@@ -1,6 +1,11 @@
 // Package compose contient les API propres à l'espace assuré : ce que l'écran
 // demande en une requête, et que nul backend ne sert tel quel.
 //
+// Les deux API sont décrites avec Huma, comme celles de Contrats et de
+// Sinistres (chapitre V.3) : le contrat OpenAPI de l'espace assuré
+// (api/openapi.yaml) est généré à partir de ces types, et l'application
+// React en tire les siens (chapitre VI.3).
+//
 //   - GET /api/espace/{contrat} : le contrat (Contrats) et ses sinistres
 //     (Sinistres), demandés en parallèle. Sans le contrat, il n'y a pas
 //     d'écran : erreur. Sans les sinistres, l'écran reste utile : la réponse
@@ -24,10 +29,10 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
-	"regexp"
 	"time"
 
-	"github.com/laurentpoirierfr/ddd-demystified/exemples/espace-assure/internal/proxy"
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/danielgtaylor/huma/v2/adapters/humago"
 )
 
 // Backend est un service appelé, avec le délai de sa route.
@@ -49,11 +54,39 @@ func New(contrats, sinistres Backend, transport http.RoundTripper, log *slog.Log
 	return &Composer{contrats: contrats, sinistres: sinistres, client: &http.Client{Transport: transport}, log: log}
 }
 
-// Register ajoute les routes au mux. Elles sont plus précises que « /api/ »
-// (la réponse 404 du proxy) : le mux les choisit.
-func (c *Composer) Register(mux *http.ServeMux) {
-	mux.HandleFunc("GET /api/espace/{contrat}", c.espace)
-	mux.HandleFunc("POST /api/espace/{contrat}/sinistres", c.declarer)
+// APIVersion est la version du contrat de l'espace assuré.
+const APIVersion = "1.0.0"
+
+// Config est la configuration Huma de l'espace assuré : ni page de
+// documentation ni schémas servis (le BFF sert l'application à ces
+// adresses), et pas de champ $schema dans les réponses.
+func Config() huma.Config {
+	cfg := huma.DefaultConfig("API de l'espace assuré", APIVersion)
+	cfg.Info.Description = "Ce que l'écran de l'espace assuré demande au BFF : le contrat et ses sinistres en une " +
+		"requête, et la déclaration d'un sinistre. Composée à partir des API de Contrats et de Sinistres."
+	cfg.OpenAPIPath, cfg.DocsPath, cfg.SchemasPath = "", "", ""
+	cfg.CreateHooks = nil
+	// Un tableau n'est jamais null, sauf s'il le dit (nullable:"true") : le
+	// contrat, et les types qu'en tire l'application, le disent aussi.
+	huma.DefaultArrayNullable = false
+	return cfg
+}
+
+// Register ajoute les routes au mux et rend l'API, dont on tire le contrat
+// OpenAPI. Les routes sont plus précises que « /api/ » (la réponse 404 du
+// proxy) : le mux les choisit. c peut être nul pour ne tirer que le contrat.
+func (c *Composer) Register(mux *http.ServeMux) huma.API {
+	api := humago.New(mux, Config())
+	tags := []string{"Espace"}
+	huma.Register(api, huma.Operation{OperationID: "lire-espace", Method: http.MethodGet, Path: "/api/espace/{contrat}",
+		Summary: "Le contrat et ses sinistres", Tags: tags,
+		Description: "Contrats et Sinistres appelés en parallèle. Sans Sinistres, la réponse est partielle (partial, warnings) ; " +
+			"sans Contrats, il n'y a pas d'écran : 502."}, c.espace)
+	huma.Register(api, huma.Operation{OperationID: "declarer-sinistre", Method: http.MethodPost, Path: "/api/espace/{contrat}/sinistres",
+		Summary: "Déclarer un sinistre", Tags: tags, DefaultStatus: http.StatusCreated, MaxBodyBytes: 16 << 10,
+		Description: "Relayée à Sinistres, qui décide : un sinistre que le contrat ne couvre pas est déclaré refusé, avec son motif ; " +
+			"les refus du métier sont ceux de Sinistres, tels quels."}, c.declarer)
+	return api
 }
 
 // Ce que les backends renvoient, réduit à ce que l'écran affiche. Les autres
@@ -87,56 +120,69 @@ type sinistre struct {
 	} `json:"historique"`
 }
 
+// Les natures et les états (les étiquettes enum de Sinistre et de
+// Declaration) sont le langage publié par Sinistres, dans son contrat
+// OpenAPI : recopiés ici pour que le contrat de l'espace assuré les publie à
+// son tour. TestLangagePublie vérifie qu'ils sont encore ceux de Sinistres.
+
+// Franchise est la franchise d'une garantie : fixe, ou proportionnelle avec
+// un minimum et un maximum.
+type Franchise struct {
+	Fixe     int64 `json:"fixe_centimes,omitempty" doc:"Franchise fixe, en centimes"`
+	Pourcent int64 `json:"pourcent,omitempty" doc:"Franchise proportionnelle aux dommages"`
+	Min      int64 `json:"min_centimes,omitempty"`
+	Max      int64 `json:"max_centimes,omitempty"`
+}
+
 // Garantie est une garantie du contrat, telle que Contrats la décrit.
 type Garantie struct {
-	Nature    string          `json:"nature"`
-	Franchise json.RawMessage `json:"franchise"`
-	Plafond   int64           `json:"plafond_centimes"`
+	Nature    string    `json:"nature"`
+	Franchise Franchise `json:"franchise"`
+	Plafond   int64     `json:"plafond_centimes"`
 }
 
 // Contrat est le contrat vu par son assuré.
 type Contrat struct {
-	Numero    string     `json:"numero"`
+	Numero    string     `json:"numero" example:"H-1042"`
 	Titulaire string     `json:"titulaire"`
 	Adresse   string     `json:"adresse"`
-	Effet     string     `json:"effet"`
-	Fin       string     `json:"fin,omitempty"`
+	Effet     string     `json:"effet" format:"date"`
+	Fin       string     `json:"fin,omitempty" format:"date"`
 	Statut    string     `json:"statut"`
 	Garanties []Garantie `json:"garanties"`
 }
 
 // Sinistre est un dossier vu par son assuré : où il en est, et depuis quand.
 type Sinistre struct {
-	Numero    string    `json:"numero"`
-	Nature    string    `json:"nature"`
-	Survenu   string    `json:"survenu_le"`
-	Etat      string    `json:"etat"`
-	Motif     string    `json:"motif,omitempty"`
+	Numero    string    `json:"numero" example:"S-000001"`
+	Nature    string    `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle"`
+	Survenu   string    `json:"survenu_le" format:"date"`
+	Etat      string    `json:"etat" enum:"en_expertise,reglement_demande,coordonnees_a_rectifier,regle,sans_indemnite,refuse,annulation_demandee,a_recouvrer"`
+	Motif     string    `json:"motif,omitempty" doc:"Pourquoi le dossier est refusé, dans les mots de Sinistres"`
 	Indemnite int64     `json:"indemnite_centimes"`
-	Depuis    time.Time `json:"depuis"` // date de la dernière étape
+	Depuis    time.Time `json:"depuis" doc:"Date de la dernière étape"`
 }
 
 // Espace est la réponse de GET /api/espace/{contrat}.
 type Espace struct {
 	Contrat   Contrat    `json:"contrat"`
-	Sinistres []Sinistre `json:"sinistres"`          // null si Sinistres n'a pas répondu
-	Partial   bool       `json:"partial"`            // vrai si une partie manque
-	Warnings  []string   `json:"warnings,omitempty"` // ce qui manque, et pourquoi
+	Sinistres []Sinistre `json:"sinistres" nullable:"true" doc:"null si Sinistres n'a pas répondu, ce qui n'est pas « aucun sinistre »"`
+	Partial   bool       `json:"partial" doc:"Vrai si une partie manque"`
+	Warnings  []string   `json:"warnings,omitempty" doc:"Ce qui manque, et pourquoi"`
 }
 
-var (
-	numeroContrat = regexp.MustCompile(`^[HA]-[0-9]{4,10}$`)
-	// cleIdempotence : la clé que l'application tire pour chaque déclaration
-	// (un UUID), relayée à Sinistres, qui la retient avec le dossier.
-	cleIdempotence = regexp.MustCompile(`^[A-Za-z0-9_-]{8,64}$`)
-)
+// EspaceEntree désigne le contrat.
+type EspaceEntree struct {
+	Contrat string `path:"contrat" pattern:"^[HA]-[0-9]{4,10}$" example:"H-1042"`
+}
 
-func (c *Composer) espace(w http.ResponseWriter, r *http.Request) {
-	numero := r.PathValue("contrat")
-	if !numeroContrat.MatchString(numero) {
-		proxy.Problem(w, http.StatusNotFound, "contract not found")
-		return
-	}
+// EspaceSortie est l'écran « mon contrat ».
+type EspaceSortie struct {
+	Body Espace
+}
+
+func (c *Composer) espace(ctx context.Context, in *EspaceEntree) (*EspaceSortie, error) {
+	numero := in.Contrat
 	var (
 		ct                     contrat
 		ss                     []sinistre
@@ -144,21 +190,23 @@ func (c *Composer) espace(w http.ResponseWriter, r *http.Request) {
 	)
 	// Les deux appels partent ensemble ; l'échec de l'un n'annule pas l'autre.
 	done := make(chan struct{}, 2)
-	go func() { contratErr = c.get(r.Context(), c.contrats, "/"+numero, &ct, false); done <- struct{}{} }()
+	go func() { contratErr = c.get(ctx, c.contrats, "/"+numero, &ct, false); done <- struct{}{} }()
 	go func() {
-		sinistrErr = c.get(r.Context(), c.sinistres, "?contrat="+url.QueryEscape(numero), &ss, true)
+		sinistrErr = c.get(ctx, c.sinistres, "?contrat="+url.QueryEscape(numero), &ss, true)
 		done <- struct{}{}
 	}()
 	<-done
 	<-done
 	if contratErr != nil { // sans le contrat, il n'y a pas d'espace
-		c.fail(w, r, contratErr)
-		return
+		return nil, c.fail(ctx, contratErr)
 	}
 	e := Espace{Contrat: Contrat{Numero: ct.Numero, Titulaire: ct.Assure.Nom, Adresse: ct.Bien.Adresse,
 		Effet: ct.Effet, Fin: ct.Fin, Statut: ct.Statut, Garanties: ct.Garanties}}
+	if e.Contrat.Garanties == nil { // le contrat de l'espace promet un tableau, jamais null
+		e.Contrat.Garanties = []Garantie{}
+	}
 	if sinistrErr != nil {
-		c.log.WarnContext(r.Context(), "partial espace", "contrat", numero, "err", sinistrErr)
+		c.log.WarnContext(ctx, "partial espace", "contrat", numero, "err", sinistrErr)
 		e.Partial = true
 		e.Warnings = []string{public(sinistrErr)}
 	} else {
@@ -167,7 +215,7 @@ func (c *Composer) espace(w http.ResponseWriter, r *http.Request) {
 			e.Sinistres = append(e.Sinistres, versSinistre(s))
 		}
 	}
-	reply(w, http.StatusOK, e)
+	return &EspaceSortie{Body: e}, nil
 }
 
 func versSinistre(s sinistre) Sinistre {
@@ -178,72 +226,75 @@ func versSinistre(s sinistre) Sinistre {
 	return v
 }
 
-// Declaration est ce que l'assuré saisit ; le contrat vient du chemin.
+// Declaration est ce que l'assuré saisit ; le contrat vient du chemin. Un
+// champ de plus (un autre contrat, glissé dans la saisie) est refusé.
 type Declaration struct {
-	Nature      string `json:"nature"`
-	Survenu     string `json:"survenu_le"`
-	Description string `json:"description,omitempty"`
-	IBAN        string `json:"iban"`
+	Nature      string `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle"`
+	Survenu     string `json:"survenu_le" format:"date" example:"2026-03-14"`
+	Description string `json:"description,omitempty" maxLength:"2000"`
+	IBAN        string `json:"iban" example:"FR76 3000 6000 0112 3456 7890 189"`
 }
 
-func (c *Composer) declarer(w http.ResponseWriter, r *http.Request) {
-	numero := r.PathValue("contrat")
-	if !numeroContrat.MatchString(numero) {
-		proxy.Problem(w, http.StatusNotFound, "contract not found")
-		return
-	}
-	cle := r.Header.Get("Idempotency-Key")
-	if cle != "" && !cleIdempotence.MatchString(cle) {
-		proxy.Problem(w, http.StatusBadRequest, "invalid idempotency key")
-		return
-	}
-	var d Declaration
-	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
-	dec.DisallowUnknownFields() // pas de champ glissé en plus de ce que l'écran saisit
-	if err := dec.Decode(&d); err != nil {
-		proxy.Problem(w, http.StatusBadRequest, "invalid declaration")
-		return
-	}
+// DeclarerEntree est la déclaration, et sa clé d'idempotence.
+type DeclarerEntree struct {
+	Contrat string `path:"contrat" pattern:"^[HA]-[0-9]{4,10}$" example:"H-1042"`
+	// La clé que l'application tire pour chaque déclaration (un UUID),
+	// relayée à Sinistres, qui la retient avec le dossier.
+	Cle  string `header:"Idempotency-Key" pattern:"^[A-Za-z0-9_-]{8,64}$" doc:"La même déclaration renvoyée sous la même clé rend le même dossier"`
+	Body Declaration
+}
+
+// DeclarerSortie est le dossier ouvert ; Rejouee dit qu'il l'avait été par
+// un premier envoi sous la même clé.
+type DeclarerSortie struct {
+	Rejouee string `header:"Idempotent-Replayed" doc:"true si la déclaration avait déjà été traitée sous cette clé"`
+	Body    Sinistre
+}
+
+func (c *Composer) declarer(ctx context.Context, in *DeclarerEntree) (*DeclarerSortie, error) {
 	body, _ := json.Marshal(struct {
 		Contrat string `json:"contrat"`
 		Declaration
-	}{numero, d})
-	ctx, cancel := context.WithTimeout(r.Context(), c.sinistres.Timeout)
+	}{in.Contrat, in.Body})
+	ctx, cancel := context.WithTimeout(ctx, c.sinistres.Timeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.sinistres.URL.String(), bytes.NewReader(body))
 	if err != nil {
-		c.fail(w, r, err)
-		return
+		return nil, c.fail(ctx, err)
 	}
 	req.Header.Set("Content-Type", "application/json")
-	if cle != "" {
-		req.Header.Set("Idempotency-Key", cle)
+	if in.Cle != "" {
+		req.Header.Set("Idempotency-Key", in.Cle)
 	}
 	resp, err := c.client.Do(req)
 	if err != nil {
-		c.fail(w, r, callFailed(c.sinistres, err))
-		return
+		return nil, c.fail(ctx, callFailed(c.sinistres, err))
 	}
 	defer resp.Body.Close()
 	switch {
 	case resp.StatusCode == http.StatusCreated:
 		var s sinistre
 		if err := json.NewDecoder(resp.Body).Decode(&s); err != nil {
-			c.fail(w, r, &callError{backend: c.sinistres.Name, err: fmt.Errorf("invalid response: %w", err)})
-			return
+			return nil, c.fail(ctx, &callError{backend: c.sinistres.Name, err: fmt.Errorf("invalid response: %w", err)})
 		}
+		out := &DeclarerSortie{Body: versSinistre(s)}
 		if resp.Header.Get("Idempotent-Replayed") == "true" {
-			w.Header().Set("Idempotent-Replayed", "true")
+			out.Rejouee = "true"
 		}
-		reply(w, http.StatusCreated, versSinistre(s))
+		return out, nil
 	case resp.StatusCode >= 400 && resp.StatusCode < 500:
-		// Le refus du métier (IBAN invalide, contrat inconnu) est la réponse
-		// de Sinistres : l'écran l'affiche telle quelle.
-		w.Header().Set("Content-Type", "application/problem+json")
-		w.WriteHeader(resp.StatusCode)
-		_, _ = io.Copy(w, io.LimitReader(resp.Body, 64<<10))
+		// Le refus du métier (IBAN invalide, déclaration dans le futur) est
+		// la réponse de Sinistres : son type, son titre et son détail passent
+		// tels quels, et l'écran les affiche.
+		p := &huma.ErrorModel{}
+		if err := json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(p); err != nil {
+			return nil, c.fail(ctx, &callError{backend: c.sinistres.Name, err: fmt.Errorf("invalid problem: %w", err)})
+		}
+		p.Status = resp.StatusCode
+		p.Instance = ""
+		return nil, p
 	default:
-		c.fail(w, r, &callError{backend: c.sinistres.Name, code: resp.StatusCode})
+		return nil, c.fail(ctx, &callError{backend: c.sinistres.Name, code: resp.StatusCode})
 	}
 }
 
@@ -332,22 +383,14 @@ func (c *Composer) get(ctx context.Context, b Backend, suffix string, out any, l
 // fail traduit l'échec d'un appel : 404 si l'objet n'existe pas, 504 pour un
 // délai dépassé, 502 sinon. Le détail (adresses, erreur réseau) reste dans le
 // journal : le client reçoit un message sans information interne.
-func (c *Composer) fail(w http.ResponseWriter, r *http.Request, err error) {
+func (c *Composer) fail(ctx context.Context, err error) error {
 	var ce *callError
-	switch {
-	case errors.As(err, &ce) && ce.code == http.StatusNotFound:
-		proxy.Problem(w, http.StatusNotFound, "not found")
-		return
-	case errors.As(err, &ce) && ce.timeout != 0:
-		proxy.Problem(w, http.StatusGatewayTimeout, public(err))
-	default:
-		proxy.Problem(w, http.StatusBadGateway, public(err))
+	if errors.As(err, &ce) && ce.code == http.StatusNotFound {
+		return huma.Error404NotFound("not found")
 	}
-	c.log.WarnContext(r.Context(), "composition failed", "err", err)
-}
-
-func reply(w http.ResponseWriter, code int, body any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(code)
-	_ = json.NewEncoder(w).Encode(body)
+	c.log.WarnContext(ctx, "composition failed", "err", err)
+	if errors.As(err, &ce) && ce.timeout != 0 {
+		return huma.Error504GatewayTimeout(public(err))
+	}
+	return huma.Error502BadGateway(public(err))
 }

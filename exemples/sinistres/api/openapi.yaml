@@ -345,6 +345,12 @@ components:
         motif:
           type: string
         nature:
+          enum:
+            - incendie
+            - degat-des-eaux
+            - vol
+            - bris-de-glace
+            - catastrophe-naturelle
           type: string
         numero:
           examples:

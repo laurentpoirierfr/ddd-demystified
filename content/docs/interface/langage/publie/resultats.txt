@@ -1,0 +1,20 @@
+== Ce que l'écran sait dire
+  natures : 5
+  états, avec un mot et une explication chacun : 8
+
+== Sinistres publie la nature d'un dossier sans en donner la liste (comme avant ce chapitre)
+  --- FAIL: TestLangagePublie
+  compose_test.go:231: Sinistre.nature : [incendie degat-des-eaux vol bris-de-glace catastrophe-naturelle] ici, [] chez Sinistres (SinistreCorps)
+
+== Sinistres ajoute un état : en_contestation (l'assuré conteste l'expertise)
+  Sinistres : make openapi
+  le BFF, sans rien changer :
+    --- FAIL: TestLangagePublie
+    compose_test.go:231: Sinistre.etat : [en_expertise reglement_demande coordonnees_a_rectifier regle sans_indemnite refuse annulation_demandee a_recouvrer] ici, [en_expertise reglement_demande coordonnees_a_rectifier regle sans_indemnite refuse annulation_demandee a_recouvrer en_contestation] chez Sinistres (SinistreCorps)
+
+== Le BFF reprend l'état dans son contrat
+  make openapi
+    ok  	github.com/laurentpoirierfr/ddd-demystified/exemples/espace-assure/internal/compose
+  make web-types
+  tsc, sur l'application :
+    src/api.ts(82,14): error TS2741: Property 'en_contestation' is missing …

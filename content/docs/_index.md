@@ -44,6 +44,7 @@ reprend celui de la précédente.
 - **[Partie VI — L'interface](interface/)**
   - **VI.1** [Le BFF](interface/bff/)
   - **VI.2** [Le frontend React](interface/frontend/)
+  - **VI.3** [Le langage du métier jusqu'à l'écran](interface/langage/)
 - **[Partie VII — Sécuriser](securiser/)**
 - **[Partie VIII — Déployer](deployer/)**
 - **[Annexes](annexes/)**

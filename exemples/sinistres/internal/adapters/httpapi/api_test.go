@@ -198,3 +198,21 @@ func TestIdempotencyKey(t *testing.T) {
 		t.Errorf("sans clé, deux dossiers attendus : %s %s", a, b)
 	}
 }
+
+// Un refus du métier nomme la règle (type) et le champ en cause (location) :
+// l'écran place le message à côté du bon champ sans lire le texte.
+func TestRefusTypes(t *testing.T) {
+	h := serveur(t)
+	for _, c := range []struct{ corps, typ, location string }{
+		{`{"contrat":"H-1042","nature":"vol","survenu_le":"2026-03-14","iban":"FR76 3000 6000 0112 3456 7890 198"}`,
+			"urn:sinistres:regle:iban-invalide", "body.iban"},
+		{`{"contrat":"H-1042","nature":"vol","survenu_le":"2099-01-01","iban":"FR76 3000 6000 0112 3456 7890 189"}`,
+			"urn:sinistres:regle:survenu-dans-le-futur", "body.survenu_le"},
+	} {
+		code, b := send(t, h, "POST", "/v1/sinistres", c.corps)
+		errs, _ := b["errors"].([]any)
+		if code != 422 || b["type"] != c.typ || len(errs) != 1 || errs[0].(map[string]any)["location"] != c.location {
+			t.Errorf("%d %v", code, b)
+		}
+	}
+}

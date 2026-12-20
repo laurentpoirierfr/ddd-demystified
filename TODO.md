@@ -142,7 +142,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   à partir de `go-bff-skeleton`
 - [x] **VI.2 Le frontend React** : l'espace assuré, consulter ses contrats,
   déclarer un sinistre
-- [ ] **VI.3 Le langage du métier jusqu'à l'écran** : types générés depuis
+- [x] **VI.3 Le langage du métier jusqu'à l'écran** : types générés depuis
   OpenAPI, états et erreurs métier affichés tels quels
 - [ ] **VI.4 Tester l'interface** : composants, parcours de bout en bout
 

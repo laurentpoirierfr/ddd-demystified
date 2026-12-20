@@ -57,7 +57,23 @@ var (
 	ErrEtat = errors.New("commande impossible à cette étape")
 	// ErrDeclaration : la déclaration est incomplète ou incohérente.
 	ErrDeclaration = errors.New("déclaration invalide")
+	// ErrSurvenuFutur : le sinistre serait survenu après sa déclaration.
+	// C'est une ErrDeclaration.
+	ErrSurvenuFutur = fmt.Errorf("%w : survenu dans le futur", ErrDeclaration)
+	// ErrIBANManquant : pas de compte où verser l'indemnité. C'est une
+	// ErrDeclaration.
+	ErrIBANManquant = fmt.Errorf("%w : IBAN manquant", ErrDeclaration)
 )
+
+// refus est une commande refusée : la règle enfreinte, pour errors.Is, et un
+// message qui dit le cas précis.
+type refus struct {
+	regle error
+	msg   string
+}
+
+func (r refus) Error() string { return r.msg }
+func (r refus) Unwrap() error { return r.regle }
 
 // Trace est une ligne de l'historique du dossier.
 type Trace struct {
@@ -109,10 +125,10 @@ type Declaration struct {
 // surveillent le rapport de l'expert.
 func Declarer(d Declaration, c *couverture.Couverture, maintenant time.Time) (*Sinistre, error) {
 	if d.Survenu.After(maintenant) {
-		return nil, fmt.Errorf("%w : survenu le %s, dans le futur", ErrDeclaration, d.Survenu.Format(time.DateOnly))
+		return nil, refus{ErrSurvenuFutur, fmt.Sprintf("%v : survenu le %s, dans le futur", ErrDeclaration, d.Survenu.Format(time.DateOnly))}
 	}
 	if d.IBAN == (valeur.IBAN{}) {
-		return nil, fmt.Errorf("%w : IBAN manquant", ErrDeclaration)
+		return nil, ErrIBANManquant
 	}
 	s := &Sinistre{numero: d.Numero, contrat: d.Contrat, nature: d.Nature, survenu: d.Survenu,
 		declareLe: maintenant, description: d.Description, iban: d.IBAN}

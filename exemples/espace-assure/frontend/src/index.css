@@ -145,3 +145,11 @@ button:hover { filter: brightness(0.97); }
 }
 .succes { width: 100%; margin: 0; border-radius: 6px; padding: 0.7rem 0.9rem; border: 1.2px solid var(--ok-t); background: var(--ok); }
 button:disabled { opacity: 0.6; cursor: progress; }
+
+/* Un champ et son refus : le message sous le champ qu'il nomme. */
+.form { align-items: flex-start; }
+.champ { display: flex; flex-direction: column; gap: 0.3rem; max-width: 18rem; }
+.champ > input, .champ > select { width: 100%; box-sizing: border-box; }
+.champ-iban { flex: 1 1 20rem; max-width: 24rem; }
+.champ-erreur { color: var(--ko-t); font-size: 0.82rem; }
+.champ.invalide input, .champ.invalide select { border-color: var(--ko-t); border-width: 1.5px; }

@@ -28,9 +28,9 @@ réponse.
 
 ```go
 done := make(chan struct{}, 2)
-go func() { contratErr = c.get(r.Context(), c.contrats, "/"+numero, &ct, false); done <- struct{}{} }()
+go func() { contratErr = c.get(ctx, c.contrats, "/"+numero, &ct, false); done <- struct{}{} }()
 go func() {
-	sinistrErr = c.get(r.Context(), c.sinistres, "?contrat="+url.QueryEscape(numero), &ss, true)
+	sinistrErr = c.get(ctx, c.sinistres, "?contrat="+url.QueryEscape(numero), &ss, true)
 	done <- struct{}{}
 }()
 <-done
@@ -71,7 +71,7 @@ Le navigateur fait une requête au lieu de deux, et reçoit moins :
 
 ```text
 == Sans BFF, le navigateur ferait lui-même les deux appels
-  GET Contrats /v1/contrats/H-1042              691 octets
+  GET Contrats /v1/contrats/H-1042              689 octets
   GET Sinistres /v1/sinistres?contrat=H-1042   1523 octets
   GET BFF /api/espace/H-1042                   1024 octets
 ```
@@ -80,10 +80,10 @@ Et l'écran attend le plus lent des deux, pas leur somme :
 
 ```text
 == Durée de l'écran, médiane de 200 chargements (même machine, cache chaud)
-  Contrats seul                    1.27 ms
-  Sinistres seul                   1.11 ms
-  les deux, l'un après l'autre     3.96 ms
-  le BFF, les deux en parallèle    1.84 ms
+  Contrats seul                    1.79 ms
+  Sinistres seul                   1.19 ms
+  les deux, l'un après l'autre     3.98 ms
+  le BFF, les deux en parallèle    1.74 ms
 ```
 
 Ces durées sont prises sur une seule machine, sans réseau entre les
@@ -121,7 +121,7 @@ Le contrat manque, il n'y a plus d'écran :
 ```text
 == Contrats arrêté aussi : sans contrat, pas d'écran
 502
-{"detail":"backend contrats unavailable","status":502,"title":"Bad Gateway"}
+{"title":"Bad Gateway","status":502,"detail":"backend contrats unavailable"}
 ```
 
 La réponse ne dit ni l'adresse du service, ni l'erreur réseau : c'est le

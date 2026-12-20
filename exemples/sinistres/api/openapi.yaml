@@ -12,6 +12,29 @@ components:
         - le
         - quoi
       type: object
+    CompteurCorps:
+      additionalProperties: false
+      properties:
+        etat:
+          examples:
+            - reglement_demande
+          type: string
+        indemnites_centimes:
+          format: int64
+          type: integer
+        nature:
+          examples:
+            - degat-des-eaux
+          type: string
+        nombre:
+          format: int64
+          type: integer
+      required:
+        - nature
+        - etat
+        - nombre
+        - indemnites_centimes
+      type: object
     CoordonneesEntreeBody:
       additionalProperties: false
       properties:
@@ -117,6 +140,55 @@ components:
         - nature
         - survenu_le
         - iban
+      type: object
+    DelaiCorps:
+      additionalProperties: false
+      properties:
+        dossiers:
+          format: int64
+          type: integer
+        jours:
+          format: double
+          type: number
+        mois:
+          examples:
+            - 2026-03
+          type: string
+      required:
+        - mois
+        - dossiers
+        - jours
+      type: object
+    DossierTableauCorps:
+      additionalProperties: false
+      properties:
+        contrat:
+          type: string
+        declare_le:
+          format: date-time
+          type: string
+        derniere_action:
+          format: date-time
+          type: string
+        etat:
+          type: string
+        indemnite_centimes:
+          format: int64
+          type: integer
+        nature:
+          type: string
+        numero:
+          examples:
+            - S-000001
+          type: string
+      required:
+        - numero
+        - contrat
+        - nature
+        - etat
+        - declare_le
+        - derniere_action
+        - indemnite_centimes
       type: object
     ErrorDetail:
       additionalProperties: false
@@ -277,6 +349,45 @@ components:
         - historique
         - version
       type: object
+    TableauSortieBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/TableauSortieBody.json
+          format: uri
+          readOnly: true
+          type: string
+        a_jour_au:
+          description: Date du dernier événement appliqué ; null si aucun
+          format: date-time
+          type:
+            - string
+            - "null"
+        compteurs:
+          items:
+            $ref: "#/components/schemas/CompteurCorps"
+          type:
+            - array
+            - "null"
+        escalades:
+          description: Dossiers ouverts confiés à un gestionnaire senior, les plus anciens d'abord
+          items:
+            $ref: "#/components/schemas/DossierTableauCorps"
+          type:
+            - array
+            - "null"
+        evenements:
+          description: Événements appliqués depuis la dernière reconstruction
+          format: int64
+          type: integer
+      required:
+        - a_jour_au
+        - evenements
+        - compteurs
+        - escalades
+      type: object
     VerificationSortieBody:
       additionalProperties: false
       properties:
@@ -298,7 +409,7 @@ components:
         - couvert
       type: object
 info:
-  description: "Les couvertures des contrats, vues de Sinistres : tenues à jour par les événements de Contrats, elles répondent sans interroger Contrats. Les sinistres : déclaration, expertise, et règlement par Indemnisation."
+  description: "Les couvertures des contrats, vues de Sinistres : tenues à jour par les événements de Contrats, elles répondent sans interroger Contrats. Les sinistres : déclaration, expertise, et règlement par Indemnisation. Le tableau de bord : un modèle de lecture, tenu à jour par le journal des sinistres."
   title: API Sinistres
   version: 1.0.0
 openapi: 3.1.0
@@ -516,3 +627,46 @@ paths:
       summary: Enregistrer le rapport de l'expert
       tags:
         - sinistres
+  /v1/tableau:
+    get:
+      description: "Lu dans le modèle de lecture, tenu à jour par le journal des sinistres : il peut avoir un peu de retard, et le dit (a_jour_au)."
+      operationId: lire-tableau
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TableauSortieBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Le tableau de bord des sinistres
+      tags:
+        - tableau de bord
+  /v1/tableau/delais-expertise:
+    get:
+      operationId: lire-delais-expertise
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/DelaiCorps"
+                type:
+                  - array
+                  - "null"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Le délai moyen d'expertise, par mois de déclaration
+      tags:
+        - tableau de bord

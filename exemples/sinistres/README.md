@@ -62,13 +62,32 @@ NATS JetStream (`internal/adapters/commandes`).
   sans réponse. Le worker les fait échoir (`saga.echeancier_interval`) ;
   plusieurs workers se les partagent (`FOR UPDATE SKIP LOCKED`).
 
+## Le tableau de bord : lire autrement qu'on écrit
+
+Le chapitre V.6 sépare la lecture de l'écriture (CQRS) :
+
+- **Le journal des sinistres** : chaque changement d'un dossier produit un
+  événement (`sinistre.declare.v1`, `sinistre.regle.v1`…) qui porte l'état
+  du dossier et son rang (`sequence`). Il part dans l'outbox du journal
+  (`watermill_journal`), dans la transaction du dossier, et le worker le
+  relaie vers le topic Redpanda `sinistres` (clé = numéro du dossier,
+  rétention sans limite).
+- **Les projections** (`internal/adapters/postgres/tableau.go`) : le groupe
+  `tableau` tient le modèle de lecture (`tableau_dossiers`, des compteurs par
+  nature et état, la date du dernier événement appliqué) ; le groupe
+  `delais-expertise` tient le délai entre déclaration et rapport. Un
+  événement de rang déjà appliqué est écarté : relire le journal ne compte
+  rien deux fois.
+- **La lecture** : `GET /v1/tableau` lit le modèle tel quel, sans agrégat ni
+  cas d'usage, et dit de quand il date (`a_jour_au`).
+
 ## Tests
 
 | Niveau | Ce qui est testé | Commande |
 |--------|------------------|----------|
 | unitaires | domaine, cas d'usage (adaptateurs en mémoire), traduction des événements, API, configuration | `make check` (avec `-short`) |
-| intégration | adaptateurs face à un vrai PostgreSQL et Redpanda (Testcontainers) : suite de contrat des dépôts, consommateur (doublons, inconnus, DLQ), propagation des traces, compensations et échéances de la saga | `make test` |
-| bout en bout | les binaires compilés, lancés comme des processus : des événements de Contrats publiés dans le journal, jusqu'à la réponse de l'API ; un sinistre réglé par un Indemnisation joué par le test sur NATS | `make e2e` |
+| intégration | adaptateurs face à un vrai PostgreSQL et Redpanda (Testcontainers) : suite de contrat des dépôts, consommateur (doublons, inconnus, DLQ), propagation des traces, compensations et échéances de la saga, projections du tableau | `make test` |
+| bout en bout | les binaires compilés, lancés comme des processus : des événements de Contrats publiés dans le journal, jusqu'à la réponse de l'API ; un sinistre réglé par un Indemnisation joué par le test sur NATS, puis lu dans le tableau de bord | `make e2e` |
 
 Les tests d'intégration et de bout en bout ont besoin de Docker, ou de Podman
 (son socket utilisateur : `systemctl --user enable --now podman.socket`).
@@ -108,6 +127,8 @@ qui tient les couvertures, relaie les commandes et applique les réponses.
 | `GET` | `/v1/sinistres/{numero}` | le sinistre, l'état de son règlement et son historique |
 | `POST` | `/v1/sinistres/{numero}/expertise` | le rapport de l'expert : l'indemnité est chiffrée et son règlement demandé |
 | `PUT` | `/v1/sinistres/{numero}/coordonnees` | un nouvel IBAN, après un rejet de la banque |
+| `GET` | `/v1/tableau` | le tableau de bord : compteurs par nature et état, dossiers escaladés, date du dernier événement appliqué |
+| `GET` | `/v1/tableau/delais-expertise` | le délai moyen d'expertise, par mois de déclaration |
 | `GET` | `/health/live`, `/health/ready` | sondes |
 
 Un contrat que Sinistres ne connaît pas encore donne 404 ; une demande mal

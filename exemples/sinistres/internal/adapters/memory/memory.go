@@ -23,6 +23,7 @@ type state struct {
 	numero      int
 	echeances   []echeance
 	commandes   []sinistre.Commande
+	evenements  []sinistre.Evenement
 	inbox       map[string]bool
 }
 
@@ -34,7 +35,7 @@ type echeance struct {
 func (s state) clone() state {
 	c := state{couvertures: make(map[string]couverture.Etat, len(s.couvertures)), inbox: maps.Clone(s.inbox),
 		sinistres: make(map[string]sinistre.Photo, len(s.sinistres)), numero: s.numero,
-		echeances: slices.Clone(s.echeances), commandes: slices.Clone(s.commandes)}
+		echeances: slices.Clone(s.echeances), commandes: slices.Clone(s.commandes), evenements: slices.Clone(s.evenements)}
 	for n, e := range s.couvertures {
 		e.Garanties, e.Changements = slices.Clone(e.Garanties), slices.Clone(e.Changements)
 		c.couvertures[n] = e
@@ -58,6 +59,13 @@ func NewStore() *Store {
 	return &Store{state: state{couvertures: map[string]couverture.Etat{}, sinistres: map[string]sinistre.Photo{}, inbox: map[string]bool{}}}
 }
 
+// Evenements rend les événements publiés dans le journal, dans l'ordre.
+func (s *Store) Evenements() []sinistre.Evenement {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.Clone(s.state.evenements)
+}
+
 // Commandes rend les commandes écrites dans l'outbox, dans l'ordre.
 func (s *Store) Commandes() []sinistre.Commande {
 	s.mu.Lock()
@@ -71,7 +79,7 @@ func (s *Store) Do(ctx context.Context, f func(ctx context.Context, r app.Reposi
 	defer s.mu.Unlock()
 	tx := &txState{s.state.clone()}
 	if err := f(ctx, app.Repositories{Couvertures: tx, Sinistres: sinistres{tx}, Echeances: echeancier{tx},
-		Outbox: outbox{tx}, Inbox: tx}); err != nil {
+		Outbox: outbox{tx}, Journal: outbox{tx}, Inbox: tx}); err != nil {
 		return err // la copie est abandonnée : annulation
 	}
 	s.state = tx.state
@@ -202,5 +210,10 @@ type outbox struct{ *txState }
 
 func (t outbox) Add(_ context.Context, cs ...sinistre.Commande) error {
 	t.commandes = append(t.commandes, cs...)
+	return nil
+}
+
+func (t outbox) Publier(_ context.Context, es ...sinistre.Evenement) error {
+	t.evenements = append(t.evenements, es...)
 	return nil
 }

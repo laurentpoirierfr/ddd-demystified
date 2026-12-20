@@ -17,6 +17,12 @@ type Couverture struct {
 	ModifieLe time.Time
 }
 
+type DelaisExpertise struct {
+	Numero      string
+	DeclareLe   time.Time
+	ExpertiseLe time.Time
+}
+
 type Echeance struct {
 	ID        int64
 	Sinistre  string
@@ -39,6 +45,40 @@ type Sinistre struct {
 	Document  []byte
 	Version   int32
 	ModifieLe time.Time
+}
+
+type TableauCompteur struct {
+	Nature             string
+	Etat               string
+	Nombre             int64
+	IndemnitesCentimes int64
+}
+
+type TableauDossier struct {
+	Numero            string
+	Contrat           string
+	Nature            string
+	Etat              string
+	DeclareLe         time.Time
+	IndemniteCentimes int64
+	Escalade          bool
+	DerniereAction    time.Time
+	Sequence          int32
+}
+
+type TableauPosition struct {
+	ID         bool
+	AJourAu    pgtype.Timestamptz
+	Evenements int64
+}
+
+type WatermillJournal struct {
+	Offset    int32
+	Uuid      string
+	Payload   []byte
+	Metadata  []byte
+	Acked     bool
+	CreatedAt pgtype.Timestamptz
 }
 
 type WatermillOutbox struct {

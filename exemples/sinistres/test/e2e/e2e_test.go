@@ -261,6 +261,18 @@ func TestCouverture(t *testing.T) {
 	if r.body["etat"] != "regle" || r.body["indemnite_centimes"] != 315000.0 {
 		t.Fatalf("sinistre : %v\n%s", r.body, worker.out.String())
 	}
+
+	// Le tableau de bord, tenu à jour par le journal des sinistres : quatre
+	// événements (déclaré, expertisé, règlement demandé, réglé).
+	for range 300 {
+		if r = call(t, "GET", base+"/v1/tableau", ""); r.body["evenements"] == 4.0 {
+			break
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	if c, _ := r.body["compteurs"].([]any); r.body["evenements"] != 4.0 || len(c) != 1 {
+		t.Fatalf("tableau : %v\n%s", r.body, worker.out.String())
+	}
 	api.stop(t)
 	worker.stop(t)
 }

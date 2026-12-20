@@ -12,21 +12,25 @@ import (
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/sinistre"
 )
 
-// OutboxFactory crée l'outbox d'une transaction (messaging.NewOutbox, pour
-// les commandes vers Indemnisation).
-type OutboxFactory func(tx pgx.Tx) app.Outbox
+// Sorties crée, pour chaque transaction, ce qui en sort par des messages :
+// l'outbox des commandes vers Indemnisation (commandes.NewOutbox), et celle
+// du journal des sinistres (messaging.NewJournal).
+type Sorties struct {
+	Outbox  func(tx pgx.Tx) app.Outbox
+	Journal func(tx pgx.Tx) app.Journal
+}
 
 // UnitOfWork exécute les cas d'usage dans des transactions PostgreSQL.
 type UnitOfWork struct {
-	pool   *pgxpool.Pool
-	outbox OutboxFactory
+	pool    *pgxpool.Pool
+	sorties Sorties
 }
 
-// NewUnitOfWork crée l'unité de travail. Sans outbox (nil), une commande
-// pour Indemnisation fait échouer la transaction : c'est le cas d'un
-// programme qui n'est pas censé en envoyer.
-func NewUnitOfWork(pool *pgxpool.Pool, outbox OutboxFactory) *UnitOfWork {
-	return &UnitOfWork{pool: pool, outbox: outbox}
+// NewUnitOfWork crée l'unité de travail. Sans outbox ou sans journal (nil),
+// une commande ou un événement fait échouer la transaction : c'est le cas
+// d'un programme qui n'est pas censé en produire.
+func NewUnitOfWork(pool *pgxpool.Pool, sorties Sorties) *UnitOfWork {
+	return &UnitOfWork{pool: pool, sorties: sorties}
 }
 
 // Do exécute f dans une transaction : validée si f réussit, annulée sinon.
@@ -34,11 +38,15 @@ func (u *UnitOfWork) Do(ctx context.Context, f func(ctx context.Context, r app.R
 	return pgx.BeginTxFunc(ctx, u.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
 		q := db.New(tx)
 		var outbox app.Outbox = noOutbox{}
-		if u.outbox != nil {
-			outbox = u.outbox(tx)
+		if u.sorties.Outbox != nil {
+			outbox = u.sorties.Outbox(tx)
+		}
+		var journal app.Journal = noOutbox{}
+		if u.sorties.Journal != nil {
+			journal = u.sorties.Journal(tx)
 		}
 		return f(ctx, app.Repositories{Couvertures: couvertureRepository{q}, Sinistres: sinistreRepository{q},
-			Echeances: echeancier{q}, Outbox: outbox, Inbox: inbox{q}})
+			Echeances: echeancier{q}, Outbox: outbox, Journal: journal, Inbox: inbox{q}})
 	})
 }
 
@@ -46,4 +54,8 @@ type noOutbox struct{}
 
 func (noOutbox) Add(_ context.Context, cs ...sinistre.Commande) error {
 	return fmt.Errorf("pas d'outbox : %d commande(s) pour Indemnisation non envoyée(s)", len(cs))
+}
+
+func (noOutbox) Publier(_ context.Context, es ...sinistre.Evenement) error {
+	return fmt.Errorf("pas de journal : %d événement(s) non publié(s)", len(es))
 }

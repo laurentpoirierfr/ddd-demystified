@@ -120,9 +120,15 @@ func (s *SinistreService) modifier(ctx context.Context, numero string, f func(*s
 }
 
 // emporter écrit les effets du sinistre dans la transaction : les commandes
-// dans l'outbox, les échéances dans l'échéancier.
+// dans l'outbox, les échéances dans l'échéancier, les événements dans le
+// journal.
 func emporter(ctx context.Context, r Repositories, sin *sinistre.Sinistre) error {
-	commandes, echeances := sin.Effets()
+	commandes, echeances, evenements := sin.Effets()
+	if len(evenements) > 0 {
+		if err := r.Journal.Publier(ctx, evenements...); err != nil {
+			return err
+		}
+	}
 	if len(commandes) > 0 {
 		if err := r.Outbox.Add(ctx, commandes...); err != nil {
 			return err

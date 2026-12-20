@@ -1,0 +1,36 @@
+== 1. Une déclaration, lue des deux côtés
+POST /v1/sinistres → 201 {"numero":"S-000001","etat":"en_expertise"}
+aussitôt, GET /v1/sinistres/S-000001 → 200 {"etat":"en_expertise"}
+le tableau l'a appliquée 10 ms après la réponse de l'API :
+  événements appliqués : 1
+  degat-des-eaux en_expertise : 1 dossier(s), 0 €
+
+== 2. L'expertise, puis le règlement par Indemnisation
+POST expertise → 200 {"etat":"reglement_demande"}
+trois événements de plus (expertise, règlement demandé, réglé) : appliqués en 370 ms
+  événements appliqués : 4
+  degat-des-eaux regle : 1 dossier(s), 2000 €
+le dernier événement du dossier, dans le topic sinistres (data) :
+{"sinistre":"S-000001","sequence":4,"contrat":"H-1042","nature":"degat-des-eaux","survenu":"2026-12-18","declare_le":"2026-12-20T09:53:42.488985149+01:00","etat":"regle","indemnite_centimes":200000,"escalade":false,"le":"2026-12-20T09:53:42.706201449+01:00"}
+
+== 3. Le worker s'arrête : l'API écrit, le tableau attend
+POST /v1/sinistres (incendie) → 201 {"numero":"S-000002","etat":"en_expertise"}
+POST /v1/sinistres (degat-des-eaux) → 201 {"numero":"S-000003","etat":"en_expertise"}
+POST /v1/sinistres (vol) → 201 {"numero":"S-000004","etat":"refuse"}
+1 s plus tard, GET /v1/tableau → 200 ; événements appliqués : 4 (avant : 4) ; à jour au : inchangé (oui)
+événements en attente dans l'outbox du journal : 4
+worker redémarré : le tableau a rattrapé en 230 ms, démarrage compris ; outbox du journal : 0
+  événements appliqués : 8
+  degat-des-eaux en_expertise : 1 dossier(s), 0 €
+  degat-des-eaux regle : 1 dossier(s), 2000 €
+  incendie en_expertise : 1 dossier(s), 0 €
+  vol refuse : 1 dossier(s), 0 €
+
+== 4. Le groupe tableau relit le journal depuis le début
+à relire : 8 événements (le décalage du groupe)
+relus : décalage 0 ; événements appliqués : 8 (avant : 8) : chacun était déjà appliqué, d'après son rang
+  événements appliqués : 8
+  degat-des-eaux en_expertise : 1 dossier(s), 0 €
+  degat-des-eaux regle : 1 dossier(s), 2000 €
+  incendie en_expertise : 1 dossier(s), 0 €
+  vol refuse : 1 dossier(s), 0 €

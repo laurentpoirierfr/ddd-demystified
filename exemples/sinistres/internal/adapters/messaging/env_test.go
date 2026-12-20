@@ -50,7 +50,7 @@ func setup(t *testing.T) env {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = b.Close(); pool.Close() })
-	return env{broker: b, redpanda: addr, pool: pool, couvertures: app.NewCouvertureService(postgres.NewUnitOfWork(pool, nil))}
+	return env{broker: b, redpanda: addr, pool: pool, couvertures: app.NewCouvertureService(postgres.NewUnitOfWork(pool, postgres.Sorties{}))}
 }
 
 var probes atomic.Int64

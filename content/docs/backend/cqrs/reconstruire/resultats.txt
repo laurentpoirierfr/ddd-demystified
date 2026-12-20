@@ -1,0 +1,17 @@
+== TestDemoReconstruire
+  1. Le journal des sinistres : 7 418 événements pour 1 808 dossiers, de janvier à juin
+     relayés vers le topic sinistres et projetés par le groupe tableau en 9,0 s
+  2. Une question nouvelle, en juillet : le délai d'expertise, mois par mois
+     le groupe delais-expertise démarre, et lit le journal depuis le début
+     1 239 rapports d'expertise retrouvés en 3,5 s :
+       01/2026   216 dossiers  15,8 jours en moyenne
+       02/2026   228 dossiers  15,0 jours en moyenne
+       03/2026   236 dossiers  16,4 jours en moyenne
+       04/2026   235 dossiers  16,3 jours en moyenne
+       05/2026   226 dossiers  16,6 jours en moyenne
+       06/2026    98 dossiers  11,5 jours en moyenne
+  3. Reconstruire le tableau : le vider, et le relire avec un groupe nouveau
+     après le vidage : 0 événement appliqué, 0 compteur
+     reconstruit en 6,4 s ; compteurs identiques à ceux d'avant : true
+--- PASS: TestDemoReconstruire
+PASS

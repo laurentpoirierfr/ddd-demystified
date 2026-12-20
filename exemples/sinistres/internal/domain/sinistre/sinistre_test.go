@@ -59,21 +59,21 @@ func TestDeclarationNonCouverteRefusee(t *testing.T) {
 	if s.Etat() != sinistre.Refuse {
 		t.Fatal(s.Etat())
 	}
-	if c, e := s.Effets(); len(c) != 0 || len(e) != 0 {
+	if c, e, _ := s.Effets(); len(c) != 0 || len(e) != 0 {
 		t.Fatal(c, e)
 	}
 }
 
 func TestSagaJusquAuReglement(t *testing.T) {
 	s := declarer(t, "degat-des-eaux")
-	_, ech := s.Effets()
+	_, ech, _ := s.Effets()
 	if s.Etat() != sinistre.EnExpertise || len(ech) != 2 || ech[0].Le != t0.Add(sinistre.DelaiRelanceExpert) {
 		t.Fatal(s.Etat(), ech)
 	}
 	if err := s.EnregistrerExpertise(valeur.Euros(3450), t0); err != nil {
 		t.Fatal(err)
 	}
-	cmds, ech := s.Effets()
+	cmds, ech, _ := s.Effets()
 	regler, ok := cmds[0].(sinistre.ReglerIndemnite)
 	if !ok || regler.DemandeID != "S-000001/R1" || regler.Montant != valeur.Euros(2000) || len(ech) != 1 {
 		t.Fatal(cmds, ech)
@@ -100,7 +100,7 @@ func TestRejetPuisRectification(t *testing.T) {
 	if err := s.RectifierCoordonnees(iban(t, "FR7630004000031234567890143"), t0); err != nil {
 		t.Fatal(err)
 	}
-	cmds, _ := s.Effets()
+	cmds, _, _ := s.Effets()
 	if r := cmds[0].(sinistre.ReglerIndemnite); r.DemandeID != "S-000001/R2" || r.Montant != valeur.Euros(700) {
 		t.Fatal(r)
 	}
@@ -124,12 +124,12 @@ func TestCompensations(t *testing.T) {
 	_ = s.EnregistrerExpertise(valeur.Euros(1000), t0)
 	s.Effets()
 	s.ContratClos(avant, t0)
-	cmds, _ := s.Effets()
+	cmds, _, _ := s.Effets()
 	if _, ok := cmds[0].(sinistre.AnnulerReglement); !ok || s.Etat() != sinistre.AnnulationDemandee {
 		t.Fatal(cmds, s.Etat())
 	}
 	s.Recevoir(sinistre.ReglementEffectue{DemandeID: "S-000001/R1", Le: t0}, t0)
-	cmds, _ = s.Effets()
+	cmds, _, _ = s.Effets()
 	if _, ok := cmds[0].(sinistre.RecouvrerIndemnite); !ok || s.Etat() != sinistre.ARecouvrer {
 		t.Fatal(cmds, s.Etat())
 	}
@@ -137,7 +137,7 @@ func TestCompensations(t *testing.T) {
 
 func TestEcheances(t *testing.T) {
 	s := declarer(t, "degat-des-eaux")
-	_, ech := s.Effets()
+	_, ech, _ := s.Effets()
 	if !s.Echoir(ech[0], ech[0].Le) || !s.Echoir(ech[1], ech[1].Le) || !s.Escalade() {
 		t.Fatal("relance puis escalade attendues")
 	}
@@ -146,17 +146,17 @@ func TestEcheances(t *testing.T) {
 	}
 
 	s = declarer(t, "degat-des-eaux")
-	_, ech = s.Effets()
+	_, ech, _ = s.Effets()
 	_ = s.EnregistrerExpertise(valeur.Euros(1000), t0)
 	if s.Echoir(ech[0], ech[0].Le) || s.Echoir(ech[1], ech[1].Le) {
 		t.Fatal("échéances périmées appliquées")
 	}
-	_, relance := s.Effets()
+	_, relance, _ := s.Effets()
 	for i := range sinistre.RelancesReglementMax {
 		if !s.Echoir(relance[0], relance[0].Le) {
 			t.Fatal("relance", i)
 		}
-		cmds, suivante := s.Effets()
+		cmds, suivante, _ := s.Effets()
 		if cmds[0].Demande() != "S-000001/R1" {
 			t.Fatal("la relance renvoie la même demande", cmds)
 		}
@@ -165,4 +165,53 @@ func TestEcheances(t *testing.T) {
 	if !s.Echoir(relance[0], relance[0].Le) || !s.Escalade() {
 		t.Fatal("escalade après les relances")
 	}
+}
+
+// Chaque changement publie un événement qui porte l'état nouveau, numéroté
+// dans la vie du dossier.
+func TestEvenements(t *testing.T) {
+	type vu struct {
+		t   sinistre.TypeEvenement
+		seq int
+		e   sinistre.Etat
+	}
+	lire := func(s *sinistre.Sinistre) []vu {
+		_, _, evts := s.Effets()
+		var out []vu
+		for _, e := range evts {
+			out = append(out, vu{e.Type, e.Sequence, e.Dossier.Etat})
+		}
+		return out
+	}
+	egal := func(got, want []vu) {
+		t.Helper()
+		if len(got) != len(want) {
+			t.Fatalf("%v, attendu %v", got, want)
+		}
+		for i := range got {
+			if got[i] != want[i] {
+				t.Fatalf("%v, attendu %v", got, want)
+			}
+		}
+	}
+
+	refuse := declarer(t, "vol")
+	egal(lire(refuse), []vu{{sinistre.EvtDeclare, 1, sinistre.Refuse}, {sinistre.EvtRefuse, 2, sinistre.Refuse}})
+
+	s := declarer(t, "degat-des-eaux")
+	egal(lire(s), []vu{{sinistre.EvtDeclare, 1, sinistre.EnExpertise}})
+	if err := s.EnregistrerExpertise(valeur.Euros(3450), t0); err != nil {
+		t.Fatal(err)
+	}
+	egal(lire(s), []vu{{sinistre.EvtExpertise, 2, sinistre.EnExpertise}, {sinistre.EvtReglementDemande, 3, sinistre.ReglementDemande}})
+	s.Recevoir(sinistre.ReglementEffectue{DemandeID: "S-000001/R1", Le: t0}, t0)
+	evts := lire(s)
+	egal(evts, []vu{{sinistre.EvtRegle, 4, sinistre.Regle}})
+
+	petit := declarer(t, "degat-des-eaux")
+	lire(petit)
+	if err := petit.EnregistrerExpertise(valeur.Euros(200), t0); err != nil {
+		t.Fatal(err)
+	}
+	egal(lire(petit), []vu{{sinistre.EvtExpertise, 2, sinistre.SansIndemnite}})
 }

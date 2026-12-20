@@ -50,3 +50,18 @@ func TestPeriodeFinExclue(t *testing.T) {
 		t.Error("bornes de la période")
 	}
 }
+
+func TestIBAN(t *testing.T) {
+	if _, err := LireIBAN("fr76 3000 6000 0112 3456 7890 189"); err != nil {
+		t.Fatal(err)
+	}
+	for _, faux := range []string{"FR76 3000 6000 0112 3456 7890 198", "FR76", "7630 0060 0011 2345 6789 0189"} {
+		if _, err := LireIBAN(faux); !errors.Is(err, ErrIBANInvalide) {
+			t.Errorf("%s : %v", faux, err)
+		}
+	}
+	i, _ := LireIBAN("FR7630006000011234567890189")
+	if got := i.Masque(); got != "FR76 **** **** 0189" {
+		t.Error(got)
+	}
+}

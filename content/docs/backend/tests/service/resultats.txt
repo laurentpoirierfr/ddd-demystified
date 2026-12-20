@@ -1,0 +1,72 @@
+== Adaptateur en mémoire
+      B a trouvé son échéance pendant que A tenait la sienne : false
+--- PASS: TestContract (0.30s)
+    --- PASS: TestContract/CreerEtLire (0.00s)
+    --- PASS: TestContract/LireAbsent (0.00s)
+    --- PASS: TestContract/CreerEnDouble (0.00s)
+    --- PASS: TestContract/VerrouOptimiste (0.00s)
+    --- PASS: TestContract/Annulation (0.00s)
+    --- PASS: TestContract/Inbox (0.00s)
+    --- PASS: TestContract/NumeroJamaisRendu (0.00s)
+    --- PASS: TestContract/SinistreVerrouOptimiste (0.00s)
+    --- PASS: TestContract/DeuxWorkersDeuxEcheances (0.30s)
+--- PASS: TestService (0.00s)
+    --- PASS: TestService/un_contrat_inconnu_:_la_déclaration_est_refusée (0.00s)
+    --- PASS: TestService/une_déclaration_couverte_ouvre_un_dossier_en_expertise (0.00s)
+    --- PASS: TestService/un_numéro_réservé_par_une_déclaration_refusée_n'est_pas_réattribué (0.00s)
+    --- PASS: TestService/un_message_livré_deux_fois_n'est_appliqué_qu'une_fois (0.00s)
+    --- PASS: TestService/l'échéancier_relance_puis_escalade_un_dossier_sans_rapport (0.00s)
+    --- PASS: TestService/un_second_passage_de_l'échéancier_ne_traite_rien_deux_fois (0.00s)
+    --- PASS: TestService/une_résiliation_rétroactive_revoit_tous_les_dossiers_du_contrat (0.00s)
+ok    internal/adapters/memory  0.304s
+
+== PostgreSQL (Testcontainers, une base neuve par test)
+      B a trouvé son échéance pendant que A tenait la sienne : true
+--- PASS: TestContract (5.87s)
+    --- PASS: TestContract/CreerEtLire (5.12s)
+    --- PASS: TestContract/LireAbsent (0.09s)
+    --- PASS: TestContract/CreerEnDouble (0.09s)
+    --- PASS: TestContract/VerrouOptimiste (0.09s)
+    --- PASS: TestContract/Annulation (0.09s)
+    --- PASS: TestContract/Inbox (0.09s)
+    --- PASS: TestContract/NumeroJamaisRendu (0.09s)
+    --- PASS: TestContract/SinistreVerrouOptimiste (0.10s)
+    --- PASS: TestContract/DeuxWorkersDeuxEcheances (0.11s)
+--- PASS: TestService (0.71s)
+    --- PASS: TestService/un_contrat_inconnu_:_la_déclaration_est_refusée (0.10s)
+    --- PASS: TestService/une_déclaration_couverte_ouvre_un_dossier_en_expertise (0.10s)
+    --- PASS: TestService/un_numéro_réservé_par_une_déclaration_refusée_n'est_pas_réattribué (0.09s)
+    --- PASS: TestService/un_message_livré_deux_fois_n'est_appliqué_qu'une_fois (0.10s)
+    --- PASS: TestService/l'échéancier_relance_puis_escalade_un_dossier_sans_rapport (0.10s)
+    --- PASS: TestService/un_second_passage_de_l'échéancier_ne_traite_rien_deux_fois (0.11s)
+    --- PASS: TestService/une_résiliation_rétroactive_revoit_tous_les_dossiers_du_contrat (0.10s)
+ok    internal/adapters/postgres  8.256s
+
+== L'ancienne numérotation en mémoire : le numéro revient avec l'annulation
+   -	tx := &txState{s.state.clone(), &s.numero}
+   +	n := s.numero
+   +	tx := &txState{s.state.clone(), &n}
+   -	s.state = tx.state
+   +	s.state, s.numero = tx.state, n
+      B a trouvé son échéance pendant que A tenait la sienne : false
+--- FAIL: TestContract (0.30s)
+    --- PASS: TestContract/CreerEtLire (0.00s)
+    --- PASS: TestContract/LireAbsent (0.00s)
+    --- PASS: TestContract/CreerEnDouble (0.00s)
+    --- PASS: TestContract/VerrouOptimiste (0.00s)
+    --- PASS: TestContract/Annulation (0.00s)
+    --- PASS: TestContract/Inbox (0.00s)
+    --- FAIL: TestContract/NumeroJamaisRendu (0.00s)
+    --- PASS: TestContract/SinistreVerrouOptimiste (0.00s)
+    --- PASS: TestContract/DeuxWorkersDeuxEcheances (0.30s)
+--- FAIL: TestService (0.00s)
+    --- PASS: TestService/un_contrat_inconnu_:_la_déclaration_est_refusée (0.00s)
+    --- PASS: TestService/une_déclaration_couverte_ouvre_un_dossier_en_expertise (0.00s)
+    --- FAIL: TestService/un_numéro_réservé_par_une_déclaration_refusée_n'est_pas_réattribué (0.00s)
+    --- PASS: TestService/un_message_livré_deux_fois_n'est_appliqué_qu'une_fois (0.00s)
+    --- PASS: TestService/l'échéancier_relance_puis_escalade_un_dossier_sans_rapport (0.00s)
+    --- PASS: TestService/un_second_passage_de_l'échéancier_ne_traite_rien_deux_fois (0.00s)
+    --- PASS: TestService/une_résiliation_rétroactive_revoit_tous_les_dossiers_du_contrat (0.00s)
+FAIL  internal/adapters/memory  0.306s
+S-000001 réservé par une transaction annulée, puis attribué de nouveau
+then  le dossier reçoit le numéro S-000002   ✗ obtenu : S-000001

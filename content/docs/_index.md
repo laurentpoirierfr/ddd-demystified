@@ -40,6 +40,7 @@ reprend celui de la précédente.
   - **V.4** [L'intégration entre contextes](backend/integration/)
   - **V.5** [Le processus d'indemnisation](backend/indemnisation/)
   - **V.6** [CQRS et projections](backend/cqrs/)
+  - **V.7** [Tester le domaine et le service](backend/tests/)
 - **[Partie VI — L'interface](interface/)**
 - **[Partie VII — Sécuriser](securiser/)**
 - **[Partie VIII — Déployer](deployer/)**

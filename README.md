@@ -98,6 +98,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | V.6.1 | `content/docs/backend/cqrs/lecture/demo.sh` | six mois de sinistres ; le tableau lu dans le modèle d'écriture et dans le modèle de lecture | Go, Testcontainers |
 | V.6.2 | `content/docs/backend/cqrs/projection/demo.sh` | la projection sur le système complet : retard, worker arrêté, journal relu | Go, PostgreSQL 18, Redpanda 25.2, NATS 2.12, curl, jq |
 | V.6.3 | `content/docs/backend/cqrs/reconstruire/demo.sh` | une projection nouvelle sur le passé, le tableau reconstruit | Go, Testcontainers |
+| V.7.1 | `content/docs/backend/tests/scenarios/demo.sh` | les règles du dossier en given-when-then, et quatre erreurs glissées par `-overlay` | Go |
+| V.7.2 | `content/docs/backend/tests/service/demo.sh` | le contrat des ports et les scénarios du service, en mémoire et sur PostgreSQL ; l'ancien faux | Go, Testcontainers |
+| V.7.3 | `content/docs/backend/tests/bout-en-bout/demo.sh` | tous les tests par niveau ; le relais du journal oublié, vu du seul test de bout en bout | Go, jq, Testcontainers |
 
 ## Licence
 

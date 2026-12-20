@@ -11,6 +11,7 @@ import (
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/app"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/couverture"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/sinistre"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/valeur"
 )
 
@@ -141,5 +142,118 @@ func Run(t *testing.T, newUoW NewUnitOfWork) {
 		if !marquer("couvertures", "m1") || marquer("couvertures", "m1") || !marquer("audit", "m1") {
 			t.Error("un message est traité une fois par consommateur")
 		}
+	})
+	// Le port promet des numéros uniques, pas des numéros sans trou : un
+	// numéro réservé dans une transaction annulée n'est jamais rendu, comme
+	// avec une séquence PostgreSQL.
+	t.Run("NumeroJamaisRendu", func(t *testing.T) {
+		uow := newUoW(t)
+		var rendu, suivant string
+		_ = uow.Do(context.Background(), func(ctx context.Context, r app.Repositories) error {
+			rendu, _ = r.Sinistres.Prochain(ctx)
+			return errors.New("déclaration abandonnée")
+		})
+		do(t, uow, func(ctx context.Context, r app.Repositories) error {
+			var err error
+			suivant, err = r.Sinistres.Prochain(ctx)
+			return err
+		})
+		if suivant == rendu {
+			t.Errorf("%s réservé par une transaction annulée, puis attribué de nouveau", rendu)
+		}
+	})
+
+	t.Run("SinistreVerrouOptimiste", func(t *testing.T) {
+		uow := newUoW(t)
+		declarerS1(t, uow)
+		var a, b *sinistre.Sinistre
+		do(t, uow, func(ctx context.Context, r app.Repositories) error {
+			a, _ = r.Sinistres.Lire(ctx, "S-000001")
+			var err error
+			b, err = r.Sinistres.Lire(ctx, "S-000001")
+			return err
+		})
+		_ = a.EnregistrerExpertise(valeur.Euros(1000), t0)
+		_ = b.EnregistrerExpertise(valeur.Euros(1200), t0)
+		do(t, uow, func(ctx context.Context, r app.Repositories) error { return r.Sinistres.Enregistrer(ctx, a) })
+		err := uow.Do(context.Background(), func(ctx context.Context, r app.Repositories) error { return r.Sinistres.Enregistrer(ctx, b) })
+		if !errors.Is(err, app.ErrConflit) {
+			t.Errorf("err = %v", err)
+		}
+	})
+
+	// Deux workers qui cherchent en même temps la prochaine échéance due ne
+	// reçoivent jamais la même.
+	t.Run("DeuxWorkersDeuxEcheances", func(t *testing.T) {
+		uow := newUoW(t)
+		declarerS1(t, uow) // planifie deux échéances, à 10 et 20 jours
+		plusTard := t0.Add(30 * 24 * time.Hour)
+		ctx := context.Background()
+		reservee, deB := make(chan struct{}), make(chan int64, 1)
+		var idA int64
+		var pendant bool
+		go func() {
+			<-reservee
+			var id int64
+			err := uow.Do(ctx, func(ctx context.Context, r app.Repositories) error {
+				e, err := r.Echeances.ProchaineDue(ctx, plusTard)
+				if err != nil {
+					return err
+				}
+				id = e.ID
+				return r.Echeances.Traitee(ctx, e.ID, plusTard)
+			})
+			if err != nil {
+				t.Error(err)
+			}
+			deB <- id
+		}()
+		var idB int64
+		do(t, uow, func(ctx context.Context, r app.Repositories) error {
+			e, err := r.Echeances.ProchaineDue(ctx, plusTard)
+			if err != nil {
+				return err
+			}
+			idA = e.ID
+			close(reservee)
+			// A garde son échéance, transaction ouverte, et laisse à B le
+			// temps de chercher la sienne.
+			select {
+			case idB = <-deB:
+				pendant = true
+			case <-time.After(300 * time.Millisecond):
+			}
+			return r.Echeances.Traitee(ctx, e.ID, plusTard)
+		})
+		if !pendant {
+			idB = <-deB
+		}
+		if idA == idB {
+			t.Errorf("les deux workers ont reçu l'échéance %d", idA)
+		}
+		t.Logf("B a trouvé son échéance pendant que A tenait la sienne : %v", pendant)
+	})
+}
+
+// declarerS1 enregistre le contrat H-1042 et un dégât des eaux couvert,
+// S-000001, avec ses deux échéances.
+func declarerS1(t *testing.T, uow app.UnitOfWork) {
+	t.Helper()
+	do(t, uow, func(ctx context.Context, r app.Repositories) error {
+		c := couverture.Ouvrir(Ouvert("H-1042"))
+		if err := r.Couvertures.Creer(ctx, c); err != nil {
+			return err
+		}
+		iban, _ := valeur.LireIBAN("FR76 3000 6000 0112 3456 7890 189")
+		s, err := sinistre.Declarer(sinistre.Declaration{Numero: "S-000001", Contrat: "H-1042", Nature: "degat-des-eaux",
+			Survenu: t0, IBAN: iban}, c, t0)
+		if err != nil {
+			return err
+		}
+		if err := r.Sinistres.Creer(ctx, s); err != nil {
+			return err
+		}
+		_, echeances, _ := s.Effets()
+		return r.Echeances.Planifier(ctx, echeances...)
 	})
 }

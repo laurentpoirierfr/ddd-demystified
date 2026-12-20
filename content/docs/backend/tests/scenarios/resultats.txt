@@ -1,0 +1,227 @@
+== Les règles, écrites par les scénarios
+règle : la couverture du contrat décide à la déclaration
+  un sinistre couvert part en expertise
+    when  un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    then  le dossier est en_expertise
+    and   il publie declare
+    and   il surveille relance_expert, escalade_expertise
+    and   l'échéance relance_expert tombe le 26/03
+    and   l'échéance escalade_expertise tombe le 05/04
+  un sinistre non couvert est refusé tout de suite
+    when  un vol survenu le 14/03 est déclaré sur H-1042
+    then  le dossier est refuse
+    and   il publie declare, refuse
+    and   il ne surveille aucun délai
+  un sinistre ne peut pas être survenu dans le futur
+    when  un dégât des eaux survenu le 18/03 est déclaré sur H-1042
+    then  la commande est refusée (déclaration invalide)
+règle : l'indemnité est le dommage moins la franchise, dans la limite du plafond
+  au-delà du plafond, on règle le plafond
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    when  l'expert chiffre les dommages à 3 450,00 €
+    then  le règlement R1 de 2 000,00 € est demandé à Indemnisation
+    and   le dossier est reglement_demande
+    and   il publie expertise, reglement-demande
+    and   il surveille relance_reglement
+    and   l'échéance relance_reglement tombe le 19/03
+  en deçà du plafond, on retire la franchise
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    when  l'expert chiffre les dommages à 1 000,00 €
+    then  le règlement R1 de 700,00 € est demandé à Indemnisation
+  sous la franchise, le dossier se clôt sans indemnité
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    when  l'expert chiffre les dommages à 200,00 €
+    then  le dossier est sans_indemnite
+    and   il publie expertise
+    and   Indemnisation ne reçoit aucun ordre
+  un dossier n'est expertisé qu'une fois
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    when  l'expert chiffre les dommages à 1 200,00 €
+    then  la commande est refusée (commande impossible à cette étape)
+    and   rien ne change : ni événement, ni commande, ni échéance
+règle : une réponse d'Indemnisation n'est appliquée qu'une fois, et seulement à la demande en cours
+  le virement confirmé règle le dossier
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    when  Indemnisation confirme le virement R1
+    then  le dossier est regle
+    and   il publie regle
+    and   l'événement porte le rang 4 dans la vie du dossier
+  une confirmation reçue deux fois ne compte qu'une fois
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    and   Indemnisation confirme le virement R1
+    when  Indemnisation confirme le virement R1
+    then  rien ne change : ni événement, ni commande, ni échéance
+    and   le dossier est regle
+  le rejet de la banque fait demander un nouvel IBAN
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    when  la banque rejette le virement R1 : compte clos
+    then  le dossier est coordonnees_a_rectifier
+    and   il publie reglement-rejete
+    and   Indemnisation ne reçoit aucun ordre
+  le nouvel IBAN ouvre une nouvelle demande
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    and   la banque rejette le virement R1 : compte clos
+    when  l'assuré donne un nouvel IBAN
+    then  le règlement R2 de 700,00 € est demandé à Indemnisation
+    and   il publie coordonnees-rectifiees, reglement-demande
+  une réponse à une demande remplacée est ignorée
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    and   la banque rejette le virement R1 : compte clos
+    and   l'assuré donne un nouvel IBAN
+    when  Indemnisation confirme le virement R1
+    then  rien ne change : ni événement, ni commande, ni échéance
+    and   le dossier est reglement_demande
+  on ne rectifie pas un IBAN que la banque n'a pas rejeté
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    when  l'assuré donne un nouvel IBAN
+    then  la commande est refusée (commande impossible à cette étape)
+    and   rien ne change : ni événement, ni commande, ni échéance
+règle : un contrat résilié avant le sinistre ne le couvrait pas : on compense selon l'étape
+  une résiliation postérieure au sinistre ne change rien
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    when  le contrat est résilié au 01/04
+    then  rien ne change : ni événement, ni commande, ni échéance
+    and   le dossier est en_expertise
+  en expertise, le dossier est refusé
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    when  le contrat est résilié au 01/03
+    then  le dossier est refuse
+    and   il publie refuse
+    and   Indemnisation ne reçoit aucun ordre
+  règlement demandé, on demande son annulation
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    when  le contrat est résilié au 01/03
+    then  Indemnisation reçoit l'ordre annuler
+    and   le dossier est annulation_demandee
+  annulé avant le virement, le dossier est refusé
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    and   le contrat est résilié au 01/03
+    when  Indemnisation annule le virement R1 avant son départ
+    then  le dossier est refuse
+    and   Indemnisation ne reçoit aucun ordre
+  le virement était parti : on recouvre
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    and   le contrat est résilié au 01/03
+    when  Indemnisation confirme le virement R1
+    then  Indemnisation reçoit l'ordre recouvrer
+    and   le dossier est a_recouvrer
+    and   il publie recours-engage
+  déjà réglé, on recouvre
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    and   Indemnisation confirme le virement R1
+    when  le contrat est résilié au 01/03
+    then  Indemnisation reçoit l'ordre recouvrer
+    and   le dossier est a_recouvrer
+règle : les délais sont surveillés : on relance, puis on escalade
+  sans rapport après 10 jours, l'expert est relancé
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    when  l'échéance relance_expert arrive à terme
+    then  il publie expert-relance
+    and   le dossier est en_expertise
+  sans rapport après 20 jours, le dossier est escaladé
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'échéance relance_expert arrive à terme
+    when  l'échéance escalade_expertise arrive à terme
+    then  le dossier est confié à un gestionnaire senior
+    and   il publie dossier-escalade
+  une échéance livrée deux fois ne compte qu'une fois
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'échéance relance_expert arrive à terme
+    and   l'échéance escalade_expertise arrive à terme
+    when  la même échéance est livrée une seconde fois
+    then  rien ne change : ni événement, ni commande, ni échéance
+  une échéance devenue sans objet ne fait rien
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    when  l'échéance relance_expert arrive à terme
+    then  rien ne change : ni événement, ni commande, ni échéance
+  un règlement sans réponse est redemandé tel quel
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    when  l'échéance relance_reglement arrive à terme
+    then  le règlement R1 de 700,00 € est demandé à Indemnisation
+    and   il surveille relance_reglement
+    and   il publie reglement-relance
+  après 3 relances sans réponse, le dossier est escaladé
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    and   l'échéance relance_reglement arrive à terme
+    and   l'échéance relance_reglement arrive à terme
+    and   l'échéance relance_reglement arrive à terme
+    when  l'échéance relance_reglement arrive à terme
+    then  le dossier est confié à un gestionnaire senior
+    and   Indemnisation ne reçoit aucun ordre
+    and   il publie dossier-escalade
+
+== Combien, et en combien de temps
+25 scénarios réussis
+couverture du paquet sinistre : 82.1%
+durée du paquet, compilation exclue : 0.003s
+
+== Erreur : le plafond avant la franchise
+   internal/domain/valeur/franchise.go
+   - return dommages.AuDela(f.Sur(dommages)).AuPlus(plafond)
+   + return dommages.AuPlus(plafond).AuDela(f.Sur(dommages))
+1 scénario(s) en échec
+règle : l'indemnité est le dommage moins la franchise, dans la limite du plafond
+  au-delà du plafond, on règle le plafond
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    when  l'expert chiffre les dommages à 3 450,00 €
+    then  le règlement R1 de 2 000,00 € est demandé à Indemnisation   ✗ obtenu : regler S-000001/R1 1 700,00 €
+    and   le dossier est reglement_demande
+    and   il publie expertise, reglement-demande
+    and   il surveille relance_reglement
+    and   l'échéance relance_reglement tombe le 19/03
+
+== Erreur : la demande en cours oubliée
+   internal/domain/sinistre/sinistre.go
+   - if r.Demande() != s.Demande() {
+   + if r.Demande() == "" {
+1 scénario(s) en échec
+règle : une réponse d'Indemnisation n'est appliquée qu'une fois, et seulement à la demande en cours
+  une réponse à une demande remplacée est ignorée
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'expert chiffre les dommages à 1 000,00 €
+    and   la banque rejette le virement R1 : compte clos
+    and   l'assuré donne un nouvel IBAN
+    when  Indemnisation confirme le virement R1
+    then  rien ne change : ni événement, ni commande, ni échéance   ✗ obtenu : événements [regle], commandes [], 0 échéances
+    and   le dossier est reglement_demande   ✗ obtenu : regle
+
+== Erreur : l'escalade sans mémoire
+   internal/domain/sinistre/sinistre.go
+   - if s.etat == EnExpertise && !s.escalade {
+   + if s.etat == EnExpertise {
+1 scénario(s) en échec
+règle : les délais sont surveillés : on relance, puis on escalade
+  une échéance livrée deux fois ne compte qu'une fois
+    given un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    and   l'échéance relance_expert arrive à terme
+    and   l'échéance escalade_expertise arrive à terme
+    when  la même échéance est livrée une seconde fois
+    then  rien ne change : ni événement, ni commande, ni échéance   ✗ obtenu : événements [dossier-escalade], commandes [], 0 échéances
+
+== Erreur : le délai de relance allongé
+   internal/domain/sinistre/sinistre.go
+   - DelaiRelanceExpert    = 10 * 24 * time.Hour
+   + DelaiRelanceExpert    = 12 * 24 * time.Hour
+1 scénario(s) en échec
+règle : la couverture du contrat décide à la déclaration
+  un sinistre couvert part en expertise
+    when  un dégât des eaux survenu le 14/03 est déclaré sur H-1042
+    then  le dossier est en_expertise
+    and   il publie declare
+    and   il surveille relance_expert, escalade_expertise
+    and   l'échéance relance_expert tombe le 26/03   ✗ obtenu : 28/03
+    and   l'échéance escalade_expertise tombe le 05/04

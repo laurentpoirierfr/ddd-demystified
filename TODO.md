@@ -133,7 +133,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   règlement, les compensations, les délais
 - [x] **V.6 CQRS et projections** : le tableau de bord des sinistres, lire
   autrement qu'on écrit
-- [ ] **V.7 Tester le domaine et le service** : des tests en
+- [x] **V.7 Tester le domaine et le service** : des tests en
   *given-when-then*, Testcontainers, de bout en bout
 
 ### Partie VI — L'interface

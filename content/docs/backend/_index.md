@@ -27,6 +27,9 @@ second, `exemples/sinistres`, au chapitre V.4.
 - **V.6** [CQRS et projections](cqrs/) : le tableau de bord tenu par une
   projection du journal des sinistres, le retard assumé, les vues
   reconstruites.
+- **V.7** [Tester le domaine et le service](tests/) : les règles en
+  *given-when-then*, la même suite sur la mémoire et sur PostgreSQL, un
+  seul test de bout en bout.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

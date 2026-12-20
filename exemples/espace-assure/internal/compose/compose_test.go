@@ -84,6 +84,27 @@ func TestEspace(t *testing.T) {
 	}
 }
 
+// Chaque champ que le BFF traduit arrive à l'écran, motif d'un refus compris.
+// Ce test est né d'un bogue que seuls les parcours de bout en bout avaient
+// vu (chapitre VI.4.3) : un BFF qui perdait le motif en traduisant.
+func TestEspaceTraduitChaqueChamp(t *testing.T) {
+	refus := `{"numero":"S-000002","contrat":"H-1042","nature":"vol","survenu_le":"2026-04-02","etat":"refuse",
+		"motif":"contrat H-1042, vol : garantie non souscrite","indemnite_centimes":0,
+		"historique":[{"le":"2026-04-02T09:00:00Z","quoi":"déclaration"}]}`
+	mux := newMux(backend(t, "contrats", fixe(200, contratH1042), "/v1/contrats", time.Second),
+		backend(t, "sinistres", fixe(200, `{"items":[`+refus+`]}`), "/v1/sinistres", time.Second))
+	_, body := call(t, mux, "GET", "/api/espace/H-1042", "")
+	var e Espace
+	if err := json.Unmarshal([]byte(body), &e); err != nil || len(e.Sinistres) != 1 {
+		t.Fatalf("%v %s", err, body)
+	}
+	attendu := Sinistre{Numero: "S-000002", Nature: "vol", Survenu: "2026-04-02", Etat: "refuse",
+		Motif: "contrat H-1042, vol : garantie non souscrite", Depuis: time.Date(2026, 4, 2, 9, 0, 0, 0, time.UTC)}
+	if got := e.Sinistres[0]; got != attendu {
+		t.Errorf("le BFF traduit\n  %+v\nau lieu de\n  %+v", got, attendu)
+	}
+}
+
 // Sans Sinistres, l'espace s'affiche, sans les dossiers ; sans Contrats, il
 // n'y a pas d'espace.
 func TestEspaceDegrade(t *testing.T) {

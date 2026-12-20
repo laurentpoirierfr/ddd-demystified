@@ -111,6 +111,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VI.3.1 | `content/docs/interface/langage/contrat/demo.sh` | la chaîne code du BFF → OpenAPI → types TypeScript ; un champ renommé, arrêté par le test du contrat puis par tsc | Go, Python 3, rsync, Docker |
 | VI.3.2 | `content/docs/interface/langage/publie/demo.sh` | un état ajouté par Sinistres : le test du langage publié dans le BFF, puis tsc sur la table des états | Go, Python 3, rsync, Docker |
 | VI.3.3 | `content/docs/interface/langage/refus/demo.sh` | les refus de Sinistres typés et rattachés à leur champ, jusqu'au formulaire dans Chromium | Go, curl, jq, Docker |
+| VI.4.1 | `content/docs/interface/tests/composants/demo.sh` | les 18 tests de composants (Vitest), puis un champ renommé dans le contrat : l'écran et le faux BFF cessent de compiler | Go, Python 3, rsync, Docker |
+| VI.4.2 | `content/docs/interface/tests/parcours/demo.sh` | trois parcours Playwright devant le système complet | Go, curl, Docker |
+| VI.4.3 | `content/docs/interface/tests/pyramide/demo.sh` | six bogues injectés, quatre niveaux de tests : qui attrape quoi (une dizaine de minutes) | Go, jq, rsync, Python 3, Docker |
 
 ## Licence
 

@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
-import type { Sinistre } from '../api'
+import type { Etat, Sinistre } from '../api'
 
 // Les états où un dossier avance sans l'assuré : la saga attend l'expert,
 // Indemnisation ou la banque (chapitre V.5). Les autres attendent l'assuré
 // (coordonnées à rectifier) ou sont clos.
-const avanceSeul = new Set(['en_expertise', 'reglement_demande', 'annulation_demandee'])
+const avanceSeul = new Set<Etat>(['en_expertise', 'reglement_demande', 'annulation_demandee'])
 
 export const enCours = (sinistres: Sinistre[] | null | undefined) => !!sinistres?.some((s) => avanceSeul.has(s.etat))
 
@@ -23,9 +23,9 @@ export function useSuivi(actif: boolean, version: string, reload: () => void) {
   useEffect(() => {
     if (!actif) return
     let delai = PREMIER
-    let minuteur = 0
+    let minuteur: ReturnType<typeof setTimeout> | undefined
     const planifier = () => {
-      minuteur = window.setTimeout(() => {
+      minuteur = setTimeout(() => {
         if (document.visibilityState === 'visible') reload()
         delai = Math.min(delai * 2, DERNIER)
         planifier()
@@ -37,7 +37,7 @@ export function useSuivi(actif: boolean, version: string, reload: () => void) {
     planifier()
     document.addEventListener('visibilitychange', auRetour)
     return () => {
-      window.clearTimeout(minuteur)
+      clearTimeout(minuteur)
       document.removeEventListener('visibilitychange', auRetour)
     }
   }, [actif, version, reload])

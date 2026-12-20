@@ -144,7 +144,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   déclarer un sinistre
 - [x] **VI.3 Le langage du métier jusqu'à l'écran** : types générés depuis
   OpenAPI, états et erreurs métier affichés tels quels
-- [ ] **VI.4 Tester l'interface** : composants, parcours de bout en bout
+- [x] **VI.4 Tester l'interface** : composants, parcours de bout en bout
 
 ### Partie VII — Sécuriser
 

@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { cloneElement, useState, type FormEvent, type ReactElement } from 'react'
 import { api, ApiError, nature, type Declaration, type Nature } from '../api'
 
 const vide = (natures: Nature[]): Declaration => ({ nature: natures[0], survenu_le: '', iban: '' })
@@ -112,12 +112,15 @@ export function Declarer({ contrat, natures, onDeclare }: { contrat: string; nat
 }
 
 // Champ : un champ de la saisie, et le refus qui le concerne, juste dessous.
-function Champ({ erreur, id, children }: { erreur?: string; id: string; children: ReactNode }) {
+// Le refus est relié au champ (aria-describedby) : un lecteur d'écran le lit
+// avec le champ, et les tests le trouvent comme lui.
+function Champ({ erreur, id, children }: { erreur?: string; id: string; children: ReactElement<Record<string, unknown>> }) {
+  const idErreur = `erreur-${id}`
   return (
     <div className={`champ champ-${id}${erreur ? ' invalide' : ''}`}>
-      {children}
+      {cloneElement(children, { 'aria-invalid': erreur ? true : undefined, 'aria-describedby': erreur ? idErreur : undefined })}
       {erreur && (
-        <small className="champ-erreur" role="alert" data-champ={id}>
+        <small className="champ-erreur" role="alert" id={idErreur} data-champ={id}>
           {erreur}
         </small>
       )}

@@ -120,7 +120,8 @@ devient un lien quand il est publié.
 - **VI.3** [Le langage du métier jusqu'à l'écran](docs/interface/langage/) : un
   contrat produit de bout en bout, le langage publié vérifié, les refus du
   métier sous leur champ.
-- **VI.4** Tester l'interface : composants, parcours de bout en bout.
+- **VI.4** [Tester l'interface](docs/interface/tests/) : tester ce que voit
+  l'assuré, quelques parcours de bout en bout, et où tester quoi.
 
 ### Partie VII — Sécuriser
 

@@ -1,0 +1,37 @@
+== Sans bogue : chaque niveau, ses tests et sa durée (compilation comprise)
+  domaine        33/33 tests réussis     0.3 s
+  bff            64/64 tests réussis     2.1 s
+  composants     18/18 tests réussis     3.0 s
+  parcours         3/3 tests réussis    15.5 s
+
+== Six bogues, injectés un par un : qui les attrape ?
+  une clé neuve après une erreur
+      domaine      passe
+      bff          passe
+      composants   ATTRAPÉ (17/18 tests réussis)
+      parcours     passe
+  les refus restent en bas du formulaire
+      domaine      passe
+      bff          passe
+      composants   ATTRAPÉ (16/18 tests réussis)
+      parcours     ATTRAPÉ (2/3 tests réussis)
+  le suivi s'arrête après un rechargement
+      domaine      passe
+      bff          passe
+      composants   ATTRAPÉ (17/18 tests réussis)
+      parcours     passe
+  le BFF perd le motif d'un refus
+      domaine      passe
+      bff          ATTRAPÉ (63/64 tests réussis)
+      composants   passe
+      parcours     ATTRAPÉ (2/3 tests réussis)
+  le BFF renomme un champ, sans régénérer
+      domaine      passe
+      bff          ATTRAPÉ (63/64 tests réussis)
+      composants   passe
+      parcours     ATTRAPÉ (2/3 tests réussis)
+  Sinistres oublie la franchise
+      domaine      ATTRAPÉ (28/33 tests réussis)
+      bff          passe
+      composants   passe
+      parcours     ATTRAPÉ (2/3 tests réussis)

@@ -5,7 +5,7 @@ domain/valeur        —                                                0
 app                  domain/contrat domain/valeur                     0
 adapters/httpapi     app domain/contrat domain/valeur                 1
 adapters/memory      app domain/contrat                               0
-adapters/messaging   app domain/contrat domain/valeur platform        6
+adapters/messaging   app domain/contrat domain/valeur platform        5
 adapters/postgres    adapters/postgres/db app domain/contrat domain/valeur 4
 platform/config      —                                                1
 platform/health      —                                                0
@@ -20,8 +20,8 @@ cmd/worker           adapters/messaging adapters/postgres app platform 2
 == lignes de Go par couche (hors tests et code généré)
 domain       684
 app          548
-adapters    2065
-platform     945
+adapters    1850
+platform     930
 cmd          310
 
 == go test ./internal (la règle de dépendance)

@@ -10,10 +10,8 @@ import (
 	"time"
 
 	"github.com/ThreeDotsLabs/watermill"
-	wmjs "github.com/ThreeDotsLabs/watermill-nats/v2/pkg/jetstream"
 	"github.com/ThreeDotsLabs/watermill/message"
 	"github.com/ThreeDotsLabs/watermill/message/router/middleware"
-	"github.com/nats-io/nats.go/jetstream"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
@@ -31,7 +29,7 @@ type EventHandler interface {
 
 // ConsumerConfig règle un consommateur.
 type ConsumerConfig struct {
-	// Name est le nom du consommateur (durable JetStream, groupe Kafka).
+	// Name est le nom du consommateur : son groupe Kafka.
 	Name string
 	// MaxDeliveries : au-delà, un message toujours en échec part en DLQ.
 	MaxDeliveries int
@@ -73,11 +71,7 @@ func Consumer(b Broker, h EventHandler, log *slog.Logger, wl watermill.LoggerAda
 	}
 	// Le premier middleware est le plus extérieur : la DLQ reçoit ce que les
 	// essais n'ont pas résolu ; Recoverer change une panique en erreur.
-	mws := []message.HandlerMiddleware{traceProcessing}
-	if !b.DelaysRedelivery() {
-		mws = append(mws, emulateRedelivery(backoff(cfg.Backoff)))
-	}
-	mws = append(mws,
+	mws := []message.HandlerMiddleware{traceProcessing, emulateRedelivery(backoff(cfg.Backoff)),
 		poison,
 		middleware.Retry{
 			MaxRetries:      cfg.Retries,
@@ -87,7 +81,7 @@ func Consumer(b Broker, h EventHandler, log *slog.Logger, wl watermill.LoggerAda
 			ShouldRetry:     func(p middleware.RetryParams) bool { return !errors.Is(p.Err, errPermanent) },
 		}.Middleware,
 		middleware.Recoverer,
-	)
+	}
 	router.AddMiddleware(mws...)
 
 	return runner.Component{Name: "consumer " + cfg.Name, Run: func(ctx context.Context) error {
@@ -152,10 +146,9 @@ func handle(h EventHandler, log *slog.Logger, maxDeliveries int) message.NoPubli
 	}
 }
 
-// emulateRedelivery donne à un broker sans relivraison différée (Kafka) le
-// comportement de JetStream : il compte les livraisons de chaque message, et
-// attend le délai de backoff avant de le rendre au broker, qui le relivre
-// aussitôt. Le compte est tenu en mémoire : il repart de zéro au redémarrage.
+// emulateRedelivery espace les livraisons d'un message en échec : il compte
+// les livraisons de chaque message, et attend le délai de backoff avant de
+// le rendre au broker, qui le relivre aussitôt. Le compte est tenu en mémoire : il repart de zéro au redémarrage.
 // Pendant l'attente, la partition est bloquée : c'est le modèle de Kafka,
 // qui garde l'ordre.
 func emulateRedelivery(delay backoff) message.HandlerMiddleware {
@@ -184,21 +177,6 @@ func emulateRedelivery(delay backoff) message.HandlerMiddleware {
 			return out, err
 		}
 	}
-}
-
-// deliveryCountUnmarshaler ajoute aux métadonnées le numéro de livraison que
-// JetStream fournit, et que le décodeur par défaut ne transmet pas.
-type deliveryCountUnmarshaler struct{ wmjs.DefaultUnmarshaler }
-
-func (u deliveryCountUnmarshaler) Unmarshal(m jetstream.Msg) (*message.Message, error) {
-	msg, err := u.DefaultUnmarshaler.Unmarshal(m)
-	if err != nil {
-		return nil, err
-	}
-	if md, err := m.Metadata(); err == nil {
-		msg.Metadata.Set(DeliveryCountKey, strconv.FormatUint(md.NumDelivered, 10))
-	}
-	return msg, nil
 }
 
 // backoff donne le délai avant la livraison suivante.

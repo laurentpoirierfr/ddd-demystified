@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 440" width="880" height="440" role="img" aria-labelledby="t">
-<title id="t">L'application visée : le navigateur parle au BFF de l'espace assuré, qui appelle quatre services, chacun avec sa base PostgreSQL ; les services échangent des événements par NATS ; Keycloak authentifie ; le tout dans un espace de noms Kubernetes</title>
+<title id="t">L'application visée : le navigateur parle au BFF de l'espace assuré, qui appelle quatre services, chacun avec sa base PostgreSQL ; les services publient leurs événements dans un journal Redpanda et s'envoient commandes et réponses par NATS ; Keycloak authentifie ; le tout dans un espace de noms Kubernetes</title>
 <style>
 .txt{font:13px system-ui,sans-serif;fill:#1f2937}.sec{font:12px system-ui,sans-serif;fill:#4b5563}
 .b{font:600 13px system-ui,sans-serif;fill:#1f2937}.mono{font:12px ui-monospace,Menlo,Consolas,monospace;fill:#1f2937}
@@ -44,7 +44,9 @@
 <text class="sec" x="666" y="344" text-anchor="middle">PG</text>
 <line class="fl" x1="590" y1="333" x2="638" y2="333" marker-end="url(#f)"/>
 <line class="ret" x1="590" y1="352" x2="776" y2="352"/>
-<rect class="dif" x="776" y="50" width="76" height="314" rx="6"/>
-<text class="b" x="814" y="196" text-anchor="middle">NATS</text><text class="sec" x="814" y="216" text-anchor="middle">événements</text>
-<text class="sec" x="180" y="404">une base par contexte ; les contextes ne se parlent que par API ou par événements</text>
+<rect class="dif" x="776" y="50" width="76" height="152" rx="6"/>
+<text class="b" x="814" y="118" text-anchor="middle">Redpanda</text><text class="sec" x="814" y="138" text-anchor="middle">journal</text>
+<rect class="dif" x="776" y="212" width="76" height="152" rx="6"/>
+<text class="b" x="814" y="280" text-anchor="middle">NATS</text><text class="sec" x="814" y="300" text-anchor="middle">messages</text>
+<text class="sec" x="180" y="404">une base par contexte ; les contextes se parlent par API, par le journal des événements ou par messages</text>
 </svg>

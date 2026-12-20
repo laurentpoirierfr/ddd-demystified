@@ -3,7 +3,7 @@
 //   - events.go : la traduction des événements publiés par Contrats en faits
 //     du domaine Sinistres (couche anticorruption) ;
 //   - consumer.go : le consommateur, ses essais et sa file de messages morts ;
-//   - nats.go : la topologie JetStream (le stream CONTRATS, la DLQ).
+//   - redpanda.go : le journal des contrats (topic contrats) et la DLQ.
 package messaging
 
 import (
@@ -19,21 +19,23 @@ import (
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/valeur"
 )
 
-// Les attributs CloudEvents, en mode binaire : dans les métadonnées du
-// message (les en-têtes NATS), le corps ne portant que les données.
+// Les attributs CloudEvents, en mode binaire : les attributs de contexte
+// dans les métadonnées du message (les en-têtes Kafka), le corps ne portant
+// que data. Le binding Kafka de CloudEvents préfixe les en-têtes par ce_
+// (ce- est celui du binding HTTP) ; datacontenttype passe par content-type.
 const (
-	HeaderSpecVersion = "ce-specversion"
-	HeaderID          = "ce-id"
-	HeaderType        = "ce-type"
-	HeaderSource      = "ce-source"
-	HeaderSubject     = "ce-subject"
-	HeaderTime        = "ce-time"
+	HeaderSpecVersion = "ce_specversion"
+	HeaderID          = "ce_id"
+	HeaderType        = "ce_type"
+	HeaderSource      = "ce_source"
+	HeaderSubject     = "ce_subject"
+	HeaderTime        = "ce_time"
 	HeaderContentType = "content-type"
 )
 
 // Les événements que publie Contrats, et que Sinistres traduit. Le nom
 // (souscrit, plafond-modifie…) et la version (v1) forment le type,
-// contrat.<nom>.v<n>, et le sujet est contrats.<nom>.
+// contrat.<nom>.v<n> ; tous sont dans le topic contrats.
 var connus = map[string]string{
 	"souscrit":         "v1",
 	"garantie-ajoutee": "v1",
@@ -42,6 +44,12 @@ var connus = map[string]string{
 	"bien-change":      "v1",
 	"resilie":          "v1",
 }
+
+// TopicContrats est le journal des événements de Contrats.
+const TopicContrats = "contrats"
+
+// Topics liste les topics lus par Sinistres.
+var Topics = []string{TopicContrats}
 
 // ErrIgnore : l'événement n'intéresse pas Sinistres. Il est acquitté sans
 // traitement.

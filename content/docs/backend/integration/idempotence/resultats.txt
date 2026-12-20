@@ -1,10 +1,8 @@
 == TestDemoDoublons
-  1. publication du plafond (Nats-Msg-Id = ce-id)      : doublon écarté par le stream = false
-  2. même Nats-Msg-Id, dans la fenêtre de 2m0s           : doublon écarté par le stream = true
-  3. même ce-id, autre Nats-Msg-Id (hors fenêtre)      : doublon écarté par le stream = false
-  livraisons au consommateur        : 3 (la souscription, et le plafond deux fois)
-  appliquées à la couverture        : 2
-  lignes de la boîte de réception   : 2
+  messages du contrat dans le journal : 3 (la souscription, et le plafond deux fois)
+  livraisons au consommateur          : 3
+  appliquées à la couverture          : 2
+  lignes de la boîte de réception     : 2
     changement : souscription
     changement : plafond degat-des-eaux : 2 000,00 € → 5 000,00 €
 --- PASS: TestDemoDoublons
@@ -24,17 +22,17 @@ PASS
 
 == TestDemoOrdre
   1. souscrit         → appliqué
-  2. garantie-ajoutee → échec passager, relivré plus tard
+  2. garantie-ajoutee → échec passager, relivré dans 2 s
   3. plafond-modifie  → refusé : fait incohérent avec la couverture : vol non couverte
   4. garantie-ajoutee → appliqué
   plafond vol retenu par Sinistres : 8 000,00 € (Contrats : 15 000,00 €) ; en DLQ : 1
   1. souscrit         → appliqué
-  2. garantie-ajoutee → échec passager, relivré plus tard
+  2. garantie-ajoutee → échec passager, relivré dans 2 s
   3. garantie-ajoutee → appliqué
   4. plafond-modifie  → appliqué
   plafond vol retenu par Sinistres : 15 000,00 € (Contrats : 15 000,00 €) ; en DLQ : 0
 --- PASS: TestDemoOrdre
-    --- PASS: TestDemoOrdre/en_vol_100
-    --- PASS: TestDemoOrdre/en_vol_1
+    --- PASS: TestDemoOrdre/un_topic_par_type
+    --- PASS: TestDemoOrdre/un_journal_cle_contrat
 PASS
 

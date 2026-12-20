@@ -4,7 +4,7 @@
 //  1. les valeurs par défaut, déclarées dans les étiquettes de Config ;
 //  2. le fichier YAML (configs/api.yaml, par exemple) ;
 //  3. les variables d'environnement : la clé en majuscules, les points
-//     remplacés par « _ » (messaging.nats.url → MESSAGING_NATS_URL).
+//     remplacés par « _ » (messaging.redpanda.brokers → MESSAGING_REDPANDA_BROKERS).
 //
 // Les étiquettes de Config sont la seule source de vérité : elles donnent les
 // valeurs par défaut, le fichier de référence (configs/reference.yaml) et
@@ -61,13 +61,15 @@ type PostgresConfig struct {
 }
 
 type MessagingConfig struct {
-	// Sinistres ne connaît que NATS JetStream : sa vue des couvertures dépend
-	// de l'ordre des événements d'un contrat, que garde le stream CONTRATS.
-	NATS NATSConfig `mapstructure:"nats" doc:"NATS JetStream"`
+	// Sinistres lit le journal des événements de Contrats dans Redpanda :
+	// c'est du streaming (chapitre V.4).
+	Redpanda RedpandaConfig `mapstructure:"redpanda" doc:"Redpanda, ou tout broker Kafka : le journal des événements"`
 }
 
-type NATSConfig struct {
-	URL string `mapstructure:"url" default:"nats://localhost:4222" secret:"true" doc:"URL du serveur (plusieurs : séparées par des virgules)"`
+type RedpandaConfig struct {
+	Brokers           []string `mapstructure:"brokers" default:"localhost:19092" doc:"Adresses Kafka des brokers (hôte:port)"`
+	Partitions        int32    `mapstructure:"partitions" default:"3" doc:"Partitions par topic créé : le parallélisme maximal d'un consommateur"`
+	ReplicationFactor int16    `mapstructure:"replication_factor" default:"1" doc:"Copies de chaque partition : 1 en développement, 3 en production"`
 }
 
 type ConsumerConfig struct {
@@ -168,10 +170,17 @@ func (c Config) validate() error {
 	if c.Postgres.MaxConns < 1 || c.Postgres.MaxConns > 1000 {
 		errs = append(errs, fmt.Errorf("postgres.max_conns: %d, expected 1 to 1000", c.Postgres.MaxConns))
 	}
-	for _, u := range strings.Split(c.Messaging.NATS.URL, ",") {
-		if err := checkURL(strings.TrimSpace(u), "nats", "tls"); err != nil {
-			errs = append(errs, fmt.Errorf("messaging.nats.url: %w", err))
+	if len(c.Messaging.Redpanda.Brokers) == 0 {
+		errs = append(errs, errors.New("messaging.redpanda.brokers: at least one broker"))
+	}
+	for _, b := range c.Messaging.Redpanda.Brokers {
+		if _, port, ok := strings.Cut(b, ":"); !ok || port == "" {
+			errs = append(errs, fmt.Errorf("messaging.redpanda.brokers: %q, expected host:port", b))
 		}
+	}
+	if c.Messaging.Redpanda.Partitions < 1 || c.Messaging.Redpanda.ReplicationFactor < 1 {
+		errs = append(errs, fmt.Errorf("messaging.redpanda: partitions %d and replication_factor %d must be at least 1",
+			c.Messaging.Redpanda.Partitions, c.Messaging.Redpanda.ReplicationFactor))
 	}
 	var level slog.Level
 	if err := level.UnmarshalText([]byte(c.Log.Level)); err != nil {

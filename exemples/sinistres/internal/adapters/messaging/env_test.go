@@ -2,15 +2,16 @@ package messaging_test
 
 import (
 	"context"
-	"strings"
+	"fmt"
+	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/IBM/sarama"
 	"github.com/ThreeDotsLabs/watermill"
-	wmjs "github.com/ThreeDotsLabs/watermill-nats/v2/pkg/jetstream"
+	"github.com/ThreeDotsLabs/watermill-kafka/v3/pkg/kafka"
 	"github.com/ThreeDotsLabs/watermill/message"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/nats-io/nats.go/jetstream"
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/messaging"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/postgres"
@@ -24,48 +25,35 @@ var logger = watermill.NopLogger{}
 
 type env struct {
 	broker      messaging.Broker
+	redpanda    string // adresse Kafka, pour lire les topics
 	pool        *pgxpool.Pool
 	couvertures *app.CouvertureService
 }
 
-var brokers = []struct {
-	name string
-	new  func(t *testing.T) (messaging.Broker, string)
-}{
-	{"nats", func(t *testing.T) (messaging.Broker, string) {
-		b, err := messaging.NewNATS(testenv.NATSURL(t), "test", logger)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return b, ""
-	}},
-}
-
-// forEachBroker joue le test contre NATS JetStream (le seul broker de
-// Sinistres ; la boucle garde la forme des tests du squelette).
-func forEachBroker(t *testing.T, f func(t *testing.T, e env)) {
-	for _, b := range brokers {
-		t.Run(b.name, func(t *testing.T) { f(t, setup(t, b.new)) })
-	}
-}
-
-// setup ouvre une base vide et crée la topologie.
-func setup(t *testing.T, newBroker func(t *testing.T) (messaging.Broker, string)) env {
+// setup ouvre une base vide, se connecte au Redpanda partagé du paquet, et
+// crée la topologie.
+func setup(t *testing.T) env {
 	t.Helper()
 	ctx := context.Background()
 	pool, err := postgres.Connect(ctx, testenv.PostgresURL(t), 4)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, _ := newBroker(t)
+	addr := testenv.RedpandaBroker(t)
+	b, err := messaging.NewRedpanda(messaging.RedpandaConfig{Brokers: []string{addr}, Partitions: 3, ReplicationFactor: 1}, logger)
+	if err != nil {
+		t.Fatal(err)
+	}
 	topoCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	if err := messaging.WaitForTopology(topoCtx, b, 500*time.Millisecond, func(error) {}); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = b.Close(); pool.Close() })
-	return env{broker: b, pool: pool, couvertures: app.NewCouvertureService(postgres.NewUnitOfWork(pool))}
+	return env{broker: b, redpanda: addr, pool: pool, couvertures: app.NewCouvertureService(postgres.NewUnitOfWork(pool))}
 }
+
+var probes atomic.Int64
 
 // read lit un topic depuis le début, et renvoie les messages retenus par keep,
 // dès qu'il en a want ou à l'expiration de wait.
@@ -73,7 +61,17 @@ func read(t *testing.T, e env, topic string, want int, wait time.Duration, keep 
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), wait)
 	defer cancel()
-	msgs, err := readNATS(ctx, e, topic)
+	sc := kafka.DefaultSaramaSubscriberConfig()
+	sc.Consumer.Offsets.Initial = sarama.OffsetOldest
+	sub, err := kafka.NewSubscriber(kafka.SubscriberConfig{
+		Brokers: []string{e.redpanda}, Unmarshaler: kafka.DefaultMarshaler{},
+		ConsumerGroup: fmt.Sprintf("sonde-%d", probes.Add(1)), OverwriteSaramaConfig: sc,
+	}, logger)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sub.Close()
+	msgs, err := sub.Subscribe(ctx, topic)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,39 +93,4 @@ func read(t *testing.T, e env, topic string, want int, wait time.Duration, keep 
 			return kept
 		}
 	}
-}
-
-// readNATS lit un sujet du stream des événements ou de la DLQ.
-func readNATS(ctx context.Context, e env, subject string) (<-chan *message.Message, error) {
-	js, err := jetstream.New(e.broker.(*messaging.NATS).Conn())
-	if err != nil {
-		return nil, err
-	}
-	stream := messaging.StreamName
-	if strings.HasPrefix(subject, "dlq.") {
-		stream = messaging.DLQStreamName
-	}
-	c, err := js.OrderedConsumer(ctx, stream, jetstream.OrderedConsumerConfig{FilterSubjects: []string{subject}})
-	if err != nil {
-		return nil, err
-	}
-	out := make(chan *message.Message)
-	go func() {
-		defer close(out)
-		for ctx.Err() == nil {
-			m, err := c.Next(jetstream.FetchMaxWait(200 * time.Millisecond))
-			if err != nil {
-				continue
-			}
-			wm, err := wmjs.DefaultUnmarshaler{}.Unmarshal(m)
-			if err != nil {
-				continue
-			}
-			select {
-			case out <- wm:
-			case <-ctx.Done():
-			}
-		}
-	}()
-	return out, nil
 }

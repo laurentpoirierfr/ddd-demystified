@@ -48,20 +48,17 @@ config-reference:
 openapi:
 	UPDATE_OPENAPI=1 go test -count=1 -run TestOpenAPISpec ./internal/adapters/httpapi
 
-# Le broker des événements : nats (par défaut) ou redpanda.
-BROKER ?= nats
-
-## up : démarre PostgreSQL, Jaeger et le broker (BROKER=nats ou redpanda), et attend qu'ils soient prêts
+## up : démarre PostgreSQL, Redpanda et Jaeger, et attend qu'ils soient prêts
 up:
-	BROKER=$(BROKER) docker compose --profile $(BROKER) up -d --wait
+	docker compose up -d --wait
 
 ## up-apps : comme up, plus l'api et le worker construits depuis le Dockerfile
 up-apps:
-	BROKER=$(BROKER) docker compose --profile $(BROKER) --profile apps up -d --build --wait
+	docker compose --profile apps up -d --build --wait
 
-## down : arrête tout (quel que soit le broker) et supprime les données
+## down : arrête tout et supprime les données
 down:
-	docker compose --profile nats --profile redpanda --profile apps down -v
+	docker compose --profile apps down -v
 
 ## run-api : lance l'API (après make up)
 run-api:
@@ -71,7 +68,7 @@ run-api:
 run-worker:
 	go run ./cmd/worker -config configs/worker.yaml
 
-## e2e : teste les binaires compilés, face à PostgreSQL et à chaque broker (Testcontainers)
+## e2e : teste les binaires compilés, face à PostgreSQL et Redpanda (Testcontainers)
 e2e:
 	$(TC_ENV) go test -count=1 -v ./test/e2e
 

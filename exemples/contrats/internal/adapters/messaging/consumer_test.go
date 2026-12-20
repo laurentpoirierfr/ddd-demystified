@@ -12,8 +12,6 @@ import (
 
 	"github.com/ThreeDotsLabs/watermill/message"
 	"github.com/google/uuid"
-	"github.com/nats-io/nats.go"
-	"github.com/nats-io/nats.go/jetstream"
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/adapters/messaging"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/app"
@@ -147,32 +145,12 @@ func TestConsumerDuplicate(t *testing.T) {
 	})
 }
 
-// publishTwice publie deux fois le même message. Avec NATS, il faut deux
-// Nats-Msg-Id différents pour passer la déduplication du stream : c'est le
-// cas d'un doublon qu'elle n'a pas vu (au-delà de sa fenêtre).
+// publishTwice publie deux fois le même message, comme le relais qui
+// s'arrête entre la publication et l'effacement de l'outbox.
 func publishTwice(t *testing.T, e env, topic string, msg *message.Message) {
 	t.Helper()
-	if e.redpanda != "" {
-		for range 2 {
-			if err := e.broker.Publisher().Publish(topic, msg.Copy()); err != nil {
-				t.Fatal(err)
-			}
-		}
-		return
-	}
-	js, err := jetstream.New(e.broker.(*messaging.NATS).Conn())
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, natsID := range []string{"first", "second"} {
-		m := nats.NewMsg(topic)
-		m.Data = msg.Payload
-		for k, v := range msg.Metadata {
-			m.Header.Set(k, v)
-		}
-		m.Header.Set("_watermill_message_uuid", msg.UUID)
-		m.Header.Set(jetstream.MsgIDHeader, natsID+"-"+msg.UUID)
-		if _, err := js.PublishMsg(context.Background(), m); err != nil {
+	for range 2 {
+		if err := e.broker.Publisher().Publish(topic, msg.Copy()); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -188,7 +166,7 @@ func TestConsumerPermanentFailure(t *testing.T) {
 		msg := message.NewMessage(uuid.NewString(), []byte(`{}`))
 		msg.Metadata.Set(messaging.HeaderType, "contrat.suspendu.v9")
 		msg.Metadata.Set(messaging.HeaderSubject, string(id))
-		if err := e.broker.Publisher().Publish("contrats.souscrit", msg); err != nil {
+		if err := e.broker.Publisher().Publish(messaging.TopicContrats, msg); err != nil {
 			t.Fatal(err)
 		}
 		dl := deadLetters(t, e, cfg, id, 1)

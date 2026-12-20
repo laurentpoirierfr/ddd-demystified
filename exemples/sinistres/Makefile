@@ -48,7 +48,7 @@ config-reference:
 openapi:
 	UPDATE_OPENAPI=1 go test -count=1 -run TestOpenAPISpec ./internal/adapters/httpapi
 
-## up : démarre PostgreSQL, NATS et Jaeger, et attend qu'ils soient prêts
+## up : démarre PostgreSQL, Redpanda et Jaeger, et attend qu'ils soient prêts
 up:
 	docker compose up -d --wait
 
@@ -68,7 +68,7 @@ run-api:
 run-worker:
 	go run ./cmd/worker -config configs/worker.yaml
 
-## e2e : teste les binaires compilés, face à PostgreSQL et NATS (Testcontainers)
+## e2e : teste les binaires compilés, face à PostgreSQL et Redpanda (Testcontainers)
 e2e:
 	$(TC_ENV) go test -count=1 -v ./test/e2e
 

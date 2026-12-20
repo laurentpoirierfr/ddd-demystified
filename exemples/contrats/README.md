@@ -20,8 +20,8 @@ traces).
 | Niveau | Ce qui est testé | Commande |
 |--------|------------------|----------|
 | unitaires | domaine, cas d'usage (adaptateurs en mémoire), configuration, middlewares | `make check` (avec `-short`) |
-| intégration | adaptateurs face à un vrai PostgreSQL, NATS et Redpanda (Testcontainers) : suite de contrat des dépôts, outbox, consommateur, propagation des traces | `make test` |
-| bout en bout | les binaires compilés, lancés comme des processus et configurés par l'environnement : la vie d'un contrat par l'API HTTP, jusqu'au courrier du worker, avec chaque broker | `make e2e` |
+| intégration | adaptateurs face à un vrai PostgreSQL et Redpanda (Testcontainers) : suite de contrat des dépôts, outbox, consommateur, propagation des traces | `make test` |
+| bout en bout | les binaires compilés, lancés comme des processus et configurés par l'environnement : la vie d'un contrat par l'API HTTP, jusqu'au courrier du worker | `make e2e` |
 
 Les tests d'intégration et de bout en bout ont besoin de Docker, ou de Podman
 (son socket utilisateur : `systemctl --user enable --now podman.socket`).
@@ -44,7 +44,7 @@ Chaque binaire lit, par ordre de priorité croissante :
 2. son fichier YAML : `configs/api.yaml` ou `configs/worker.yaml`, ou celui de
    `-config` (ou `CONFIG_FILE`) ;
 3. les variables d'environnement : la clé en majuscules, les points remplacés
-   par `_` (`messaging.nats.url` → `MESSAGING_NATS_URL`).
+   par `_` (`messaging.redpanda.brokers` → `MESSAGING_REDPANDA_BROKERS`).
 
 ```bash
 go run ./cmd/api -print-config   # configuration effective, source de chaque valeur, secrets masqués
@@ -55,30 +55,32 @@ Les fichiers de `configs/` ne contiennent que ce qui diffère des valeurs par
 défaut en développement. Une configuration invalide arrête le binaire au
 démarrage, avec la liste complète des erreurs.
 
-## Messagerie : NATS ou Redpanda
+## Le journal des événements : Redpanda
 
-Le broker se choisit par la configuration (`messaging.broker`, ou
-`MESSAGING_BROKER`) : `nats` (NATS JetStream, par défaut) ou `redpanda` (ou
-tout broker Kafka). Le domaine, l'outbox, le format des messages et
-l'idempotence du worker sont communs ; seul l'adaptateur change.
+Contrats publie ses événements d'intégration dans un **journal** : le topic
+Redpanda `contrats`, gardé sans limite de durée, et lu par chaque contexte
+à son rythme. C'est du *streaming*, et non de la messagerie : l'événement
+n'est pas adressé à un destinataire, il reste dans le journal après
+lecture, et un nouveau lecteur (ou une vue à reconstruire) le relit depuis
+le début.
+
+| | |
+|-|-|
+| Topic | `contrats`, tous les types d'événements (`contrat.souscrit.v1`…) |
+| Clé de partition | le numéro du contrat : les événements d'un contrat restent dans l'ordre |
+| Rétention | sans limite, sans compaction (elle ne garderait que le dernier événement de chaque contrat) |
+| Doublons | possibles (relais arrêté entre la publication et l'effacement de l'outbox) : chaque consommateur les écarte par sa boîte de réception |
+| Relivraison après échec | le consommateur attend le délai, en bloquant sa partition : l'ordre prime |
+| Messages morts | `dlq.<consommateur>` |
 
 ```bash
-make up                          # PostgreSQL, collecteur OpenTelemetry, Jaeger et NATS
-make up BROKER=redpanda          # la même chose avec Redpanda (console : http://localhost:8082)
-MESSAGING_BROKER=redpanda make run-api
+make up                          # PostgreSQL, Redpanda (console : http://localhost:8082), collecteur OpenTelemetry, Jaeger
+make run-api
 ```
 
-Les deux brokers n'offrent pas les mêmes garanties :
-
-| | NATS JetStream | Redpanda (Kafka) |
-|-|----------------|------------------|
-| Doublons à la publication | éliminés par le broker (`Nats-Msg-Id`) | possibles : l'idempotence du worker les absorbe |
-| Relivraison après échec | différée par le broker, sans bloquer les autres messages | émulée par le worker : la partition attend le délai |
-| Nombre de livraisons | compté par le broker | compté par le worker (remis à zéro au redémarrage) |
-| Ordre | celui du stream, pour tous les événements | par contrat dans un topic (clé de partition = numéro du contrat), mais pas d'un topic à l'autre : un topic par type d'événement |
-| Topologie | streams `CONTRATS` et `DLQ` | un topic par événement (`contrats.souscrit`…), `dlq.<consommateur>` |
-
-Les mêmes tests d'intégration tournent contre les deux brokers.
+La messagerie (NATS JetStream) sert ailleurs dans le livre : aux commandes
+et aux réponses de la saga d'indemnisation, portées par le contexte
+Sinistres.
 
 ## Observabilité : traces OpenTelemetry
 
@@ -93,7 +95,7 @@ api, worker ──OTLP :4318──▶ collecteur ──▶ Jaeger (http://localh
 Une même trace suit une commande du métier de bout en bout : la requête HTTP (nommée par
 sa route), chaque requête SQL, la publication de l'événement, puis son
 traitement par le worker. Le contexte traverse l'outbox et le broker dans
-l'en-tête `traceparent` du message, avec NATS comme avec Redpanda. Chaque ligne
+l'en-tête `traceparent` du message. Chaque ligne
 de journal écrite dans une trace porte `trace_id` et `span_id`.
 
 | Clé | Rôle |
@@ -123,11 +125,11 @@ en deux étapes : compilation dans `golang`, puis exécution dans
 ```bash
 make images                        # contrats-api et -worker, version issue de git
 make images VERSION=1.2.0          # une version précise
-make up-apps                       # les dépendances et les deux applications (BROKER=redpanda possible)
+make up-apps                       # les dépendances et les deux applications
 ```
 
 L'image embarque `configs/<app>.yaml` ; chaque clé reste surchargeable par
-l'environnement (`POSTGRES_URL`, `MESSAGING_NATS_URL`…), et le journal y est en JSON.
+l'environnement (`POSTGRES_URL`, `MESSAGING_REDPANDA_BROKERS`…), et le journal y est en JSON.
 
 ## API HTTP
 

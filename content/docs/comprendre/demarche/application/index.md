@@ -10,7 +10,7 @@ weight: 2
 À la fin du livre, la compagnie a une application qui couvre le parcours de
 l'assuré, de la souscription à l'indemnisation.
 
-![L'application visée : le navigateur parle au BFF de l'espace assuré, qui appelle quatre services (souscription, contrats, sinistres, indemnisation), chacun avec sa base PostgreSQL. Les services échangent des événements par NATS, Keycloak authentifie, le tout dans un espace de noms Kubernetes.](application.svg)
+![L'application visée : le navigateur parle au BFF de l'espace assuré, qui appelle quatre services (souscription, contrats, sinistres, indemnisation), chacun avec sa base PostgreSQL. Les services publient leurs événements dans un journal Redpanda et s'envoient commandes et réponses par NATS, Keycloak authentifie, le tout dans un espace de noms Kubernetes.](application.svg)
 
 | Composant | Rôle | Technique |
 |---|---|---|
@@ -20,7 +20,8 @@ l'assuré, de la souscription à l'indemnisation.
 | Contrats | polices en vigueur, avenants, échéances, résiliations | Go, PostgreSQL |
 | Sinistres | déclarations, dossiers, expertises, décisions | Go, PostgreSQL |
 | Indemnisation | décomptes, règlements, recours | Go, PostgreSQL |
-| NATS JetStream | transporte les événements entre contextes | broker de messages |
+| Redpanda | garde le journal des événements de chaque contexte, que les autres lisent et relisent | streaming (protocole Kafka) |
+| NATS JetStream | porte les commandes et les réponses des processus entre contextes | messagerie |
 | Keycloak | authentifie assurés, gestionnaires et experts | OpenID Connect |
 
 ## Trois règles d'architecture

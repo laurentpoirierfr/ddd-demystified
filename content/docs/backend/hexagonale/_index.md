@@ -19,7 +19,7 @@ qui les implémente.
 Le contexte Contrats devient un service, `exemples/contrats`, construit à
 partir du squelette `go-api-skeleton` : une API HTTP où le service
 commercial souscrit et fait évoluer les contrats, PostgreSQL pour les
-garder, NATS pour annoncer chaque changement aux autres contextes, et un
+garder, un broker pour annoncer chaque changement aux autres contextes, et un
 worker qui écrit à l'assuré. Le domaine est celui du chapitre IV.2, déplacé
 tel quel.
 
@@ -34,7 +34,7 @@ Résultats clés des démonstrations (Go 1.27.4, module `exemples/contrats`) :
 | Mesure | Résultat |
 |---|---|
 | Imports du domaine | aucune bibliothèque tierce, aucun autre paquet du service |
-| Lignes de Go, hors tests et code généré | domaine 684, cas d'usage 548, adaptateurs 2 065, plateforme 945, programmes 310 |
+| Lignes de Go, hors tests et code généré | domaine 684, cas d'usage 548, adaptateurs 1 850, plateforme 930, programmes 310 |
 | Un domaine qui importe `pgx` | refusé par un test, avec la règle enfreinte |
 | Suite de contrat des dépôts (9 cas) | identique en mémoire (0,4 s) et sur PostgreSQL (6,5 s, conteneur compris) |
 | Domaine, cas d'usage et API, sans base ni broker | 23 tests, moins d'une seconde |

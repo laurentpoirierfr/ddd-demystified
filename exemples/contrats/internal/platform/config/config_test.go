@@ -38,8 +38,8 @@ func TestDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Service.Name != "api" || c.HTTP.Address != ":8080" || c.Messaging.Broker != "nats" ||
-		c.Messaging.NATS.URL != "nats://localhost:4222" || c.Postgres.MaxConns != 10 || c.Postgres.AutoMigrate ||
+	if c.Service.Name != "api" || c.HTTP.Address != ":8080" ||
+		!slices.Equal(c.Messaging.Redpanda.Brokers, []string{"localhost:19092"}) || c.Postgres.MaxConns != 10 || c.Postgres.AutoMigrate ||
 		c.Log.SlogLevel() != slog.LevelInfo || c.Log.Format != "json" || c.Shutdown.Timeout != 15*time.Second ||
 		c.Consumer.MaxDeliveries != 5 || !slices.Equal(c.Consumer.Backoff, []time.Duration{time.Second, 5 * time.Second, 30 * time.Second, 2 * time.Minute}) {
 		t.Errorf("%+v", c)
@@ -59,14 +59,14 @@ http:
 postgres:
   url: postgres://localhost/from-file
 messaging:
-  nats:
-    url: nats://from-file:4222
+  redpanda:
+    brokers: [from-file:9092]
 log:
   level: debug
   format: text
 `)
 	t.Setenv("HTTP_ADDRESS", ":9999")
-	t.Setenv("MESSAGING_NATS_URL", "nats://from-env:4222")
+	t.Setenv("MESSAGING_REDPANDA_BROKERS", "from-env:9092")
 	t.Setenv("CONSUMER_BACKOFF", "2s,10s")
 	c, err := Load(Options{File: path, FileRequired: true, Defaults: defaults})
 	if err != nil {
@@ -75,7 +75,7 @@ log:
 	if c.Service.Name != "contrats" || c.Postgres.URL != "postgres://localhost/from-file" || c.Log.Format != "text" {
 		t.Errorf("file not applied: %+v", c)
 	}
-	if c.HTTP.Address != ":9999" || c.Messaging.NATS.URL != "nats://from-env:4222" ||
+	if c.HTTP.Address != ":9999" || !slices.Equal(c.Messaging.Redpanda.Brokers, []string{"from-env:9092"}) ||
 		!slices.Equal(c.Consumer.Backoff, []time.Duration{2 * time.Second, 10 * time.Second}) {
 		t.Errorf("environment not applied: %+v", c)
 	}
@@ -102,7 +102,7 @@ func TestInvalidYAML(t *testing.T) {
 // passe.
 func TestValidationErrors(t *testing.T) {
 	for k, v := range map[string]string{
-		"POSTGRES_URL": "mysql://u:secret@localhost/db", "MESSAGING_NATS_URL": "http://nats",
+		"POSTGRES_URL": "mysql://u:secret@localhost/db", "MESSAGING_REDPANDA_BROKERS": "sans-port",
 		"LOG_LEVEL": "chatty", "LOG_FORMAT": "xml", "SHUTDOWN_TIMEOUT": "-1s", "POSTGRES_MAX_CONNS": "0",
 		"CONSUMER_MAX_DELIVERIES": "0", "CONSUMER_BACKOFF": "-1s",
 	} {
@@ -112,7 +112,7 @@ func TestValidationErrors(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected an error")
 	}
-	for _, want := range []string{"postgres.url", "messaging.nats.url", "log.level", "log.format", "shutdown.timeout",
+	for _, want := range []string{"postgres.url", "messaging.redpanda.brokers", "log.level", "log.format", "shutdown.timeout",
 		"postgres.max_conns", "consumer.max_deliveries", "consumer.backoff"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("%s missing from:\n%v", want, err)
@@ -120,11 +120,6 @@ func TestValidationErrors(t *testing.T) {
 	}
 	if strings.Contains(err.Error(), "secret") {
 		t.Errorf("password in the error:\n%v", err)
-	}
-	t.Setenv("MESSAGING_BROKER", "rabbitmq")
-	t.Setenv("POSTGRES_URL", "postgres://localhost/db")
-	if _, err := Load(Options{Defaults: defaults}); err == nil || !strings.Contains(err.Error(), "messaging.broker") {
-		t.Errorf("unknown broker: %v", err)
 	}
 }
 
@@ -268,10 +263,9 @@ func TestShippedFiles(t *testing.T) {
 
 func TestRedpanda(t *testing.T) {
 	t.Setenv("POSTGRES_URL", "postgres://localhost/db")
-	t.Setenv("MESSAGING_BROKER", "redpanda")
 	t.Setenv("MESSAGING_REDPANDA_BROKERS", "rp-1:9092,rp-2:9092")
 	c, err := Load(Options{Defaults: defaults})
-	if err != nil || c.Messaging.Broker != "redpanda" || !slices.Equal(c.Messaging.Redpanda.Brokers, []string{"rp-1:9092", "rp-2:9092"}) ||
+	if err != nil || !slices.Equal(c.Messaging.Redpanda.Brokers, []string{"rp-1:9092", "rp-2:9092"}) ||
 		c.Messaging.Redpanda.Partitions != 3 || c.Messaging.Redpanda.ReplicationFactor != 1 {
 		t.Errorf("%+v %v", c.Messaging, err)
 	}

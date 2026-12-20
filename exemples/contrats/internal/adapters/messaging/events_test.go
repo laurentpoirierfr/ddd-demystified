@@ -14,10 +14,10 @@ import (
 var t0 = time.Date(2026, 11, 21, 12, 0, 0, 0, time.UTC)
 
 func TestTopic(t *testing.T) {
-	if got := Topic("contrat.plafond-modifie.v1"); got != "contrats.plafond-modifie" {
+	if got := Topic("contrat.plafond-modifie.v1"); got != "contrats" {
 		t.Errorf("%q", got)
 	}
-	if len(Topics) != 6 || Topics[0] != "contrats.souscrit" {
+	if len(Topics) != 1 || Topics[0] != "contrats" {
 		t.Errorf("%v", Topics)
 	}
 }
@@ -28,7 +28,7 @@ func TestEncodeDecode(t *testing.T) {
 		Bien: contrat.Bien{Adresse: "Lyon", Valeur: valeur.Euros(300000)}, Effet: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
 		Garanties: []contrat.Garantie{{Nature: contrat.CatastropheNaturelle, Franchise: p, Plafond: valeur.Euros(140000)}}, Le: t0}
 	topic, msg, err := Encode(souscrit, "msg-1", t0)
-	if err != nil || topic != "contrats.souscrit" || msg.UUID != "msg-1" {
+	if err != nil || topic != "contrats" || msg.UUID != "msg-1" {
 		t.Fatalf("%s %v %v", topic, msg, err)
 	}
 	for k, v := range map[string]string{
@@ -49,7 +49,7 @@ func TestEncodeDecode(t *testing.T) {
 	plafond := contrat.PlafondModifie{Contrat: "H-1042", Nature: contrat.DegatDesEaux, Ancien: valeur.Euros(2000), Nouveau: valeur.Euros(5000), Le: t0}
 	topic, msg, _ = Encode(plafond, "msg-2", t0)
 	back, err = Decode(msg)
-	if topic != "contrats.plafond-modifie" || err != nil || back != contrat.Evenement(plafond) {
+	if topic != "contrats" || err != nil || back != contrat.Evenement(plafond) {
 		t.Errorf("%s %+v %v", topic, back, err)
 	}
 	if string(msg.Payload) != `{"contrat":"H-1042","nature":"degat-des-eaux","ancien_centimes":200000,"nouveau_centimes":500000,"le":"2026-11-21T12:00:00Z"}` {

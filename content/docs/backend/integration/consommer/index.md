@@ -44,12 +44,12 @@ réduite ici à un fichier : `internal/adapters/messaging/events.go`. Elle :
 - **décide de ce qui n'est pas lisible** : un type inconnu est ignoré, une
   version inconnue refusée (page [V.4.3](../idempotence/)).
 
-La démonstration saisit l'événement de souscription dans l'outbox de
-Contrats, puis lit ce que Sinistres en a gardé dans sa propre base
+La démonstration relit l'événement de souscription dans le journal, puis
+lit ce que Sinistres en a gardé dans sa propre base
 ([`demo.sh`](demo.sh), [`resultats.txt`](resultats.txt)) :
 
 ```text
-== 1. Ce que Contrats publie (l'événement souscrit, saisi dans l'outbox)
+== 1. Ce que Contrats publie (l'événement souscrit, relu dans le journal)
 {"contrat":"H-1042","assure":{"nom":"Claire Martin","courriel":"martin@example.com"},"bien":{"adresse":"12 rue des Lilas, Lyon","valeur_centimes":30000000},"effet":"2026-01-01","garanties":[{"nature":"incendie","franchise":{"fixe_centimes":30000},"plafond_centimes":14000000},{"nature":"degat-des-eaux","franchise":{"fixe_centimes":30000},"plafond_centimes":200000},{"nature":"catastrophe-naturelle","franchise":{"pourcent":10,"min_centimes":38000,"max_centimes":150000},"plafond_centimes":14000000}]}
 
 == 2. Ce que Sinistres en garde (sa table couvertures)
@@ -92,13 +92,48 @@ qui tient les couvertures à jour. On peut donc l'arrêter aussi :
 == 4. Le worker de Sinistres s'arrête ; Contrats revient et change un plafond
 PUT plafond dégât des eaux 5 000 € (Contrats) → 200
 Sinistres, 2 s plus tard : version 1, plafond 200000
-le worker redémarre (consommateur durable) : à jour après 137 ms, plafond 500000
+le worker redémarre (son groupe a gardé ses offsets) : à jour après 220 ms, plafond 500000
 ```
 
-Pendant l'arrêt du worker, l'événement attend dans le stream `CONTRATS`.
-Le consommateur JetStream est **durable** : il porte un nom
-(`couvertures`), et le serveur retient jusqu'où il a lu. Redémarré, le
-worker reprend là où il s'était arrêté, sans rien rejouer ni rien manquer.
+Pendant l'arrêt du worker, l'événement attend dans le journal, comme tous
+les autres. Le worker lit au nom d'un **groupe de consommateurs**
+(`couvertures`), et Redpanda retient, pour ce groupe, l'offset atteint dans
+chaque partition. Redémarré, le worker reprend là où il s'était arrêté,
+sans rien rejouer ni rien manquer. Le délai de reprise varie d'un passage à
+l'autre : 220 ms ici, jusqu'à 2,3 s dans un autre passage, le temps que le
+groupe se reforme.
+
+## Reconstruire la vue en relisant le journal
+
+Le journal garde tout, sans limite de durée. La vue de Sinistres n'est donc
+qu'une **projection** : on peut la jeter et la refaire. C'est utile après
+un bogue de traduction corrigé, une colonne ajoutée à la vue, ou une base
+perdue. La démonstration arrête le worker, vide les tables de Sinistres,
+ramène l'offset du groupe au début du journal, et relance le worker :
+
+```text
+== 5. Reconstruire la vue : vider la table, relire le journal depuis le début
+couvertures après TRUNCATE : 0
+TOPIC     PARTITION  PRIOR-OFFSET  CURRENT-OFFSET
+contrats  0          -1            0
+contrats  1          2             0
+contrats  2          -1            0
+reconstruite en 350 ms ; identique à l'avant : oui
+```
+
+`rpk group seek couvertures --to start` ramène le groupe à l'offset 0 de
+chaque partition. Le groupe en était à l'offset 2 de la partition 1, celle
+du contrat H-1042, et n'avait rien lu dans les autres (`-1`). Le worker
+relit les deux événements du contrat, et la couverture reconstruite est
+identique à l'avant, document et version compris. La boîte de réception a
+été vidée avec la vue : sans cela, elle aurait écarté les événements
+relus comme des doublons.
+
+Un nouveau consommateur fait la même chose sans rien vider : il commence
+au début du journal, et rattrape l'historique. C'est ce que fera le
+tableau de bord des sinistres au chapitre V.6. Avec une messagerie qui
+efface les messages acquittés, il n'y aurait plus rien à relire : il
+faudrait demander à Contrats de tout republier.
 
 ## Quand la cohérence à terme suffit, et quand elle ne suffit pas
 

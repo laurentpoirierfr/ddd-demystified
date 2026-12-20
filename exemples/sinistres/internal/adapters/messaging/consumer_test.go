@@ -95,6 +95,11 @@ func deadLetters(t *testing.T, e env, cfg messaging.ConsumerConfig, contrat stri
 	})
 }
 
+// forEachBroker garde la forme des tests du squelette : un seul broker ici.
+func forEachBroker(t *testing.T, f func(t *testing.T, e env)) {
+	t.Run("redpanda", func(t *testing.T) { f(t, setup(t)) })
+}
+
 // Les événements de Contrats tiennent la couverture à jour.
 func TestConsumerTientLaCouverture(t *testing.T) {
 	forEachBroker(t, func(t *testing.T, e env) {

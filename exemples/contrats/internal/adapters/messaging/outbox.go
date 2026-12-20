@@ -33,7 +33,7 @@ const OutboxTopic = "outbox"
 var queueSchema = sql.PostgreSQLQueueSchema{}
 
 // Outbox écrit les événements dans la table de l'outbox, avec la transaction
-// des données. Le forwarder les relaie ensuite vers NATS JetStream.
+// des données. Le forwarder les relaie ensuite vers Redpanda.
 type Outbox struct {
 	pub message.Publisher
 	now func() time.Time

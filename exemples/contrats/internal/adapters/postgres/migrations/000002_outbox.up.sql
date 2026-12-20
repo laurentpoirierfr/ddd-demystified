@@ -1,5 +1,5 @@
 -- L'outbox : les événements écrits dans la même transaction que les données,
--- puis relayés vers NATS JetStream par le forwarder de Watermill.
+-- puis relayés vers Redpanda par le forwarder de Watermill.
 --
 -- La table suit exactement le schéma « file » de watermill-sql
 -- (PostgreSQLQueueSchema, topic « outbox ») : le forwarder lit les messages non

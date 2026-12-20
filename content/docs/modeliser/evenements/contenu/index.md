@@ -20,7 +20,7 @@ Un événement riche, dans son enveloppe :
   "version_schema": 1,
   "survenu_le": "2026-03-12T10:42:00Z",
   "contrat": "H-1042",
-  "donnees": {
+  "data": {
     "contrat": "H-1042",
     "nature": "incendie",
     "ancien": 14000000,
@@ -35,7 +35,7 @@ Un événement riche, dans son enveloppe :
 | `type` | router vers le bon traitement |
 | `version_schema` | faire évoluer le format sans casser les abonnés : c'est le **langage publié** du chapitre III.3 |
 | `survenu_le` | dater le fait : quand il a eu lieu, pas quand il a été reçu |
-| `donnees` | le fait lui-même, avec les montants en centimes, entiers et sans ambiguïté |
+| `data` | le fait lui-même, avec les montants en centimes, entiers et sans ambiguïté |
 
 ## Maigre ou riche
 
@@ -48,7 +48,7 @@ tout abonné après une coupure ([`resultats.txt`](resultats.txt)) :
 ```text
 1 000 contrats, 5 événements chacun, traités avec retard par Sinistres :
                                         maigres     riches
-  octets transportés                     220000    1258000
+  octets transportés                     220000    1243000
   appels à l'API Contrats                  5000          0
   plafonds faux dans la copie datée        2000          0
 ```

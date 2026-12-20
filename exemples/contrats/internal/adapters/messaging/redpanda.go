@@ -21,15 +21,17 @@ type RedpandaConfig struct {
 	ReplicationFactor int16 // 1 en développement, 3 en production
 }
 
-// Redpanda est le broker Redpanda. Différences avec JetStream :
+// Redpanda porte le journal des événements du contexte (streaming) :
 //
+//   - un topic, contrats, gardé sans limite de durée : un nouveau lecteur, ou
+//     une vue à reconstruire, le relit depuis le début ;
+//   - l'ordre est garanti par partition, et la clé est le numéro du contrat :
+//     les événements d'un même contrat restent dans l'ordre ;
 //   - pas de déduplication à la publication : un message republié par le
 //     forwarder arrive deux fois, et c'est l'idempotence du consommateur
 //     (processed_messages) qui l'absorbe ;
 //   - pas de relivraison différée : le consommateur l'émule, en bloquant la
-//     partition pendant le délai (emulateRedelivery) ;
-//   - l'ordre est garanti par partition : la clé est l'identifiant de la
-//     commande, les événements d'un même contrat restent donc dans l'ordre.
+//     partition pendant le délai (emulateRedelivery), ce qui garde l'ordre.
 type Redpanda struct {
 	cfg    RedpandaConfig
 	logger watermill.LoggerAdapter
@@ -58,7 +60,7 @@ func NewRedpanda(cfg RedpandaConfig, logger watermill.LoggerAdapter) (*Redpanda,
 }
 
 // partitionParContrat place les événements d'un même contrat dans la même
-// partition (clé = ce-subject), donc dans l'ordre.
+// partition (clé = ce_subject), donc dans l'ordre.
 var partitionParContrat = kafka.NewWithPartitioningMarshaler(func(_ string, msg *message.Message) (string, error) {
 	return msg.Metadata.Get(HeaderSubject), nil
 })
@@ -76,9 +78,8 @@ func producerConfig() *sarama.Config {
 
 func (r *Redpanda) Name() string                 { return "redpanda" }
 func (r *Redpanda) Publisher() message.Publisher { return r.pub }
-func (r *Redpanda) DelaysRedelivery() bool       { return false }
 
-// SubscribeTopics : un consommateur Kafka s'abonne topic par topic.
+// SubscribeTopics : le journal des contrats.
 func (r *Redpanda) SubscribeTopics() []string {
 	return Topics
 }
@@ -116,7 +117,14 @@ func (r *Redpanda) EnsureTopology(ctx context.Context, consumers ...ConsumerConf
 			if _, ok := existing[t]; ok {
 				continue
 			}
-			err := admin.CreateTopic(t, &sarama.TopicDetail{NumPartitions: r.cfg.Partitions, ReplicationFactor: r.cfg.ReplicationFactor}, false)
+			detail := &sarama.TopicDetail{NumPartitions: r.cfg.Partitions, ReplicationFactor: r.cfg.ReplicationFactor}
+			if t == TopicContrats {
+				// Le journal est gardé sans limite : c'est lui qui permet de
+				// reconstruire une vue. Pas de compaction non plus : elle ne
+				// garderait que le dernier événement de chaque contrat.
+				detail.ConfigEntries = map[string]*string{"retention.ms": &sansLimite, "cleanup.policy": &supprimer}
+			}
+			err := admin.CreateTopic(t, detail, false)
 			if err != nil && !errors.Is(err, sarama.ErrTopicAlreadyExists) {
 				return fmt.Errorf("topic %s: %w", t, err)
 			}
@@ -124,6 +132,11 @@ func (r *Redpanda) EnsureTopology(ctx context.Context, consumers ...ConsumerConf
 		return nil
 	})
 }
+
+var (
+	sansLimite = "-1"
+	supprimer  = "delete"
+)
 
 // Check vérifie qu'un broker du cluster répond.
 func (r *Redpanda) Check(ctx context.Context) error {

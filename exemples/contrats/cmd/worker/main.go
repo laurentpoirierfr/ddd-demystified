@@ -1,4 +1,4 @@
-// Command worker consomme les événements des contrats dans NATS JetStream,
+// Command worker lit le journal des événements des contrats dans Redpanda,
 // et écrit aux assurés. Il expose seulement ses sondes de santé en HTTP.
 package main
 
@@ -54,7 +54,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 		return err
 	}
 	log := logger.New(out, cfg.Log.Format, cfg.Log.SlogLevel(), cfg.Service.Name, version.Version)
-	log.Info("configuration", "http", cfg.HTTP.Address, "postgres", cfg.Postgres.Redacted(), "broker", cfg.Messaging.Broker)
+	log.Info("configuration", "http", cfg.HTTP.Address, "postgres", cfg.Postgres.Redacted())
 
 	// La télémétrie d'abord : les connexions créées ensuite (PostgreSQL)
 	// utilisent son fournisseur de traces.

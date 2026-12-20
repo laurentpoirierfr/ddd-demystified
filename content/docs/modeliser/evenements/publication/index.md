@@ -54,7 +54,7 @@ l'enveloppe) et l'ignorent.
 > La livraison « exactement une fois » n'existe pas entre deux systèmes
 > indépendants ; ce qui existe, c'est « au moins une fois » plus un
 > traitement idempotent. Le chapitre V.4 construit la boîte d'envoi sur
-> PostgreSQL, le relais vers NATS JetStream, et des abonnés idempotents.
+> PostgreSQL, le relais vers le journal Redpanda, et des abonnés idempotents.
 
 ## Ce que fera le dépôt
 

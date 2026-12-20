@@ -10,19 +10,16 @@ import (
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/platform/config"
 )
 
-// Broker est le broker vu du consommateur. Le squelette d'origine offrait
-// aussi Redpanda ; Sinistres ne l'a pas gardé : les événements de Contrats y
-// sont répartis en un topic par type, et Kafka ne garde pas l'ordre d'un
-// topic à l'autre. Or la vue des couvertures dépend de cet ordre.
+// Broker est le journal des événements vu du consommateur.
 type Broker interface {
-	// Name renvoie « nats ».
+	// Name renvoie « redpanda ».
 	Name() string
 	// Publisher publie les messages (DLQ). Il est utilisable même
 	// si le broker est indisponible au démarrage : la publication échoue
 	// alors, et sera réessayée.
 	Publisher() message.Publisher
 	// EnsureTopology crée ou met à jour ce dont les binaires ont besoin
-	// (streams, topics, consommateurs durables) : idempotent.
+	// (topics) : idempotent.
 	EnsureTopology(ctx context.Context, consumers ...ConsumerConfig) error
 	// Subscriber crée l'abonnement d'un consommateur.
 	Subscriber(c ConsumerConfig) (message.Subscriber, error)
@@ -60,16 +57,16 @@ func WaitForTopology(ctx context.Context, b Broker, retry time.Duration, onError
 
 // Options règle le broker.
 type Options struct {
-	NATSURL string
-	Name    string // nom de la connexion (le service)
+	Redpanda RedpandaConfig
 }
 
 // OptionsFrom traduit la configuration des binaires.
 func OptionsFrom(cfg config.Config) Options {
-	return Options{NATSURL: cfg.Messaging.NATS.URL, Name: cfg.Service.Name}
+	r := cfg.Messaging.Redpanda
+	return Options{Redpanda: RedpandaConfig{Brokers: r.Brokers, Partitions: r.Partitions, ReplicationFactor: r.ReplicationFactor}}
 }
 
-// NewBroker crée le broker : NATS JetStream.
+// NewBroker crée le broker : Redpanda, qui porte le journal des contrats.
 func NewBroker(o Options, logger watermill.LoggerAdapter) (Broker, error) {
-	return NewNATS(o.NATSURL, o.Name, logger)
+	return NewRedpanda(o.Redpanda, logger)
 }

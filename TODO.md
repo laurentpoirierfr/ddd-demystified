@@ -44,7 +44,7 @@ Le dépôt convertit entre les lignes générées et l'agrégat : le domaine ne
 voit jamais les types de sqlc.
 
 **Démonstrations** : `demo.sh` dans le dossier de la page, sortie recopiée
-dans `resultats.txt`, PostgreSQL 18 et NATS dans des conteneurs jetables,
+dans `resultats.txt`, PostgreSQL 18, Redpanda et NATS dans des conteneurs jetables,
 graine fixe pour tout tirage. Pour les ateliers (partie II), l'artefact est le
 tableau lui-même : les post-it sont une donnée (`tableau.yaml`), le SVG en est
 généré, et un programme Go vérifie ce que l'atelier affirme (chaque commande
@@ -127,7 +127,8 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [x] **V.3 L'API** : Huma et OpenAPI, des commandes plutôt que du CRUD,
   les erreurs métier en HTTP
 - [x] **V.4 L'intégration entre contextes** : événements d'intégration,
-  outbox, NATS JetStream, consommateurs idempotents
+  outbox, messaging ou streaming, le journal Redpanda, consommateurs
+  idempotents
 - [ ] **V.5 Le processus d'indemnisation** : une saga de la déclaration au
   règlement, les compensations, les délais
 - [ ] **V.6 CQRS et projections** : le tableau de bord des sinistres, lire
@@ -182,7 +183,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [ ] **VIII.1 Les images** : une image par service, petite et reproductible
 - [ ] **VIII.2 Kubernetes** : un espace de noms, les manifestes avec Kustomize,
   la configuration et les secrets
-- [ ] **VIII.3 Les dépendances dans le cluster** : PostgreSQL, NATS, Keycloak,
+- [ ] **VIII.3 Les dépendances dans le cluster** : PostgreSQL, Redpanda, NATS, Keycloak,
   une base par contexte
 - [ ] **VIII.4 Sécuriser le cluster** : politiques réseau entre contextes,
   Pod Security, comptes de service, secrets chiffrés

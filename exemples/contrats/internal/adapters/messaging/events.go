@@ -2,14 +2,14 @@
 //
 //   - events.go : le format des messages (CloudEvents, mode binaire) ;
 //   - outbox.go : l'outbox, écrite dans la transaction des données ;
-//   - forwarder.go : le relais de l'outbox vers NATS JetStream ;
-//   - nats.go : la connexion et la topologie JetStream.
+//   - forwarder.go : le relais de l'outbox vers Redpanda ;
+//   - redpanda.go : le journal des événements (topic contrats) et ses
+//     consommateurs.
 package messaging
 
 import (
 	"encoding/json"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/ThreeDotsLabs/watermill/message"
@@ -18,40 +18,36 @@ import (
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/valeur"
 )
 
-// Source identifie le producteur des événements (ce-source).
+// Source identifie le producteur des événements (ce_source).
 const Source = "assurance/contrats"
 
-// Topic renvoie le sujet NATS (topic Watermill) d'un type d'événement :
-// contrat.plafond-modifie.v1 est publié sur contrats.plafond-modifie. La
-// version est dans le type (ce-type), pas dans le sujet : une v2 peut
-// coexister avec la v1 sur le même sujet pendant une migration.
-func Topic(eventType string) string {
-	nom := strings.TrimPrefix(eventType, "contrat.")
-	if i := strings.LastIndex(nom, ".v"); i >= 0 {
-		nom = nom[:i]
-	}
-	return "contrats." + nom
-}
+// TopicContrats est le journal des événements du contexte : tous les
+// événements de tous les contrats, dans un seul topic. La clé de partition
+// est le numéro du contrat (ce_subject) : les événements d'un contrat sont
+// dans une même partition, donc dans l'ordre où ils se sont produits. Un
+// topic par type d'événement perdrait cet ordre : Kafka ne l'assure qu'à
+// l'intérieur d'une partition.
+const TopicContrats = "contrats"
 
-// Topics liste les sujets de tous les événements publiés.
-var Topics = func() []string {
-	var ts []string
-	for _, e := range []contrat.Evenement{contrat.ContratSouscrit{}, contrat.GarantieAjoutee{}, contrat.GarantieRetiree{},
-		contrat.PlafondModifie{}, contrat.BienChange{}, contrat.ContratResilie{}} {
-		ts = append(ts, Topic(e.Type()))
-	}
-	return ts
-}()
+// Topic renvoie le topic d'un type d'événement : le journal des contrats,
+// quel que soit le type. La version est dans le type (ce_type) : une v2 peut
+// coexister avec la v1 pendant une migration.
+func Topic(string) string { return TopicContrats }
 
-// Les attributs CloudEvents, en mode binaire : dans les métadonnées du
-// message (les en-têtes NATS), le corps ne portant que les données.
+// Topics liste les topics des événements publiés.
+var Topics = []string{TopicContrats}
+
+// Les attributs CloudEvents, en mode binaire : les attributs de contexte
+// dans les métadonnées du message (les en-têtes Kafka), le corps ne portant
+// que data. Le binding Kafka de CloudEvents préfixe les en-têtes par ce_
+// (ce- est celui du binding HTTP) ; datacontenttype passe par content-type.
 const (
-	HeaderSpecVersion = "ce-specversion"
-	HeaderID          = "ce-id"
-	HeaderType        = "ce-type"
-	HeaderSource      = "ce-source"
-	HeaderSubject     = "ce-subject"
-	HeaderTime        = "ce-time"
+	HeaderSpecVersion = "ce_specversion"
+	HeaderID          = "ce_id"
+	HeaderType        = "ce_type"
+	HeaderSource      = "ce_source"
+	HeaderSubject     = "ce_subject"
+	HeaderTime        = "ce_time"
 	HeaderContentType = "content-type"
 )
 
@@ -138,8 +134,8 @@ func versBien(b contrat.Bien) bienV1 {
 }
 
 // Encode transforme un événement en message Watermill, et renvoie son sujet.
-// id identifie le message : il devient ce-id, et l'en-tête Nats-Msg-Id qui
-// permet à JetStream d'éliminer les doublons.
+// id identifie le message : il devient ce_id, que les consommateurs gardent
+// dans leur boîte de réception pour écarter les doublons.
 func Encode(e contrat.Evenement, id string, now time.Time) (string, *message.Message, error) {
 	var data any
 	switch ev := e.(type) {

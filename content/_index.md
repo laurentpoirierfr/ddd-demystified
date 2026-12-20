@@ -102,7 +102,8 @@ devient un lien quand il est publié.
 - **V.3** [L'API](docs/backend/api/) : Huma et OpenAPI, des commandes plutôt
   que du CRUD, les erreurs métier en HTTP.
 - **V.4** [L'intégration entre contextes](docs/backend/integration/) :
-  événements d'intégration, outbox, NATS JetStream, consommateurs idempotents.
+  événements d'intégration, outbox, messaging ou streaming, le journal
+  Redpanda, consommateurs idempotents.
 - **V.5** Le processus d'indemnisation : une saga de la déclaration au
   règlement, les compensations, les délais.
 - **V.6** CQRS et projections : le tableau de bord des sinistres, lire
@@ -147,7 +148,7 @@ devient un lien quand il est publié.
 - **VIII.1** Les images : une image par service, petite et reproductible.
 - **VIII.2** Kubernetes : un espace de noms, les manifestes avec Kustomize, la
   configuration et les secrets.
-- **VIII.3** Les dépendances dans le cluster : PostgreSQL, NATS, Keycloak, une
+- **VIII.3** Les dépendances dans le cluster : PostgreSQL, Redpanda, NATS, Keycloak, une
   base par contexte.
 - **VIII.4** Sécuriser le cluster : politiques réseau entre contextes, Pod
   Security, comptes de service, secrets chiffrés.

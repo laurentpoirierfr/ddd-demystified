@@ -1,6 +1,6 @@
 // Package e2e teste les binaires comme ils sont déployés : compilés, lancés
 // comme des processus, configurés par leurs seules variables d'environnement,
-// face à un vrai PostgreSQL et un vrai broker (NATS puis Redpanda), et
+// face à un vrai PostgreSQL et un vrai Redpanda, et
 // utilisés par leur API HTTP. Sauté avec go test -short.
 package e2e_test
 
@@ -165,11 +165,8 @@ var brokers = []struct {
 	name string
 	env  func(t *testing.T) map[string]string
 }{
-	{"nats", func(t *testing.T) map[string]string {
-		return map[string]string{"MESSAGING_BROKER": "nats", "MESSAGING_NATS_URL": testenv.NATSURL(t)}
-	}},
 	{"redpanda", func(t *testing.T) map[string]string {
-		return map[string]string{"MESSAGING_BROKER": "redpanda", "MESSAGING_REDPANDA_BROKERS": testenv.RedpandaBroker(t)}
+		return map[string]string{"MESSAGING_REDPANDA_BROKERS": testenv.RedpandaBroker(t)}
 	}},
 }
 

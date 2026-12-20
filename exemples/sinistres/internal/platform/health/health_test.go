@@ -38,10 +38,10 @@ func TestReady(t *testing.T) {
 	if code, body := probe(t, h, "/health/ready"); code != http.StatusOK || body["status"] != "ok" {
 		t.Errorf("%d %v", code, body)
 	}
-	h.Add("nats", func(context.Context) error { return errors.New("connection refused") })
+	h.Add("redpanda", func(context.Context) error { return errors.New("connection refused") })
 	code, body := probe(t, h, "/health/ready")
 	checks, _ := body["checks"].(map[string]any)
-	if code != http.StatusServiceUnavailable || checks["database"] != "ok" || checks["nats"] != "connection refused" {
+	if code != http.StatusServiceUnavailable || checks["database"] != "ok" || checks["redpanda"] != "connection refused" {
 		t.Errorf("%d %v", code, body)
 	}
 }

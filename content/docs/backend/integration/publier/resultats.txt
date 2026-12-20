@@ -1,9 +1,14 @@
 == 1. Souscrire chez Contrats, lire chez Sinistres
 POST /v1/contrats (Contrats)          → 201
-GET /v1/couvertures/H-1042 (Sinistres) → 200, 152 ms après
+GET /v1/couvertures/H-1042 (Sinistres) → 200, 1990 ms après
 {"contrat":"H-1042","effet":"2026-01-01","garanties":[{"nature":"incendie","plafond_centimes":14000000},{"nature":"degat-des-eaux","plafond_centimes":200000},{"nature":"catastrophe-naturelle","plafond_centimes":14000000}]}
+souscription H-2001, système chaud → Sinistres après 140 ms
+souscription H-2002, système chaud → Sinistres après 190 ms
+souscription H-2003, système chaud → Sinistres après 190 ms
+souscription H-2004, système chaud → Sinistres après 210 ms
+souscription H-2005, système chaud → Sinistres après 210 ms
 
-== 2. NATS s'arrête ; Contrats continue d'accepter les commandes
+== 2. Redpanda s'arrête ; Contrats continue d'accepter les commandes
 sonde de Contrats                     → 503
 PUT plafond dégât des eaux 5 000 €    → 200
 POST garantie vol                     → 200
@@ -13,30 +18,38 @@ Sinistres, « le vol est-il couvert ? » → {"couvert":false,"motif":"contrat H
 
 == 3. Un événement tel qu'il attend dans l'outbox
 {
-  "destination_topic": "contrats.plafond-modifie",
+  "destination_topic": "contrats",
   "metadata": {
-    "ce-id": "01a28f4c-c455-717e-80ea-16036f31408e",
-    "ce-source": "assurance/contrats",
-    "ce-specversion": "1.0",
-    "ce-subject": "H-1042",
-    "ce-time": "2026-12-19T17:15:02.613098613Z",
-    "ce-type": "contrat.plafond-modifie.v1",
+    "ce_id": "01a29263-081b-7343-b2cd-94fc254e1203",
+    "ce_source": "assurance/contrats",
+    "ce_specversion": "1.0",
+    "ce_subject": "H-1042",
+    "ce_time": "2026-12-20T07:38:13.403216154Z",
+    "ce_type": "contrat.plafond-modifie.v1",
     "content-type": "application/json"
   },
-  "donnees": {
+  "data": {
     "contrat": "H-1042",
     "nature": "degat-des-eaux",
     "ancien_centimes": 200000,
     "nouveau_centimes": 500000,
-    "le": "2026-12-19T17:15:02.611501624Z"
+    "le": "2026-12-20T07:38:13.399687162Z"
   }
 }
 
-== 4. NATS revient ; le relais vide l'outbox, Sinistres rattrape
-Sinistres à jour (version 4) après    : 152 ms
+== 4. Redpanda revient ; le relais vide l'outbox, Sinistres rattrape
+Sinistres à jour (version 4) après    : 1940 ms
 événements en attente dans l'outbox   : 0
   souscription
   plafond degat-des-eaux : 2 000,00 € → 5 000,00 €
   garantie vol ajoutée
   déménagement
 Sinistres, « le vol est-il couvert ? » → {"couvert":true,"plafond":800000}
+
+== 5. Le journal, vu de Redpanda
+PARTITION  HIGH-WATERMARK
+0          2
+1          5
+2          2
+cleanup.policy delete
+retention.ms -1

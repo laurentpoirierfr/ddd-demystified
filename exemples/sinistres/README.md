@@ -3,8 +3,8 @@
 Le service du contexte **Sinistres** de la compagnie d'assurance fictive du
 livre *DDD Demystified* (partie V). Il tient sa propre vue des contrats, les
 **couvertures** : ce qui est couvert, jusqu'à combien, de quand à quand. Les
-événements publiés par le contexte Contrats (`contrat.*.v1`, stream NATS
-`CONTRATS`) la mettent à jour. Sinistres ne demande jamais rien à Contrats :
+événements publiés par le contexte Contrats (`contrat.*.v1`, dans le journal
+Redpanda `contrats`) la mettent à jour. Sinistres ne demande jamais rien à Contrats :
 il répond seul, même quand Contrats est arrêté.
 
 Architecture hexagonale, comme Contrats : le domaine (`internal/domain` :
@@ -22,25 +22,29 @@ squelette go-api-skeleton.
 - **L'idempotence** : chaque message est inscrit dans la boîte de réception
   (`processed_messages`), dans la transaction qui modifie la couverture. Livré
   deux fois, il n'est appliqué qu'une fois.
-- **L'ordre** : le consommateur JetStream traite un message à la fois
-  (`MaxAckPending: 1`), pour qu'une relivraison ne double pas les messages
-  suivants.
+- **L'ordre** : le journal `contrats` a pour clé le numéro du contrat ; les
+  événements d'un contrat sont dans une partition, et un message en échec
+  bloque sa partition pendant le délai de relivraison. Un « plafond
+  modifié » ne double jamais la « garantie ajoutée » dont il dépend.
+- **La relecture** : le journal est gardé sans limite ; vider la table des
+  couvertures et relire le journal depuis le début reconstruit la même vue.
 
-## Pourquoi NATS seulement
+## Streaming ici, messaging pour la saga
 
-Le squelette offre aussi Redpanda. Sinistres ne l'a pas gardé : avec Kafka,
-Contrats publie un topic par type d'événement, et l'ordre n'est garanti qu'à
-l'intérieur d'un topic. Un « plafond modifié » pourrait alors arriver avant
-la « garantie ajoutée » dont il dépend. Le stream `CONTRATS` de NATS, lui,
-garde l'ordre de tous les événements.
+Les couvertures sont une **projection** d'un journal : Sinistres le lit à
+son rythme, dans l'ordre de chaque contrat, et peut le relire. C'est du
+streaming, porté par Redpanda. Les commandes et réponses de la saga
+d'indemnisation (chapitre V.5) sont de la messagerie : des messages
+adressés, traités une fois, relivrés après un délai ; elles passeront par
+NATS JetStream.
 
 ## Tests
 
 | Niveau | Ce qui est testé | Commande |
 |--------|------------------|----------|
 | unitaires | domaine, cas d'usage (adaptateurs en mémoire), traduction des événements, API, configuration | `make check` (avec `-short`) |
-| intégration | adaptateurs face à un vrai PostgreSQL et NATS (Testcontainers) : suite de contrat des dépôts, consommateur (doublons, inconnus, DLQ), propagation des traces | `make test` |
-| bout en bout | les binaires compilés, lancés comme des processus : des événements de Contrats publiés dans NATS, jusqu'à la réponse de l'API | `make e2e` |
+| intégration | adaptateurs face à un vrai PostgreSQL et Redpanda (Testcontainers) : suite de contrat des dépôts, consommateur (doublons, inconnus, DLQ), propagation des traces | `make test` |
+| bout en bout | les binaires compilés, lancés comme des processus : des événements de Contrats publiés dans le journal, jusqu'à la réponse de l'API | `make e2e` |
 
 Les tests d'intégration et de bout en bout ont besoin de Docker, ou de Podman
 (son socket utilisateur : `systemctl --user enable --now podman.socket`).
@@ -50,7 +54,7 @@ Les tests d'intégration et de bout en bout ont besoin de Docker, ou de Podman
 ```bash
 make help    # les tâches disponibles
 make check   # formatage, analyse statique et tests
-make up      # PostgreSQL, NATS, collecteur OpenTelemetry et Jaeger
+make up      # PostgreSQL, Redpanda, collecteur OpenTelemetry et Jaeger
 make run-worker
 make run-api
 ```
@@ -61,7 +65,7 @@ Chaque binaire lit, par ordre de priorité croissante : les valeurs par
 défaut (documentées dans [`configs/reference.yaml`](configs/reference.yaml),
 générée à partir du code), son fichier YAML (`configs/api.yaml` ou
 `configs/worker.yaml`, ou celui de `-config`), puis les variables
-d'environnement (`messaging.nats.url` → `MESSAGING_NATS_URL`).
+d'environnement (`messaging.redpanda.brokers` → `MESSAGING_REDPANDA_BROKERS`).
 `-print-config` affiche la configuration effective ; `make
 config-reference` régénère la référence et les fichiers `.env` d'exemple.
 

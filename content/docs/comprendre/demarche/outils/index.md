@@ -13,7 +13,8 @@ weight: 3
 | Données | PostgreSQL 18 | transactions, contraintes, verrous : ce dont un agrégat a besoin |
 | Requêtes | sqlc | du SQL écrit à la main, vérifié et transformé en Go à la compilation |
 | API | Huma | une API HTTP décrite en Go, avec sa spécification OpenAPI générée |
-| Événements | NATS JetStream | un broker léger, persistant, avec accusés de réception |
+| Journal des événements | Redpanda | du streaming au protocole Kafka : un journal ordonné par clé, gardé, que chaque consommateur relit à son rythme |
+| Messages | NATS JetStream | de la messagerie : des commandes adressées, acquittées une à une, relivrées après un délai |
 | Interface | React, TypeScript, Vite | la pile la plus répandue pour une application web |
 | Identité | Keycloak | un fournisseur OpenID Connect libre, qu'on fait tourner soi-même |
 | Déploiement | Kubernetes, Kustomize | le standard de fait ; Kustomize reste du YAML lisible |
@@ -26,7 +27,7 @@ deux squelettes publiés à côté de ce livre :
 
 - [`go-api-skeleton`](https://github.com/laurentpoirierfr/go-api-skeleton) :
   un service Go en architecture hexagonale, avec Huma, PostgreSQL et sqlc,
-  une boîte d'envoi transactionnelle (*outbox*) vers NATS JetStream, un
+  une boîte d'envoi transactionnelle (*outbox*) vers NATS JetStream ou Redpanda, un
   consommateur idempotent, OpenTelemetry et des tests de bout en bout ;
 - [`go-bff-skeleton`](https://github.com/laurentpoirierfr/go-bff-skeleton) :
   un BFF Go qui embarque une application React, relaie les appels vers les

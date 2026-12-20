@@ -19,7 +19,7 @@ type Enveloppe struct {
 	VersionSchema int               `json:"version_schema"`
 	SurvenuLe     time.Time         `json:"survenu_le"`
 	Contrat       contrat.Numero    `json:"contrat"`
-	Donnees       contrat.Evenement `json:"donnees"`
+	Data          contrat.Evenement `json:"data"`
 }
 
 // histoire joue la vie d'un contrat et renvoie ses événements.
@@ -86,7 +86,7 @@ func resume(e contrat.Evenement) string {
 func contenu() {
 	evs := histoire("H-1042", 140000)
 	env := Enveloppe{ID: "0193f2a4-7c1e-7b55-9a40-2f1d5e8c6b01", Type: evs[2].Nom(), VersionSchema: 1,
-		SurvenuLe: time.Date(2026, 3, 12, 10, 42, 0, 0, time.UTC), Contrat: evs[2].Concerne(), Donnees: evs[2]}
+		SurvenuLe: time.Date(2026, 3, 12, 10, 42, 0, 0, time.UTC), Contrat: evs[2].Concerne(), Data: evs[2]}
 	b, _ := json.MarshalIndent(env, "", "  ")
 	fmt.Println("Un événement riche, dans son enveloppe :")
 	fmt.Println(string(b))
@@ -98,7 +98,7 @@ func contenu() {
 		final := valeur.Euros(int64(100000+i*100) + 60000)
 		plafond := valeur.Montant{}
 		for _, e := range evs {
-			r, _ := json.Marshal(Enveloppe{Type: e.Nom(), VersionSchema: 1, Contrat: e.Concerne(), Donnees: e})
+			r, _ := json.Marshal(Enveloppe{Type: e.Nom(), VersionSchema: 1, Contrat: e.Concerne(), Data: e})
 			m, _ := json.Marshal(map[string]string{"type": "ContratModifie", "contrat": string(e.Concerne())})
 			riche += len(r)
 			maigre += len(m)

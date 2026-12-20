@@ -11,8 +11,6 @@ import (
 
 	"github.com/ThreeDotsLabs/watermill/message"
 	"github.com/google/uuid"
-	"github.com/nats-io/nats.go"
-	"github.com/nats-io/nats.go/jetstream"
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/messaging"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/platform/telemetry"
@@ -43,7 +41,8 @@ func evenement(ctx context.Context, typ, contrat string, data any) (string, *mes
 	msg.Metadata.Set(messaging.HeaderTime, time.Now().UTC().Format(time.RFC3339Nano))
 	msg.Metadata.Set(messaging.HeaderContentType, "application/json")
 	telemetry.Inject(ctx, msg.Metadata)
-	return "contrats." + nom, msg
+	_ = nom
+	return messaging.TopicContrats, msg
 }
 
 type m = map[string]any
@@ -73,25 +72,13 @@ func publier(ctx context.Context, t *testing.T, e env, typ, contrat string, data
 	}
 }
 
-// publierDeuxFois publie deux fois le même message. Il faut deux
-// Nats-Msg-Id différents pour passer la déduplication du stream : c'est le
-// cas d'un doublon qu'elle n'a pas vu (au-delà de sa fenêtre, ou relais
-// arrêté entre la publication et l'effacement de l'outbox).
+// publierDeuxFois publie deux fois le même message : c'est le relais de
+// Contrats arrêté entre la publication et l'effacement de l'outbox. Le
+// journal le contient alors deux fois.
 func publierDeuxFois(t *testing.T, e env, topic string, msg *message.Message) {
 	t.Helper()
-	js, err := jetstream.New(e.broker.(*messaging.NATS).Conn())
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, natsID := range []string{"premier", "second"} {
-		nm := nats.NewMsg(topic)
-		nm.Data = msg.Payload
-		for k, v := range msg.Metadata {
-			nm.Header.Set(k, v)
-		}
-		nm.Header.Set("_watermill_message_uuid", msg.UUID)
-		nm.Header.Set(jetstream.MsgIDHeader, natsID+"-"+msg.UUID)
-		if _, err := js.PublishMsg(context.Background(), nm); err != nil {
+	for range 2 {
+		if err := e.broker.Publisher().Publish(topic, msg.Copy()); err != nil {
 			t.Fatal(err)
 		}
 	}

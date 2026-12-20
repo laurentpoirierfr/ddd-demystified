@@ -1,5 +1,5 @@
 // Command api expose l'API HTTP des contrats. Il porte aussi le relais
-// de l'outbox, qui publie les événements dans NATS JetStream.
+// de l'outbox, qui publie les événements dans le journal Redpanda.
 package main
 
 import (
@@ -59,7 +59,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 		return err
 	}
 	log := logger.New(out, cfg.Log.Format, cfg.Log.SlogLevel(), cfg.Service.Name, version.Version)
-	log.Info("configuration", "http", cfg.HTTP.Address, "postgres", cfg.Postgres.Redacted(), "broker", cfg.Messaging.Broker)
+	log.Info("configuration", "http", cfg.HTTP.Address, "postgres", cfg.Postgres.Redacted())
 
 	// La télémétrie d'abord : les connexions créées ensuite (PostgreSQL)
 	// utilisent son fournisseur de traces.
@@ -93,7 +93,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	defer pool.Close()
 
 	// La messagerie : les événements sont écrits dans l'outbox, avec les
-	// données, puis le forwarder les publie dans le broker choisi.
+	// données, puis le forwarder les publie dans Redpanda.
 	wmLogger := watermill.NewSlogLogger(log.With("component", "watermill"))
 	broker, err := messaging.NewBroker(messaging.OptionsFrom(cfg), wmLogger)
 	if err != nil {

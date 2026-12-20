@@ -34,7 +34,7 @@ func New(timeout time.Duration) *Health {
 	return &Health{timeout: timeout, checks: map[string]Check{}}
 }
 
-// Add enregistre la vérification d'une dépendance (base, NATS…).
+// Add enregistre la vérification d'une dépendance (base, broker…).
 func (h *Health) Add(name string, c Check) {
 	h.mu.Lock()
 	defer h.mu.Unlock()

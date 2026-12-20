@@ -1,4 +1,4 @@
-== 1. Ce que Contrats publie (l'événement souscrit, saisi dans l'outbox)
+== 1. Ce que Contrats publie (l'événement souscrit, relu dans le journal)
 {"contrat":"H-1042","assure":{"nom":"Claire Martin","courriel":"martin@example.com"},"bien":{"adresse":"12 rue des Lilas, Lyon","valeur_centimes":30000000},"effet":"2026-01-01","garanties":[{"nature":"incendie","franchise":{"fixe_centimes":30000},"plafond_centimes":14000000},{"nature":"degat-des-eaux","franchise":{"fixe_centimes":30000},"plafond_centimes":200000},{"nature":"catastrophe-naturelle","franchise":{"pourcent":10,"min_centimes":38000,"max_centimes":150000},"plafond_centimes":14000000}]}
 
 == 2. Ce que Sinistres en garde (sa table couvertures)
@@ -14,4 +14,12 @@ temps de réponse moyen sur 100 vérifications : 1,4 ms
 == 4. Le worker de Sinistres s'arrête ; Contrats revient et change un plafond
 PUT plafond dégât des eaux 5 000 € (Contrats) → 200
 Sinistres, 2 s plus tard : version 1, plafond 200000
-le worker redémarre (consommateur durable) : à jour après 137 ms, plafond 500000
+le worker redémarre (son groupe a gardé ses offsets) : à jour après 220 ms, plafond 500000
+
+== 5. Reconstruire la vue : vider la table, relire le journal depuis le début
+couvertures après TRUNCATE : 0
+TOPIC     PARTITION  PRIOR-OFFSET  CURRENT-OFFSET
+contrats  0          -1            0
+contrats  1          2             0
+contrats  2          -1            0
+reconstruite en 350 ms ; identique à l'avant : oui

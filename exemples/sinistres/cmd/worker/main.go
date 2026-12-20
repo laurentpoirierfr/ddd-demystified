@@ -1,5 +1,5 @@
-// Command worker consomme les événements du contexte Contrats dans NATS
-// JetStream, et tient les couvertures à jour. Il expose seulement ses sondes de santé en HTTP.
+// Command worker lit le journal des événements du contexte Contrats dans
+// Redpanda, et tient les couvertures à jour. Il expose seulement ses sondes de santé en HTTP.
 package main
 
 import (

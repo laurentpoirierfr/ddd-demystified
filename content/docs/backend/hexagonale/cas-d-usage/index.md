@@ -84,7 +84,7 @@ choix.
 
 ## Assembler : le rôle de cmd
 
-Rien, dans le centre, ne choisit PostgreSQL ou NATS. C'est `cmd/api` qui
+Rien, dans le centre, ne choisit PostgreSQL ou le broker. C'est `cmd/api` qui
 assemble les pièces, en quelques lignes :
 
 ```go
@@ -95,8 +95,8 @@ httpapi.New(mux, contrats, log)
 ```
 
 `cmd/worker` fait de même avec le consommateur de messages et le
-`CourrierService`. Changer de broker (NATS ou Redpanda) est un réglage de
-configuration lu ici ; changer de base serait un nouvel adaptateur et une
+`CourrierService`. Changer de broker serait un autre adaptateur de
+messagerie, branché ici ; changer de base serait un nouvel adaptateur et une
 ligne à modifier ici. Le domaine et les cas d'usage n'en sauraient rien.
 
 ## Tester sans base ni broker
@@ -121,8 +121,8 @@ durée totale : moins de 1 s, compilation comprise
 ```
 
 Vingt-trois tests en moins d'une seconde : c'est ce qui permet de les lancer à
-chaque enregistrement de fichier. Les tests face à PostgreSQL, NATS et
-Redpanda, et les tests de bout en bout qui lancent les vrais binaires,
+chaque enregistrement de fichier. Les tests face à PostgreSQL et au
+broker, et les tests de bout en bout qui lancent les vrais binaires,
 existent aussi (`make test`, `make e2e`) ; ils prouvent les adaptateurs, pas
 les règles. Le chapitre V.7 organise cette pyramide.
 

@@ -89,8 +89,8 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | V.3.1 | `content/docs/backend/api/commandes/demo.sh` | chaque route de l'API et l'événement qu'elle produit | Go |
 | V.3.2 | `content/docs/backend/api/openapi/demo.sh` | le contrat OpenAPI généré, et un champ renommé | Go |
 | V.3.3 | `content/docs/backend/api/erreurs/demo.sh` | les refus vus du client, et le dialogue de l'ETag | Go |
-| V.4.1 | `content/docs/backend/integration/publier/demo.sh` | Contrats publie, Sinistres suit ; NATS arrêté, l'outbox garde les événements | Go, PostgreSQL 18, NATS 2.12, curl, jq |
-| V.4.2 | `content/docs/backend/integration/consommer/demo.sh` | la vue locale de Sinistres, et ce qu'il fait sans Contrats | Go, PostgreSQL 18, NATS 2.12, curl, jq |
+| V.4.1 | `content/docs/backend/integration/publier/demo.sh` | Contrats publie dans le journal, Sinistres suit ; Redpanda arrêté, l'outbox garde les événements | Go, PostgreSQL 18, Redpanda 25.2, curl, jq |
+| V.4.2 | `content/docs/backend/integration/consommer/demo.sh` | la vue locale de Sinistres, ce qu'il fait sans Contrats, et la vue reconstruite en relisant le journal | Go, PostgreSQL 18, Redpanda 25.2, curl, jq |
 | V.4.3 | `content/docs/backend/integration/idempotence/demo.sh` | doublons, événements inconnus, et l'ordre des relivraisons | Go, Testcontainers |
 
 ## Licence

@@ -1,12 +1,11 @@
 // Package e2e teste les binaires comme ils sont déployés : compilés, lancés
 // comme des processus, configurés par leurs seules variables d'environnement,
-// face à un vrai PostgreSQL et un vrai NATS JetStream, et utilisés par leur
-// API HTTP. Sauté avec go test -short.
+// face à un vrai PostgreSQL et un vrai Redpanda, et utilisés par leur API
+// HTTP. Sauté avec go test -short.
 package e2e_test
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"fmt"
 	"net"
@@ -20,8 +19,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nats-io/nats.go"
-	"github.com/nats-io/nats.go/jetstream"
+	"github.com/ThreeDotsLabs/watermill"
+	"github.com/ThreeDotsLabs/watermill/message"
+
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/messaging"
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/testenv"
 )
@@ -162,22 +163,20 @@ func call(t *testing.T, method, url, body string) response {
 	return res
 }
 
-// publier publie un événement comme le fait l'outbox de Contrats : les
-// attributs CloudEvents en en-têtes, les données JSON en corps.
-func publier(t *testing.T, js jetstream.JetStream, typ, contrat, data string) {
+// publier publie un événement comme le fait l'outbox de Contrats : dans le
+// journal contrats, clé = numéro du contrat, les attributs CloudEvents en
+// en-têtes, les données JSON en corps.
+func publier(t *testing.T, pub message.Publisher, typ, contrat, data string) {
 	t.Helper()
-	nom := strings.TrimPrefix(typ[:strings.LastIndex(typ, ".")], "contrat.")
-	m := nats.NewMsg("contrats." + nom)
-	id := fmt.Sprintf("%s-%s-%d", contrat, nom, time.Now().UnixNano())
+	id := fmt.Sprintf("%s-%s-%d", contrat, typ, time.Now().UnixNano())
+	msg := message.NewMessage(id, []byte(data))
 	for k, v := range map[string]string{
-		"ce-specversion": "1.0", "ce-id": id, "ce-type": typ, "ce-source": "assurance/contrats",
-		"ce-subject": contrat, "content-type": "application/json", "_watermill_message_uuid": id,
-		jetstream.MsgIDHeader: id,
+		"ce_specversion": "1.0", "ce_id": id, "ce_type": typ, "ce_source": "assurance/contrats",
+		"ce_subject": contrat, "content-type": "application/json",
 	} {
-		m.Header.Set(k, v)
+		msg.Metadata.Set(k, v)
 	}
-	m.Data = []byte(data)
-	if _, err := js.PublishMsg(context.Background(), m); err != nil {
+	if err := pub.Publish(messaging.TopicContrats, msg); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -186,30 +185,27 @@ func publier(t *testing.T, js jetstream.JetStream, typ, contrat, data string) {
 // qui la tient à jour ; l'API répond à partir d'elle.
 func TestCouverture(t *testing.T) {
 	dbURL := testenv.PostgresURL(t) // base vide, déjà migrée
-	natsURL := testenv.NATSURL(t)
+	redpanda := testenv.RedpandaBroker(t)
 	apiAddr, workerAddr := freeAddress(t), freeAddress(t)
 	env := func(addr string) map[string]string {
-		return map[string]string{"HTTP_ADDRESS": addr, "POSTGRES_URL": dbURL, "MESSAGING_NATS_URL": natsURL,
+		return map[string]string{"HTTP_ADDRESS": addr, "POSTGRES_URL": dbURL, "MESSAGING_REDPANDA_BROKERS": redpanda,
 			"LOG_FORMAT": "json", "TELEMETRY_ENABLED": "false", "SHUTDOWN_TIMEOUT": "5s"}
 	}
 	api := start(t, "api", env(apiAddr))
 	worker := start(t, "worker", env(workerAddr))
 	waitReady(t, api, apiAddr)
-	waitReady(t, worker, workerAddr) // le worker a créé le stream CONTRATS
+	waitReady(t, worker, workerAddr) // le worker a créé le topic contrats
 	base := "http://" + apiAddr
 
 	if r := call(t, "GET", base+"/v1/couvertures/H-1042", ""); r.code != http.StatusNotFound {
 		t.Errorf("avant la souscription : %d", r.code)
 	}
-	conn, err := nats.Connect(natsURL)
+	broker, err := messaging.NewRedpanda(messaging.RedpandaConfig{Brokers: []string{redpanda}, Partitions: 3, ReplicationFactor: 1}, watermill.NopLogger{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer conn.Close()
-	js, err := jetstream.New(conn)
-	if err != nil {
-		t.Fatal(err)
-	}
+	defer broker.Close()
+	js := broker.Publisher()
 	publier(t, js, "contrat.souscrit.v1", "H-1042", `{"contrat":"H-1042","assure":{"nom":"Claire Martin","courriel":"martin@example.com"},
 		"bien":{"adresse":"12 rue des Lilas, Lyon","valeur_centimes":18000000},"effet":"2026-01-01","le":"2026-01-01T09:00:00Z",
 		"garanties":[{"nature":"incendie","franchise":{"fixe_centimes":30000},"plafond_centimes":14000000},

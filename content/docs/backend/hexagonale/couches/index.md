@@ -23,7 +23,7 @@ technique :
 | Cercle | Dossier | Ce qu'il contient | Ce qu'il ignore |
 |---|---|---|---|
 | Domaine | `internal/domain` | l'agrégat `Contrat`, ses invariants, ses événements, les objets-valeurs | tout le reste |
-| Cas d'usage | `internal/app` | ce que le service sait faire (souscrire, modifier, écrire à l'assuré) et les **ports** dont il a besoin | HTTP, SQL, NATS |
+| Cas d'usage | `internal/app` | ce que le service sait faire (souscrire, modifier, écrire à l'assuré) et les **ports** dont il a besoin | HTTP, SQL, broker |
 | Adaptateurs | `internal/adapters` | la traduction entre le monde et les ports : JSON, SQL, messages | les autres adaptateurs |
 | Programmes | `cmd/api`, `cmd/worker` | l'assemblage : quels adaptateurs, branchés sur quels cas d'usage | — |
 
@@ -46,7 +46,7 @@ domain/valeur        —                                                0
 app                  domain/contrat domain/valeur                     0
 adapters/httpapi     app domain/contrat domain/valeur                 1
 adapters/memory      app domain/contrat                               0
-adapters/messaging   app domain/contrat domain/valeur platform        6
+adapters/messaging   app domain/contrat domain/valeur platform        5
 adapters/postgres    adapters/postgres/db app domain/contrat domain/valeur 4
 …
 cmd/api              adapters/httpapi adapters/messaging adapters/postgres app platform 2
@@ -98,14 +98,14 @@ et code généré ([`resultats.txt`](resultats.txt)) :
 == lignes de Go par couche (hors tests et code généré)
 domain       684
 app          548
-adapters    2065
-platform     945
+adapters    1850
+platform     930
 cmd          310
 ```
 
 Le domaine est petit : 684 lignes, dont les objets-valeurs du chapitre IV.1.
 C'est pourtant là que se prennent toutes les décisions du métier. Les
-adaptateurs pèsent trois fois plus : traduire du JSON, du SQL et des
+adaptateurs pèsent près de trois fois plus : traduire du JSON, du SQL et des
 messages coûte des lignes, mais aucune ne décide de rien. Une revue qui
 cherche une règle n'a qu'un dossier à ouvrir ; une revue qui cherche un
 bogue de sérialisation sait qu'il n'est pas dans le domaine.

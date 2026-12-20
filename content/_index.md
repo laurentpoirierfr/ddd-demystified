@@ -113,8 +113,8 @@ devient un lien quand il est publié.
 
 ### Partie VI — L'interface
 
-- **VI.1** Le BFF : une passerelle par interface, composition et proxy, à
-  partir de `go-bff-skeleton`.
+- **VI.1** [Le BFF](docs/interface/bff/) : une passerelle par interface, des routes
+  déclarées avec leurs méthodes, composer pour l'écran, traduire sans décider.
 - **VI.2** Le frontend React : l'espace assuré, consulter ses contrats,
   déclarer un sinistre.
 - **VI.3** Le langage du métier jusqu'à l'écran : types générés depuis

@@ -21,6 +21,19 @@ type SinistreService interface {
 	Expertiser(ctx context.Context, numero string, dommages valeur.Montant) (*sinistre.Sinistre, error)
 	RectifierCoordonnees(ctx context.Context, numero, iban string) (*sinistre.Sinistre, error)
 	Lire(ctx context.Context, numero string) (*sinistre.Sinistre, error)
+	DuContrat(ctx context.Context, contrat string) ([]*sinistre.Sinistre, error)
+}
+
+// DuContratEntree filtre les sinistres par contrat.
+type DuContratEntree struct {
+	Contrat string `query:"contrat" required:"true" pattern:"^[HA]-[0-9]{4,10}$" doc:"Numéro du contrat" example:"H-1042"`
+}
+
+// ListeSortie est une liste de sinistres.
+type ListeSortie struct {
+	Body struct {
+		Items []SinistreCorps `json:"items"`
+	}
 }
 
 // SinistreEntree désigne un sinistre.
@@ -90,6 +103,8 @@ func (h handlers) registerSinistres(api huma.API) {
 	huma.Register(api, huma.Operation{OperationID: "declarer-sinistre", Method: http.MethodPost, Path: "/v1/sinistres",
 		Summary: "Déclarer un sinistre", Tags: tags, DefaultStatus: http.StatusCreated,
 		Description: "Ouvre le dossier ; un sinistre que le contrat ne couvre pas est créé refusé, avec son motif."}, h.declarer)
+	huma.Register(api, huma.Operation{OperationID: "lister-sinistres", Method: http.MethodGet, Path: "/v1/sinistres",
+		Summary: "Les sinistres d'un contrat", Tags: tags}, h.lister)
 	huma.Register(api, huma.Operation{OperationID: "lire-sinistre", Method: http.MethodGet, Path: "/v1/sinistres/{numero}",
 		Summary: "Lire un sinistre et l'état de son règlement", Tags: tags}, h.lireSinistre)
 	huma.Register(api, huma.Operation{OperationID: "expertiser-sinistre", Method: http.MethodPost, Path: "/v1/sinistres/{numero}/expertise",
@@ -110,6 +125,19 @@ func (h handlers) declarer(ctx context.Context, in *DeclarerEntree) (*SinistreSo
 		return nil, h.problemeSinistre(ctx, err)
 	}
 	return &SinistreSortie{Body: versSinistre(s)}, nil
+}
+
+func (h handlers) lister(ctx context.Context, in *DuContratEntree) (*ListeSortie, error) {
+	ss, err := h.sinistres.DuContrat(ctx, in.Contrat)
+	if err != nil {
+		return nil, h.problemeSinistre(ctx, err)
+	}
+	out := &ListeSortie{}
+	out.Body.Items = []SinistreCorps{}
+	for _, s := range ss {
+		out.Body.Items = append(out.Body.Items, versSinistre(s))
+	}
+	return out, nil
 }
 
 func (h handlers) lireSinistre(ctx context.Context, in *SinistreEntree) (*SinistreSortie, error) {

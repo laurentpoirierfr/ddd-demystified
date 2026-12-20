@@ -1,0 +1,27 @@
+# Configuration du BFF de l'espace assuré pour le développement local, face
+# aux services lancés par le système de démonstration du livre
+# (content/docs/backend/integration/systeme.sh : Contrats sur 18141,
+# Sinistres sur 18142).
+#
+# Ce fichier ne contient que ce qui diffère des valeurs par défaut : toutes les
+# clés, leur rôle et leur variable d'environnement sont dans reference.yaml.
+# Pour voir la configuration effective et d'où vient chaque valeur :
+#   go run ./cmd/bff -print-config
+
+# La table de routage. Une route ne relaie que ses méthodes : l'assuré lit son
+# contrat, il ne le résilie pas depuis son espace. Une route sans méthode
+# n'est pas relayée : Sinistres n'est appelé que par les API de l'espace
+# (internal/compose), qui ne laissent passer que la déclaration.
+routes:
+  contrats:
+    prefix: /api/contrats
+    target: http://localhost:18141/v1/contrats
+    timeout: 2s
+    methods: [GET]
+  sinistres:
+    prefix: /api/sinistres
+    target: http://localhost:18142/v1/sinistres
+    timeout: 2s
+
+log:
+  format: text # lisible dans un terminal ; json par défaut, pour les collecteurs

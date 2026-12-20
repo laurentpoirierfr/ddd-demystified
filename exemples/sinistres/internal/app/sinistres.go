@@ -101,6 +101,17 @@ func (s *SinistreService) Lire(ctx context.Context, numero string) (*sinistre.Si
 	return sin, err
 }
 
+// DuContrat rend les sinistres d'un contrat, par numéro.
+func (s *SinistreService) DuContrat(ctx context.Context, contrat string) ([]*sinistre.Sinistre, error) {
+	var out []*sinistre.Sinistre
+	err := s.uow.Do(ctx, func(ctx context.Context, r Repositories) error {
+		var err error
+		out, err = r.Sinistres.DuContrat(ctx, contrat)
+		return err
+	})
+	return out, err
+}
+
 func (s *SinistreService) modifier(ctx context.Context, numero string, f func(*sinistre.Sinistre) error) (*sinistre.Sinistre, error) {
 	var sin *sinistre.Sinistre
 	err := s.uow.Do(ctx, func(ctx context.Context, r Repositories) error {

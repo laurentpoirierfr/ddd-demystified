@@ -3,7 +3,8 @@
 # (une base par contexte), Redpanda (le journal des événements), NATS
 # JetStream (les commandes de la saga d'indemnisation), l'API de Contrats
 # (avec son relais d'outbox), le worker et l'API de Sinistres ; et, pour le
-# chapitre V.5, le simulateur d'Indemnisation (demarrer_indemnisation). À
+# chapitre V.5, le simulateur d'Indemnisation (demarrer_indemnisation) ; et,
+# pour le chapitre VI.1, le BFF de l'espace assuré (demarrer_bff). À
 # sourcer depuis un demo.sh :
 #   . "$(dirname "$0")/../../integration/systeme.sh"; demarrer
 # Tout ce qui est lancé ici est arrêté à la sortie du script.
@@ -20,6 +21,7 @@ CONTRATS=http://127.0.0.1:18141
 SINISTRES=http://127.0.0.1:18142
 WORKER=http://127.0.0.1:18143
 INDEMNISATION=http://127.0.0.1:18144
+ESPACE=http://127.0.0.1:18145
 # Un IBAN valide, mais dont « la banque » d'Indemnisation dit le compte clos.
 COMPTE_CLOS="FR76 3000 4000 0312 3456 7890 143"
 BIN=$(mktemp -d)
@@ -95,6 +97,21 @@ demarrer_indemnisation() {
     INDEMNISATION_COMPTES_CLOS="${COMPTE_CLOS// /}" "$BIN/indemnisation" >>"$BIN/indemnisation.log" 2>&1) &
   PIDS[indemnisation]=$!
   pret "$INDEMNISATION" || exit 1
+}
+
+# demarrer_bff NOM ADRESSE [VAR=VALEUR…] : lance le BFF de l'espace assuré
+# (chapitre VI.1) face à Contrats et Sinistres, avec la table de routage de
+# configs/bff.yaml ; les variables en plus la changent.
+demarrer_bff() {
+  [ -x "$BIN/espace-assure" ] || (cd "$RACINE/exemples/espace-assure" && go build -o "$BIN/espace-assure" ./cmd/bff) || exit 1
+  local nom=$1 adresse=$2
+  shift 2
+  (cd "$BIN" && exec env HTTP_ADDRESS="$adresse" SERVICE_NAME="$nom" LOG_FORMAT=json TELEMETRY_ENABLED=false SHUTDOWN_TIMEOUT=2s \
+    ROUTES_CONTRATS_PREFIX=/api/contrats ROUTES_CONTRATS_TARGET="$CONTRATS/v1/contrats" ROUTES_CONTRATS_METHODS=GET \
+    ROUTES_SINISTRES_PREFIX=/api/sinistres ROUTES_SINISTRES_TARGET="$SINISTRES/v1/sinistres" \
+    "$@" "$BIN/espace-assure" >"$BIN/$nom.log" 2>&1) &
+  PIDS[$nom]=$!
+  pret "http://$adresse" || exit 1
 }
 
 # stream NOM : le nombre de messages d'un stream JetStream, lu sur le port de

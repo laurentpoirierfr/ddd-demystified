@@ -1,0 +1,29 @@
+== GET /api/espace/H-1042 : une requête du navigateur, deux appels du BFF
+200
+{"numero":"H-1042","titulaire":"Claire Martin","statut":"en-cours","garanties":["incendie","degat-des-eaux","catastrophe-naturelle"]}
+{"numero":"S-000001","nature":"degat-des-eaux","etat":"regle","indemnite_centimes":170000}
+{"numero":"S-000002","nature":"vol","etat":"refuse","motif":"contrat H-1042, vol : garantie non souscrite","indemnite_centimes":0}
+{"numero":"S-000003","nature":"degat-des-eaux","etat":"en_expertise","indemnite_centimes":0}
+{"partial":false}
+
+== Sans BFF, le navigateur ferait lui-même les deux appels
+  GET Contrats /v1/contrats/H-1042              691 octets
+  GET Sinistres /v1/sinistres?contrat=H-1042   1523 octets
+  GET BFF /api/espace/H-1042                   1024 octets
+
+== Durée de l'écran, médiane de 200 chargements (même machine, cache chaud)
+  Contrats seul                    1.27 ms
+  Sinistres seul                   1.11 ms
+  les deux, l'un après l'autre     3.96 ms
+  le BFF, les deux en parallèle    1.84 ms
+
+== Sinistres arrêté : l'écran reste utile
+200
+{"contrat":"H-1042","sinistres":null,"partial":true,"warnings":["backend sinistres unavailable"]}
+
+== Contrats arrêté aussi : sans contrat, pas d'écran
+502
+{"detail":"backend contrats unavailable","status":502,"title":"Bad Gateway"}
+  ce que dit le journal du BFF :
+  WARN partial espace : backend sinistres unavailable: Get "http://127.0.0.1:…/v1/sinistres?contrat=H-1042": dial tcp 127.0.0.1:…: connect: connection refused
+  WARN composition failed : backend contrats unavailable: Get "http://127.0.0.1:…/v1/contrats/H-1042": dial tcp 127.0.0.1:…: connect: connection refused

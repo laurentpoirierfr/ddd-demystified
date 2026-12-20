@@ -65,6 +65,13 @@ func TestSinistre(t *testing.T) {
 	if code, b := send(t, h, "POST", "/v1/sinistres", `{"contrat":"H-9999","nature":"vol","survenu_le":"2026-03-14","iban":"FR76 3000 6000 0112 3456 7890 189"}`); code != 404 {
 		t.Errorf("contrat inconnu : %d %v", code, b)
 	}
+	code, b = get(t, h, "/v1/sinistres?contrat=H-1042")
+	if items, _ := b["items"].([]any); code != 200 || len(items) != 1 {
+		t.Errorf("sinistres du contrat : %d %v", code, b)
+	}
+	if code, _ := get(t, h, "/v1/sinistres"); code != 422 {
+		t.Errorf("sans contrat : %d", code)
+	}
 }
 
 func get(t *testing.T, h http.Handler, path string) (int, map[string]any) {

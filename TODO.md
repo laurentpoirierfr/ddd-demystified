@@ -138,7 +138,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 
 ### Partie VI — L'interface
 
-- [ ] **VI.1 Le BFF** : une passerelle par interface, composition et proxy,
+- [x] **VI.1 Le BFF** : une passerelle par interface, composition et proxy,
   à partir de `go-bff-skeleton`
 - [ ] **VI.2 Le frontend React** : l'espace assuré, consulter ses contrats,
   déclarer un sinistre

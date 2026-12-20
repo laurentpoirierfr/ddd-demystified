@@ -1,0 +1,145 @@
+/* L'espace assuré, dans le style des schémas du livre : des cadres blancs au
+   trait fin, un accent bleu, vert pour ce qui est réglé, orange pour un
+   refus, ambre pour ce qui attend, et le code (numéros, montants, dates) en
+   monospace. Polices du système (la CSP du BFF n'autorise que les ressources
+   servies par lui), thème clair et thème sombre, comme les schémas. */
+:root {
+  --texte: #1f2937;
+  --doux: #4b5563;
+  --fond: #f3f4f6;            /* la zone grise du BFF, dans les schémas */
+  --cadre: #fff;
+  --trait: #374151;
+  --sep: #d1d5db;
+  --acc: #e0f2fe;  --acc-t: #0369a1;
+  --ok: #dcfce7;   --ok-t: #15803d;
+  --ko: #fde2d3;   --ko-t: #c2410c;
+  --att: #fef3c7;  --att-t: #b45309;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  color: var(--texte);
+  background: var(--fond);
+  line-height: 1.5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --texte: #e5e7eb;
+    --doux: #9ca3af;
+    --fond: #111827;
+    --cadre: #1f2937;
+    --trait: #9ca3af;
+    --sep: #4b5563;
+    --acc: #0c4a6e;  --acc-t: #7dd3fc;
+    --ok: #14532d;   --ok-t: #4ade80;
+    --ko: #7c2d12;   --ko-t: #fb923c;
+    --att: #78350f;  --att-t: #fbbf24;
+  }
+}
+
+body { margin: 0; }
+.m { font-family: var(--mono); font-size: 0.92em; }
+
+/* L'en-tête : un cadre d'accent, comme le BFF dans les schémas. */
+header {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  padding: 0.8rem 2rem;
+  background: var(--acc);
+  border-bottom: 1.5px solid var(--acc-t);
+}
+header strong { font-weight: 600; font-size: 1.05rem; }
+nav { display: flex; gap: 1.2rem; }
+
+a { color: var(--acc-t); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+
+main { max-width: 58rem; margin: 2rem auto; padding: 0 1rem; display: grid; gap: 1.5rem; }
+main > section { display: grid; gap: 1.2rem; }
+h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+h2 { margin: 0 0 0.8rem; font-size: 1rem; font-weight: 600; }
+
+.muted { color: var(--doux); margin: -0.6rem 0 0; font-size: 0.93rem; }
+
+/* Un cadre : fond blanc, trait fin, coins à peine arrondis. */
+.carte {
+  background: var(--cadre);
+  border: 1.2px solid var(--trait);
+  border-radius: 6px;
+  padding: 1.1rem 1.3rem;
+}
+
+.garanties { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.8rem; }
+.garantie {
+  background: var(--acc);
+  border: 1.2px solid var(--acc-t);
+  border-radius: 6px;
+  padding: 0.7rem 0.9rem;
+  display: grid;
+  gap: 0.15rem;
+}
+.garantie strong { font-weight: 600; }
+.garantie span { color: var(--doux); font-size: 0.87rem; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.55rem 0.5rem; border-bottom: 1px dashed var(--sep); vertical-align: top; }
+th { color: var(--doux); font-weight: 600; font-size: 0.85rem; }
+tr:last-child td { border-bottom: 0; }
+
+/* L'état d'un dossier, avec les couleurs des schémas : vert, réglé ; ambre,
+   on attend ; orange, refusé ou à corriger ; bleu, clos sans paiement. */
+.etat {
+  display: inline-block;
+  padding: 0.05rem 0.55rem;
+  border-radius: 6px;
+  border: 1.2px solid var(--att-t);
+  background: var(--att);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+.etat-regle { background: var(--ok); border-color: var(--ok-t); }
+.etat-refuse, .etat-coordonnees_a_rectifier, .etat-a_recouvrer { background: var(--ko); border-color: var(--ko-t); }
+.etat-sans_indemnite { background: var(--acc); border-color: var(--acc-t); }
+.motif { display: block; color: var(--doux); font-size: 0.85rem; margin-top: 0.25rem; }
+
+.vide { color: var(--doux); text-align: center; padding: 0.8rem; border: 1px dashed var(--sep); border-radius: 6px; margin: 0; }
+
+.form { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.form h2 { width: 100%; }
+input, select {
+  font: inherit;
+  padding: 0.45rem 0.65rem;
+  border: 1.2px solid var(--trait);
+  border-radius: 6px;
+  background: var(--cadre);
+  color: var(--texte);
+}
+input:focus, select:focus, button:focus-visible { outline: 2px solid var(--acc-t); outline-offset: 1px; }
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.45rem 1.1rem;
+  border: 1.2px solid var(--ok-t);
+  border-radius: 6px;
+  background: var(--ok);
+  color: var(--texte);
+  cursor: pointer;
+}
+button:hover { filter: brightness(0.97); }
+
+.error, .warning { border-radius: 6px; padding: 0.7rem 0.9rem; border: 1.2px solid; }
+.error { background: var(--ko); border-color: var(--ko-t); }
+.warning { background: var(--att); border-color: var(--att-t); margin-bottom: 0.8rem; }
+.form .error { width: 100%; margin: 0; }
+
+.accueil { text-align: center; padding: 2.2rem 1.5rem; }
+.accueil p { color: var(--doux); }
+.accueil a {
+  display: inline-block;
+  margin-top: 0.6rem;
+  padding: 0.5rem 1.2rem;
+  border: 1.2px solid var(--acc-t);
+  border-radius: 6px;
+  background: var(--acc);
+}

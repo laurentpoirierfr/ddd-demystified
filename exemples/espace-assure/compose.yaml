@@ -1,0 +1,39 @@
+# Environnement de développement.
+#   make up       le collecteur OpenTelemetry et Jaeger (attend qu'ils soient prêts)
+#   make up-apps  plus le BFF : http://localhost:8080, face à Contrats et
+#                 Sinistres lancés sur l'hôte (ports 18141 et 18142)
+#   make down     arrête et supprime les données
+name: espace-assure
+
+services:
+  # Le collecteur OpenTelemetry : le BFF lui envoie ses traces (OTLP, 4317 en
+  # gRPC, 4318 en HTTP), il les relaie vers Jaeger. Sa configuration :
+  # deploy/otel-collector.yaml.
+  otel-collector:
+    image: docker.io/otel/opentelemetry-collector-contrib:0.140.1
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes: ["./deploy/otel-collector.yaml:/etc/otelcol/config.yaml:ro,z"]
+    ports: ["4317:4317", "4318:4318", "13133:13133"]
+    depends_on: [jaeger]
+
+  # Jaeger reçoit les traces du collecteur ; son interface est sur
+  # http://localhost:16686.
+  jaeger:
+    image: docker.io/jaegertracing/jaeger:2.22.0
+    ports: ["16686:16686"]
+
+  # Le BFF, construit depuis le Dockerfile. Il ne démarre qu'avec le profil
+  # « apps » : make up ne lance que les dépendances, pour développer avec go
+  # run. Contrats et Sinistres tournent sur l'hôte.
+  bff:
+    profiles: [apps]
+    build: { context: ., args: { APP: bff, PORT: "8080" } }
+    environment:
+      # La table de routage de configs/bff.yaml, avec l'adresse de l'hôte vue
+      # depuis le conteneur.
+      ROUTES_CONTRATS_TARGET: http://host.containers.internal:18141/v1/contrats
+      ROUTES_SINISTRES_TARGET: http://host.containers.internal:18142/v1/sinistres
+      TELEMETRY_ENABLED: "true"
+      TELEMETRY_ENDPOINT: http://otel-collector:4318
+    ports: ["8080:8080"]
+    depends_on: [otel-collector]

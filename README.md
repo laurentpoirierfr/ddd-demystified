@@ -95,6 +95,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | V.5.1 | `content/docs/backend/indemnisation/saga/demo.sh` | la saga sur le système complet : règlement, refus, compte clos, Indemnisation arrêtée | Go, PostgreSQL 18, Redpanda 25.2, NATS 2.12, curl, jq |
 | V.5.2 | `content/docs/backend/indemnisation/compensations/demo.sh` | la résiliation rétroactive, cinq dossiers à cinq étapes | Go, Testcontainers |
 | V.5.3 | `content/docs/backend/indemnisation/delais/demo.sh` | les échéances avec une horloge manuelle, le worker arrêté, deux workers | Go, Testcontainers |
+| V.6.1 | `content/docs/backend/cqrs/lecture/demo.sh` | six mois de sinistres ; le tableau lu dans le modèle d'écriture et dans le modèle de lecture | Go, Testcontainers |
+| V.6.2 | `content/docs/backend/cqrs/projection/demo.sh` | la projection sur le système complet : retard, worker arrêté, journal relu | Go, PostgreSQL 18, Redpanda 25.2, NATS 2.12, curl, jq |
+| V.6.3 | `content/docs/backend/cqrs/reconstruire/demo.sh` | une projection nouvelle sur le passé, le tableau reconstruit | Go, Testcontainers |
 
 ## Licence
 

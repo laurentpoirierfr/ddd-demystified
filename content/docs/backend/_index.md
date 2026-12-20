@@ -24,6 +24,9 @@ second, `exemples/sinistres`, au chapitre V.4.
 - **V.5** [Le processus d'indemnisation](indemnisation/) : la saga
   orchestrée par le sinistre, les commandes par NATS, les compensations
   et les délais.
+- **V.6** [CQRS et projections](cqrs/) : le tableau de bord tenu par une
+  projection du journal des sinistres, le retard assumé, les vues
+  reconstruites.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

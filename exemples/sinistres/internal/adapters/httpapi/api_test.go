@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -31,7 +32,7 @@ func serveur(t *testing.T) http.Handler {
 	_, _ = s.Handle(ctx, "m2", couverture.ContratClos{Numero: "H-1042", Fin: time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC), Le: time.Now()})
 	_, _ = s.Handle(ctx, "m3", couverture.PlafondChange{Numero: "H-1042", Nature: "degat-des-eaux", Plafond: valeur.Euros(5000), Le: time.Now()})
 	mux := http.NewServeMux()
-	httpapi.New(mux, s, app.NewSinistreService(store, func() time.Time { return time.Date(2026, 3, 16, 9, 0, 0, 0, time.UTC) }), quiet)
+	httpapi.New(mux, s, app.NewSinistreService(store, func() time.Time { return time.Date(2026, 3, 16, 9, 0, 0, 0, time.UTC) }), tableauFixe{}, quiet)
 	return mux
 }
 
@@ -107,7 +108,7 @@ func TestVerifier(t *testing.T) {
 
 // Le contrat versionné (api/openapi.yaml) doit être celui que génère le code.
 func TestOpenAPISpec(t *testing.T) {
-	spec, err := httpapi.New(http.NewServeMux(), nil, nil, quiet).OpenAPI().YAML()
+	spec, err := httpapi.New(http.NewServeMux(), nil, nil, nil, quiet).OpenAPI().YAML()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,5 +121,35 @@ func TestOpenAPISpec(t *testing.T) {
 	current, err := os.ReadFile(path)
 	if err != nil || !bytes.Equal(current, spec) {
 		t.Errorf("api/openapi.yaml n'est plus à jour : lancer make openapi (%v)", err)
+	}
+}
+
+// tableauFixe est un modèle de lecture figé : l'API le lit tel quel.
+type tableauFixe struct{}
+
+func (tableauFixe) Tableau(context.Context) (app.Tableau, error) {
+	le := time.Date(2026, 3, 16, 9, 0, 0, 0, time.UTC)
+	return app.Tableau{AJourAu: le, Evenements: 3,
+		Compteurs: []app.Compteur{{Nature: "degat-des-eaux", Etat: "regle", Nombre: 2, Indemnites: valeur.Euros(1500)}},
+		Escalades: []app.DossierTableau{{Numero: "S-000007", Contrat: "H-1042", Nature: "vol", Etat: "en_expertise", DeclareLe: le, DerniereAction: le}},
+	}, nil
+}
+
+func (tableauFixe) DelaisExpertise(context.Context) ([]app.DelaiExpertise, error) {
+	return []app.DelaiExpertise{{Mois: time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC), Dossiers: 4, Jours: 6.5}}, nil
+}
+
+func TestTableau(t *testing.T) {
+	h := serveur(t)
+	code, b := send(t, h, "GET", "/v1/tableau", "")
+	c, _ := b["compteurs"].([]any)
+	e, _ := b["escalades"].([]any)
+	if code != 200 || b["a_jour_au"] != "2026-03-16T09:00:00Z" || len(c) != 1 || len(e) != 1 {
+		t.Fatalf("%d %v", code, b)
+	}
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/v1/tableau/delais-expertise", nil))
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"mois":"2026-03"`) {
+		t.Fatalf("%d %s", w.Code, w.Body)
 	}
 }

@@ -17,6 +17,7 @@ import (
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/app"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/couverture"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/platform/runner"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/platform/telemetry"
@@ -65,6 +66,20 @@ var (
 // topologie du broker, puis fait tourner le Router Watermill jusqu'à
 // l'annulation du contexte.
 func Consumer(b Broker, h EventHandler, log *slog.Logger, wl watermill.LoggerAdapter, cfg ConsumerConfig) (runner.Component, error) {
+	return consumer(b, handle(h, log, cfg.MaxDeliveries), log, wl, cfg)
+}
+
+// ProjectionConsumer fait d'une projection un consommateur du journal des
+// sinistres, avec les mêmes essais et la même DLQ. Un nouveau groupe lit le
+// journal depuis le début.
+func ProjectionConsumer(b Broker, p app.Projection, log *slog.Logger, wl watermill.LoggerAdapter, cfg ConsumerConfig) (runner.Component, error) {
+	if len(cfg.Topics) == 0 {
+		cfg.Topics = []string{TopicSinistres}
+	}
+	return consumer(b, handleProjection(p, log, cfg.MaxDeliveries), log, wl, cfg)
+}
+
+func consumer(b Broker, h message.NoPublishHandlerFunc, log *slog.Logger, wl watermill.LoggerAdapter, cfg ConsumerConfig) (runner.Component, error) {
 	router, err := message.NewRouter(message.RouterConfig{CloseTimeout: cfg.AckWait}, wl)
 	if err != nil {
 		return runner.Component{}, err
@@ -106,7 +121,7 @@ func Consumer(b Broker, h EventHandler, log *slog.Logger, wl watermill.LoggerAda
 			topics = b.SubscribeTopics()
 		}
 		for _, topic := range topics {
-			router.AddConsumerHandler(cfg.Name+"@"+topic, topic, sub, handle(h, log, cfg.MaxDeliveries))
+			router.AddConsumerHandler(cfg.Name+"@"+topic, topic, sub, h)
 		}
 		return router.Run(ctx)
 	}}, nil
@@ -161,6 +176,32 @@ func handle(h EventHandler, log *slog.Logger, maxDeliveries int) message.NoPubli
 		}
 		log.InfoContext(ctx, "event handled", "type", msg.Metadata.Get(HeaderType), "message_id", msg.UUID,
 			"contrat", fait.Contrat(), "duplicate", !created, "delivery", deliveries)
+		return nil
+	}
+}
+
+// handleProjection applique un événement du journal des sinistres à une
+// projection.
+func handleProjection(p app.Projection, log *slog.Logger, maxDeliveries int) message.NoPublishHandlerFunc {
+	return func(msg *message.Message) error {
+		ctx := msg.Context()
+		deliveries, _ := strconv.Atoi(msg.Metadata.Get(DeliveryCountKey))
+		e, err := DecodeSinistre(msg)
+		if errors.Is(err, ErrIgnore) {
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("%w: %w: %w", errDeadLetter, errPermanent, err)
+		}
+		applique, err := p.Appliquer(ctx, e)
+		if err != nil {
+			if deliveries >= maxDeliveries {
+				return fmt.Errorf("%w after %d deliveries: %w", errDeadLetter, deliveries, err)
+			}
+			return err
+		}
+		log.DebugContext(ctx, "event projected", "type", msg.Metadata.Get(HeaderType), "sinistre", e.Dossier.Numero,
+			"sequence", e.Sequence, "applied", applique)
 		return nil
 	}
 }

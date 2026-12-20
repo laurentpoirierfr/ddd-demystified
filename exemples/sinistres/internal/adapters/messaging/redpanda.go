@@ -121,7 +121,7 @@ func (r *Redpanda) EnsureTopology(ctx context.Context, consumers ...ConsumerConf
 				continue
 			}
 			detail := &sarama.TopicDetail{NumPartitions: r.cfg.Partitions, ReplicationFactor: r.cfg.ReplicationFactor}
-			if t == TopicContrats {
+			if t == TopicContrats || t == TopicSinistres {
 				// Le journal est gardé sans limite : c'est lui qui permet de
 				// reconstruire une vue. Pas de compaction non plus : elle ne
 				// garderait que le dernier événement de chaque contrat.

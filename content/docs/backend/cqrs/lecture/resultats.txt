@@ -1,0 +1,19 @@
+== TestDemoLecture
+  8 801 sinistres déclarés du 05/01 au 30/06/2026 : 40 587 transactions, 36 668 événements dans le journal
+    sinistres            8 801 lignes, 11 MB
+    tableau_dossiers     8 801 lignes, 3256 kB
+    tableau_compteurs       15 lignes, 3256 kB
+  le tableau, à jour au 30/06/2026 :
+    regle                     5 961 dossiers   56 426 815,10 €
+    refuse                    1 687 dossiers            0,00 €
+    en_expertise                995 dossiers            0,00 €
+    sans_indemnite               88 dossiers            0,00 €
+    reglement_demande            67 dossiers      602 443,10 €
+    coordonnees_a_rectifier       3 dossiers        6 000,00 €
+    escaladés et toujours ouverts, les plus anciens : S-000027, S-000030, S-000071…
+  les deux modèles donnent les mêmes réponses
+  question                                modèle d'écriture      modèle de lecture
+  compteurs par nature et état             6,29 ms  1401 pages       0,25 ms    15 pages
+  les 10 escalades les plus anciennes       1,78 ms  1401 pages       0,23 ms     3 pages
+--- PASS: TestDemoLecture
+PASS

@@ -106,10 +106,10 @@ devient un lien quand il est publié.
   Redpanda, consommateurs idempotents.
 - **V.5** [Le processus d'indemnisation](docs/backend/indemnisation/) : une saga de la déclaration au
   règlement, les compensations, les délais.
-- **V.6** CQRS et projections : le tableau de bord des sinistres, lire
+- **V.6** [CQRS et projections](docs/backend/cqrs/) : le tableau de bord des sinistres, lire
   autrement qu'on écrit.
-- **V.7** Tester le domaine et le service : des tests en étant
-  donné-quand-alors, Testcontainers, de bout en bout.
+- **V.7** Tester le domaine et le service : des tests en
+  *given-when-then*, Testcontainers, de bout en bout.
 
 ### Partie VI — L'interface
 

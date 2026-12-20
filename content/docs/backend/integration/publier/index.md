@@ -88,7 +88,7 @@ sur ce qu'on attend de lui. Cinq questions suffisent le plus souvent :
 | Cas d'usage, dans la compagnie | Modèle | Ce qui décide |
 |---|---|---|
 | Tenir la vue des couvertures chez Sinistres (ce chapitre) | streaming | des faits, dans l'ordre de chaque contrat ; la vue se reconstruit en relisant le journal |
-| Brancher le tableau de bord des sinistres (chapitre V.6) sur ce qui s'est déjà passé | streaming | un consommateur nouveau lit le journal depuis le début |
+| Brancher le tableau de bord des sinistres ([chapitre V.6](../../cqrs/)) sur ce qui s'est déjà passé | streaming | un consommateur nouveau lit le journal depuis le début |
 | Garder la piste d'audit des changements de contrats | streaming | un journal gardé, que personne ne modifie |
 | Alimenter l'entrepôt de données ou l'actuariat | streaming | du volume, des lecteurs nombreux, et la relecture |
 | Demander le paiement d'une indemnité (la saga du chapitre V.5) | messagerie | une commande adressée, traitée une fois, avec une réponse |

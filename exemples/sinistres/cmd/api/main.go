@@ -18,6 +18,7 @@ import (
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/commandes"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/httpapi"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/messaging"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/postgres"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/app"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/platform/config"
@@ -91,10 +92,15 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	// L'API lit les couvertures, que le worker tient à jour, et conduit les
 	// sinistres. Les commandes pour Indemnisation partent dans l'outbox, dans
 	// la transaction du sinistre ; c'est le worker qui les relaie vers NATS.
+	// Les événements des sinistres partent de même dans l'outbox du journal.
 	// L'API ne parle à aucun broker : elle répond même si Contrats, Redpanda
-	// et NATS sont arrêtés.
+	// et NATS sont arrêtés. Le tableau de bord est lu dans son modèle de
+	// lecture, que le worker tient à jour.
 	wmLogger := watermill.NewSlogLogger(log.With("component", "watermill"))
-	uow := postgres.NewUnitOfWork(pool, func(tx pgx.Tx) app.Outbox { return commandes.NewOutbox(tx, wmLogger) })
+	uow := postgres.NewUnitOfWork(pool, postgres.Sorties{
+		Outbox:  func(tx pgx.Tx) app.Outbox { return commandes.NewOutbox(tx, wmLogger) },
+		Journal: func(tx pgx.Tx) app.Journal { return messaging.NewJournal(tx, wmLogger) },
+	})
 	couvertures := app.NewCouvertureService(uow)
 	sinistres := app.NewSinistreService(uow, time.Now)
 
@@ -102,7 +108,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	h.Add("postgres", pool.Ping)
 	mux := http.NewServeMux()
 	h.Register(mux)
-	httpapi.New(mux, couvertures, sinistres, log)
+	httpapi.New(mux, couvertures, sinistres, postgres.NewTableau(pool), log)
 
 	srv := &http.Server{
 		Addr:              cfg.HTTP.Address,

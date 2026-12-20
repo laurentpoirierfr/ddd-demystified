@@ -12,6 +12,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
 
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/app"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/couverture"
 )
 
@@ -36,14 +37,16 @@ func erreur(status int, msg string, errs ...error) huma.StatusError {
 }
 
 // New enregistre l'API sur mux.
-func New(mux *http.ServeMux, couvertures CouvertureService, sinistres SinistreService, log *slog.Logger) huma.API {
+func New(mux *http.ServeMux, couvertures CouvertureService, sinistres SinistreService, tableau app.LectureTableau, log *slog.Logger) huma.API {
 	cfg := huma.DefaultConfig("API Sinistres", APIVersion)
 	cfg.Info.Description = "Les couvertures des contrats, vues de Sinistres : tenues à jour par les événements de Contrats, " +
-		"elles répondent sans interroger Contrats. Les sinistres : déclaration, expertise, et règlement par Indemnisation."
+		"elles répondent sans interroger Contrats. Les sinistres : déclaration, expertise, et règlement par Indemnisation. " +
+		"Le tableau de bord : un modèle de lecture, tenu à jour par le journal des sinistres."
 	huma.NewError = erreur
 	api := humago.New(mux, cfg)
-	h := handlers{couvertures: couvertures, sinistres: sinistres, log: log}
+	h := handlers{couvertures: couvertures, sinistres: sinistres, tableau: tableau, log: log}
 	h.register(api)
 	h.registerSinistres(api)
+	h.registerTableau(api)
 	return api
 }

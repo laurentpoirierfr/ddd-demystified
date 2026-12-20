@@ -131,7 +131,7 @@ relus comme des doublons.
 
 Un nouveau consommateur fait la même chose sans rien vider : il commence
 au début du journal, et rattrape l'historique. C'est ce que fera le
-tableau de bord des sinistres au chapitre V.6. Avec une messagerie qui
+tableau de bord des sinistres au [chapitre V.6](../../cqrs/reconstruire/). Avec une messagerie qui
 efface les messages acquittés, il n'y aurait plus rien à relire : il
 faudrait demander à Contrats de tout republier.
 

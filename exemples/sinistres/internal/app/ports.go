@@ -76,6 +76,7 @@ type Repositories struct {
 	Sinistres   SinistreRepository
 	Echeances   Echeancier
 	Outbox      Outbox
+	Journal     Journal
 	Inbox       Inbox
 }
 

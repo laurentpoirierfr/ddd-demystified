@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/commandes"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/messaging"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/postgres"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/app"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/app/apptest"
@@ -50,7 +51,10 @@ func nouvelleSaga(t *testing.T) *sagaEnv {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
-	uow := postgres.NewUnitOfWork(pool, func(tx pgx.Tx) app.Outbox { return commandes.NewOutbox(tx, watermill.NopLogger{}) })
+	uow := postgres.NewUnitOfWork(pool, postgres.Sorties{
+		Outbox:  func(tx pgx.Tx) app.Outbox { return commandes.NewOutbox(tx, watermill.NopLogger{}) },
+		Journal: func(tx pgx.Tx) app.Journal { return messaging.NewJournal(tx, watermill.NopLogger{}) },
+	})
 	h := &horloge{t: time.Date(2026, 3, 16, 9, 0, 0, 0, time.UTC)}
 	e := &sagaEnv{pool: pool, horloge: h, sinistres: app.NewSinistreService(uow, h.now)}
 	e.couvertures = app.NewCouvertureService(uow, e.sinistres.PolitiqueResiliation())

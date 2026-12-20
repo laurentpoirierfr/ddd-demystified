@@ -93,7 +93,10 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	defer pool.Close()
 
 	wmLogger := watermill.NewSlogLogger(log.With("component", "watermill"))
-	uow := postgres.NewUnitOfWork(pool, func(tx pgx.Tx) app.Outbox { return commandes.NewOutbox(tx, wmLogger) })
+	uow := postgres.NewUnitOfWork(pool, postgres.Sorties{
+		Outbox:  func(tx pgx.Tx) app.Outbox { return commandes.NewOutbox(tx, wmLogger) },
+		Journal: func(tx pgx.Tx) app.Journal { return messaging.NewJournal(tx, wmLogger) },
+	})
 	sinistres := app.NewSinistreService(uow, time.Now)
 	// Une résiliation reçue de Contrats revoit, dans la même transaction, les
 	// sinistres du contrat : c'est là que commencent les compensations.
@@ -112,6 +115,27 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 			RetryInterval: cfg.Consumer.RetryInterval,
 			Backoff:       cfg.Consumer.Backoff,
 		})
+	if err != nil {
+		return err
+	}
+
+	// Le journal des sinistres : l'outbox relayée vers Redpanda, et les deux
+	// projections qui le lisent, chacune dans son groupe.
+	journal, err := messaging.JournalForwarder(pool, broker.Publisher(), wmLogger, cfg.Saga.OutboxPollInterval)
+	if err != nil {
+		return err
+	}
+	projection := func(nom string, p app.Projection) (runner.Component, error) {
+		return messaging.ProjectionConsumer(broker, p, log, wmLogger, messaging.ConsumerConfig{
+			Name: nom, MaxDeliveries: cfg.Consumer.MaxDeliveries, AckWait: cfg.Consumer.AckWait, Retries: cfg.Consumer.Retries,
+			RetryInterval: cfg.Consumer.RetryInterval, Backoff: cfg.Consumer.Backoff,
+		})
+	}
+	tableau, err := projection(app.ConsommateurTableau, postgres.NewTableau(pool))
+	if err != nil {
+		return err
+	}
+	delais, err := projection(app.ConsommateurDelais, postgres.NewDelaisExpertise(pool))
 	if err != nil {
 		return err
 	}
@@ -151,7 +175,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	}
 	return runner.Run(ctx, log,
 		runner.HTTPServer(srv, cfg.Shutdown.Timeout, h.ShuttingDown),
-		consumer, forwarder, reponses, echeancier(sinistres, cfg.Saga.EcheancierInterval, log),
+		consumer, journal, tableau, delais, forwarder, reponses, echeancier(sinistres, cfg.Saga.EcheancierInterval, log),
 	)
 }
 

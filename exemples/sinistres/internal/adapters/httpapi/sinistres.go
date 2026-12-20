@@ -1,0 +1,154 @@
+package httpapi
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"time"
+
+	"github.com/danielgtaylor/huma/v2"
+
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/app"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/couverture"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/sinistre"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/valeur"
+)
+
+// SinistreService est ce dont l'API a besoin pour les sinistres :
+// app.SinistreService le satisfait.
+type SinistreService interface {
+	Declarer(ctx context.Context, d app.NouvelleDeclaration) (*sinistre.Sinistre, error)
+	Expertiser(ctx context.Context, numero string, dommages valeur.Montant) (*sinistre.Sinistre, error)
+	RectifierCoordonnees(ctx context.Context, numero, iban string) (*sinistre.Sinistre, error)
+	Lire(ctx context.Context, numero string) (*sinistre.Sinistre, error)
+}
+
+// SinistreEntree désigne un sinistre.
+type SinistreEntree struct {
+	Numero string `path:"numero" pattern:"^S-[0-9]{6}$" doc:"Numéro du sinistre" example:"S-000001"`
+}
+
+// DeclarerEntree est la déclaration de l'assuré.
+type DeclarerEntree struct {
+	Body struct {
+		Contrat     string `json:"contrat" pattern:"^[HA]-[0-9]{4,10}$" example:"H-1042"`
+		Nature      string `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle"`
+		Survenu     string `json:"survenu_le" format:"date" example:"2026-03-14"`
+		Description string `json:"description,omitempty" maxLength:"2000"`
+		IBAN        string `json:"iban" doc:"Le compte où verser l'indemnité" example:"FR76 3000 6000 0112 3456 7890 189"`
+	}
+}
+
+// ExpertiseEntree est le rapport de l'expert.
+type ExpertiseEntree struct {
+	SinistreEntree
+	Body struct {
+		Dommages int64 `json:"dommages_centimes" minimum:"0" doc:"Montant des dommages constatés"`
+	}
+}
+
+// CoordonneesEntree porte un nouvel IBAN.
+type CoordonneesEntree struct {
+	SinistreEntree
+	Body struct {
+		IBAN string `json:"iban"`
+	}
+}
+
+// SinistreCorps est un dossier de sinistre, et l'état de sa saga.
+type SinistreCorps struct {
+	Numero     string            `json:"numero" example:"S-000001"`
+	Contrat    string            `json:"contrat"`
+	Nature     string            `json:"nature"`
+	Survenu    string            `json:"survenu_le" format:"date"`
+	Etat       string            `json:"etat" enum:"en_expertise,reglement_demande,coordonnees_a_rectifier,regle,sans_indemnite,refuse,annulation_demandee,a_recouvrer"`
+	Motif      string            `json:"motif,omitempty"`
+	Indemnite  int64             `json:"indemnite_centimes"`
+	IBAN       string            `json:"iban" doc:"Masqué : seuls les quatre premiers et les quatre derniers caractères"`
+	Escalade   bool              `json:"escalade" doc:"Confié à un gestionnaire senior"`
+	Historique []ChangementCorps `json:"historique"`
+	Version    int               `json:"version"`
+}
+
+// SinistreSortie est la réponse des routes de sinistres.
+type SinistreSortie struct {
+	Body SinistreCorps
+}
+
+func versSinistre(s *sinistre.Sinistre) SinistreCorps {
+	b := SinistreCorps{Numero: s.Numero(), Contrat: s.Contrat(), Nature: string(s.Nature()), Survenu: s.Survenu().Format(formatJour),
+		Etat: string(s.Etat()), Motif: s.Motif(), Indemnite: s.Indemnite().EnCentimes(), IBAN: s.IBAN().Masque(),
+		Escalade: s.Escalade(), Version: s.Version()}
+	for _, t := range s.Historique() {
+		b.Historique = append(b.Historique, ChangementCorps{Le: t.Le, Quoi: t.Quoi})
+	}
+	return b
+}
+
+func (h handlers) registerSinistres(api huma.API) {
+	tags := []string{"sinistres"}
+	huma.Register(api, huma.Operation{OperationID: "declarer-sinistre", Method: http.MethodPost, Path: "/v1/sinistres",
+		Summary: "Déclarer un sinistre", Tags: tags, DefaultStatus: http.StatusCreated,
+		Description: "Ouvre le dossier ; un sinistre que le contrat ne couvre pas est créé refusé, avec son motif."}, h.declarer)
+	huma.Register(api, huma.Operation{OperationID: "lire-sinistre", Method: http.MethodGet, Path: "/v1/sinistres/{numero}",
+		Summary: "Lire un sinistre et l'état de son règlement", Tags: tags}, h.lireSinistre)
+	huma.Register(api, huma.Operation{OperationID: "expertiser-sinistre", Method: http.MethodPost, Path: "/v1/sinistres/{numero}/expertise",
+		Summary: "Enregistrer le rapport de l'expert", Tags: tags,
+		Description: "Chiffre l'indemnité (franchise, puis plafond) et demande son règlement à Indemnisation."}, h.expertiser)
+	huma.Register(api, huma.Operation{OperationID: "rectifier-coordonnees", Method: http.MethodPut, Path: "/v1/sinistres/{numero}/coordonnees",
+		Summary: "Rectifier l'IBAN après un rejet de la banque", Tags: tags}, h.rectifier)
+}
+
+func (h handlers) declarer(ctx context.Context, in *DeclarerEntree) (*SinistreSortie, error) {
+	jour, err := time.Parse(formatJour, in.Body.Survenu)
+	if err != nil {
+		return nil, huma.Error422UnprocessableEntity("demande invalide", &huma.ErrorDetail{Location: "body.survenu_le", Message: "date AAAA-MM-JJ attendue"})
+	}
+	s, err := h.sinistres.Declarer(ctx, app.NouvelleDeclaration{Contrat: in.Body.Contrat, Nature: couverture.Nature(in.Body.Nature),
+		Survenu: jour, Description: in.Body.Description, IBAN: in.Body.IBAN})
+	if err != nil {
+		return nil, h.problemeSinistre(ctx, err)
+	}
+	return &SinistreSortie{Body: versSinistre(s)}, nil
+}
+
+func (h handlers) lireSinistre(ctx context.Context, in *SinistreEntree) (*SinistreSortie, error) {
+	s, err := h.sinistres.Lire(ctx, in.Numero)
+	if err != nil {
+		return nil, h.problemeSinistre(ctx, err)
+	}
+	return &SinistreSortie{Body: versSinistre(s)}, nil
+}
+
+func (h handlers) expertiser(ctx context.Context, in *ExpertiseEntree) (*SinistreSortie, error) {
+	d, err := valeur.Centimes(in.Body.Dommages)
+	if err != nil {
+		return nil, huma.Error422UnprocessableEntity(err.Error())
+	}
+	s, err := h.sinistres.Expertiser(ctx, in.Numero, d)
+	if err != nil {
+		return nil, h.problemeSinistre(ctx, err)
+	}
+	return &SinistreSortie{Body: versSinistre(s)}, nil
+}
+
+func (h handlers) rectifier(ctx context.Context, in *CoordonneesEntree) (*SinistreSortie, error) {
+	s, err := h.sinistres.RectifierCoordonnees(ctx, in.Numero, in.Body.IBAN)
+	if err != nil {
+		return nil, h.problemeSinistre(ctx, err)
+	}
+	return &SinistreSortie{Body: versSinistre(s)}, nil
+}
+
+func (h handlers) problemeSinistre(ctx context.Context, err error) error {
+	switch {
+	case errors.Is(err, valeur.ErrIBANInvalide), errors.Is(err, sinistre.ErrDeclaration):
+		return huma.Error422UnprocessableEntity(err.Error())
+	case errors.Is(err, sinistre.ErrEtat), errors.Is(err, app.ErrConflit):
+		return huma.Error409Conflict(err.Error())
+	case errors.Is(err, app.ErrIntrouvable):
+		return huma.Error404NotFound(err.Error())
+	}
+	h.log.ErrorContext(ctx, "requête en échec", "err", err)
+	return huma.Error500InternalServerError("erreur interne")
+}

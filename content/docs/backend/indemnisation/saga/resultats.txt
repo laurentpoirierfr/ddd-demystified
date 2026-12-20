@@ -1,0 +1,42 @@
+== 1. Mme Martin déclare un dégât des eaux
+POST /v1/sinistres → 201 {"numero":"S-000001","etat":"en_expertise","iban":"FR76 **** **** 0189"}
+échéances posées :
+  relance_expert le 30/12/2026
+  escalade_expertise le 09/01/2027
+
+== 2. L'expert chiffre les dommages à 3 450 € ; Sinistres demande le règlement à Indemnisation
+POST expertise → 200 {"etat":"reglement_demande","indemnite_centimes":200000}
+réglé 110 ms après la réponse de l'API
+  déclaration : degat-des-eaux le 18/12/2026
+  expertise : dommages 3 450,00 €, franchise 300,00 €, plafond 2 000,00 € → indemnité 2 000,00 €
+  règlement S-000001/R1 demandé : 2 000,00 € sur FR76 **** **** 0189
+  règlement S-000001/R1 effectué le 20/12/2026
+
+== 3. Un vol, que le contrat ne couvre pas
+POST /v1/sinistres → 201 {"numero":"S-000002","etat":"refuse","motif":"contrat H-1042, vol : garantie non souscrite"}
+
+== 4. Le compte de l'assuré est clos : la banque rejette le virement
+après le rejet : {"etat":"coordonnees_a_rectifier","motif":"la banque refuse le virement : compte clos"}
+PUT coordonnees → 200 {"etat":"reglement_demande"}
+  déclaration : degat-des-eaux le 18/12/2026
+  expertise : dommages 1 200,00 €, franchise 300,00 €, plafond 2 000,00 € → indemnité 900,00 €
+  règlement S-000003/R1 demandé : 900,00 € sur FR76 **** **** 0143
+  règlement S-000003/R1 rejeté : la banque refuse le virement : compte clos ; coordonnées à rectifier
+  coordonnées rectifiées : FR76 **** **** 0189
+  règlement S-000003/R2 demandé : 900,00 € sur FR76 **** **** 0189
+  règlement S-000003/R2 effectué le 20/12/2026
+
+== 5. Indemnisation s'arrête ; la commande attend dans sa file
+2 s plus tard : {"numero":"S-000004","etat":"reglement_demande"} ; messages dans le stream INDEMNISATION : 1
+Indemnisation redémarrée : réglé 270 ms après le redémarrage ; messages dans le stream INDEMNISATION : 0
+
+== 6. Ce qu'Indemnisation a payé
+  S-000001/R1  effectue   2000 €  (reçue 1 fois)
+  S-000003/R1  rejete     900 €  (reçue 1 fois)
+  S-000003/R2  effectue   900 €  (reçue 1 fois)
+  S-000004/R1  effectue   500 €  (reçue 1 fois)
+
+== 7. Messagerie et journal, après coup
+commandes restées dans le stream INDEMNISATION : 0
+réponses restées dans le stream SINISTRES      : 0
+événements gardés dans le journal contrats     : 1

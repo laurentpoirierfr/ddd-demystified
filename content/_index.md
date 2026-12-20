@@ -104,7 +104,7 @@ devient un lien quand il est publié.
 - **V.4** [L'intégration entre contextes](docs/backend/integration/) :
   événements d'intégration, outbox, messaging ou streaming, le journal
   Redpanda, consommateurs idempotents.
-- **V.5** Le processus d'indemnisation : une saga de la déclaration au
+- **V.5** [Le processus d'indemnisation](docs/backend/indemnisation/) : une saga de la déclaration au
   règlement, les compensations, les délais.
 - **V.6** CQRS et projections : le tableau de bord des sinistres, lire
   autrement qu'on écrit.

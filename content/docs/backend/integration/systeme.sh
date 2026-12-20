@@ -1,18 +1,27 @@
 #!/usr/bin/env bash
-# Le système du chapitre V.4, pour les démonstrations : PostgreSQL (une base
-# par contexte), Redpanda (le journal des événements), l'API de Contrats
-# (avec son relais d'outbox), le worker et l'API de Sinistres. À sourcer depuis un demo.sh :
-#   . "$(dirname "$0")/../systeme.sh"; demarrer
+# Le système des chapitres V.4 et V.5, pour les démonstrations : PostgreSQL
+# (une base par contexte), Redpanda (le journal des événements), NATS
+# JetStream (les commandes de la saga d'indemnisation), l'API de Contrats
+# (avec son relais d'outbox), le worker et l'API de Sinistres ; et, pour le
+# chapitre V.5, le simulateur d'Indemnisation (demarrer_indemnisation). À
+# sourcer depuis un demo.sh :
+#   . "$(dirname "$0")/../../integration/systeme.sh"; demarrer
 # Tout ce qui est lancé ici est arrêté à la sortie du script.
 set -uo pipefail
 RACINE=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)
 PG=ddd-v4-postgres
 RP=ddd-v4-redpanda
+NATS=ddd-v4-nats
 PG_PORT=55441
 RP_PORT=54241
+NATS_PORT=54242
+NATS_MONITOR=58222
 CONTRATS=http://127.0.0.1:18141
 SINISTRES=http://127.0.0.1:18142
 WORKER=http://127.0.0.1:18143
+INDEMNISATION=http://127.0.0.1:18144
+# Un IBAN valide, mais dont « la banque » d'Indemnisation dit le compte clos.
+COMPTE_CLOS="FR76 3000 4000 0312 3456 7890 143"
 BIN=$(mktemp -d)
 declare -A PIDS=()
 
@@ -25,7 +34,7 @@ journaux() { for f in "$BIN"/*.log; do echo "--- $f" >&2; tail -n 8 "$f" >&2; do
 arreter() {
   for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null; done
   wait 2>/dev/null
-  docker rm -f "$PG" "$RP" >/dev/null 2>&1
+  docker rm -f "$PG" "$RP" "$NATS" >/dev/null 2>&1
   rm -rf "$BIN"
 }
 trap arreter EXIT
@@ -47,7 +56,8 @@ pret() {
 lancer() {
   (cd "$BIN" && exec env HTTP_ADDRESS="$3" SERVICE_NAME="$1" \
     POSTGRES_URL="postgres://postgres:demo@127.0.0.1:$PG_PORT/$4?sslmode=disable" POSTGRES_AUTO_MIGRATE=true \
-    MESSAGING_REDPANDA_BROKERS="127.0.0.1:$RP_PORT" LOG_FORMAT=json TELEMETRY_ENABLED=false SHUTDOWN_TIMEOUT=2s \
+    MESSAGING_REDPANDA_BROKERS="127.0.0.1:$RP_PORT" MESSAGING_NATS_URL="nats://127.0.0.1:$NATS_PORT" \
+    SAGA_ECHEANCIER_INTERVAL=1s LOG_FORMAT=json TELEMETRY_ENABLED=false SHUTDOWN_TIMEOUT=2s \
     "$BIN/$2" >"$BIN/$1.log" 2>&1) &
   PIDS[$1]=$!
 }
@@ -56,7 +66,8 @@ lancer() {
 arreter_service() { kill "${PIDS[$1]}" 2>/dev/null; wait "${PIDS[$1]}" 2>/dev/null; unset "PIDS[$1]"; }
 
 demarrer() {
-  docker rm -f "$PG" "$RP" >/dev/null 2>&1
+  docker rm -f "$PG" "$RP" "$NATS" >/dev/null 2>&1
+  docker run -d --name "$NATS" -p "$NATS_PORT:4222" -p "$NATS_MONITOR:8222" docker.io/library/nats:2.12-alpine -js -m 8222 >/dev/null
   docker run -d --name "$PG" -e POSTGRES_PASSWORD=demo -p "$PG_PORT:5432" docker.io/library/postgres:18 >/dev/null
   # Un seul port, le même dans le conteneur et sur l'hôte : l'adresse annoncée
   # aux clients vaut pour les services comme pour rpk.
@@ -67,12 +78,30 @@ demarrer() {
   for _ in $(seq 100); do docker exec "$PG" pg_isready -U postgres -q 2>/dev/null && break; sleep 0.2; done
   redpanda_pret
   sleep 1
-  sql postgres "CREATE DATABASE contrats" >/dev/null && sql postgres "CREATE DATABASE sinistres" >/dev/null
+  sql postgres "CREATE DATABASE contrats" >/dev/null && sql postgres "CREATE DATABASE sinistres" >/dev/null &&
+    sql postgres "CREATE DATABASE indemnisation" >/dev/null
   lancer contrats-api contrats-api 127.0.0.1:18141 contrats
   lancer sinistres-worker sinistres-worker 127.0.0.1:18143 sinistres
   pret "$CONTRATS" && pret "$WORKER" || exit 1
   lancer sinistres-api sinistres-api 127.0.0.1:18142 sinistres
   pret "$SINISTRES" || exit 1
+}
+
+# demarrer_indemnisation : lance le simulateur d'Indemnisation (chapitre V.5).
+demarrer_indemnisation() {
+  [ -x "$BIN/indemnisation" ] || (cd "$RACINE/exemples/indemnisation" && go build -o "$BIN/indemnisation" .) || exit 1
+  (cd "$BIN" && exec env INDEMNISATION_HTTP=127.0.0.1:18144 INDEMNISATION_NATS_URL="nats://127.0.0.1:$NATS_PORT" \
+    INDEMNISATION_POSTGRES_URL="postgres://postgres:demo@127.0.0.1:$PG_PORT/indemnisation?sslmode=disable" \
+    INDEMNISATION_COMPTES_CLOS="${COMPTE_CLOS// /}" "$BIN/indemnisation" >>"$BIN/indemnisation.log" 2>&1) &
+  PIDS[indemnisation]=$!
+  pret "$INDEMNISATION" || exit 1
+}
+
+# stream NOM : le nombre de messages d'un stream JetStream, lu sur le port de
+# supervision de NATS.
+stream() {
+  curl -s "http://127.0.0.1:$NATS_MONITOR/jsz?streams=true" |
+    jq -r --arg s "$1" '[.account_details[].stream_detail[] | select(.name == $s) | .state.messages] | first // 0'
 }
 
 # redpanda_pret : attend que Redpanda accepte les clients.

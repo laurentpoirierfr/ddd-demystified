@@ -43,10 +43,24 @@ services:
     ports: ["8082:8080"]
     depends_on:
       redpanda: { condition: service_healthy }
+      nats: { condition: service_healthy }
 
   # Le collecteur OpenTelemetry : les applications lui envoient leurs traces
   # (OTLP, 4317 en gRPC, 4318 en HTTP), il les relaie vers Jaeger. Sa
   # configuration : deploy/otel-collector.yaml.
+  # NATS JetStream : les commandes et les réponses de la saga
+  # d'indemnisation (chapitre V.5).
+  nats:
+    image: docker.io/nats:2.12-alpine
+    # -js active JetStream ; -sd son stockage ; -m le port de supervision.
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    ports: ["4222:4222", "8222:8222"]
+    volumes: [nats:/data]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://localhost:8222/healthz?js-enabled-only=true"]
+      interval: 2s
+      retries: 30
+
   otel-collector:
     image: docker.io/otel/opentelemetry-collector-contrib:0.140.1
     command: ["--config=/etc/otelcol/config.yaml"]
@@ -70,6 +84,7 @@ services:
     environment: &app-env
       POSTGRES_URL: postgres://skeleton:skeleton@postgres:5432/sinistres?sslmode=disable
       MESSAGING_REDPANDA_BROKERS: redpanda:9092
+      MESSAGING_NATS_URL: nats://nats:4222
       TELEMETRY_ENABLED: "true"
       TELEMETRY_ENDPOINT: http://otel-collector:4318
     ports: ["8080:8080"]
@@ -88,3 +103,4 @@ services:
 volumes:
   postgres:
   redpanda:
+  nats:

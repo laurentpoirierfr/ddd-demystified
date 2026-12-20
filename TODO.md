@@ -129,7 +129,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [x] **V.4 L'intégration entre contextes** : événements d'intégration,
   outbox, messaging ou streaming, le journal Redpanda, consommateurs
   idempotents
-- [ ] **V.5 Le processus d'indemnisation** : une saga de la déclaration au
+- [x] **V.5 Le processus d'indemnisation** : une saga de la déclaration au
   règlement, les compensations, les délais
 - [ ] **V.6 CQRS et projections** : le tableau de bord des sinistres, lire
   autrement qu'on écrit

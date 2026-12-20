@@ -16,12 +16,19 @@ const ConsommateurCouvertures = "couvertures"
 // CouvertureService tient les couvertures à jour, et répond aux questions
 // des gestionnaires de sinistres sans interroger Contrats.
 type CouvertureService struct {
-	uow UnitOfWork
+	uow        UnitOfWork
+	politiques []Politique
 }
 
-// NewCouvertureService assemble le service.
-func NewCouvertureService(uow UnitOfWork) *CouvertureService {
-	return &CouvertureService{uow: uow}
+// Politique réagit à un fait reçu de Contrats, dans la transaction qui
+// l'applique à la couverture : « quand un contrat est clos, revoir ses
+// sinistres ».
+type Politique func(ctx context.Context, r Repositories, f couverture.Fait) error
+
+// NewCouvertureService assemble le service, et les politiques à appliquer
+// après chaque fait.
+func NewCouvertureService(uow UnitOfWork, politiques ...Politique) *CouvertureService {
+	return &CouvertureService{uow: uow, politiques: politiques}
 }
 
 // Handle applique un fait reçu de Contrats. messageID identifie le message :
@@ -52,7 +59,15 @@ func (s *CouvertureService) Handle(ctx context.Context, messageID string, f couv
 		if err := c.Appliquer(f); err != nil {
 			return err
 		}
-		return r.Couvertures.Enregistrer(ctx, c)
+		if err := r.Couvertures.Enregistrer(ctx, c); err != nil {
+			return err
+		}
+		for _, p := range s.politiques {
+			if err := p(ctx, r, f); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 	if err != nil {
 		return false, fmt.Errorf("fait %T sur %s : %w", f, f.Contrat(), err)

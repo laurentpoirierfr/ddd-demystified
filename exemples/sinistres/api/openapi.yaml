@@ -12,6 +12,21 @@ components:
         - le
         - quoi
       type: object
+    CoordonneesEntreeBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/CoordonneesEntreeBody.json
+          format: uri
+          readOnly: true
+          type: string
+        iban:
+          type: string
+      required:
+        - iban
+      type: object
     CouvertureCorps:
       additionalProperties: false
       properties:
@@ -60,6 +75,48 @@ components:
         - garanties
         - changements
         - version
+      type: object
+    DeclarerEntreeBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/DeclarerEntreeBody.json
+          format: uri
+          readOnly: true
+          type: string
+        contrat:
+          examples:
+            - H-1042
+          pattern: ^[HA]-[0-9]{4,10}$
+          type: string
+        description:
+          maxLength: 2000
+          type: string
+        iban:
+          description: Le compte où verser l'indemnité
+          examples:
+            - FR76 3000 6000 0112 3456 7890 189
+          type: string
+        nature:
+          enum:
+            - incendie
+            - degat-des-eaux
+            - vol
+            - bris-de-glace
+            - catastrophe-naturelle
+          type: string
+        survenu_le:
+          examples:
+            - "2026-03-14"
+          format: date
+          type: string
+      required:
+        - contrat
+        - nature
+        - survenu_le
+        - iban
       type: object
     ErrorDetail:
       additionalProperties: false
@@ -120,6 +177,24 @@ components:
           format: uri
           type: string
       type: object
+    ExpertiseEntreeBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/ExpertiseEntreeBody.json
+          format: uri
+          readOnly: true
+          type: string
+        dommages_centimes:
+          description: Montant des dommages constatés
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - dommages_centimes
+      type: object
     GarantieCorps:
       additionalProperties: false
       properties:
@@ -137,6 +212,70 @@ components:
       required:
         - nature
         - plafond_centimes
+      type: object
+    SinistreCorps:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/SinistreCorps.json
+          format: uri
+          readOnly: true
+          type: string
+        contrat:
+          type: string
+        escalade:
+          description: Confié à un gestionnaire senior
+          type: boolean
+        etat:
+          enum:
+            - en_expertise
+            - reglement_demande
+            - coordonnees_a_rectifier
+            - regle
+            - sans_indemnite
+            - refuse
+            - annulation_demandee
+            - a_recouvrer
+          type: string
+        historique:
+          items:
+            $ref: "#/components/schemas/ChangementCorps"
+          type:
+            - array
+            - "null"
+        iban:
+          description: "Masqué : seuls les quatre premiers et les quatre derniers caractères"
+          type: string
+        indemnite_centimes:
+          format: int64
+          type: integer
+        motif:
+          type: string
+        nature:
+          type: string
+        numero:
+          examples:
+            - S-000001
+          type: string
+        survenu_le:
+          format: date
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - numero
+        - contrat
+        - nature
+        - survenu_le
+        - etat
+        - indemnite_centimes
+        - iban
+        - escalade
+        - historique
+        - version
       type: object
     VerificationSortieBody:
       additionalProperties: false
@@ -159,7 +298,7 @@ components:
         - couvert
       type: object
 info:
-  description: "Les couvertures des contrats, vues de Sinistres : tenues à jour par les événements de Contrats, elles répondent sans interroger Contrats."
+  description: "Les couvertures des contrats, vues de Sinistres : tenues à jour par les événements de Contrats, elles répondent sans interroger Contrats. Les sinistres : déclaration, expertise, et règlement par Indemnisation."
   title: API Sinistres
   version: 1.0.0
 openapi: 3.1.0
@@ -248,3 +387,132 @@ paths:
       summary: Ce dommage est-il couvert ?
       tags:
         - couvertures
+  /v1/sinistres:
+    post:
+      description: Ouvre le dossier ; un sinistre que le contrat ne couvre pas est créé refusé, avec son motif.
+      operationId: declarer-sinistre
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeclarerEntreeBody"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SinistreCorps"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Déclarer un sinistre
+      tags:
+        - sinistres
+  /v1/sinistres/{numero}:
+    get:
+      operationId: lire-sinistre
+      parameters:
+        - description: Numéro du sinistre
+          in: path
+          name: numero
+          required: true
+          schema:
+            description: Numéro du sinistre
+            examples:
+              - S-000001
+            pattern: ^S-[0-9]{6}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SinistreCorps"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Lire un sinistre et l'état de son règlement
+      tags:
+        - sinistres
+  /v1/sinistres/{numero}/coordonnees:
+    put:
+      operationId: rectifier-coordonnees
+      parameters:
+        - description: Numéro du sinistre
+          in: path
+          name: numero
+          required: true
+          schema:
+            description: Numéro du sinistre
+            examples:
+              - S-000001
+            pattern: ^S-[0-9]{6}$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoordonneesEntreeBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SinistreCorps"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Rectifier l'IBAN après un rejet de la banque
+      tags:
+        - sinistres
+  /v1/sinistres/{numero}/expertise:
+    post:
+      description: Chiffre l'indemnité (franchise, puis plafond) et demande son règlement à Indemnisation.
+      operationId: expertiser-sinistre
+      parameters:
+        - description: Numéro du sinistre
+          in: path
+          name: numero
+          required: true
+          schema:
+            description: Numéro du sinistre
+            examples:
+              - S-000001
+            pattern: ^S-[0-9]{6}$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpertiseEntreeBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SinistreCorps"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Enregistrer le rapport de l'expert
+      tags:
+        - sinistres

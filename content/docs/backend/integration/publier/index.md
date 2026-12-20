@@ -109,8 +109,8 @@ faire avec un seul broker, et une petite équipe a raison de n'en exploiter
 qu'un : deux brokers, ce sont deux systèmes à installer, à surveiller, à
 sécuriser et à mettre à jour. Le livre en garde deux parce que la
 distinction s'y voit mieux : **Redpanda** porte le journal des événements
-de Contrats, et **NATS JetStream** portera les commandes et réponses de la
-saga d'indemnisation, au chapitre V.5.
+de Contrats, et **NATS JetStream** porte les commandes et réponses de la
+saga d'indemnisation ([chapitre V.5](../../indemnisation/)).
 
 Le journal de Contrats est un seul topic, `contrats`. Sa clé est le numéro
 du contrat, et sa rétention est sans limite : un événement n'en sort
@@ -173,6 +173,10 @@ Le script lance le système tel qu'il sera déployé, en plus petit :
 - trois binaires compilés, configurés par leurs seules variables
   d'environnement : l'API de Contrats (avec son relais), le worker et l'API
   de Sinistres.
+
+Le même script démarre aussi NATS et le simulateur d'Indemnisation, qui
+servent au chapitre V.5 ; les démonstrations de ce chapitre ne s'en
+servent pas.
 
 Les sources : [`demo.sh`](demo.sh), [`../systeme.sh`](../systeme.sh),
 [`resultats.txt`](resultats.txt). Le script souscrit le contrat de

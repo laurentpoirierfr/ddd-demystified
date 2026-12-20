@@ -1,0 +1,24 @@
+== TestDemoCompensations
+  Contrats publie : contrat H-1042 résilié au 01/03/2026
+    survenu le 20/02                   regle              → regle
+    en expertise                       en_expertise       → refuse
+    règlement en attente du lot        reglement_demande  → annulation_demandee
+    virement parti, réponse en route   reglement_demande  → annulation_demandee
+    réglé                              regle              → a_recouvrer
+  commandes envoyées à Indemnisation : annuler S-000003/R1, annuler S-000004/R1, recouvrer S-000005/R1
+  Indemnisation reçoit les annulations ; la réponse retardée arrive enfin
+    survenu le 20/02                   regle
+    en expertise                       refuse
+    règlement en attente du lot        refuse
+    virement parti, réponse en route   a_recouvrer
+    réglé                              a_recouvrer
+  commandes envoyées ensuite : recouvrer S-000004/R1
+  recours engagés par Indemnisation : S-000005/R1, S-000004/R1
+  historique du sinistre au virement parti :
+    déclaration : degat-des-eaux le 07/03/2026
+    expertise : dommages 1 500,00 €, franchise 300,00 €, plafond 2 000,00 € → indemnité 1 200,00 €
+    règlement S-000004/R1 demandé : 1 200,00 € sur FR76 **** **** 0189
+    contrat résilié au 01/03/2026, avant le sinistre : annulation du règlement S-000004/R1 demandée
+    règlement S-000004/R1 effectué avant l'annulation : recours engagé pour 1 200,00 €
+--- PASS: TestDemoCompensations
+PASS

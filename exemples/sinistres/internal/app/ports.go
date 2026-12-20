@@ -35,6 +35,18 @@ type Inbox interface {
 	MarkProcessed(ctx context.Context, consumer, messageID string) (bool, error)
 }
 
+// Idempotence retient les déclarations déjà traitées, par la clé que le
+// client a fournie : une déclaration rejouée (double clic, nouvel essai
+// après une coupure) retrouve le dossier ouvert la première fois.
+type Idempotence interface {
+	// Retenir associe la clé à l'empreinte de la demande et au dossier ouvert,
+	// et renvoie faux si la clé était déjà retenue.
+	Retenir(ctx context.Context, cle, empreinte, numero string, le time.Time) (bool, error)
+	// Retrouver rend l'empreinte et le numéro retenus pour la clé ;
+	// ErrIntrouvable si elle ne l'est pas.
+	Retrouver(ctx context.Context, cle string) (empreinte, numero string, err error)
+}
+
 // SinistreRepository range les dossiers de sinistre.
 type SinistreRepository interface {
 	// Prochain réserve le numéro du prochain sinistre.
@@ -78,6 +90,7 @@ type Repositories struct {
 	Outbox      Outbox
 	Journal     Journal
 	Inbox       Inbox
+	Idempotence Idempotence
 }
 
 // UnitOfWork exécute f dans une transaction : tout ce que f écrit est

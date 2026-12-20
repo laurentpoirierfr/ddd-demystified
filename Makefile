@@ -19,7 +19,7 @@ ifeq ($(origin DOCKER_HOST),undefined)
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help serve site verifie pdf schema exemples release nettoie
+.PHONY: help serve site verifie pdf schema exemples release nettoie ihm
 
 help: ## Affiche cette aide
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -64,3 +64,6 @@ nettoie: ## Supprime les fichiers construits
 # Exemple :
 # demo-possession: ## Rejoue la démonstration du chapitre II.3
 # 	content/docs/langage/possession/deplacement/demo.sh
+
+ihm: ## Lance tout le système et l'espace assuré, pour le parcourir dans un navigateur (Ctrl-C arrête)
+	content/docs/backend/integration/ihm.sh

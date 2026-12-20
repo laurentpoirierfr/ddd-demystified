@@ -1,0 +1,37 @@
+== Avec curl, la même déclaration deux fois, sans clé
+  1er envoi : 201 S-000001
+  2e envoi  : 201 S-000002
+  dossiers de H-1042 : 2 : S-000001 S-000002
+
+== Avec curl, sous la clé 0b6c1d2e-5f7a-4b8c-9d0e-1f2a3b4c5d6e
+  1er envoi : 201 S-000003
+  2e envoi  : 201 S-000003  Idempotent-Replayed: true
+  la même clé, survenu le 2 avril : 422 clé d'idempotence déjà utilisée pour une autre déclaration
+  dossiers de H-1042 : 3 : S-000001 S-000002 S-000003
+
+== Avec curl, cinq envois simultanés sous la clé 7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b
+  les cinq réponses : S-000004 S-000004 S-000004 S-000004 S-000004
+  dont rejouées : 4
+  dossiers de H-1042 : 4 : S-000001 S-000002 S-000003 S-000004
+  numéros tirés par Sinistres : 4
+
+== Dans le navigateur
+  un double clic sur « Déclarer »
+      l'écran affiche : « Sinistre S-000005 déclaré. »
+      requêtes POST envoyées : 1 (avec clé) ; dossiers ouverts : 1 S-000005
+  la réponse perdue, puis « Déclarer » de nouveau (avec la clé)
+      l'écran affiche : « La connexion a été interrompue : votre déclaration a peut-être été reçue. Renvoyez-la, elle ne sera pas enregistrée deux fois. »
+      l'écran affiche : « Sinistre S-000006 déclaré. »
+      requêtes POST envoyées : 2 (avec clé, avec clé) ; dossiers ouverts : 1 S-000006
+  la réponse perdue, puis « Déclarer » de nouveau (sans la clé)
+      l'écran affiche : « La connexion a été interrompue : votre déclaration a peut-être été reçue. Renvoyez-la, elle ne sera pas enregistrée deux fois. »
+      l'écran affiche : « Sinistre S-000008 déclaré. »
+      requêtes POST envoyées : 2 (sans clé, sans clé) ; dossiers ouverts : 2 S-000007 S-000008
+
+  dossiers de H-1042 : 8 : S-000001 S-000002 S-000003 S-000004 S-000005 S-000006 S-000007 S-000008
+
+== Sur PostgreSQL, un second envoi qui n'a pas encore vu la clé (go test -run TestCleConcurrente)
+  premier envoi : S-000001 ouvert, la clé k-concurrente retenue, transaction pas encore validée
+  second envoi : n'a pas vu la clé, a tiré le numéro S-000002, attend la clé
+  le premier validé, le second rend S-000001 (rejouée : true, erreur : <nil>) ; 1 dossier(s) en base
+  PASS: TestCleConcurrente

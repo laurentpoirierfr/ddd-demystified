@@ -160,3 +160,41 @@ func TestTableau(t *testing.T) {
 		t.Fatalf("%d %s", w.Code, w.Body)
 	}
 }
+
+func TestIdempotencyKey(t *testing.T) {
+	h := serveur(t)
+	const declaration = `{"contrat":"H-1042","nature":"degat-des-eaux","survenu_le":"2026-03-14","iban":"FR76 3000 6000 0112 3456 7890 189"}`
+	poster := func(cle, body string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		r := httptest.NewRequest("POST", "/v1/sinistres", bytes.NewBufferString(body))
+		if cle != "" {
+			r.Header.Set("Idempotency-Key", cle)
+		}
+		h.ServeHTTP(w, r)
+		return w
+	}
+	numero := func(w *httptest.ResponseRecorder) string {
+		var b map[string]any
+		_ = json.Unmarshal(w.Body.Bytes(), &b)
+		n, _ := b["numero"].(string)
+		return n
+	}
+	premier := poster("4f1c2a9e-0b7d-4c55-9e1a-6d2b8f3c7a10", declaration)
+	second := poster("4f1c2a9e-0b7d-4c55-9e1a-6d2b8f3c7a10", declaration)
+	if premier.Code != 201 || second.Code != 201 || numero(premier) != numero(second) {
+		t.Fatalf("rejouée : %d %s, %d %s", premier.Code, numero(premier), second.Code, numero(second))
+	}
+	if premier.Header().Get("Idempotent-Replayed") != "" || second.Header().Get("Idempotent-Replayed") != "true" {
+		t.Errorf("en-tête : %q puis %q", premier.Header().Get("Idempotent-Replayed"), second.Header().Get("Idempotent-Replayed"))
+	}
+	autre := strings.Replace(declaration, "2026-03-14", "2026-03-15", 1)
+	if w := poster("4f1c2a9e-0b7d-4c55-9e1a-6d2b8f3c7a10", autre); w.Code != 422 {
+		t.Errorf("clé réutilisée : %d %s", w.Code, w.Body)
+	}
+	if w := poster("x", declaration); w.Code != 422 {
+		t.Errorf("clé trop courte : %d", w.Code)
+	}
+	if a, b := numero(poster("", declaration)), numero(poster("", declaration)); a == b {
+		t.Errorf("sans clé, deux dossiers attendus : %s %s", a, b)
+	}
+}

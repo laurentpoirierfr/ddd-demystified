@@ -1,0 +1,32 @@
+== Les requêtes du navigateur : ouvrir son espace, déclarer un vol
+  GET  /contrats/H-1042                  200
+  GET  /assets/index-….js                200
+  GET  /assets/index-….css               200
+  GET  /favicon.svg                      200
+  GET  /api/espace/H-1042                200
+  POST /api/espace/H-1042/sinistres      201
+  GET  /api/espace/H-1042                200
+
+== Ce que l'écran affiche ensuite : le message, puis la liste des sinistres
+  Sinistre S-000001 déclaré.
+  Dossier | Nature | Survenu le | Où en est-il ? | Indemnité
+  S-000001 | Vol | 2026-04-02 | refusé — contrat H-1042, vol : garantie non souscrite | 0,00 €
+
+== Ce que Contrats et Sinistres ont reçu pendant ce parcours
+  contrats-api  2 GET /v1/contrats/H-1042
+  sinistres-api  2 GET /v1/sinistres
+  sinistres-api  1 POST /v1/sinistres
+
+== Les opérations qu'offrent leurs API (OpenAPI), et celles que l'espace assuré atteint
+  contrats    8 opérations : lister-contrats souscrire lire-contrat changer-de-bien ajouter-garantie retirer-garantie modifier-plafond resilier
+  sinistres   9 opérations : lire-couverture verifier-couverture lister-sinistres declarer-sinistre lire-sinistre rectifier-coordonnees expertiser-sinistre lire-tableau lire-delais-expertise
+
+== L'application, par tâche (lignes, tests exclus)
+  espace/EspacePage.tsx      37
+  espace/Garanties.tsx       22
+  espace/Sinistres.tsx       46
+  espace/suivi.ts            44
+  espace/Declarer.tsx        79
+  api.ts                     96
+  le reste (routes, pages)  125
+  JavaScript livré au navigateur : 221 Kio, 68 Kio compressé

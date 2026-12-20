@@ -551,6 +551,14 @@ paths:
     post:
       description: Ouvre le dossier ; un sinistre que le contrat ne couvre pas est créé refusé, avec son motif.
       operationId: declarer-sinistre
+      parameters:
+        - description: "Clé choisie par le client : la même déclaration rejouée avec la même clé rend le même dossier"
+          in: header
+          name: Idempotency-Key
+          schema:
+            description: "Clé choisie par le client : la même déclaration rejouée avec la même clé rend le même dossier"
+            pattern: ^[A-Za-z0-9_-]{8,64}$
+            type: string
       requestBody:
         content:
           application/json:
@@ -564,6 +572,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/SinistreCorps"
           description: Created
+          headers:
+            Idempotent-Replayed:
+              schema:
+                description: true si la déclaration avait déjà été traitée sous cette clé
+                type: string
         default:
           content:
             application/problem+json:

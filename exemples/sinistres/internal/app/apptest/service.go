@@ -28,8 +28,10 @@ type monde struct {
 	sinistres   *app.SinistreService
 	dernier     *sinistre.Sinistre // le dossier de la dernière déclaration réussie
 	err         error
-	applique    bool // la dernière réponse a-t-elle fait avancer le dossier ?
-	traitees    int  // échéances traitées par le dernier passage de l'échéancier
+	applique    bool     // la dernière réponse a-t-elle fait avancer le dossier ?
+	traitees    int      // échéances traitées par le dernier passage de l'échéancier
+	rejouee     bool     // la dernière déclaration avait-elle déjà été traitée sous sa clé ?
+	simultanes  []string // les numéros rendus aux déclarations simultanées
 }
 
 type etape struct {
@@ -70,6 +72,50 @@ func declarationSur(contrat string, le time.Time) etape {
 }
 
 func declaration() etape { return declarationSur("H-1042", survenu) }
+
+// declarationCle : la déclaration du formulaire, envoyée sous une clé
+// d'idempotence.
+func declarationCle(cle string, le time.Time) etape {
+	return etape{fmt.Sprintf("l'assuré envoie sous la clé %s un dégât des eaux du %s", cle, le.Format("02/01")), func(m *monde) error {
+		s, rejouee, err := m.sinistres.DeclarerUneFois(m.ctx, cle, app.NouvelleDeclaration{Contrat: "H-1042",
+			Nature: "degat-des-eaux", Survenu: le, IBAN: "FR76 3000 6000 0112 3456 7890 189"})
+		if err == nil {
+			m.dernier, m.rejouee = s, rejouee
+		}
+		return err
+	}}
+}
+
+// declarationsSimultanees : deux envois de la même déclaration, sous la même
+// clé, au même moment (un double clic, un nouvel essai trop rapide).
+func declarationsSimultanees(cle string) etape {
+	return etape{fmt.Sprintf("deux envois simultanés de la même déclaration, sous la clé %s", cle), func(m *monde) error {
+		type resultat struct {
+			numero string
+			err    error
+		}
+		ch := make(chan resultat, 2)
+		for range 2 {
+			go func() {
+				s, _, err := m.sinistres.DeclarerUneFois(m.ctx, cle, app.NouvelleDeclaration{Contrat: "H-1042",
+					Nature: "degat-des-eaux", Survenu: survenu, IBAN: "FR76 3000 6000 0112 3456 7890 189"})
+				if err != nil {
+					ch <- resultat{err: err}
+					return
+				}
+				ch <- resultat{numero: s.Numero()}
+			}()
+		}
+		for range 2 {
+			r := <-ch
+			if r.err != nil {
+				return r.err
+			}
+			m.simultanes = append(m.simultanes, r.numero)
+		}
+		return nil
+	}}
+}
 
 // declarationRefusee : une déclaration datée du futur, refusée par le
 // domaine après que le service a réservé un numéro.
@@ -190,6 +236,41 @@ func escaladeDe(n string) constat {
 	}}
 }
 
+func rejouee(oui bool) constat {
+	phrase := "la déclaration est traitée pour la première fois"
+	if oui {
+		phrase = "la déclaration est reconnue comme déjà traitée"
+	}
+	return constat{phrase, func(m *monde) string {
+		if m.rejouee != oui {
+			return fmt.Sprintf("rejouée : %v", m.rejouee)
+		}
+		return ""
+	}}
+}
+
+func dossiersDuContrat(n int) constat {
+	return constat{fmt.Sprintf("H-1042 a %d dossier(s)", n), func(m *monde) string {
+		ss, err := m.sinistres.DuContrat(m.ctx, "H-1042")
+		if err != nil {
+			return err.Error()
+		}
+		if len(ss) != n {
+			return fmt.Sprint(len(ss))
+		}
+		return ""
+	}}
+}
+
+func memeDossier() constat {
+	return constat{"les deux envois reçoivent le même dossier", func(m *monde) string {
+		if len(m.simultanes) != 2 || m.simultanes[0] != m.simultanes[1] {
+			return fmt.Sprint(m.simultanes)
+		}
+		return ""
+	}}
+}
+
 var scenariosService = []scenarioService{
 	{nom: "un contrat inconnu : la déclaration est refusée",
 		when: declarationSur("H-9999", survenu),
@@ -218,6 +299,18 @@ var scenariosService = []scenarioService{
 		given: []etape{contratOuvert(), declaration(), expertiseDe(1000), declaration()},
 		when:  resiliationAu(1, 3),
 		then:  []constat{etatDe("S-000001", sinistre.AnnulationDemandee), etatDe("S-000002", sinistre.Refuse)}},
+	{nom: "une déclaration rejouée sous la même clé rend le même dossier",
+		given: []etape{contratOuvert(), declarationCle("k-0001-abcd", survenu)},
+		when:  declarationCle("k-0001-abcd", survenu),
+		then:  []constat{numero("S-000001"), rejouee(true), dossiersDuContrat(1)}},
+	{nom: "la même clé pour une autre déclaration est refusée",
+		given: []etape{contratOuvert(), declarationCle("k-0001-abcd", survenu)},
+		when:  declarationCle("k-0001-abcd", survenu.AddDate(0, 0, 1)),
+		then:  []constat{refuseAvec(app.ErrCleReutilisee), dossiersDuContrat(1)}},
+	{nom: "deux envois simultanés sous la même clé n'ouvrent qu'un dossier",
+		given: []etape{contratOuvert()},
+		when:  declarationsSimultanees("k-0002-abcd"),
+		then:  []constat{memeDossier(), dossiersDuContrat(1)}},
 }
 
 // Service joue les scénarios du service sur des unités de travail neuves.

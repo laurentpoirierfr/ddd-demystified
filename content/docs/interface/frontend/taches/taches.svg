@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 470" width="910" height="470" role="img" aria-labelledby="titre">
+  <title id="titre">Des tâches de l'assuré aux opérations des services : trois tâches, trois composants de l'écran, deux API du BFF, trois opérations atteintes sur les dix-sept qu'offrent Contrats et Sinistres</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}
+    .m{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:11px}
+    .s{font-size:12px;fill:#4b5563}
+    .box{fill:#fff;stroke:#374151;stroke-width:1.2}
+    .acc{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    .ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.2}
+    .off{fill:#f3f4f6;stroke:#d1d5db;stroke-width:1}
+    .toff{fill:#9ca3af}
+    .ln{fill:none;stroke:#374151;stroke-width:1.4}
+    .zone{fill:#f3f4f6;stroke:none}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}
+      .box{fill:#1f2937;stroke:#9ca3af}.acc{fill:#0c4a6e;stroke:#7dd3fc}.ok{fill:#14532d;stroke:#4ade80}
+      .off{fill:#111827;stroke:#374151}.toff{fill:#6b7280}
+      .ln{stroke:#9ca3af}.zone{fill:#111827}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" class="ln"/></marker>
+  </defs>
+
+  <text x="20" y="28" class="b">Tâches de l'assuré</text>
+  <text x="170" y="28" class="b">Composants React</text>
+  <text x="370" y="28" class="b">API du BFF</text>
+  <text x="640" y="28" class="b">Opérations de Contrats et Sinistres</text>
+
+  <!-- tâches -->
+  <rect x="20" y="52" width="120" height="36" rx="6" class="box"/><text x="80" y="75" text-anchor="middle">consulter</text>
+  <rect x="20" y="104" width="120" height="36" rx="6" class="box"/><text x="80" y="127" text-anchor="middle">suivre</text>
+  <rect x="20" y="226" width="120" height="36" rx="6" class="box"/><text x="80" y="249" text-anchor="middle">déclarer</text>
+  <!-- composants -->
+  <rect x="170" y="52" width="150" height="36" rx="6" class="acc"/><text x="245" y="75" text-anchor="middle" class="m">Garanties</text>
+  <rect x="170" y="104" width="150" height="36" rx="6" class="acc"/><text x="245" y="122" text-anchor="middle" class="m">Sinistres</text><text x="245" y="135" text-anchor="middle" class="s" style="font-size:10.5px">+ useSuivi</text>
+  <rect x="170" y="226" width="150" height="36" rx="6" class="acc"/><text x="245" y="249" text-anchor="middle" class="m">Declarer</text>
+  <line x1="140" y1="70" x2="168" y2="70" class="ln" marker-end="url(#f)"/>
+  <line x1="140" y1="122" x2="168" y2="122" class="ln" marker-end="url(#f)"/>
+  <line x1="140" y1="244" x2="168" y2="244" class="ln" marker-end="url(#f)"/>
+  <!-- BFF -->
+  <rect x="350" y="44" width="250" height="232" rx="10" class="zone"/>
+  <rect x="362" y="76" width="226" height="40" rx="6" class="ok"/>
+  <text x="475" y="100" text-anchor="middle" class="m">GET /api/espace/H-1042</text>
+  <rect x="362" y="224" width="226" height="40" rx="6" class="ok"/>
+  <text x="475" y="248" text-anchor="middle" class="m">POST …/H-1042/sinistres</text>
+  <line x1="320" y1="70" x2="360" y2="90" class="ln" marker-end="url(#f)"/>
+  <line x1="320" y1="122" x2="360" y2="102" class="ln" marker-end="url(#f)"/>
+  <line x1="320" y1="244" x2="360" y2="244" class="ln" marker-end="url(#f)"/>
+  <text x="475" y="150" text-anchor="middle" class="s">une requête par écran,</text>
+  <text x="475" y="166" text-anchor="middle" class="s">rechargée tant qu'un dossier</text>
+  <text x="475" y="182" text-anchor="middle" class="s">avance sans l'assuré</text>
+
+  <!-- opérations -->
+  <g>
+    <rect x="640" y="44" width="250" height="22" rx="4" class="ok"/><text x="650" y="59" class="m">contrats · lire-contrat</text>
+    <rect x="640" y="70" width="250" height="22" rx="4" class="ok"/><text x="650" y="85" class="m">sinistres · lister-sinistres</text>
+    <rect x="640" y="96" width="250" height="22" rx="4" class="ok"/><text x="650" y="111" class="m">sinistres · declarer-sinistre</text>
+  </g>
+  <line x1="588" y1="92" x2="638" y2="56" class="ln" marker-end="url(#f)"/>
+  <line x1="588" y1="98" x2="638" y2="81" class="ln" marker-end="url(#f)"/>
+  <line x1="588" y1="244" x2="638" y2="108" class="ln" marker-end="url(#f)"/>
+  <g>
+    <rect x="640" y="128" width="250" height="20" rx="4" class="off"/><text x="650" y="142" class="m toff">contrats · lister, souscrire</text>
+    <rect x="640" y="152" width="250" height="20" rx="4" class="off"/><text x="650" y="166" class="m toff">contrats · changer de bien, résilier</text>
+    <rect x="640" y="176" width="250" height="20" rx="4" class="off"/><text x="650" y="190" class="m toff">contrats · garanties, plafond (×3)</text>
+    <rect x="640" y="200" width="250" height="20" rx="4" class="off"/><text x="650" y="214" class="m toff">sinistres · expertiser, rectifier</text>
+    <rect x="640" y="224" width="250" height="20" rx="4" class="off"/><text x="650" y="238" class="m toff">sinistres · lire, couverture (×3)</text>
+    <rect x="640" y="248" width="250" height="20" rx="4" class="off"/><text x="650" y="262" class="m toff">sinistres · tableau (×2)</text>
+  </g>
+  <text x="640" y="290" class="s">3 opérations atteintes sur 17 ; les autres sont</text>
+  <text x="640" y="306" class="s">les gestes d'autres acteurs, ou de la lecture</text>
+  <text x="640" y="322" class="s">que l'écran n'a pas à faire lui-même.</text>
+
+  <line x1="20" y1="350" x2="880" y2="350" style="fill:none;stroke:#d1d5db;stroke-dasharray:4 4"/>
+  <text x="20" y="376" class="b">Ce qui n'est pas sur l'écran</text>
+  <text x="20" y="398" class="s">Pas de formulaire « modifier le sinistre » ni « modifier le contrat » : l'assuré n'a pas ces gestes. Une seule commande, déclarer,</text>
+  <text x="20" y="416" class="s">avec ce que l'assuré sait (la nature, la date, l'IBAN) ; tout le reste, la couverture, l'indemnité, l'état, vient des services.</text>
+  <text x="20" y="440" class="s">Rectifier ses coordonnées après un virement rejeté est aussi un geste de l'assuré : il viendra avec l'authentification (partie VII).</text>
+</svg>

@@ -63,10 +63,7 @@ haut, les sinistres avec leur état, et le formulaire de déclaration, qui
 passe lui aussi par le BFF (page suivante). Capture de l'écran servi par le
 BFF, sur des données de démonstration :
 
-<picture>
-  <source srcset="ecran-sombre.png" media="(prefers-color-scheme: dark)">
-  <img src="ecran.png" alt="L'écran « mon contrat » de l'espace assuré : le contrat H-1042 de Claire Martin, trois garanties (incendie, dégât des eaux, catastrophe naturelle) avec franchise et plafond, trois sinistres (S-000001 réglé, 1 700 €, S-000002 refusé, avec son motif, S-000003 en expertise), et le formulaire de déclaration." width="1000" height="780" style="max-width:100%;height:auto">
-</picture>
+![L'écran « mon contrat » de l'espace assuré : le contrat H-1042 de Claire Martin, trois garanties (incendie, dégât des eaux, catastrophe naturelle) avec franchise et plafond, trois sinistres (S-000001 réglé, 1 700 €, S-000002 refusé, avec son motif, S-000003 en expertise), et le formulaire de déclaration.](ecran.png)
 
 ## Ce qu'on y gagne
 

@@ -68,6 +68,15 @@ lancer() {
 arreter_service() { kill "${PIDS[$1]}" 2>/dev/null; wait "${PIDS[$1]}" 2>/dev/null; unset "PIDS[$1]"; }
 
 demarrer() {
+  # Un autre système déjà lancé (make ihm, une autre démonstration) garde ces
+  # ports : la démonstration lui parlerait sans le savoir. Refuser.
+  local p
+  for p in 18141 18142 18143 18144 18145 "$PG_PORT"; do
+    if (exec 3<>"/dev/tcp/127.0.0.1/$p") 2>/dev/null; then
+      echo "échec : le port $p est déjà pris (make ihm, ou une autre démonstration, tourne encore ?)" >&2
+      return 1
+    fi
+  done
   docker rm -f "$PG" "$RP" "$NATS" >/dev/null 2>&1
   docker run -d --name "$NATS" -p "$NATS_PORT:4222" -p "$NATS_MONITOR:8222" docker.io/library/nats:2.12-alpine -js -m 8222 >/dev/null
   docker run -d --name "$PG" -e POSTGRES_PASSWORD=demo -p "$PG_PORT:5432" docker.io/library/postgres:18 >/dev/null
@@ -103,6 +112,10 @@ demarrer_indemnisation() {
 # (chapitre VI.1) face à Contrats et Sinistres, avec la table de routage de
 # configs/bff.yaml ; les variables en plus la changent.
 demarrer_bff() {
+  # L'application React est embarquée dans le binaire : la construire d'abord
+  # (Node dans un conteneur).
+  [ -f "$RACINE/exemples/espace-assure/frontend/dist/index.html" ] ||
+    make -s -C "$RACINE/exemples/espace-assure" web >"$BIN/web.log" 2>&1 || { cat "$BIN/web.log" >&2; exit 1; }
   [ -x "$BIN/espace-assure" ] || (cd "$RACINE/exemples/espace-assure" && go build -o "$BIN/espace-assure" ./cmd/bff) || exit 1
   local nom=$1 adresse=$2
   shift 2
@@ -112,6 +125,23 @@ demarrer_bff() {
     "$@" "$BIN/espace-assure" >"$BIN/$nom.log" 2>&1) &
   PIDS[$nom]=$!
   pret "http://$adresse" || exit 1
+}
+
+# navigateur SCRIPT.js [ARG…] : lance un script Puppeteer (Chromium sans
+# interface, dans le conteneur qui imprime aussi le livre en PDF) sur le
+# réseau de la machine, pour piloter l'application servie par le BFF. Le
+# dossier du script est monté en lecture seule ; il écrit dans /sortie, qui
+# est "$BIN/sortie".
+NAVIGATEUR=docker.io/zenika/alpine-chrome:124-with-puppeteer
+navigateur() {
+  local script=$1
+  shift
+  mkdir -p "$BIN/sortie" && chmod 777 "$BIN/sortie"
+  docker run --rm --network host -e HOME=/tmp \
+    -e ESPACE="$ESPACE" -e CONTRATS="$CONTRATS" -e SINISTRES="$SINISTRES" \
+    --volume "$(cd "$(dirname "$script")" && pwd):/usr/src/app/demo:ro" \
+    --volume "$BIN/sortie:/sortie" \
+    "$NAVIGATEUR" node "demo/$(basename "$script")" "$@"
 }
 
 # stream NOM : le nombre de messages d'un stream JetStream, lu sur le port de

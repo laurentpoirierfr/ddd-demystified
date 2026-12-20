@@ -24,7 +24,7 @@
 == Ce que le BFF importe : ni le domaine de Contrats, ni celui de Sinistres
   paquets des exemples contrats ou sinistres parmi ses dépendances : 0
   lignes de Go, tests exclus :
-    internal/compose    337
+    internal/compose    353
     internal/proxy      134
     internal/web        130
     cmd/bff             155

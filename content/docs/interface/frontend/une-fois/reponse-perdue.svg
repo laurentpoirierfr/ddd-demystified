@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 480" width="880" height="480" role="img" aria-labelledby="titre">
+  <title id="titre">La réponse perdue : le navigateur envoie la déclaration avec sa clé, Sinistres ouvre le dossier S-000006 et retient la clé, la réponse se perd ; au nouvel essai, la même clé fait rendre le même dossier, marqué rejoué, sans en ouvrir un second</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}
+    .m{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:11.5px}
+    .s{font-size:12px;fill:#4b5563}
+    .box{fill:#fff;stroke:#374151;stroke-width:1.2}
+    .acc{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    .ko{fill:#fde2d3;stroke:#c2410c;stroke-width:1.2}
+    .ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.2}
+    .ln{fill:none;stroke:#374151;stroke-width:1.4}
+    .rep{fill:none;stroke:#374151;stroke-width:1.4;stroke-dasharray:6 4}
+    .lko{fill:none;stroke:#c2410c;stroke-width:1.4;stroke-dasharray:6 4}
+    .vie{fill:none;stroke:#9ca3af;stroke-dasharray:3 4}
+    .sep{fill:none;stroke:#d1d5db;stroke-dasharray:4 4}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}
+      .box{fill:#1f2937;stroke:#9ca3af}.acc{fill:#0c4a6e;stroke:#7dd3fc}
+      .ko{fill:#7c2d12;stroke:#fb923c}.ok{fill:#14532d;stroke:#4ade80}
+      .ln,.rep{stroke:#9ca3af}.lko{stroke:#fb923c}.vie{stroke:#4b5563}.sep{stroke:#4b5563}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" class="ln"/></marker>
+  </defs>
+
+  <rect x="20" y="16" width="150" height="36" rx="6" class="box"/>
+  <text x="95" y="39" text-anchor="middle" class="b">Navigateur</text>
+  <rect x="330" y="16" width="120" height="36" rx="6" class="acc"/>
+  <text x="390" y="39" text-anchor="middle" class="b">BFF</text>
+  <rect x="610" y="16" width="150" height="36" rx="6" class="box"/>
+  <text x="685" y="39" text-anchor="middle" class="b">Sinistres</text>
+  <line x1="95" y1="52" x2="95" y2="390" class="vie"/>
+  <line x1="390" y1="52" x2="390" y2="390" class="vie"/>
+  <line x1="685" y1="52" x2="685" y2="390" class="vie"/>
+
+  <rect x="20" y="64" width="150" height="36" rx="6" class="acc"/>
+  <text x="95" y="80" text-anchor="middle" style="font-size:12px">la saisie tire sa clé</text>
+  <text x="95" y="94" text-anchor="middle" class="m">K = un UUID</text>
+
+  <text x="104" y="124" class="m">POST …/sinistres  Idempotency-Key: K</text>
+  <line x1="95" y1="132" x2="388" y2="132" class="ln" marker-end="url(#f)"/>
+  <line x1="390" y1="132" x2="683" y2="132" class="ln" marker-end="url(#f)"/>
+  <rect x="696" y="112" width="176" height="40" rx="6" class="ok"/>
+  <text x="784" y="128" text-anchor="middle" style="font-size:12px">ouvre S-000006 et retient K,</text>
+  <text x="784" y="144" text-anchor="middle" style="font-size:12px">dans la même transaction</text>
+  <text x="420" y="164" class="s">201 S-000006</text>
+  <line x1="685" y1="172" x2="392" y2="172" class="rep" marker-end="url(#f)"/>
+  <text x="120" y="164" class="s">la réponse se perd</text>
+  <line x1="388" y1="172" x2="200" y2="172" class="lko"/>
+  <text x="190" y="177" class="b" style="fill:#c2410c">✗</text>
+
+  <rect x="20" y="196" width="335" height="40" rx="6" class="ko"/>
+  <text x="32" y="212" style="font-size:12px">« votre déclaration a peut-être été reçue.</text>
+  <text x="32" y="228" style="font-size:12px">Renvoyez-la, elle ne sera pas enregistrée deux fois. »</text>
+
+  <text x="104" y="262" class="m">POST …/sinistres  Idempotency-Key: K</text>
+  <line x1="95" y1="270" x2="388" y2="270" class="ln" marker-end="url(#f)"/>
+  <line x1="390" y1="270" x2="683" y2="270" class="ln" marker-end="url(#f)"/>
+  <rect x="696" y="250" width="176" height="40" rx="6" class="ok"/>
+  <text x="784" y="266" text-anchor="middle" style="font-size:12px">K connue, même empreinte :</text>
+  <text x="784" y="282" text-anchor="middle" style="font-size:12px">rend S-000006, n'ouvre rien</text>
+  <text x="404" y="304" class="m">201 S-000006  Idempotent-Replayed: true</text>
+  <line x1="685" y1="312" x2="392" y2="312" class="rep" marker-end="url(#f)"/>
+  <line x1="388" y1="312" x2="97" y2="312" class="rep" marker-end="url(#f)"/>
+  <rect x="20" y="326" width="200" height="30" rx="6" class="ok"/>
+  <text x="120" y="346" text-anchor="middle" style="font-size:12px">« Sinistre S-000006 déclaré. »</text>
+
+  <line x1="20" y1="404" x2="860" y2="404" class="sep"/>
+  <text x="20" y="428" class="b">Sans la clé</text>
+  <text x="20" y="448" class="s">Le second envoi est une nouvelle déclaration : Sinistres ouvre S-000008 à côté de S-000007, et l'assuré a deux dossiers pour</text>
+  <text x="20" y="466" class="s">un seul dégât. Désactiver le bouton n'y peut rien : le doublon vient du réseau, pas du clic.</text>
+</svg>

@@ -155,6 +155,21 @@ func (r couvertureRepository) Enregistrer(ctx context.Context, c *couverture.Cou
 	return nil
 }
 
+type idempotence struct{ q *db.Queries }
+
+func (i idempotence) Retenir(ctx context.Context, cle, empreinte, numero string, le time.Time) (bool, error) {
+	n, err := i.q.RetenirCle(ctx, db.RetenirCleParams{Cle: cle, Empreinte: empreinte, Sinistre: numero, RetenueLe: le})
+	return n == 1, err
+}
+
+func (i idempotence) Retrouver(ctx context.Context, cle string) (string, string, error) {
+	r, err := i.q.RetrouverCle(ctx, cle)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", "", fmt.Errorf("clé %s : %w", cle, app.ErrIntrouvable)
+	}
+	return r.Empreinte, r.Sinistre, err
+}
+
 type inbox struct{ q *db.Queries }
 
 func (i inbox) MarkProcessed(ctx context.Context, consumer, messageID string) (bool, error) {

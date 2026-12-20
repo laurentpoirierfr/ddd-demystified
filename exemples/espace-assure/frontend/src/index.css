@@ -143,3 +143,5 @@ button:hover { filter: brightness(0.97); }
   border-radius: 6px;
   background: var(--acc);
 }
+.succes { width: 100%; margin: 0; border-radius: 6px; padding: 0.7rem 0.9rem; border: 1.2px solid var(--ok-t); background: var(--ok); }
+button:disabled { opacity: 0.6; cursor: progress; }

@@ -3,7 +3,7 @@ GOLANGCI_IMAGE := docker.io/golangci/golangci-lint:v2.15.0
 # Podman sans root : keep-id garde l'identité de l'utilisateur dans le conteneur.
 CONTAINER_USER := $(if $(shell docker --version 2>/dev/null | grep -i podman),--userns=keep-id,--user $(shell id -u):$(shell id -g))
 
-.PHONY: help build test check lint vuln cover clean config-reference openapi web-types run up down web web-dev web-lint images up-apps e2e
+.PHONY: help build test check lint vuln cover clean config-reference openapi web-types web-test run up down web web-dev web-lint images up-apps e2e
 
 ## help : liste les cibles
 help:
@@ -62,6 +62,10 @@ web:
 # openapi-typescript attend TypeScript 5 : lancé par npx, en version fixée, il apporte le sien sans toucher à celui du projet.
 web-types:
 	$(NODE) --volume "$(CURDIR)/api:/api:ro" $(NODE_IMAGE) npx --yes openapi-typescript@7.13.0 /api/openapi.yaml -o src/generated/espace.ts
+
+## web-test : les tests de composants de l'application (Vitest, jsdom), dans un conteneur Node
+web-test:
+	$(NODE) $(NODE_IMAGE) sh -c 'npm ci --no-audit --no-fund && npm test'
 
 ## web-dev : serveur Vite (http://localhost:5173) avec rechargement à chaud ; /api vers le BFF (make run)
 web-dev:

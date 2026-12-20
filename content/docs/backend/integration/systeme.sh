@@ -144,6 +144,19 @@ navigateur() {
     "$NAVIGATEUR" node "demo/$(basename "$script")" "$@"
 }
 
+# parcours ARGS… : les parcours Playwright de l'application
+# (exemples/espace-assure/frontend/e2e), dans l'image officielle de
+# Playwright, devant le système démarré. ARGS va à « playwright test ».
+PLAYWRIGHT=mcr.microsoft.com/playwright:v1.66.1-noble
+parcours() {
+  local front=$RACINE/exemples/espace-assure/frontend
+  [ -d "$front/node_modules" ] || make -s -C "$RACINE/exemples/espace-assure" web >/dev/null 2>&1
+  docker run --rm --network host --user "$(id -u):$(id -g)" -e HOME=/tmp \
+    -e ESPACE="$ESPACE" -e SINISTRES="$SINISTRES" \
+    --volume "$front:/app" --workdir /app \
+    "$PLAYWRIGHT" npx playwright test "$@"
+}
+
 # stream NOM : le nombre de messages d'un stream JetStream, lu sur le port de
 # supervision de NATS.
 stream() {

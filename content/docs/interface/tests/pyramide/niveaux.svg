@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 428" width="900" height="428" role="img" aria-labelledby="titre">
+  <title id="titre">Six bogues et quatre niveaux de tests : les composants attrapent les trois bogues de l'écran ; le BFF et ses tests de contrat, le motif perdu et le champ renommé ; le domaine, la franchise oubliée ; les parcours attrapent quatre bogues sur six, mais ni la clé neuve après une erreur ni le suivi qui s'arrête</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}
+    .s{font-size:12px;fill:#4b5563}
+    .box{fill:#fff;stroke:#d1d5db;stroke-width:1}
+    .ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.2}
+    .acc{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}
+      .box{fill:#1f2937;stroke:#4b5563}.ok{fill:#14532d;stroke:#4ade80}.acc{fill:#0c4a6e;stroke:#7dd3fc}
+    }
+  </style>
+  <rect x="316" y="16" width="136" height="60" rx="6" class="acc"/>
+  <text x="384" y="40" text-anchor="middle" class="b">domaine Sinistres</text>
+  <text x="384" y="60" text-anchor="middle" class="s">33 tests · 0,3 s</text>
+  <rect x="458" y="16" width="136" height="60" rx="6" class="acc"/>
+  <text x="526" y="40" text-anchor="middle" class="b">BFF et contrats</text>
+  <text x="526" y="60" text-anchor="middle" class="s">64 tests · 2,1 s</text>
+  <rect x="600" y="16" width="136" height="60" rx="6" class="acc"/>
+  <text x="668" y="40" text-anchor="middle" class="b">composants</text>
+  <text x="668" y="60" text-anchor="middle" class="s">18 tests · 3,0 s</text>
+  <rect x="742" y="16" width="136" height="60" rx="6" class="acc"/>
+  <text x="810" y="40" text-anchor="middle" class="b">parcours</text>
+  <text x="810" y="60" text-anchor="middle" class="s">3 tests · 15,5 s</text>
+  <text x="20" y="121">une clé neuve après une erreur</text>
+  <rect x="316" y="100" width="136" height="36" rx="6" class="box"/>
+  <text x="384" y="121" text-anchor="middle" class="s">passe</text>
+  <rect x="458" y="100" width="136" height="36" rx="6" class="box"/>
+  <text x="526" y="121" text-anchor="middle" class="s">passe</text>
+  <rect x="600" y="100" width="136" height="36" rx="6" class="ok"/>
+  <text x="668" y="121" text-anchor="middle" class="b">attrapé</text>
+  <rect x="742" y="100" width="136" height="36" rx="6" class="box"/>
+  <text x="810" y="121" text-anchor="middle" class="s">passe</text>
+  <text x="20" y="167">les refus restent en bas du formulaire</text>
+  <rect x="316" y="146" width="136" height="36" rx="6" class="box"/>
+  <text x="384" y="167" text-anchor="middle" class="s">passe</text>
+  <rect x="458" y="146" width="136" height="36" rx="6" class="box"/>
+  <text x="526" y="167" text-anchor="middle" class="s">passe</text>
+  <rect x="600" y="146" width="136" height="36" rx="6" class="ok"/>
+  <text x="668" y="167" text-anchor="middle" class="b">attrapé</text>
+  <rect x="742" y="146" width="136" height="36" rx="6" class="ok"/>
+  <text x="810" y="167" text-anchor="middle" class="b">attrapé</text>
+  <text x="20" y="213">le suivi s&#39;arrête après un rechargement</text>
+  <rect x="316" y="192" width="136" height="36" rx="6" class="box"/>
+  <text x="384" y="213" text-anchor="middle" class="s">passe</text>
+  <rect x="458" y="192" width="136" height="36" rx="6" class="box"/>
+  <text x="526" y="213" text-anchor="middle" class="s">passe</text>
+  <rect x="600" y="192" width="136" height="36" rx="6" class="ok"/>
+  <text x="668" y="213" text-anchor="middle" class="b">attrapé</text>
+  <rect x="742" y="192" width="136" height="36" rx="6" class="box"/>
+  <text x="810" y="213" text-anchor="middle" class="s">passe</text>
+  <text x="20" y="259">le BFF perd le motif d&#39;un refus</text>
+  <rect x="316" y="238" width="136" height="36" rx="6" class="box"/>
+  <text x="384" y="259" text-anchor="middle" class="s">passe</text>
+  <rect x="458" y="238" width="136" height="36" rx="6" class="ok"/>
+  <text x="526" y="259" text-anchor="middle" class="b">attrapé *</text>
+  <rect x="600" y="238" width="136" height="36" rx="6" class="box"/>
+  <text x="668" y="259" text-anchor="middle" class="s">passe</text>
+  <rect x="742" y="238" width="136" height="36" rx="6" class="ok"/>
+  <text x="810" y="259" text-anchor="middle" class="b">attrapé</text>
+  <text x="20" y="305">le BFF renomme un champ, sans régénérer</text>
+  <rect x="316" y="284" width="136" height="36" rx="6" class="box"/>
+  <text x="384" y="305" text-anchor="middle" class="s">passe</text>
+  <rect x="458" y="284" width="136" height="36" rx="6" class="ok"/>
+  <text x="526" y="305" text-anchor="middle" class="b">attrapé</text>
+  <rect x="600" y="284" width="136" height="36" rx="6" class="box"/>
+  <text x="668" y="305" text-anchor="middle" class="s">passe</text>
+  <rect x="742" y="284" width="136" height="36" rx="6" class="ok"/>
+  <text x="810" y="305" text-anchor="middle" class="b">attrapé</text>
+  <text x="20" y="351">Sinistres oublie la franchise</text>
+  <rect x="316" y="330" width="136" height="36" rx="6" class="ok"/>
+  <text x="384" y="351" text-anchor="middle" class="b">attrapé</text>
+  <rect x="458" y="330" width="136" height="36" rx="6" class="box"/>
+  <text x="526" y="351" text-anchor="middle" class="s">passe</text>
+  <rect x="600" y="330" width="136" height="36" rx="6" class="box"/>
+  <text x="668" y="351" text-anchor="middle" class="s">passe</text>
+  <rect x="742" y="330" width="136" height="36" rx="6" class="ok"/>
+  <text x="810" y="351" text-anchor="middle" class="b">attrapé</text>
+  <text x="20" y="396" class="s">* par TestEspaceTraduitChaqueChamp, ajouté après un premier passage où seuls les parcours voyaient ce bogue.</text>
+  <text x="20" y="414" class="s">Durées compilation comprise, sur une seule machine ; elles varient d'un passage à l'autre.</text>
+</svg>

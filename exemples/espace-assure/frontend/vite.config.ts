@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
 // En développement (npm run dev), Vite sert l'application avec rechargement à
@@ -16,5 +16,12 @@ export default defineConfig({
     // Les fichiers produits portent une empreinte de leur contenu
     // (assets/index-3f2a1b.js) : le BFF peut les mettre en cache un an.
     assetsDir: 'assets',
+  },
+  // Les tests de composants (npm test) : jsdom tient lieu de navigateur, et
+  // un faux BFF (src/test/faux-bff.ts) tient lieu de réseau.
+  test: {
+    environment: 'jsdom',
+    include: ['src/**/*.test.{ts,tsx}'],
+    setupFiles: ['src/test/setup.ts'],
   },
 })

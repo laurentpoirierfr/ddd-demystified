@@ -18,6 +18,6 @@ va jusqu'à l'écran.
 3. **VI.3** [Le langage du métier jusqu'à l'écran](langage/) : des types
    générés du contrat du BFF, les états et les natures de Sinistres
    vérifiés jusqu'à l'écran, et chaque refus du métier sous son champ.
-
-*Les chapitres suivants sont en cours de rédaction : voir la table des
-matières prévue dans la [préface](../../).*
+4. **VI.4** [Tester l'interface](tests/) : des composants testés comme
+   l'assuré les voit, quelques parcours devant le vrai système, et six
+   bogues pour savoir quel niveau attrape quoi.

@@ -112,10 +112,10 @@ règle locale. À ce stade, la liste des natures est recopiée dans `api.ts` ; l
   espace/Garanties.tsx       22
   espace/Sinistres.tsx       47
   espace/suivi.ts            44
-  espace/Declarer.tsx       126
+  espace/Declarer.tsx       129
   api.ts                    103
   le reste (routes, pages)  125
-  JavaScript livré au navigateur : 222 Kio, 69 Kio compressé
+  JavaScript livré au navigateur : 223 Kio, 69 Kio compressé
 ```
 
 La plus grosse tâche est la déclaration, la seule qui écrive : c'est elle

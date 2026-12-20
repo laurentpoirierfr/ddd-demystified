@@ -20,7 +20,6 @@ import (
 type state struct {
 	couvertures map[string]couverture.Etat
 	sinistres   map[string]sinistre.Photo
-	numero      int
 	echeances   []echeance
 	commandes   []sinistre.Commande
 	evenements  []sinistre.Evenement
@@ -34,7 +33,7 @@ type echeance struct {
 
 func (s state) clone() state {
 	c := state{couvertures: make(map[string]couverture.Etat, len(s.couvertures)), inbox: maps.Clone(s.inbox),
-		sinistres: make(map[string]sinistre.Photo, len(s.sinistres)), numero: s.numero,
+		sinistres: make(map[string]sinistre.Photo, len(s.sinistres)),
 		echeances: slices.Clone(s.echeances), commandes: slices.Clone(s.commandes), evenements: slices.Clone(s.evenements)}
 	for n, e := range s.couvertures {
 		e.Garanties, e.Changements = slices.Clone(e.Garanties), slices.Clone(e.Changements)
@@ -52,6 +51,9 @@ func (s state) clone() state {
 type Store struct {
 	mu    sync.Mutex
 	state state
+	// numero vit hors des transactions, comme une séquence PostgreSQL : un
+	// numéro réservé par une transaction annulée n'est jamais rendu.
+	numero int
 }
 
 // NewStore crée une base vide.
@@ -77,7 +79,7 @@ func (s *Store) Commandes() []sinistre.Commande {
 func (s *Store) Do(ctx context.Context, f func(ctx context.Context, r app.Repositories) error) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	tx := &txState{s.state.clone()}
+	tx := &txState{s.state.clone(), &s.numero}
 	if err := f(ctx, app.Repositories{Couvertures: tx, Sinistres: sinistres{tx}, Echeances: echeancier{tx},
 		Outbox: outbox{tx}, Journal: outbox{tx}, Inbox: tx}); err != nil {
 		return err // la copie est abandonnée : annulation
@@ -86,7 +88,10 @@ func (s *Store) Do(ctx context.Context, f func(ctx context.Context, r app.Reposi
 	return nil
 }
 
-type txState struct{ state }
+type txState struct {
+	state
+	numero *int
+}
 
 func (t *txState) Creer(_ context.Context, c *couverture.Couverture) error {
 	if _, existe := t.couvertures[c.Contrat()]; existe {
@@ -132,8 +137,8 @@ func (t *txState) MarkProcessed(_ context.Context, consumer, messageID string) (
 type sinistres struct{ *txState }
 
 func (t sinistres) Prochain(context.Context) (string, error) {
-	t.numero++
-	return fmt.Sprintf("S-%06d", t.numero), nil
+	*t.numero++
+	return fmt.Sprintf("S-%06d", *t.numero), nil
 }
 
 func (t sinistres) Creer(_ context.Context, s *sinistre.Sinistre) error {

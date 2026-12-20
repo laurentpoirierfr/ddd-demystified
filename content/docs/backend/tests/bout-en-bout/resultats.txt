@@ -1,0 +1,17 @@
+== Tous les tests, démonstrations des chapitres exclues
+durée totale, compilation comprise : 45 s (les paquets tournent en parallèle)
+domaine                                   3 paquet(s)  32 tests  0 échec(s)  0.01 s
+service et adaptateurs, sans conteneur    11 paquet(s)  63 tests  0 échec(s)  2.97 s
+adaptateurs, avec conteneurs              2 paquet(s)  27 tests  0 échec(s)  53.3 s
+de bout en bout, binaires et conteneurs   1 paquet(s)  1 tests  0 échec(s)  18.76 s
+
+== Le relais du journal n'est plus démarré
+   -	journal, err := messaging.JournalForwarder(pool, broker.Publisher(), wmLogger, cfg.Saga.OutboxPollInterval)
+   +	_, err = messaging.JournalForwarder(pool, broker.Publisher(), wmLogger, cfg.Saga.OutboxPollInterval)
+   -		consumer, journal, tableau, delais, forwarder, reponses, echeancier(sinistres, cfg.Saga.EcheancierInterval, log),
+   +		consumer, tableau, delais, forwarder, reponses, echeancier(sinistres, cfg.Saga.EcheancierInterval, log),
+domaine                                   3 paquet(s)  32 tests  0 échec(s)  0.01 s
+service et adaptateurs, sans conteneur    11 paquet(s)  63 tests  0 échec(s)  2.98 s
+adaptateurs, avec conteneurs              2 paquet(s)  27 tests  0 échec(s)  50.87 s
+de bout en bout, binaires et conteneurs   1 paquet(s)  1 tests  1 échec(s)  47.9 s
+e2e_test.go:274: tableau : map[a_jour_au:<nil> compteurs:[] escalades:[] evenements:0 …]

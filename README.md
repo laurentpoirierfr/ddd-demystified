@@ -108,6 +108,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VI.2.1 | `content/docs/interface/frontend/taches/demo.sh` | un parcours dans Chromium (Puppeteer) : les requêtes, les opérations atteintes, un vol déclaré puis refusé | Go, curl, jq, Docker |
 | VI.2.2 | `content/docs/interface/frontend/suivi/demo.sh` | un dossier réglé pendant que l'onglet est ouvert : ce que l'écran montre, et quand il recharge | Go, curl, Docker |
 | VI.2.3 | `content/docs/interface/frontend/une-fois/demo.sh` | la même déclaration deux fois, sans puis avec clé d'idempotence ; double clic et réponse perdue dans Chromium | Go, curl, jq, Docker, Testcontainers |
+| VI.3.1 | `content/docs/interface/langage/contrat/demo.sh` | la chaîne code du BFF → OpenAPI → types TypeScript ; un champ renommé, arrêté par le test du contrat puis par tsc | Go, Python 3, rsync, Docker |
+| VI.3.2 | `content/docs/interface/langage/publie/demo.sh` | un état ajouté par Sinistres : le test du langage publié dans le BFF, puis tsc sur la table des états | Go, Python 3, rsync, Docker |
+| VI.3.3 | `content/docs/interface/langage/refus/demo.sh` | les refus de Sinistres typés et rattachés à leur champ, jusqu'au formulaire dans Chromium | Go, curl, jq, Docker |
 
 ## Licence
 

@@ -117,8 +117,9 @@ devient un lien quand il est publié.
   déclarées avec leurs méthodes, composer pour l'écran, traduire sans décider.
 - **VI.2** [Le frontend React](docs/interface/frontend/) : des écrans pour les
   tâches de l'assuré, suivre un dossier qui avance seul, déclarer une fois.
-- **VI.3** Le langage du métier jusqu'à l'écran : types générés depuis
-  OpenAPI, états et erreurs métier affichés tels quels.
+- **VI.3** [Le langage du métier jusqu'à l'écran](docs/interface/langage/) : un
+  contrat produit de bout en bout, le langage publié vérifié, les refus du
+  métier sous leur champ.
 - **VI.4** Tester l'interface : composants, parcours de bout en bout.
 
 ### Partie VII — Sécuriser

@@ -1,15 +1,20 @@
 package compose
 
 import (
+	"bytes"
 	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
+
+	"go.yaml.in/yaml/v3"
 )
 
 var quiet = slog.New(slog.NewTextHandler(io.Discard, nil))
@@ -100,7 +105,7 @@ func TestEspaceDegrade(t *testing.T) {
 	if code != 504 || strings.Contains(body, "127.0.0.1") {
 		t.Errorf("%d %s", code, body)
 	}
-	if code, _ := call(t, newMux(contrats, enPanne), "GET", "/api/espace/x", ""); code != 404 {
+	if code, _ := call(t, newMux(contrats, enPanne), "GET", "/api/espace/x", ""); code != 422 {
 		t.Errorf("numéro invalide : %d", code)
 	}
 }
@@ -128,7 +133,7 @@ func TestDeclarer(t *testing.T) {
 	}
 	// Un champ de plus que ce que l'écran saisit est refusé, avant tout appel.
 	recu = nil
-	if code, _ := call(t, mux, "POST", "/api/espace/H-1042/sinistres", `{"nature":"vol","contrat":"H-9999"}`); code != 400 || recu != nil {
+	if code, _ := call(t, mux, "POST", "/api/espace/H-1042/sinistres", `{"nature":"vol","survenu_le":"2026-03-14","iban":"FR76","contrat":"H-9999"}`); code != 422 || recu != nil {
 		t.Errorf("champ glissé : %d %v", code, recu)
 	}
 }
@@ -162,7 +167,68 @@ func TestDeclarerIdempotent(t *testing.T) {
 		t.Errorf("clés relayées : %v", cles)
 	}
 	// Une clé mal formée est refusée avant tout appel.
-	if w := poster("a b"); w.Code != 400 || len(cles) != 2 {
+	if w := poster("a b"); w.Code != 422 || len(cles) != 2 {
 		t.Errorf("clé mal formée : %d, %d appels", w.Code, len(cles))
+	}
+}
+
+// Le contrat de l'espace assuré est généré à partir des types : make openapi
+// le réécrit, et ce test échoue s'il n'est plus à jour.
+func TestOpenAPISpec(t *testing.T) {
+	spec, err := (*Composer)(nil).Register(http.NewServeMux()).OpenAPI().YAML()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const path = "../../api/openapi.yaml"
+	if os.Getenv("UPDATE_OPENAPI") != "" {
+		if err := os.WriteFile(path, spec, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	current, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(current, spec) {
+		t.Error("api/openapi.yaml n'est plus à jour : lancer make openapi")
+	}
+}
+
+// Les natures et les états que publie l'espace assuré sont ceux que publie
+// Sinistres, dans son contrat : s'il en ajoute un, ce test le dit.
+func TestLangagePublie(t *testing.T) {
+	b, err := os.ReadFile("../../../sinistres/api/openapi.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sin struct {
+		Components struct {
+			Schemas map[string]struct {
+				Properties map[string]struct {
+					Enum []string `yaml:"enum"`
+				} `yaml:"properties"`
+			} `yaml:"schemas"`
+		} `yaml:"components"`
+	}
+	if err := yaml.Unmarshal(b, &sin); err != nil {
+		t.Fatal(err)
+	}
+	schemas := (*Composer)(nil).Register(http.NewServeMux()).OpenAPI().Components.Schemas.Map()
+	enum := func(schema, champ string) []string {
+		var out []string
+		for _, v := range schemas[schema].Properties[champ].Enum {
+			out = append(out, v.(string))
+		}
+		return out
+	}
+	for _, c := range []struct{ ici, champ, la string }{
+		{"Sinistre", "etat", "SinistreCorps"},
+		{"Sinistre", "nature", "SinistreCorps"},
+		{"Declaration", "nature", "DeclarerEntreeBody"},
+	} {
+		chez := sin.Components.Schemas[c.la].Properties[c.champ].Enum
+		if len(chez) == 0 || !slices.Equal(enum(c.ici, c.champ), chez) {
+			t.Errorf("%s.%s : %v ici, %v chez Sinistres (%s)", c.ici, c.champ, enum(c.ici, c.champ), chez, c.la)
+		}
 	}
 }

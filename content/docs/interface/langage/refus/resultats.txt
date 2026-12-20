@@ -1,0 +1,29 @@
+== Un IBAN dont la clé est fausse : la réponse du BFF
+422
+{
+  "type": "urn:sinistres:regle:iban-invalide",
+  "title": "Déclaration refusée",
+  "status": 422,
+  "detail": "IBAN invalide : clé de contrôle fausse",
+  "errors": [
+    {
+      "message": "IBAN invalide : clé de contrôle fausse",
+      "location": "body.iban"
+    }
+  ]
+}
+
+== Un sinistre survenu dans le futur : le type et le champ
+422 {"type":"urn:sinistres:regle:survenu-dans-le-futur","errors":["body.survenu_le"]}
+
+== Une saisie que le contrat du BFF refuse lui-même (nature inconnue) : le même format
+422 {"title":"Unprocessable Entity","errors":[{"location":"body.nature","message":"expected value to be one of \"incendie, degat-des-eaux, vol, bris-de-glace, catastrophe-naturelle\""}]}
+
+== Dans le formulaire : ce que l'écran affiche, et où
+  un IBAN dont la clé est fausse
+      sous le champ iban : « IBAN invalide : clé de contrôle fausse »
+  un sinistre survenu dans le futur
+      sous le champ survenu_le : « déclaration invalide : survenu le 2099-01-01, dans le futur »
+  un vol, que le contrat ne couvre pas
+      en bas du formulaire : « Sinistre S-000003 déclaré. »
+  et dans la liste des sinistres : S-000003 | Vol | 2026-04-02 | refusé — contrat H-1042, vol : garantie non souscrite | 0,00 €

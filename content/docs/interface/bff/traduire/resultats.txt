@@ -16,15 +16,15 @@
 
 == Déclarer depuis l'espace : le BFF relaie, Sinistres décide
   un vol, que le contrat ne couvre pas : 201 {"numero":"S-000002","etat":"refuse","motif":"contrat H-1042, vol : garantie non souscrite"}
-  un IBAN dont la clé est fausse       : 422 {"detail":"IBAN invalide : clé de contrôle fausse"}
-  un sinistre survenu dans le futur    : 422 {"detail":"déclaration invalide : survenu le 2099-01-01, dans le futur"}
-  un contrat glissé dans la saisie     : 400 {"detail":"invalid declaration"}
+  un IBAN dont la clé est fausse       : 422 {"detail":"IBAN invalide : clé de contrôle fausse","errors":["body.iban : IBAN invalide : clé de contrôle fausse"]}
+  un sinistre survenu dans le futur    : 422 {"detail":"déclaration invalide : survenu le 2099-01-01, dans le futur","errors":["body.survenu_le : déclaration invalide : survenu le 2099-01-01, dans le futur"]}
+  un contrat glissé dans la saisie     : 422 {"detail":"validation failed","errors":["body.contrat : unexpected property"]}
   requêtes reçues par Sinistres : 201 422 422
 
 == Ce que le BFF importe : ni le domaine de Contrats, ni celui de Sinistres
   paquets des exemples contrats ou sinistres parmi ses dépendances : 0
   lignes de Go, tests exclus :
-    internal/compose    353
+    internal/compose    396
     internal/proxy      134
     internal/web        130
     cmd/bff             155

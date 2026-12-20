@@ -31,9 +31,10 @@ export function Sinistres({ sinistres }: { sinistres: Sinistre[] | null }) {
                 <td className="m">{s.survenu_le}</td>
                 <td>
                   <span className={`etat etat-${s.etat}`} title={s.etat} data-etat={s.etat}>
-                    {etat(s.etat)}
+                    {etat(s.etat).mot}
                   </span>
-                  {s.motif && <span className="motif">{s.motif}</span>}
+                  {/* Le motif de Sinistres, s'il y en a un ; sinon, ce que l'état veut dire. */}
+                  <span className="motif">{s.motif ?? etat(s.etat).explication}</span>
                 </td>
                 <td className="m">{euros(s.indemnite_centimes)}</td>
               </tr>

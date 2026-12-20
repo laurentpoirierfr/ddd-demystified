@@ -1,0 +1,16 @@
+== La chaîne : le code du BFF → api/openapi.yaml → frontend/src/generated/espace.ts
+  api/openapi.yaml                   298 lignes, schémas : Contrat Declaration ErrorDetail ErrorModel Espace Franchise Garantie Sinistre
+  frontend/src/generated/espace.ts   245 lignes, générées par openapi-typescript
+  types écrits à la main dans api.ts : 0
+
+== Le BFF renomme indemnite_centimes en indemnite
+  go test ./internal/compose :
+    --- FAIL: TestOpenAPISpec
+    compose_test.go:193: api/openapi.yaml n'est plus à jour : lancer make openapi
+  make openapi : le contrat suit le code
+  make web-types : les types suivent le contrat
+  tsc, sur l'application :
+    src/espace/Sinistres.tsx(39,44): error TS2339: Property 'indemnite_centimes' does not exist …
+
+== Avec des types écrits à la main, la compilation passe, et l'écran affiche :
+  indemnité : NaN €

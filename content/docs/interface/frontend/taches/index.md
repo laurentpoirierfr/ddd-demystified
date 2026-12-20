@@ -101,8 +101,8 @@ l'énumération de son API, et laisse Sinistres **décider** :
 
 Le dossier existe, refusé, avec un motif que l'assuré peut lire et contester.
 C'est le langage du métier qui arrive jusqu'à l'écran, sans traduction en
-règle locale. La liste des natures est encore recopiée dans `api.ts` ; le
-chapitre VI.3 la tirera de l'OpenAPI de Sinistres.
+règle locale. À ce stade, la liste des natures est recopiée dans `api.ts` ; le
+[chapitre VI.3](../../langage/publie/) la tire du langage publié par Sinistres.
 
 ## Ce que pèse l'application
 
@@ -110,12 +110,12 @@ chapitre VI.3 la tirera de l'OpenAPI de Sinistres.
 == L'application, par tâche (lignes, tests exclus)
   espace/EspacePage.tsx      37
   espace/Garanties.tsx       22
-  espace/Sinistres.tsx       46
+  espace/Sinistres.tsx       47
   espace/suivi.ts            44
-  espace/Declarer.tsx        79
-  api.ts                     96
+  espace/Declarer.tsx       126
+  api.ts                    103
   le reste (routes, pages)  125
-  JavaScript livré au navigateur : 221 Kio, 68 Kio compressé
+  JavaScript livré au navigateur : 222 Kio, 69 Kio compressé
 ```
 
 La plus grosse tâche est la déclaration, la seule qui écrive : c'est elle

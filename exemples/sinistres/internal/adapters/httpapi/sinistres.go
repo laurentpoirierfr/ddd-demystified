@@ -74,7 +74,7 @@ type CoordonneesEntree struct {
 type SinistreCorps struct {
 	Numero     string            `json:"numero" example:"S-000001"`
 	Contrat    string            `json:"contrat"`
-	Nature     string            `json:"nature"`
+	Nature     string            `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle"`
 	Survenu    string            `json:"survenu_le" format:"date"`
 	Etat       string            `json:"etat" enum:"en_expertise,reglement_demande,coordonnees_a_rectifier,regle,sans_indemnite,refuse,annulation_demandee,a_recouvrer"`
 	Motif      string            `json:"motif,omitempty"`
@@ -190,10 +190,34 @@ func (h handlers) rectifier(ctx context.Context, in *CoordonneesEntree) (*Sinist
 	return &SinistreSortie{Body: versSinistre(s)}, nil
 }
 
+// TypeRegle préfixe le type (RFC 9457) d'un refus par une règle de
+// Sinistres : urn:sinistres:regle:iban-invalide. Le type nomme la règle,
+// pour l'écran ; errors[].location nomme le champ en cause ; le détail
+// s'adresse à la personne.
+const TypeRegle = "urn:sinistres:regle:"
+
+// refusDeclaration : les règles qu'une déclaration peut enfreindre, avec le
+// champ en cause.
+var refusDeclaration = []struct {
+	err      error
+	code     string
+	location string
+}{
+	{valeur.ErrIBANInvalide, "iban-invalide", "body.iban"},
+	{sinistre.ErrIBANManquant, "iban-manquant", "body.iban"},
+	{sinistre.ErrSurvenuFutur, "survenu-dans-le-futur", "body.survenu_le"},
+	{app.ErrCleReutilisee, "cle-reutilisee", "header.Idempotency-Key"},
+	{sinistre.ErrDeclaration, "declaration-invalide", "body"},
+}
+
 func (h handlers) problemeSinistre(ctx context.Context, err error) error {
+	for _, r := range refusDeclaration {
+		if errors.Is(err, r.err) {
+			return &huma.ErrorModel{Type: TypeRegle + r.code, Title: "Déclaration refusée", Status: http.StatusUnprocessableEntity,
+				Detail: err.Error(), Errors: []*huma.ErrorDetail{{Location: r.location, Message: err.Error()}}}
+		}
+	}
 	switch {
-	case errors.Is(err, valeur.ErrIBANInvalide), errors.Is(err, sinistre.ErrDeclaration), errors.Is(err, app.ErrCleReutilisee):
-		return huma.Error422UnprocessableEntity(err.Error())
 	case errors.Is(err, sinistre.ErrEtat), errors.Is(err, app.ErrConflit):
 		return huma.Error409Conflict(err.Error())
 	case errors.Is(err, app.ErrIntrouvable):

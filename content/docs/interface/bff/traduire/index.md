@@ -80,23 +80,25 @@ Sinistres, quelle qu'elle soit :
 ```text
 == Déclarer depuis l'espace : le BFF relaie, Sinistres décide
   un vol, que le contrat ne couvre pas : 201 {"numero":"S-000002","etat":"refuse","motif":"contrat H-1042, vol : garantie non souscrite"}
-  un IBAN dont la clé est fausse       : 422 {"detail":"IBAN invalide : clé de contrôle fausse"}
-  un sinistre survenu dans le futur    : 422 {"detail":"déclaration invalide : survenu le 2099-01-01, dans le futur"}
-  un contrat glissé dans la saisie     : 400 {"detail":"invalid declaration"}
+  un IBAN dont la clé est fausse       : 422 {"detail":"IBAN invalide : clé de contrôle fausse","errors":["body.iban : IBAN invalide : clé de contrôle fausse"]}
+  un sinistre survenu dans le futur    : 422 {"detail":"déclaration invalide : survenu le 2099-01-01, dans le futur","errors":["body.survenu_le : déclaration invalide : survenu le 2099-01-01, dans le futur"]}
+  un contrat glissé dans la saisie     : 422 {"detail":"validation failed","errors":["body.contrat : unexpected property"]}
   requêtes reçues par Sinistres : 201 422 422
 ```
 
 Le vol est déclaré, puis refusé par Sinistres, avec son motif : c'est le
-domaine du chapitre V.1 qui parle. Les deux `422` sont les refus du métier,
-en `application/problem+json`, que l'écran affiche tels quels. Le BFF ne
+domaine du chapitre V.1 qui parle. Les deux premiers `422` sont les refus du
+métier, en `application/problem+json`, avec le champ qu'ils concernent ;
+l'écran les affiche tels quels, sous ce champ (chapitre VI.3). Le BFF ne
 vérifie ni la clé d'un IBAN ni une date : Sinistres le fait déjà, et le
 fera toujours, quelle que soit l'interface.
 
 Une seule requête est arrêtée par le BFF : celle qui glisse un champ
 `contrat` dans la saisie. Ce n'est pas une règle du métier, c'est la forme
 de **son** API : le contrat vient du chemin (`/api/espace/H-1042/…`), et le
-décodeur refuse tout champ inconnu (`DisallowUnknownFields`). Le BFF garde
-sa porte ; il ne juge pas ce qui la passe.
+schéma de la déclaration, que le BFF publie en OpenAPI, refuse tout champ
+inconnu (`additionalProperties: false`, chapitre VI.3). Sinistres ne la
+reçoit pas. Le BFF garde sa porte ; il ne juge pas ce qui la passe.
 
 ## Ce que le BFF importe
 
@@ -107,7 +109,7 @@ vérifie sur ses dépendances :
 == Ce que le BFF importe : ni le domaine de Contrats, ni celui de Sinistres
   paquets des exemples contrats ou sinistres parmi ses dépendances : 0
   lignes de Go, tests exclus :
-    internal/compose    353
+    internal/compose    396
     internal/proxy      134
     internal/web        130
     cmd/bff             155

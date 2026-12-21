@@ -334,3 +334,13 @@ for (methode, chemin, code, qui), n in sorted(vus.items()):
 PY
 )"
 }
+
+# journal_audit CONTEXTE [ARG…] : la commande audit de Contrats ou de
+# Sinistres (chapitre VII.4), sur la base du contexte. ARG va à la commande
+# (-objet H-1042, -verifier, -ancre FICHIER).
+journal_audit() {
+  local ctx=$1
+  shift
+  [ -x "$BIN/audit-$ctx" ] || (cd "$RACINE/exemples/$ctx" && go build -o "$BIN/audit-$ctx" ./cmd/audit) || exit 1
+  POSTGRES_URL="postgres://postgres:demo@127.0.0.1:$PG_PORT/$ctx?sslmode=disable" "$BIN/audit-$ctx" "$@"
+}

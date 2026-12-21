@@ -123,6 +123,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VII.3.1 | `content/docs/securiser/autoriser/roles/demo.sh` | la politique d'accès de Sinistres : la matrice des décisions, face aux seuls rôles | Go |
 | VII.3.2 | `content/docs/securiser/autoriser/decider/demo.sh` | le dossier de Mme Martin rejoué par chaque personne du realm : 403, 404, la mission de l'expert, le port du service | Go, curl, jq, Python 3, Docker |
 | VII.3.3 | `content/docs/securiser/autoriser/delegation/demo.sh` | le plafond de délégation dans Contrats ; changer l'IBAN après avoir ressaisi son mot de passe, dans Chromium | Go, curl, jq, Python 3, Docker |
+| VII.4.1 | `content/docs/securiser/tracer/qui/demo.sh` | ce que gardent le fait publié, l'historique, le journal de l'API et celui du sidecar | Go, curl, jq, Python 3, Docker |
+| VII.4.2 | `content/docs/securiser/tracer/journal/demo.sh` | le journal d'audit de Contrats et de Sinistres, refus compris | Go, curl, jq, Python 3, Docker |
+| VII.4.3 | `content/docs/securiser/tracer/chaine/demo.sh` | le déclencheur, la chaîne rompue, la chaîne recalculée et l'ancre | Go, curl, jq, Python 3, Docker |
 
 ## Licence
 

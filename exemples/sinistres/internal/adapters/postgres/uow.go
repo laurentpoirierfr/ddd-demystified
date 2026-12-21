@@ -24,6 +24,15 @@ type Sorties struct {
 type UnitOfWork struct {
 	pool    *pgxpool.Pool
 	sorties Sorties
+	audit   bool
+}
+
+// AvecAudit donne aux transactions le journal d'audit (chapitre VII.4).
+// L'API l'active toujours ; les tests et démonstrations des parties
+// précédentes s'en passent, et leurs traces restent celles qu'ils montrent.
+func (u *UnitOfWork) AvecAudit() *UnitOfWork {
+	u.audit = true
+	return u
 }
 
 // NewUnitOfWork crée l'unité de travail. Sans outbox ou sans journal (nil),
@@ -45,8 +54,13 @@ func (u *UnitOfWork) Do(ctx context.Context, f func(ctx context.Context, r app.R
 		if u.sorties.Journal != nil {
 			journal = u.sorties.Journal(tx)
 		}
+		var a app.Audit
+		if u.audit {
+			a = auditRepository{q}
+		}
 		return f(ctx, app.Repositories{Couvertures: couvertureRepository{q}, Sinistres: sinistreRepository{q},
-			Echeances: echeancier{q}, Outbox: outbox, Journal: journal, Inbox: inbox{q}, Idempotence: idempotence{q}})
+			Echeances: echeancier{q}, Outbox: outbox, Journal: journal, Inbox: inbox{q}, Idempotence: idempotence{q},
+			Audit: a})
 	})
 }
 

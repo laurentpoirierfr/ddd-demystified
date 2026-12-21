@@ -105,7 +105,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 		return err
 	}
 
-	uow := postgres.NewUnitOfWork(pool, func(tx pgx.Tx) app.Outbox { return messaging.NewOutbox(tx, wmLogger) })
+	uow := postgres.NewUnitOfWork(pool, func(tx pgx.Tx) app.Outbox { return messaging.NewOutbox(tx, wmLogger) }).AvecAudit()
 	contrats := app.NewContratService(uow, time.Now)
 	if cfg.Autorisation.Enabled {
 		contrats.ExigerAutorisation()

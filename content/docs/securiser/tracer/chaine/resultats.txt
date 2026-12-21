@@ -1,0 +1,20 @@
+== Le journal de Contrats, tel que les gestes l'ont écrit
+  chaîne intacte : 5 entrées, tête 4b0c0b399832…
+  tête publiée : entrée 5, 4b0c0b399832…
+  (la tête est publiée hors de la base : le rang et l'empreinte, 67 octets)
+
+== Réécrire une entrée : le déclencheur refuse
+  refusé : le journal d'audit ne se réécrit pas (UPDATE refusé)
+  refusé : le journal d'audit ne se réécrit pas (DELETE refusé)
+  refusé : le journal d'audit ne se réécrit pas (TRUNCATE refusé)
+
+== Un administrateur désarme le déclencheur, et met l'entrée 4 au nom de M. Lefebvre
+    3  15:09:48  lefebvre  modifier-plafond      H-1042   refusé       « un plafond de 200 000,00 € dépasse la délégation d'un gestionnaire (150 000,00 €) : il faut un gestionnaire senior »
+    4  15:09:48  lefebvre  modifier-plafond      H-1042   permis       incendie : 200 000,00 €  (v2)
+    5  15:09:48  lefebvre  modifier-plafond      H-1042   permis       incendie : 180 000,00 €  (v3)
+  chaîne rompue : entrée 4 : contenu modifié après coup
+
+== Il recalcule toute la chaîne après l'entrée 4, et la tête
+  chaîne intacte : 5 entrées, tête 2a924b4f325f…
+  confrontée à la tête publiée avant la réécriture :
+  ancre 5 4b0c0b399832… : absente de la chaîne, le journal a été réécrit

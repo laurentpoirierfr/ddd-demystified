@@ -161,7 +161,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   l'exigence E2, déplacée de VII.2 : rectifier son IBAN depuis l'espace,
   avec une confirmation hors du canal habituel (réauthentification
   `max_age`/`acr`, ou validation par le gestionnaire)
-- [ ] **VII.4 Traçabilité et audit** : qui a décidé quoi, quand, et sur
+- [x] **VII.4 Traçabilité et audit** : qui a décidé quoi, quand, et sur
   quelle base ; le journal d'audit métier distinct des journaux techniques ;
   un journal chaîné qu'on ne peut pas réécrire sans le voir
 - [ ] **VII.5 Les données personnelles** : le RGPD contexte par contexte,

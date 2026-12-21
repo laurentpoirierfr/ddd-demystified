@@ -117,6 +117,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VII.1.1 | `content/docs/securiser/menaces/registre/demo.sh` | le registre des menaces par contexte, STRIDE et exigence ; une opération publiée sans entrée fait échouer son test | Go, rsync, Python 3 |
 | VII.1.2 | `content/docs/securiser/menaces/systeme/demo.sh` | la fraude jouée sur le système sans identité : depuis Internet, depuis le réseau, et ce que le domaine refuse déjà | Go, curl, jq, Docker |
 | VII.1.3 | `content/docs/securiser/menaces/exigences/demo.sh` | les sept exigences, et qui doit pouvoir faire quoi selon le registre | Go |
+| VII.2.1 | `content/docs/securiser/authentifier/connexion/demo.sh` | Keycloak et le realm assurance ; la connexion de Mme Martin dans Chromium, page par page ; le contenu des jetons | Go, curl, jq, Docker |
+| VII.2.2 | `content/docs/securiser/authentifier/session/demo.sh` | le BFF garde les jetons : 401 sans session, ce que détient le navigateur, une page piégée, la déconnexion | Go, curl, jq, Python 3, Docker |
+| VII.2.3 | `content/docs/securiser/authentifier/sidecar/demo.sh` | oauth2-proxy devant Sinistres : jetons refusés, identité transmise, ce qu'il ne fait pas, son coût | Go, curl, jq, Python 3, Docker |
 
 ## Licence
 

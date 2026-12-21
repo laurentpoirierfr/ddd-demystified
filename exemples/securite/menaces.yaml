@@ -16,7 +16,7 @@ acteurs:
 
 exigences:
   E1: {quoi: "authentifier chaque personne, et traiter l'anonyme comme un profil à part entière", chapitre: VII.2}
-  E2: {quoi: "confirmer hors du canal habituel les gestes qui déplacent de l'argent", chapitre: VII.2}
+  E2: {quoi: "confirmer hors du canal habituel les gestes qui déplacent de l'argent", chapitre: VII.3}
   E3: {quoi: "autoriser selon le domaine : son contrat, son portefeuille, ses missions, son plafond", chapitre: VII.3}
   E4: {quoi: "tracer qui a décidé quoi, quand, sur quelle base, sans pouvoir le réécrire", chapitre: VII.4}
   E5: {quoi: "ne publier et ne garder que les données personnelles nécessaires", chapitre: VII.5}

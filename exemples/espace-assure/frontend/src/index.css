@@ -51,6 +51,11 @@ header {
 }
 header strong { font-weight: 600; font-size: 1.05rem; }
 nav { display: flex; gap: 1.2rem; }
+nav { flex: 1; align-items: center; }
+/* La personne connectée, à droite de l'en-tête. */
+.compte { margin-left: auto; display: flex; gap: 0.8rem; align-items: center; }
+.compte button { padding: 0.25rem 0.7rem; font-size: 0.88rem; }
+nav > a:last-child:not(:first-child) { margin-left: auto; }
 
 a { color: var(--acc-t); text-decoration: none; font-weight: 600; }
 a:hover { text-decoration: underline; }
@@ -153,3 +158,13 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .champ-iban { flex: 1 1 20rem; max-width: 24rem; }
 .champ-erreur { color: var(--ko-t); font-size: 0.82rem; }
 .champ.invalide input, .champ.invalide select { border-color: var(--ko-t); border-width: 1.5px; }
+/* Un lien qui a l'allure d'un bouton : « Se connecter » dans un message. */
+.bouton {
+  display: inline-block;
+  justify-self: start;
+  padding: 0.45rem 1.1rem;
+  border: 1.2px solid var(--ok-t);
+  border-radius: 6px;
+  background: var(--ok);
+  color: var(--texte);
+}

@@ -129,9 +129,9 @@ devient un lien quand il est publié.
   domaine a à perdre, un registre des menaces testé contre les contrats
   publiés, la fraude jouée sur le vrai système, les obligations légales, la
   sécurité dès la conception.
-- **VII.2** Authentifier : OpenID Connect avec Keycloak, trois populations
-  (assurés, gestionnaires, experts), le BFF qui garde les jetons côté serveur
-  (cookie de session, CSRF).
+- **VII.2** [Authentifier](docs/securiser/authentifier/) : OpenID Connect
+  avec Keycloak, trois populations, le BFF qui garde les jetons côté serveur
+  (cookie de session, CSRF), un sidecar oauth2-proxy devant chaque service.
 - **VII.3** Autoriser selon le domaine : les rôles ne suffisent pas ; l'assuré
   voit ses dossiers, le gestionnaire son portefeuille, l'expert ses missions ;
   le plafond de délégation, règle métier et règle de sécurité.

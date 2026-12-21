@@ -1,0 +1,25 @@
+== Depuis Internet, sans session : les gestes du chapitre VII.1.2
+  lister les contrats           : 401
+  l'espace de M. Durand         : 401
+  déclarer chez Mme Martin      : 401 authentication required
+
+== Connectée, Mme Martin déclare depuis son espace
+  Sinistre S-000001 déclaré.
+
+== Ce que le navigateur détient
+  cookie espace_session : HttpOnly true, SameSite Lax, Secure false
+  document.cookie vu par le script de la page : «  »
+  localStorage, sessionStorage : 0 entrée
+  réponses du BFF : 15, dont 0 contenant un jeton
+
+== Une page piégée, sur un autre port, poste une déclaration
+  POST depuis http://127.0.0.1:18199 : 403 cross-site request refused
+
+== Déconnexion
+  revenue sur /, /api/moi : {"connecte":false}
+  l'ancien cookie, rejoué : 401
+  se reconnecter : Keycloak redemande le mot de passe : oui
+
+== Ce que le sidecar de Sinistres a vu passer
+  4 × GET  /v1/sinistres                  200  martin@example.com
+  1 × POST /v1/sinistres                  201  martin@example.com

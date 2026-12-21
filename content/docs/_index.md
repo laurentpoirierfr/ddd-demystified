@@ -48,5 +48,6 @@ reprend celui de la précédente.
   - **VI.4** [Tester l'interface](interface/tests/)
 - **[Partie VII — Sécuriser](securiser/)**
   - **VII.1** [Menaces et exigences](securiser/menaces/)
+  - **VII.2** [Authentifier](securiser/authentifier/)
 - **[Partie VIII — Déployer](deployer/)**
 - **[Annexes](annexes/)**

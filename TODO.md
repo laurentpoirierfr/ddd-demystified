@@ -151,12 +151,16 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [x] **VII.1 Menaces et exigences** : le modèle de menaces du domaine (la
   fausse déclaration, l'usurpation d'un assuré, le gestionnaire trop
   généreux), les obligations légales, la sécurité dès la conception
-- [ ] **VII.2 Authentifier** : OpenID Connect avec Keycloak, trois populations
+- [x] **VII.2 Authentifier** : OpenID Connect avec Keycloak, trois populations
   (assurés, gestionnaires, experts), le BFF qui garde les jetons côté serveur
   (cookie de session, CSRF)
 - [ ] **VII.3 Autoriser selon le domaine** : les rôles ne suffisent pas ;
   l'assuré voit ses dossiers, le gestionnaire son portefeuille, l'expert ses
-  missions ; le plafond de délégation, règle métier et règle de sécurité
+  missions ; le plafond de délégation, règle métier et règle de sécurité ;
+  Sinistres lit `X-Forwarded-User` (posé par le sidecar, VII.2.3) ; et
+  l'exigence E2, déplacée de VII.2 : rectifier son IBAN depuis l'espace,
+  avec une confirmation hors du canal habituel (réauthentification
+  `max_age`/`acr`, ou validation par le gestionnaire)
 - [ ] **VII.4 Traçabilité et audit** : qui a décidé quoi, quand, et sur
   quelle base ; le journal d'audit métier distinct des journaux techniques ;
   un journal chaîné qu'on ne peut pas réécrire sans le voir

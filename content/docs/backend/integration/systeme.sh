@@ -22,6 +22,13 @@ SINISTRES=http://127.0.0.1:18142
 WORKER=http://127.0.0.1:18143
 INDEMNISATION=http://127.0.0.1:18144
 ESPACE=http://127.0.0.1:18145
+# Partie VII : Keycloak, et un sidecar oauth2-proxy devant Contrats et Sinistres.
+KC=ddd-v7-keycloak
+KEYCLOAK=http://127.0.0.1:18180
+ISSUER=$KEYCLOAK/realms/assurance
+SIDECAR_CONTRATS=http://127.0.0.1:18151
+SIDECAR_SINISTRES=http://127.0.0.1:18152
+OAUTH2_PROXY=quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
 # Un IBAN valide, mais dont « la banque » d'Indemnisation dit le compte clos.
 COMPTE_CLOS="FR76 3000 4000 0312 3456 7890 143"
 BIN=$(mktemp -d)
@@ -36,7 +43,7 @@ journaux() { for f in "$BIN"/*.log; do echo "--- $f" >&2; tail -n 8 "$f" >&2; do
 arreter() {
   for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null; done
   wait 2>/dev/null
-  docker rm -f "$PG" "$RP" "$NATS" >/dev/null 2>&1
+  docker rm -f "$PG" "$RP" "$NATS" "$KC" $(docker ps -aq --filter name=ddd-v7-sidecar- 2>/dev/null) >/dev/null 2>&1
   rm -rf "$BIN"
 }
 trap arreter EXIT
@@ -187,3 +194,87 @@ SOUSCRIPTION='{"numero":"H-1042","assure":{"nom":"Claire Martin","courriel":"mar
   "garanties":[{"nature":"incendie","franchise":{"fixe_centimes":30000},"plafond_centimes":14000000},
     {"nature":"degat-des-eaux","franchise":{"fixe_centimes":30000},"plafond_centimes":200000},
     {"nature":"catastrophe-naturelle","franchise":{"pourcent":10,"min_centimes":38000,"max_centimes":150000},"plafond_centimes":14000000}]}'
+
+# demarrer_keycloak : lance Keycloak (chapitre VII.2) avec le realm
+# « assurance » (exemples/securite/keycloak), et attend qu'il publie sa
+# configuration OpenID Connect.
+demarrer_keycloak() {
+  docker rm -f "$KC" >/dev/null 2>&1
+  docker run -d --name "$KC" -p 18180:8080 \
+    -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+    --volume "$RACINE/exemples/securite/keycloak:/opt/keycloak/data/import:ro,Z" \
+    quay.io/keycloak/keycloak:26.8.4 start-dev --import-realm >/dev/null
+  for _ in $(seq 300); do
+    [ "$(curl -s -o /dev/null -w '%{http_code}' "$ISSUER/.well-known/openid-configuration")" = 200 ] && return 0
+    sleep 0.5
+  done
+  echo "Keycloak pas prêt" >&2; docker logs "$KC" 2>&1 | tail -n 20 >&2; return 1
+}
+
+# sidecar NOM PORT AMONT [AUDIENCE] : lance oauth2-proxy devant un service.
+# Il laisse passer une requête dont le jeton Bearer est valide (signature,
+# émetteur, expiration, audience : NOM par défaut), transmet l'identité au
+# service (X-Forwarded-User, X-Forwarded-Email), et répond 401 ou 403 sinon.
+sidecar() {
+  local nom=$1 port=$2 amont=$3 client=${4:-$1}
+  docker rm -f "ddd-v7-sidecar-$nom" >/dev/null 2>&1
+  docker run -d --name "ddd-v7-sidecar-$nom" --network host "$OAUTH2_PROXY" \
+    --provider=oidc --oidc-issuer-url="$ISSUER" \
+    --client-id="$client" --client-secret="$client-secret-dev" \
+    --cookie-secret="$(head -c 32 /dev/urandom | base64 | tr -d '\n' | head -c 32)" --cookie-secure=false \
+    --email-domain='*' --http-address="127.0.0.1:$port" --upstream="$amont" \
+    --skip-jwt-bearer-tokens=true --bearer-token-login-fallback=false --api-route='^/' \
+    --skip-provider-button=true >/dev/null
+  for _ in $(seq 100); do
+    [ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/ping")" = 200 ] && return 0
+    sleep 0.2
+  done
+  echo "sidecar $nom pas prêt" >&2; docker logs "ddd-v7-sidecar-$nom" 2>&1 | tail -n 20 >&2; return 1
+}
+
+# demarrer_securise : Keycloak, un sidecar devant Contrats et devant
+# Sinistres, et le BFF qui connecte l'assuré et passe par les sidecars.
+demarrer_securise() {
+  demarrer_keycloak || exit 1
+  sidecar contrats 18151 "$CONTRATS" && sidecar sinistres 18152 "$SINISTRES" || exit 1
+  demarrer_bff espace-assure 127.0.0.1:18145 \
+    ROUTES_CONTRATS_TARGET="$SIDECAR_CONTRATS/v1/contrats" ROUTES_SINISTRES_TARGET="$SIDECAR_SINISTRES/v1/sinistres" \
+    AUTH_ENABLED=true AUTH_ISSUER="$ISSUER" AUTH_CLIENT_ID=espace-assure AUTH_CLIENT_SECRET=espace-assure-secret-dev \
+    AUTH_REDIRECT_URL="$ESPACE/auth/retour" AUTH_COOKIE_SECURE=false
+}
+
+# jeton PERSONNE [CLIENT] [CHAMP] : un jeton, par le flux « mot de passe »
+# (mot de passe = identifiant ; réservé aux démonstrations). CLIENT :
+# banc-essai par défaut ; CHAMP : access_token par défaut, ou id_token.
+jeton() {
+  local client=${2:-banc-essai}
+  curl -s "$ISSUER/protocol/openid-connect/token" -d grant_type=password -d client_id="$client" \
+    -d client_secret="$client-secret-dev" -d username="$1" -d password="$1" -d scope=openid | jq -r ".${3:-access_token}"
+}
+
+# revendications JETON : le contenu (payload) d'un JWT, en JSON. Le décoder
+# n'est pas le vérifier : la signature n'est pas contrôlée ici.
+revendications() {
+  local p
+  p=$(echo "$1" | cut -d. -f2 | tr '_-' '/+')
+  while [ $(( ${#p} % 4 )) -ne 0 ]; do p="$p="; done
+  echo "$p" | base64 -d
+}
+
+# vu_par_sidecar NOM : ce que le sidecar NOM a vu passer, compté par méthode,
+# chemin (numéros de dossier masqués), statut et personne reconnue.
+vu_par_sidecar() {
+  docker logs "ddd-v7-sidecar-$1" 2>&1 | python3 -c "$(cat <<'PY'
+import re, sys, collections
+vus = collections.Counter()
+ligne = re.compile(r' - (\S+) \[.*?\] \S+ (GET|POST|PUT) \S+ "([^"?]*)[^"]*" HTTP/\S+ ".*?" (\d{3}) ')
+for l in sys.stdin:
+    m = ligne.search(l)
+    if m and m[3] != '/ping':  # la sonde de disponibilité
+        qui = 'anonyme' if m[1] == '-' else m[1]
+        vus[(m[2], re.sub(r'S-\d+', '{numero}', m[3]), m[4], qui)] += 1
+for (methode, chemin, code, qui), n in sorted(vus.items()):
+    print(f'  {n} × {methode:4} {chemin:30} {code}  {qui}')
+PY
+)"
+}

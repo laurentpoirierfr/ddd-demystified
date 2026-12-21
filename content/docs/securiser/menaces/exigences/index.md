@@ -46,7 +46,7 @@ sept, chacune confiée à un chapitre de la partie VII
 ```text
 == Par exigence : les menaces qu'elle doit écarter, et son chapitre
   E1  VII.2  11 menaces  authentifier chaque personne, et traiter l'anonyme comme un profil à part entière
-  E2  VII.2   1 menace   confirmer hors du canal habituel les gestes qui déplacent de l'argent
+  E2  VII.3   1 menace   confirmer hors du canal habituel les gestes qui déplacent de l'argent
   E3  VII.3  16 menaces  autoriser selon le domaine : son contrat, son portefeuille, ses missions, son plafond
   E4  VII.4   7 menaces  tracer qui a décidé quoi, quand, sur quelle base, sans pouvoir le réécrire
   E5  VII.5   4 menaces  ne publier et ne garder que les données personnelles nécessaires
@@ -62,7 +62,9 @@ ce dossier est sur un autre contrat que le sien.
 **E2 n'écarte qu'une menace**, mais la plus coûteuse : remplacer l'IBAN
 d'un dossier pour détourner l'indemnité. Une session volée suffit à le
 faire ; une confirmation hors du canal habituel (un code envoyé à l'assuré,
-une validation par le gestionnaire) l'empêche.
+une validation par le gestionnaire) l'empêche. Elle viendra avec le
+chapitre VII.3, quand l'espace assuré permettra de rectifier son IBAN, et
+seulement sur ses propres dossiers.
 
 **E7 n'écarte aucune menace**, et c'est voulu. Le menu selon le profil
 (chapitre VII.7) améliore l'écran : l'assuré ne voit pas « expertiser », et

@@ -1,6 +1,6 @@
 == Par exigence : les menaces qu'elle doit écarter, et son chapitre
   E1  VII.2  11 menaces  authentifier chaque personne, et traiter l'anonyme comme un profil à part entière
-  E2  VII.2   1 menace   confirmer hors du canal habituel les gestes qui déplacent de l'argent
+  E2  VII.3   1 menace   confirmer hors du canal habituel les gestes qui déplacent de l'argent
   E3  VII.3  16 menaces  autoriser selon le domaine : son contrat, son portefeuille, ses missions, son plafond
   E4  VII.4   7 menaces  tracer qui a décidé quoi, quand, sur quelle base, sans pouvoir le réécrire
   E5  VII.5   4 menaces  ne publier et ne garder que les données personnelles nécessaires

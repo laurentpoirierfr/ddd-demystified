@@ -1,0 +1,23 @@
+== Par exigence : les menaces qu'elle doit écarter, et son chapitre
+  E1  VII.2  11 menaces  authentifier chaque personne, et traiter l'anonyme comme un profil à part entière
+  E2  VII.2   1 menace   confirmer hors du canal habituel les gestes qui déplacent de l'argent
+  E3  VII.3  16 menaces  autoriser selon le domaine : son contrat, son portefeuille, ses missions, son plafond
+  E4  VII.4   7 menaces  tracer qui a décidé quoi, quand, sur quelle base, sans pouvoir le réécrire
+  E5  VII.5   4 menaces  ne publier et ne garder que les données personnelles nécessaires
+  E6  VII.6   9 menaces  authentifier les services, propager l'identité, valider chaque message reçu
+  E7  VII.7   0 menace   n'offrir à l'écran que les gestes permis, sans y voir une protection
+
+== Qui doit pouvoir faire quoi, selon le registre (19 opérations)
+  anonyme        0 opération
+  assure         8 opérations
+      contrats   lire-contrat, resilier
+      espace     declarer-sinistre, lire-espace
+      sinistres  declarer-sinistre, lire-sinistre, lister-sinistres, rectifier-coordonnees
+  gestionnaire  12 opérations
+      contrats   ajouter-garantie, changer-de-bien, lire-contrat, lister-contrats, modifier-plafond, resilier, retirer-garantie
+      sinistres  declarer-sinistre, lire-delais-expertise, lire-sinistre, lire-tableau, lister-sinistres
+  expert         2 opérations
+      sinistres  expertiser-sinistre, lire-sinistre
+  service        5 opérations
+      contrats   souscrire
+      sinistres  declarer-sinistre, lire-couverture, lister-sinistres, verifier-couverture

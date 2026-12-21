@@ -125,9 +125,10 @@ devient un lien quand il est publié.
 
 ### Partie VII — Sécuriser
 
-- **VII.1** Menaces et exigences : le modèle de menaces du domaine (la fausse
-  déclaration, l'usurpation d'un assuré, le gestionnaire trop généreux), les
-  obligations légales, la sécurité dès la conception.
+- **VII.1** [Menaces et exigences](docs/securiser/menaces/) : ce que le
+  domaine a à perdre, un registre des menaces testé contre les contrats
+  publiés, la fraude jouée sur le vrai système, les obligations légales, la
+  sécurité dès la conception.
 - **VII.2** Authentifier : OpenID Connect avec Keycloak, trois populations
   (assurés, gestionnaires, experts), le BFF qui garde les jetons côté serveur
   (cookie de session, CSRF).
@@ -144,6 +145,9 @@ devient un lien quand il est publié.
 - **VII.6** Les échanges entre services : l'identité des services, l'identité
   de l'utilisateur propagée dans les appels et les événements, des messages
   validés à l'entrée de chaque contexte.
+- **VII.7** Le menu selon l'utilisateur : un service qui compose le menu de
+  l'application selon le profil, l'anonyme compris, seul à lire le jeton
+  d'authentification ; un menu masqué ne protège rien.
 
 ### Partie VIII — Déployer
 

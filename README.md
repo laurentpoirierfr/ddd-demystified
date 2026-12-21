@@ -114,6 +114,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VI.4.1 | `content/docs/interface/tests/composants/demo.sh` | les 18 tests de composants (Vitest), puis un champ renommé dans le contrat : l'écran et le faux BFF cessent de compiler | Go, Python 3, rsync, Docker |
 | VI.4.2 | `content/docs/interface/tests/parcours/demo.sh` | trois parcours Playwright devant le système complet | Go, curl, Docker |
 | VI.4.3 | `content/docs/interface/tests/pyramide/demo.sh` | six bogues injectés, quatre niveaux de tests : qui attrape quoi (une dizaine de minutes) | Go, jq, rsync, Python 3, Docker |
+| VII.1.1 | `content/docs/securiser/menaces/registre/demo.sh` | le registre des menaces par contexte, STRIDE et exigence ; une opération publiée sans entrée fait échouer son test | Go, rsync, Python 3 |
+| VII.1.2 | `content/docs/securiser/menaces/systeme/demo.sh` | la fraude jouée sur le système sans identité : depuis Internet, depuis le réseau, et ce que le domaine refuse déjà | Go, curl, jq, Docker |
+| VII.1.3 | `content/docs/securiser/menaces/exigences/demo.sh` | les sept exigences, et qui doit pouvoir faire quoi selon le registre | Go |
 
 ## Licence
 

@@ -11,6 +11,7 @@ use (
 	./exemples/langage
 	./exemples/modele
 	./exemples/pourquoi
+	./exemples/securite
 	./exemples/sinistres
 	./exemples/strategie
 	./exemples/tableau

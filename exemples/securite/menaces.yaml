@@ -1,0 +1,126 @@
+# Le registre des menaces de la compagnie (chapitre VII.1). Une entrée par
+# opération publiée (contrats, sinistres, espace assuré) et par flux de
+# messages : qui doit pouvoir la faire, et ce qu'un autre pourrait en faire.
+# Le test du module vérifie qu'aucune opération n'est oubliée.
+#
+# Catégories STRIDE : usurpation (spoofing), falsification (tampering),
+# repudiation, divulgation (information disclosure), deni (denial of
+# service), elevation (elevation of privilege).
+
+acteurs:
+  anonyme: une personne qui n'est pas connectée
+  assure: l'assuré, sur ses propres contrats et dossiers
+  gestionnaire: le gestionnaire, sur son portefeuille
+  expert: l'expert, sur les dossiers qu'on lui a confiés
+  service: un autre contexte de la compagnie
+
+exigences:
+  E1: {quoi: "authentifier chaque personne, et traiter l'anonyme comme un profil à part entière", chapitre: VII.2}
+  E2: {quoi: "confirmer hors du canal habituel les gestes qui déplacent de l'argent", chapitre: VII.2}
+  E3: {quoi: "autoriser selon le domaine : son contrat, son portefeuille, ses missions, son plafond", chapitre: VII.3}
+  E4: {quoi: "tracer qui a décidé quoi, quand, sur quelle base, sans pouvoir le réécrire", chapitre: VII.4}
+  E5: {quoi: "ne publier et ne garder que les données personnelles nécessaires", chapitre: VII.5}
+  E6: {quoi: "authentifier les services, propager l'identité, valider chaque message reçu", chapitre: VII.6}
+  E7: {quoi: "n'offrir à l'écran que les gestes permis, sans y voir une protection", chapitre: VII.7}
+
+operations:
+  # Contrats (chapitre V.3)
+  contrats.lister-contrats:
+    acteurs: [gestionnaire]
+    menaces:
+      - {stride: divulgation, quoi: "lister tous les assurés : noms, adresses, courriels", exigences: [E1, E3, E5]}
+  contrats.souscrire:
+    acteurs: [service]
+    menaces:
+      - {stride: usurpation, quoi: "ouvrir un contrat fictif, pour y déclarer ensuite", exigences: [E6]}
+  contrats.lire-contrat:
+    acteurs: [assure, gestionnaire]
+    menaces:
+      - {stride: divulgation, quoi: "lire le contrat d'un autre en changeant le numéro", exigences: [E1, E3]}
+  contrats.changer-de-bien:
+    acteurs: [gestionnaire]
+    menaces:
+      - {stride: falsification, quoi: "gonfler la valeur du bien après un sinistre", exigences: [E3, E4]}
+  contrats.ajouter-garantie:
+    acteurs: [gestionnaire]
+    menaces:
+      - {stride: falsification, quoi: "ajouter le vol la veille de déclarer un vol", exigences: [E3, E4]}
+  contrats.retirer-garantie:
+    acteurs: [gestionnaire]
+    menaces:
+      - {stride: repudiation, quoi: "retirer une garantie, puis nier l'avoir fait", exigences: [E4]}
+  contrats.modifier-plafond:
+    acteurs: [gestionnaire]
+    menaces:
+      - {stride: elevation, quoi: "relever un plafond au-delà de sa délégation", exigences: [E3, E4]}
+  contrats.resilier:
+    acteurs: [assure, gestionnaire]
+    menaces:
+      - {stride: usurpation, quoi: "résilier le contrat d'un autre", exigences: [E1, E3]}
+
+  # Sinistres (chapitres V.4 à V.6)
+  sinistres.lire-couverture:
+    acteurs: [service]
+    menaces:
+      - {stride: divulgation, quoi: "lire les garanties de n'importe quel contrat", exigences: [E6]}
+  sinistres.verifier-couverture:
+    acteurs: [service]
+    menaces:
+      - {stride: divulgation, quoi: "sonder ce qu'un contrat couvre avant de déclarer", exigences: [E6]}
+  sinistres.lister-sinistres:
+    acteurs: [assure, gestionnaire, service]
+    menaces:
+      - {stride: divulgation, quoi: "lister les dossiers d'un autre contrat", exigences: [E3, E6]}
+  sinistres.declarer-sinistre:
+    acteurs: [assure, gestionnaire, service]
+    menaces:
+      - {stride: usurpation, quoi: "déclarer sur le contrat d'un autre, avec son propre IBAN", exigences: [E1, E3]}
+      - {stride: deni, quoi: "déclarer en masse pour saturer les experts", exigences: [E1, E6]}
+  sinistres.lire-sinistre:
+    acteurs: [assure, gestionnaire, expert]
+    menaces:
+      - {stride: divulgation, quoi: "lire un dossier qui n'est pas le sien", exigences: [E3, E5]}
+  sinistres.rectifier-coordonnees:
+    acteurs: [assure]
+    menaces:
+      - {stride: usurpation, quoi: "remplacer l'IBAN d'un dossier pour détourner l'indemnité", exigences: [E1, E2, E3, E4]}
+  sinistres.expertiser-sinistre:
+    acteurs: [expert]
+    menaces:
+      - {stride: elevation, quoi: "l'assuré expertise lui-même son dossier", exigences: [E3]}
+      - {stride: falsification, quoi: "un expert complaisant gonfle les dommages", exigences: [E3, E4]}
+  sinistres.lire-tableau:
+    acteurs: [gestionnaire]
+    menaces:
+      - {stride: divulgation, quoi: "lire l'activité de toute la compagnie", exigences: [E1, E3]}
+  sinistres.lire-delais-expertise:
+    acteurs: [gestionnaire]
+    menaces:
+      - {stride: divulgation, quoi: "lire la charge de chaque expert", exigences: [E1, E3]}
+
+  # L'espace assuré, le BFF (chapitre VI.1)
+  espace.lire-espace:
+    acteurs: [assure]
+    menaces:
+      - {stride: divulgation, quoi: "ouvrir l'espace d'un autre assuré en changeant le numéro", exigences: [E1, E3]}
+  espace.declarer-sinistre:
+    acteurs: [assure]
+    menaces:
+      - {stride: usurpation, quoi: "déclarer depuis l'espace d'un autre", exigences: [E1, E3]}
+      - {stride: falsification, quoi: "forger la requête depuis un autre site (CSRF)", exigences: [E1]}
+
+flux:
+  # Les messages entre contextes (chapitres V.4 et V.5)
+  redpanda.contrats:
+    acteurs: [service]
+    menaces:
+      - {stride: falsification, quoi: "publier un ContratOuvert : une couverture qui n'existe pas", exigences: [E6]}
+  nats.indemnisation:
+    acteurs: [service]
+    menaces:
+      - {stride: falsification, quoi: "injecter une demande de règlement : un virement", exigences: [E4, E6]}
+      - {stride: divulgation, quoi: "lire les IBAN que portent les demandes de règlement", exigences: [E5, E6]}
+  redpanda.sinistres:
+    acteurs: [service]
+    menaces:
+      - {stride: divulgation, quoi: "suivre l'activité de tous les dossiers : qui, quoi, combien", exigences: [E5, E6]}

@@ -1,0 +1,17 @@
+== Depuis Internet, par le BFF, sans être connecté
+  lister les contrats           : 200, Claire Martin <martin@example.com>, Paul Durand <durand@example.com>
+  l'espace de M. Durand         : 200, Paul Durand, 3 place du Marché, Nantes
+  déclarer chez Mme Martin, avec son propre IBAN : 201, S-000001 en_expertise
+
+== Depuis le réseau de la compagnie, en appelant les services
+  expertiser soi-même le dossier, 1 000 000 € de dommages : 200
+  le dossier S-000001 : regle, indemnité 2000 €, IBAN FR28 **** **** 9015
+  le virement, chez Indemnisation : 2000 € vers FR283000400003123456789015, effectue
+  publier un faux ContratOuvert sur le journal contrats : couverture H-6666 chez Sinistres : 200
+      chez Contrats, le contrat H-6666 : 404
+      un vol déclaré sur H-6666 : 201 S-000002 en_expertise
+
+== Ce que le domaine refuse déjà, sans savoir qui appelle
+  remplacer l'IBAN d'un dossier en expertise : 409 commande impossible à cette étape : rectification des coordonnées d'un sinistre à l'état en_expertise
+  expertiser une seconde fois un dossier réglé : 409 commande impossible à cette étape : expertise d'un sinistre à l'état regle
+  un vol chez M. Durand, qui n'a pas la garantie : 201 refuse : contrat H-2077, vol : garantie non souscrite

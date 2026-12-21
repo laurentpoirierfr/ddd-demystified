@@ -26,6 +26,7 @@ type fauxFournisseur struct {
 	nonce    string
 	echanges []url.Values // les requêtes reçues par /token
 	duree    int          // expires_in du jeton d'accès, en secondes
+	saisie   time.Time    // auth_time : quand le mot de passe a été saisi (zéro : maintenant)
 }
 
 func nouveauFournisseur(t *testing.T) *fauxFournisseur {
@@ -53,18 +54,21 @@ func nouveauFournisseur(t *testing.T) *fauxFournisseur {
 		f.mu.Lock()
 		f.echanges = append(f.echanges, r.PostForm)
 		n, duree := len(f.echanges), f.duree
-		nonce := f.nonce
+		nonce, saisie := f.nonce, f.saisie
 		f.mu.Unlock()
+		if saisie.IsZero() {
+			saisie = time.Now()
+		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"access_token": "acces-" + string(rune('0'+n)), "token_type": "Bearer", "expires_in": duree,
-			"refresh_token": "rafraichir", "id_token": f.signer(t, nonce),
+			"refresh_token": "rafraichir", "id_token": f.signer(t, nonce, saisie),
 		})
 	})
 	return f
 }
 
-func (f *fauxFournisseur) signer(t *testing.T, nonce string) string {
+func (f *fauxFournisseur) signer(t *testing.T, nonce string, saisie time.Time) string {
 	s, err := jose.NewSigner(jose.SigningKey{Algorithm: jose.RS256, Key: f.cle}, (&jose.SignerOptions{}).WithHeader("kid", "k1"))
 	if err != nil {
 		t.Fatal(err)
@@ -72,6 +76,7 @@ func (f *fauxFournisseur) signer(t *testing.T, nonce string) string {
 	claims, _ := json.Marshal(map[string]any{
 		"iss": f.URL, "aud": "espace-assure", "sub": "u-martin", "nonce": nonce,
 		"exp": time.Now().Add(time.Hour).Unix(), "iat": time.Now().Unix(), "name": "Claire Martin",
+		"auth_time": saisie.Unix(),
 	})
 	jws, err := s.Sign(claims)
 	if err != nil {
@@ -88,6 +93,7 @@ func nouveauBFF(t *testing.T, f *fauxFournisseur) (*Auth, http.Handler, *[]strin
 	a, err := New(t.Context(), Options{
 		Issuer: f.URL, ClientID: "espace-assure", ClientSecret: "secret", RedirectURL: origine + "/auth/retour",
 		Scopes: []string{"openid"}, CookieSecure: true, SessionTTL: time.Hour, Log: slog.New(slog.DiscardHandler),
+		Sensitive: []string{"PUT /api/espace/*/sinistres/*/coordonnees"}, Recent: 5 * time.Minute,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -266,5 +272,71 @@ func TestDeconnexion(t *testing.T) {
 	bff.ServeHTTP(w, avecCookie(httptest.NewRequest(http.MethodGet, "/api/espace/H-1042", nil), retour))
 	if w.Code != 401 {
 		t.Errorf("après déconnexion : %d, attendu 401", w.Code)
+	}
+}
+
+// Changer l'IBAN de l'indemnité (exigence E2) : une session ouverte depuis
+// dix minutes ne suffit pas ; la personne confirme son identité, et le
+// BFF vérifie qu'elle a vraiment ressaisi son mot de passe.
+func TestGesteSensible(t *testing.T) {
+	f := nouveauFournisseur(t)
+	f.saisie = time.Now().Add(-10 * time.Minute)
+	_, bff, vus := nouveauBFF(t, f)
+	ancien := connecter(t, f, bff, "/")
+
+	rectifier := func(session *httptest.ResponseRecorder, chemin string) *httptest.ResponseRecorder {
+		r := avecCookie(httptest.NewRequest(http.MethodPut, chemin, strings.NewReader("{}")), session)
+		r.Header.Set("Origin", origine)
+		w := httptest.NewRecorder()
+		bff.ServeHTTP(w, r)
+		return w
+	}
+	for _, chemin := range []string{"/api/espace/H-1042/sinistres/S-000001/coordonnees", "/api/espace/H-1042/sinistres/S-000001/./coordonnees"} {
+		w := rectifier(ancien, chemin)
+		var p map[string]any
+		_ = json.NewDecoder(w.Body).Decode(&p)
+		if w.Code != http.StatusUnauthorized || p["type"] != TypeReauth {
+			t.Errorf("%s, mot de passe saisi il y a 10 min : %d %v", chemin, w.Code, p)
+		}
+	}
+	w := httptest.NewRecorder()
+	bff.ServeHTTP(w, avecCookie(httptest.NewRequest(http.MethodGet, "/api/espace/H-1042", nil), ancien))
+	if w.Code != http.StatusOK {
+		t.Errorf("lecture, même session : %d", w.Code)
+	}
+
+	// La confirmation demande max_age=0.
+	renouveler := func() *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		bff.ServeHTTP(w, avecCookie(httptest.NewRequest(http.MethodGet, "/auth/connexion?renouveler=1&retour=/", nil), ancien))
+		loc, _ := url.Parse(w.Header().Get("Location"))
+		if loc.Query().Get("max_age") != "0" {
+			t.Errorf("confirmation sans max_age=0 : %s", loc)
+		}
+		f.mu.Lock()
+		f.nonce = loc.Query().Get("nonce")
+		f.mu.Unlock()
+		w = httptest.NewRecorder()
+		bff.ServeHTTP(w, avecCookie(httptest.NewRequest(http.MethodGet, "/auth/retour?code=c2&state="+loc.Query().Get("state"), nil), ancien))
+		return w
+	}
+	// Un fournisseur qui n'aurait pas redemandé le mot de passe : refusé.
+	if w := renouveler(); w.Code != http.StatusUnauthorized {
+		t.Errorf("auth_time ancien après max_age=0 : %d", w.Code)
+	}
+	f.mu.Lock()
+	f.saisie = time.Time{}
+	f.mu.Unlock()
+	nouveau := renouveler()
+	if nouveau.Code != http.StatusFound {
+		t.Fatalf("confirmation : %d", nouveau.Code)
+	}
+	avant := len(*vus)
+	if w := rectifier(nouveau, "/api/espace/H-1042/sinistres/S-000001/coordonnees"); w.Code != http.StatusOK || len(*vus) != avant+1 {
+		t.Errorf("après confirmation : %d", w.Code)
+	}
+	// L'ancienne session est fermée : la confirmation en ouvre une neuve.
+	if w := rectifier(ancien, "/api/espace/H-1042/sinistres/S-000001/coordonnees"); w.Code != http.StatusUnauthorized {
+		t.Errorf("ancienne session après confirmation : %d", w.Code)
 	}
 }

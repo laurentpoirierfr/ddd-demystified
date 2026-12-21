@@ -1,0 +1,38 @@
+== Le dossier S-000001 : contrat de Mme Martin, confié à M. Roussel
+== voir
+  anonyme                  introuvable
+  martin, titulaire        oui
+  durand, autre assuré     introuvable   ← les seuls rôles diraient oui
+  lefebvre, gestionnaire   oui
+  roussel, missionné       oui
+  petit, autre expert      introuvable   ← les seuls rôles diraient oui
+== declarer
+  anonyme                  introuvable
+  martin, titulaire        oui
+  durand, autre assuré     introuvable   ← les seuls rôles diraient oui
+  lefebvre, gestionnaire   oui
+  roussel, missionné       refusé : seuls le titulaire et un gestionnaire déclarent un sinistre
+  petit, autre expert      introuvable
+== missionner
+  anonyme                  introuvable
+  martin, titulaire        refusé : seul un gestionnaire missionne un expert
+  durand, autre assuré     introuvable
+  lefebvre, gestionnaire   oui
+  roussel, missionné       refusé : seul un gestionnaire missionne un expert
+  petit, autre expert      introuvable
+== expertiser
+  anonyme                  introuvable
+  martin, titulaire        refusé : l'assuré n'expertise pas son propre dossier
+  durand, autre assuré     introuvable
+  lefebvre, gestionnaire   refusé : seul un expert chiffre les dommages
+  roussel, missionné       oui
+  petit, autre expert      introuvable   ← les seuls rôles diraient oui
+== rectifier
+  anonyme                  introuvable
+  martin, titulaire        oui
+  durand, autre assuré     introuvable   ← les seuls rôles diraient oui
+  lefebvre, gestionnaire   refusé : seul le titulaire du contrat change l'IBAN de l'indemnité
+  roussel, missionné       refusé : seul le titulaire du contrat change l'IBAN de l'indemnité
+  petit, autre expert      introuvable
+
+30 décisions, dont 5 où les seuls rôles se trompent

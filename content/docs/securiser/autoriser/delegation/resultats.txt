@@ -1,0 +1,24 @@
+== Le plafond incendie de H-1042 : 140 000 € ; délégation d'un gestionnaire : 150 000 €
+  M. Lefebvre le porte à 150 000 €                           : 200
+  M. Lefebvre le porte à 200 000 €                           : 403 « un plafond de 200 000,00 € dépasse la délégation d'un gestionnaire (150 000,00 €) : il faut un gestionnaire senior »
+  Mme Garnier, gestionnaire senior, le porte à 200 000 €     : 200
+  M. Lefebvre le ramène à 180 000 €                          : 200
+  Mme Martin le porte à 300 000 €                            : 403 « réservé aux gestionnaires »
+  la couverture vue de Sinistres, version 4                  : incendie 180 000 €
+
+== Chacun son contrat
+  Mme Martin lit H-1042                                      : 200
+  Mme Martin lit H-2077, le contrat de M. Durand             : 404 « contrat introuvable »
+  Mme Martin résilie H-2077                                  : 404 « contrat introuvable »
+  Mme Martin liste les contrats                              : 403 « réservé aux gestionnaires »
+  M. Durand résilie H-2077                                   : 200
+
+== Dans l'espace assuré, Mme Martin change l'IBAN de S-000001
+  connectée ; son espace H-1042                              : 200
+  l'espace H-2077, celui de M. Durand                        : 404
+  11 s plus tard, elle relit son espace                      : 200
+  elle change l'IBAN                                         : 401 urn:espace-assure:reauthentification
+  confirmer son identité : Keycloak demande le mot de passe  : oui
+  revenue sur                                                : /contrats/H-1042
+  elle change l'IBAN                                         : 200, reglement_demande
+  le dossier, après le nouveau virement                      : regle, 2 000 €

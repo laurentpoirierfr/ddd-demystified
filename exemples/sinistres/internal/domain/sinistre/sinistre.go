@@ -63,6 +63,8 @@ var (
 	// ErrIBANManquant : pas de compte où verser l'indemnité. C'est une
 	// ErrDeclaration.
 	ErrIBANManquant = fmt.Errorf("%w : IBAN manquant", ErrDeclaration)
+	// ErrMission : l'ordre de mission ne désigne pas d'expert.
+	ErrMission = errors.New("mission invalide")
 )
 
 // refus est une commande refusée : la règle enfreinte, pour errors.Is, et un
@@ -98,6 +100,7 @@ type Sinistre struct {
 	reglements  int // numéro du dernier règlement demandé
 	relances    int // relances du règlement en cours
 	escalade    bool
+	expert      string // l'expert missionné (chapitre VII.3)
 	historique  []Trace
 	version     int
 
@@ -169,6 +172,21 @@ func (s *Sinistre) EnregistrerExpertise(dommages valeur.Montant, maintenant time
 	if s.etat == EnExpertise {
 		s.demanderReglement(maintenant)
 	}
+	return nil
+}
+
+// Missionner confie l'expertise du dossier à un expert, désigné par son
+// identifiant. Tant que le dossier attend son rapport ; un nouvel ordre de
+// mission remplace le précédent.
+func (s *Sinistre) Missionner(expert string, maintenant time.Time) error {
+	if s.etat != EnExpertise {
+		return s.refuser("mission d'expertise")
+	}
+	if expert == "" {
+		return fmt.Errorf("%w : expert non désigné", ErrMission)
+	}
+	s.expert = expert
+	s.tracer(maintenant, EvtExpertMissionne, "expert missionné : %s", expert)
 	return nil
 }
 
@@ -352,6 +370,7 @@ func (s *Sinistre) Motif() string                 { return s.motif }
 func (s *Sinistre) Indemnite() valeur.Montant     { return s.indemnite }
 func (s *Sinistre) IBAN() valeur.IBAN             { return s.iban }
 func (s *Sinistre) Escalade() bool                { return s.escalade }
+func (s *Sinistre) Expert() string                { return s.expert }
 func (s *Sinistre) Historique() []Trace           { return slices.Clone(s.historique) }
 func (s *Sinistre) Version() int                  { return s.version }
 func (s *Sinistre) Garantie() couverture.Garantie { return s.garantie }
@@ -370,6 +389,7 @@ type Photo struct {
 	Reglements          int
 	Relances            int
 	Escalade            bool
+	Expert              string
 	Historique          []Trace
 	Version             int
 }
@@ -377,7 +397,7 @@ type Photo struct {
 // Photo renvoie l'état du sinistre.
 func (s *Sinistre) Photo() Photo {
 	return Photo{s.numero, s.contrat, s.nature, s.survenu, s.declareLe, s.description, s.garantie, s.iban,
-		s.etat, s.motif, s.dommages, s.indemnite, s.reglements, s.relances, s.escalade, s.Historique(), s.version}
+		s.etat, s.motif, s.dommages, s.indemnite, s.reglements, s.relances, s.escalade, s.expert, s.Historique(), s.version}
 }
 
 // Reconstituer refait un sinistre lu en base.
@@ -385,5 +405,5 @@ func Reconstituer(p Photo) *Sinistre {
 	return &Sinistre{numero: p.Numero, contrat: p.Contrat, nature: p.Nature, survenu: p.Survenu, declareLe: p.DeclareLe,
 		description: p.Description, garantie: p.Garantie, iban: p.IBAN, etat: p.Etat, motif: p.Motif,
 		dommages: p.Dommages, indemnite: p.Indemnite, reglements: p.Reglements, relances: p.Relances,
-		escalade: p.Escalade, historique: slices.Clone(p.Historique), version: p.Version}
+		escalade: p.Escalade, expert: p.Expert, historique: slices.Clone(p.Historique), version: p.Version}
 }

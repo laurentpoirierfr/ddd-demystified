@@ -114,7 +114,7 @@ Trois manques, chacun confié à un chapitre :
   le sidecar la laisse expertiser son propre dossier, et M. Durand lire
   celui de Mme Martin. Savoir qui est l'expert missionné, ou à qui
   appartient un dossier, est une affaire du domaine : c'est le chapitre
-  VII.3, où Sinistres lira `X-Forwarded-User` et décidera.
+  VII.3, où Sinistres lira les en-têtes `X-Forwarded-*` et décidera.
 - **Un sidecar contourné ne protège rien.** Sur la machine de démonstration,
   le port de Sinistres reste ouvert, et l'appel direct passe, sans jeton,
   avec tous les en-têtes qu'on voudra. En Kubernetes, le sidecar et le

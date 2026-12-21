@@ -81,6 +81,12 @@ auth:
   # Durée maximale d'une session
   # env : AUTH_SESSION_TTL
   session_ttl: 8h
+  # Gestes qui demandent une authentification récente (exigence E2), « MÉTHODE motif-de-chemin », séparés par des virgules dans l'environnement
+  # env : AUTH_SENSITIVE
+  sensitive: [PUT /api/espace/*/sinistres/*/coordonnees]
+  # Âge maximal de l'authentification pour un geste sensible ; au-delà, l'écran demande de confirmer son identité
+  # env : AUTH_RECENT
+  recent: 5m
 
 # Journal
 log:

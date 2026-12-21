@@ -154,7 +154,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [x] **VII.2 Authentifier** : OpenID Connect avec Keycloak, trois populations
   (assurés, gestionnaires, experts), le BFF qui garde les jetons côté serveur
   (cookie de session, CSRF)
-- [ ] **VII.3 Autoriser selon le domaine** : les rôles ne suffisent pas ;
+- [x] **VII.3 Autoriser selon le domaine** : les rôles ne suffisent pas ;
   l'assuré voit ses dossiers, le gestionnaire son portefeuille, l'expert ses
   missions ; le plafond de délégation, règle métier et règle de sécurité ;
   Sinistres lit `X-Forwarded-User` (posé par le sidecar, VII.2.3) ; et
@@ -196,6 +196,16 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   **side car** : **oauth2-proxy** (décision du 2026-12-21, plus simple
   qu'Envoy ; Istio est étudié en VIII.4), ce qui
   touche aussi VII.2 (authentifier) et VII.6 (échanges entre services)
+  Piste de l'utilisateur (2026-12-21), à étudier : rendre le menu
+  dynamique par une **table SQL** (PostgreSQL, sqlc, migrations) qui
+  stocke les entrées (chemin, libellé, ordre, parent) et les rôles qui les
+  voient, anonyme compris. À étudier alors : modifier le menu sans
+  redéployer, mais garder les entrées en accord avec les routes de
+  l'application (un test qui confronte la table aux routes React, comme le
+  registre des menaces aux contrats OpenAPI) ; rôles du jeton ou capacités
+  du domaine (VII.3 montre que les rôles seuls ne suffisent pas : le menu
+  peut s'en contenter, car il ne protège rien) ; historique des
+  modifications (VII.4)
 
 ### Partie VIII — Déployer
 
@@ -226,6 +236,13 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [ ] **B Glossaire de l'assurance** : le vocabulaire métier du fil rouge
 - [ ] **C Aide-mémoire** : la légende de l'Event Storming, les motifs
   tactiques, les relations de la carte des contextes
+- [ ] **D Personnaliser la mire de connexion Keycloak** : un thème de
+  connexion au style de l'espace assuré (clair et sombre, en français),
+  mis en œuvre sur le realm `assurance` du chapitre VII.2 : structure d'un
+  thème (`theme.properties`, CSS, messages), montage dans le conteneur,
+  choix du thème dans le realm, et captures avant et après. Ne surcharger
+  que le CSS et les messages, pas les gabarits, pour suivre les montées de
+  version de Keycloak
 
 ### Plus tard
 

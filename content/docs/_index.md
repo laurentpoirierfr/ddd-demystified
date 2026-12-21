@@ -49,5 +49,6 @@ reprend celui de la précédente.
 - **[Partie VII — Sécuriser](securiser/)**
   - **VII.1** [Menaces et exigences](securiser/menaces/)
   - **VII.2** [Authentifier](securiser/authentifier/)
+  - **VII.3** [Autoriser selon le domaine](securiser/autoriser/)
 - **[Partie VIII — Déployer](deployer/)**
 - **[Annexes](annexes/)**

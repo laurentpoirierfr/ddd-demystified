@@ -16,6 +16,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"path"
 	"strings"
 	"sync"
 	"time"
@@ -33,8 +34,18 @@ type Options struct {
 	Scopes       []string
 	CookieSecure bool // faux seulement en développement, sur http
 	SessionTTL   time.Duration
-	Log          *slog.Logger
+	// Sensitive : les gestes qui déplacent de l'argent (exigence E2), en
+	// motifs « MÉTHODE chemin » de path.Match : « PUT /api/espace/*/sinistres/*/coordonnees ».
+	// Ils demandent une authentification de moins de Recent.
+	Sensitive []string
+	Recent    time.Duration
+	Log       *slog.Logger
 }
+
+// TypeReauth est le type (RFC 9457) du refus d'un geste sensible faute
+// d'authentification récente : l'écran propose alors de confirmer son
+// identité (/auth/connexion?renouveler=1).
+const TypeReauth = "urn:espace-assure:reauthentification"
 
 // Auth porte la configuration OpenID Connect et les sessions.
 type Auth struct {
@@ -51,16 +62,19 @@ type Auth struct {
 }
 
 type session struct {
-	token   *oauth2.Token
-	idToken string
-	name    string
-	expires time.Time
+	token    *oauth2.Token
+	idToken  string
+	name     string
+	authTime time.Time // quand la personne a saisi son mot de passe (auth_time)
+	expires  time.Time
 }
 
 // pendingLogin : une connexion commencée, en attente du retour du
 // fournisseur d'identité.
 type pendingLogin struct {
 	verifier, nonce, back string
+	renew                 bool      // une confirmation d'identité : max_age=0
+	started               time.Time // quand la connexion a commencé
 	expires               time.Time
 }
 
@@ -117,11 +131,19 @@ func (a *Auth) login(w http.ResponseWriter, r *http.Request) {
 	}
 	state, nonce := random(), random()
 	verifier := oauth2.GenerateVerifier()
+	renew := r.URL.Query().Has("renouveler")
+	now := time.Now()
 	a.mu.Lock()
 	a.purge()
-	a.pending[state] = pendingLogin{verifier: verifier, nonce: nonce, back: back, expires: time.Now().Add(10 * time.Minute)}
+	a.pending[state] = pendingLogin{verifier: verifier, nonce: nonce, back: back, renew: renew, started: now, expires: now.Add(10 * time.Minute)}
 	a.mu.Unlock()
-	http.Redirect(w, r, a.oauth.AuthCodeURL(state, oidc.Nonce(nonce), oauth2.S256ChallengeOption(verifier)), http.StatusFound)
+	opts := []oauth2.AuthCodeOption{oidc.Nonce(nonce), oauth2.S256ChallengeOption(verifier)}
+	if renew {
+		// max_age=0 : le fournisseur doit redemander le mot de passe, même
+		// si sa propre session est ouverte (OpenID Connect Core, 3.1.2.1).
+		opts = append(opts, oauth2.SetAuthURLParam("max_age", "0"))
+	}
+	http.Redirect(w, r, a.oauth.AuthCodeURL(state, opts...), http.StatusFound)
 }
 
 // callback reçoit le code, l'échange contre les jetons, vérifie le jeton
@@ -157,14 +179,25 @@ func (a *Auth) callback(w http.ResponseWriter, r *http.Request) {
 	var claims struct {
 		Name     string `json:"name"`
 		Username string `json:"preferred_username"`
+		AuthTime int64  `json:"auth_time"`
 	}
 	_ = idToken.Claims(&claims)
 	if claims.Name == "" {
 		claims.Name = claims.Username
 	}
+	authTime := time.Unix(claims.AuthTime, 0)
+	// Une confirmation d'identité vaut seulement si le mot de passe a été
+	// saisi pendant cette connexion : le BFF ne croit pas le fournisseur sur
+	// parole, il lit auth_time (à la seconde près).
+	if p.renew && authTime.Before(p.started.Truncate(time.Second)) {
+		a.o.Log.WarnContext(r.Context(), "reauthentication not performed", "auth_time", authTime)
+		problem(w, http.StatusUnauthorized, "reauthentication failed")
+		return
+	}
+	a.drop(r) // une nouvelle session, jamais l'ancienne réutilisée
 	id := random()
 	a.mu.Lock()
-	a.sessions[id] = &session{token: token, idToken: rawID, name: claims.Name, expires: time.Now().Add(a.o.SessionTTL)}
+	a.sessions[id] = &session{token: token, idToken: rawID, name: claims.Name, authTime: authTime, expires: time.Now().Add(a.o.SessionTTL)}
 	a.mu.Unlock()
 	a.o.Log.InfoContext(r.Context(), "signed in", "subject", idToken.Subject)
 	http.SetCookie(w, &http.Cookie{
@@ -223,6 +256,10 @@ func (a *Auth) Protect(next http.Handler) http.Handler {
 		}
 		if !safe(r.Method) && !a.sameOrigin(r) {
 			problem(w, http.StatusForbidden, "cross-site request refused")
+			return
+		}
+		if a.sensitive(r) && time.Since(s.authTime) > a.o.Recent {
+			problemType(w, http.StatusUnauthorized, TypeReauth, "recent sign-in required for this operation")
 			return
 		}
 		token, err := a.fresh(r.Context(), s)
@@ -313,6 +350,20 @@ func (a *Auth) purge() {
 	}
 }
 
+// sensitive : la requête est l'un des gestes de Options.Sensitive.
+func (a *Auth) sensitive(r *http.Request) bool {
+	for _, s := range a.o.Sensitive {
+		method, pattern, ok := strings.Cut(s, " ")
+		if !ok || method != r.Method {
+			continue
+		}
+		if m, _ := path.Match(pattern, path.Clean(r.URL.Path)); m {
+			return true
+		}
+	}
+	return false
+}
+
 func safe(method string) bool {
 	return method == http.MethodGet || method == http.MethodHead || method == http.MethodOptions
 }
@@ -330,7 +381,11 @@ func random() string {
 }
 
 func problem(w http.ResponseWriter, code int, detail string) {
+	problemType(w, code, "about:blank", detail)
+}
+
+func problemType(w http.ResponseWriter, code int, typ, detail string) {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(code)
-	_ = json.NewEncoder(w).Encode(map[string]any{"type": "about:blank", "title": http.StatusText(code), "status": code, "detail": detail})
+	_ = json.NewEncoder(w).Encode(map[string]any{"type": typ, "title": http.StatusText(code), "status": code, "detail": detail})
 }

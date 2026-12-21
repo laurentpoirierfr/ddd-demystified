@@ -89,6 +89,8 @@ type AuthConfig struct {
 	Scopes       []string      `mapstructure:"scopes" default:"openid,profile,email" doc:"Portées demandées, séparées par des virgules dans l'environnement"`
 	CookieSecure bool          `mapstructure:"cookie_secure" default:"true" doc:"Cookie de session réservé à HTTPS (préfixe __Host-) ; faux seulement en développement local"`
 	SessionTTL   time.Duration `mapstructure:"session_ttl" default:"8h" doc:"Durée maximale d'une session"`
+	Sensitive    []string      `mapstructure:"sensitive" default:"PUT /api/espace/*/sinistres/*/coordonnees" doc:"Gestes qui demandent une authentification récente (exigence E2), « MÉTHODE motif-de-chemin », séparés par des virgules dans l'environnement"`
+	Recent       time.Duration `mapstructure:"recent" default:"5m" doc:"Âge maximal de l'authentification pour un geste sensible ; au-delà, l'écran demande de confirmer son identité"`
 }
 
 type LogConfig struct {

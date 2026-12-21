@@ -120,6 +120,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VII.2.1 | `content/docs/securiser/authentifier/connexion/demo.sh` | Keycloak et le realm assurance ; la connexion de Mme Martin dans Chromium, page par page ; le contenu des jetons | Go, curl, jq, Docker |
 | VII.2.2 | `content/docs/securiser/authentifier/session/demo.sh` | le BFF garde les jetons : 401 sans session, ce que détient le navigateur, une page piégée, la déconnexion | Go, curl, jq, Python 3, Docker |
 | VII.2.3 | `content/docs/securiser/authentifier/sidecar/demo.sh` | oauth2-proxy devant Sinistres : jetons refusés, identité transmise, ce qu'il ne fait pas, son coût | Go, curl, jq, Python 3, Docker |
+| VII.3.1 | `content/docs/securiser/autoriser/roles/demo.sh` | la politique d'accès de Sinistres : la matrice des décisions, face aux seuls rôles | Go |
+| VII.3.2 | `content/docs/securiser/autoriser/decider/demo.sh` | le dossier de Mme Martin rejoué par chaque personne du realm : 403, 404, la mission de l'expert, le port du service | Go, curl, jq, Python 3, Docker |
+| VII.3.3 | `content/docs/securiser/autoriser/delegation/demo.sh` | le plafond de délégation dans Contrats ; changer l'IBAN après avoir ressaisi son mot de passe, dans Chromium | Go, curl, jq, Python 3, Docker |
 
 ## Licence
 

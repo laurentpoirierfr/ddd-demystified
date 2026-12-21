@@ -67,6 +67,12 @@ consumer:
   # env : CONSUMER_BACKOFF
   backoff: [1s, 5s, 30s, 2m]
 
+# Qui peut faire quoi sur les contrats (API seulement, chapitre VII.3)
+autorisation:
+  # Contrôler chaque geste selon l'acteur et le contrat ; faux seulement pour les démonstrations des parties IV à VI, sans identité
+  # env : AUTORISATION_ENABLED
+  enabled: true
+
 # Journal
 log:
   # Niveau : debug, info, warn ou error

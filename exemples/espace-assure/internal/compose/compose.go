@@ -86,6 +86,11 @@ func (c *Composer) Register(mux *http.ServeMux) huma.API {
 		Summary: "Déclarer un sinistre", Tags: tags, DefaultStatus: http.StatusCreated, MaxBodyBytes: 16 << 10,
 		Description: "Relayée à Sinistres, qui décide : un sinistre que le contrat ne couvre pas est déclaré refusé, avec son motif ; " +
 			"les refus du métier sont ceux de Sinistres, tels quels."}, c.declarer)
+	huma.Register(api, huma.Operation{OperationID: "rectifier-coordonnees", Method: http.MethodPut,
+		Path:    "/api/espace/{contrat}/sinistres/{numero}/coordonnees",
+		Summary: "Changer l'IBAN de l'indemnité", Tags: tags, MaxBodyBytes: 4 << 10,
+		Description: "Un geste sensible (chapitre VII.3) : il demande une authentification récente, sinon 401 de type " +
+			"urn:espace-assure:reauthentification. Sinistres décide qui peut changer l'IBAN : le titulaire du contrat seul."}, c.rectifier)
 	return api
 }
 
@@ -109,6 +114,7 @@ type contrat struct {
 
 type sinistre struct {
 	Numero     string `json:"numero"`
+	Contrat    string `json:"contrat"` // vérifié, jamais renvoyé
 	Nature     string `json:"nature"`
 	Survenu    string `json:"survenu_le"`
 	Etat       string `json:"etat"`
@@ -393,4 +399,73 @@ func (c *Composer) fail(ctx context.Context, err error) error {
 		return huma.Error504GatewayTimeout(public(err))
 	}
 	return huma.Error502BadGateway(public(err))
+}
+
+// RectifierEntree : le nouvel IBAN d'un dossier du contrat.
+type RectifierEntree struct {
+	Contrat string `path:"contrat" pattern:"^[HA]-[0-9]{4,10}$" example:"H-1042"`
+	Numero  string `path:"numero" pattern:"^S-[0-9]{6,10}$" example:"S-000001"`
+	Body    struct {
+		IBAN string `json:"iban" example:"FR76 3000 6000 0112 3456 7890 189"`
+	}
+}
+
+// RectifierSortie est le dossier, avec son nouvel état.
+type RectifierSortie struct {
+	Body Sinistre
+}
+
+// rectifier relaie le nouvel IBAN à Sinistres, après avoir vérifié que le
+// dossier est bien un dossier du contrat de l'adresse : l'écran ne mélange
+// pas deux contrats. Qui peut changer l'IBAN, c'est Sinistres qui le dit.
+func (c *Composer) rectifier(ctx context.Context, in *RectifierEntree) (*RectifierSortie, error) {
+	ctx, cancel := context.WithTimeout(ctx, c.sinistres.Timeout)
+	defer cancel()
+	dossier := c.sinistres.URL.JoinPath(in.Numero)
+	var s sinistre
+	if err := c.relayer(ctx, http.MethodGet, dossier.String(), nil, &s); err != nil {
+		return nil, err
+	}
+	if s.Contrat != in.Contrat {
+		return nil, huma.Error404NotFound("sinistre introuvable")
+	}
+	body, _ := json.Marshal(in.Body)
+	if err := c.relayer(ctx, http.MethodPut, dossier.JoinPath("coordonnees").String(), body, &s); err != nil {
+		return nil, err
+	}
+	return &RectifierSortie{Body: versSinistre(s)}, nil
+}
+
+// relayer appelle Sinistres et décode la réponse dans out ; un refus (4xx)
+// est rendu tel quel, comme pour la déclaration.
+func (c *Composer) relayer(ctx context.Context, method, url string, body []byte, out any) error {
+	req, err := http.NewRequestWithContext(ctx, method, url, bytes.NewReader(body))
+	if err != nil {
+		return c.fail(ctx, err)
+	}
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	resp, err := c.client.Do(req)
+	if err != nil {
+		return c.fail(ctx, callFailed(c.sinistres, err))
+	}
+	defer resp.Body.Close()
+	switch {
+	case resp.StatusCode == http.StatusOK:
+		if err := json.NewDecoder(resp.Body).Decode(out); err != nil {
+			return c.fail(ctx, &callError{backend: c.sinistres.Name, err: fmt.Errorf("invalid response: %w", err)})
+		}
+		return nil
+	case resp.StatusCode >= 400 && resp.StatusCode < 500:
+		p := &huma.ErrorModel{}
+		if err := json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(p); err != nil {
+			return c.fail(ctx, &callError{backend: c.sinistres.Name, err: fmt.Errorf("invalid problem: %w", err)})
+		}
+		p.Status = resp.StatusCode
+		p.Instance = ""
+		return p
+	default:
+		return c.fail(ctx, &callError{backend: c.sinistres.Name, code: resp.StatusCode})
+	}
 }

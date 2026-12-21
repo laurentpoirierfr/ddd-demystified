@@ -85,6 +85,12 @@ saga:
   # env : SAGA_EN_VOL
   en_vol: 16
 
+# Qui peut faire quoi sur les dossiers (API seulement, chapitre VII.3)
+autorisation:
+  # Contrôler chaque geste selon l'acteur et les faits du dossier ; faux seulement pour les démonstrations des parties V et VI, sans identité
+  # env : AUTORISATION_ENABLED
+  enabled: true
+
 # Journal
 log:
   # Niveau : debug, info, warn ou error

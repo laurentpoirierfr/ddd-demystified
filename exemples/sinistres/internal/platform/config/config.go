@@ -36,15 +36,16 @@ import (
 
 // Config est la configuration des deux binaires.
 type Config struct {
-	Service   ServiceConfig   `mapstructure:"service" doc:"Identité du service"`
-	HTTP      HTTPConfig      `mapstructure:"http" doc:"Serveur HTTP (l'API, ou les sondes du worker)"`
-	Postgres  PostgresConfig  `mapstructure:"postgres" doc:"Base de données PostgreSQL"`
-	Messaging MessagingConfig `mapstructure:"messaging" doc:"Messagerie : publication et consommation des événements"`
-	Consumer  ConsumerConfig  `mapstructure:"consumer" doc:"Consommation des événements (worker seulement)"`
-	Saga      SagaConfig      `mapstructure:"saga" doc:"Saga d'indemnisation (worker seulement)"`
-	Log       LogConfig       `mapstructure:"log" doc:"Journal"`
-	Telemetry TelemetryConfig `mapstructure:"telemetry" doc:"Traces OpenTelemetry, envoyées au collecteur"`
-	Shutdown  ShutdownConfig  `mapstructure:"shutdown" doc:"Arrêt"`
+	Service      ServiceConfig      `mapstructure:"service" doc:"Identité du service"`
+	HTTP         HTTPConfig         `mapstructure:"http" doc:"Serveur HTTP (l'API, ou les sondes du worker)"`
+	Postgres     PostgresConfig     `mapstructure:"postgres" doc:"Base de données PostgreSQL"`
+	Messaging    MessagingConfig    `mapstructure:"messaging" doc:"Messagerie : publication et consommation des événements"`
+	Consumer     ConsumerConfig     `mapstructure:"consumer" doc:"Consommation des événements (worker seulement)"`
+	Saga         SagaConfig         `mapstructure:"saga" doc:"Saga d'indemnisation (worker seulement)"`
+	Autorisation AutorisationConfig `mapstructure:"autorisation" doc:"Qui peut faire quoi sur les dossiers (API seulement, chapitre VII.3)"`
+	Log          LogConfig          `mapstructure:"log" doc:"Journal"`
+	Telemetry    TelemetryConfig    `mapstructure:"telemetry" doc:"Traces OpenTelemetry, envoyées au collecteur"`
+	Shutdown     ShutdownConfig     `mapstructure:"shutdown" doc:"Arrêt"`
 }
 
 type ServiceConfig struct {
@@ -92,6 +93,13 @@ type ConsumerConfig struct {
 	Retries       int             `mapstructure:"retries" default:"3" doc:"Essais rapides dans le processus, avant de rendre le message au broker"`
 	RetryInterval time.Duration   `mapstructure:"retry_interval" default:"100ms" doc:"Délai avant le premier essai rapide (doublé ensuite)"`
 	Backoff       []time.Duration `mapstructure:"backoff" default:"1s,5s,30s,2m" doc:"Délai avant chaque relivraison ; le dernier s'applique ensuite"`
+}
+
+// AutorisationConfig : la politique d'accès du domaine. Active par défaut :
+// l'API ne fait alors confiance qu'à l'identité posée par le sidecar
+// (en-têtes X-Forwarded-*), et refuse ce que le domaine ne permet pas.
+type AutorisationConfig struct {
+	Enabled bool `mapstructure:"enabled" default:"true" doc:"Contrôler chaque geste selon l'acteur et les faits du dossier ; faux seulement pour les démonstrations des parties V et VI, sans identité"`
 }
 
 type LogConfig struct {

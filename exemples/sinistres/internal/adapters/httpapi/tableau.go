@@ -63,6 +63,9 @@ func (h handlers) registerTableau(api huma.API) {
 }
 
 func (h handlers) lireTableau(ctx context.Context, _ *struct{}) (*TableauSortie, error) {
+	if err := h.piloter(ctx); err != nil {
+		return nil, err
+	}
 	t, err := h.tableau.Tableau(ctx)
 	if err != nil {
 		h.log.ErrorContext(ctx, "tableau", "err", err)
@@ -87,6 +90,9 @@ func (h handlers) lireTableau(ctx context.Context, _ *struct{}) (*TableauSortie,
 }
 
 func (h handlers) lireDelais(ctx context.Context, _ *struct{}) (*DelaisSortie, error) {
+	if err := h.piloter(ctx); err != nil {
+		return nil, err
+	}
 	ds, err := h.tableau.DelaisExpertise(ctx)
 	if err != nil {
 		h.log.ErrorContext(ctx, "délais d'expertise", "err", err)

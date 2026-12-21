@@ -132,9 +132,11 @@ devient un lien quand il est publié.
 - **VII.2** [Authentifier](docs/securiser/authentifier/) : OpenID Connect
   avec Keycloak, trois populations, le BFF qui garde les jetons côté serveur
   (cookie de session, CSRF), un sidecar oauth2-proxy devant chaque service.
-- **VII.3** Autoriser selon le domaine : les rôles ne suffisent pas ; l'assuré
-  voit ses dossiers, le gestionnaire son portefeuille, l'expert ses missions ;
-  le plafond de délégation, règle métier et règle de sécurité.
+- **VII.3** [Autoriser selon le domaine](docs/securiser/autoriser/) : les
+  rôles ne suffisent pas ; l'assuré voit ses dossiers, le gestionnaire son
+  portefeuille, l'expert ses missions ; le plafond de délégation, règle
+  métier et règle de sécurité ; une authentification récente pour changer
+  l'IBAN de l'indemnité.
 - **VII.4** Traçabilité et audit : qui a décidé quoi, quand, et sur quelle
   base ; le journal d'audit métier distinct des journaux techniques ; un
   journal chaîné qu'on ne peut pas réécrire sans le voir.

@@ -1,0 +1,35 @@
+== Mme Martin déclare un dégât des eaux, avec l'IBAN d'un compte clos
+  Mme Martin déclare                                 : 201 S-000001, en_expertise
+  M. Durand déclare sur le contrat de Mme Martin     : 404 « contrat H-1042 : couverture H-1042 : introuvable »
+  M. Durand déclare sur un contrat qui n'existe pas  : 404 « contrat H-9999 : couverture H-9999 : introuvable »
+  M. Durand lit S-000001                             : 404 « sinistre S-000001 : introuvable »
+  M. Durand lit S-999999, qui n'existe pas           : 404 « sinistre S-999999 : introuvable »
+  M. Durand liste les dossiers de H-1042             : 404 « couverture H-1042 : introuvable »
+  Mme Martin liste les dossiers de H-1042            : 200
+
+== L'expertise : qui chiffre les dommages ?
+  M. Roussel, expert, avant toute mission            : 404 « sinistre S-000001 : introuvable »
+  Mme Martin se missionne M. Roussel                 : 403 « seul un gestionnaire missionne un expert »
+  M. Lefebvre, gestionnaire, missionne M. Roussel    : 200
+    expert du dossier                                : roussel
+  Mme Martin expertise son dossier, 1 000 000 €      : 403 « l'assuré n'expertise pas son propre dossier »
+  M. Lefebvre expertise                              : 403 « seul un expert chiffre les dommages »
+  Mme Petit, une autre experte                       : 404 « sinistre S-000001 : introuvable »
+  M. Roussel lit le dossier                          : 200
+  M. Roussel expertise, 3 450 €                      : 200
+
+== Indemnisation refuse le virement : le compte est clos
+  état du dossier                                    : coordonnees_a_rectifier
+  M. Lefebvre change l'IBAN de l'indemnité           : 403 « seul le titulaire du contrat change l'IBAN de l'indemnité »
+  M. Roussel change l'IBAN de l'indemnité            : 403 « seul le titulaire du contrat change l'IBAN de l'indemnité »
+  M. Durand change l'IBAN de l'indemnité             : 404 « sinistre S-000001 : introuvable »
+  (Mme Martin le changera au chapitre VII.3.3, après avoir confirmé son identité)
+
+== Le pilotage
+  Mme Martin lit le tableau de bord                  : 403 « réservé aux gestionnaires »
+  Mme Martin lit la couverture de H-1042             : 403 « réservé aux gestionnaires »
+  M. Lefebvre lit le tableau de bord                 : 200
+
+== Sans le sidecar, sur le port du service
+  sans en-tête d'identité (anonyme), lire S-000001   : 404
+  avec des en-têtes forgés (gestionnaire)            : 200

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/acces"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/couverture"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/sinistre"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/valeur"
@@ -25,14 +26,49 @@ const ConsommateurReglements = "reglements"
 // directement : une panne au milieu ne laisse jamais un sinistre et ses
 // messages en désaccord.
 type SinistreService struct {
-	uow UnitOfWork
-	now func() time.Time
+	uow       UnitOfWork
+	now       func() time.Time
+	autoriser bool
 }
 
 // NewSinistreService assemble le service ; now donne l'heure (une horloge
 // fixe en test).
 func NewSinistreService(uow UnitOfWork, now func() time.Time) *SinistreService {
 	return &SinistreService{uow: uow, now: now}
+}
+
+// ExigerAutorisation soumet chaque geste à la politique d'accès du domaine
+// (paquet acces, chapitre VII.3) : l'acteur vient du contexte de la
+// requête. Sans elle, le service fait confiance à l'appelant, comme aux
+// parties V et VI.
+func (s *SinistreService) ExigerAutorisation() *SinistreService {
+	s.autoriser = true
+	return s
+}
+
+// controler applique une règle d'accès aux faits du dossier, si
+// l'autorisation est exigée. Un dossier qui ne regarde pas l'acteur est dit
+// introuvable, avec le message d'un dossier qui n'existe pas.
+func (s *SinistreService) controler(ctx context.Context, regle func(acces.Acteur, acces.Dossier) error,
+	d acces.Dossier, introuvable string) error {
+	if !s.autoriser {
+		return nil
+	}
+	err := regle(acces.Du(ctx), d)
+	if errors.Is(err, acces.ErrInvisible) {
+		return fmt.Errorf("%s : %w", introuvable, ErrIntrouvable)
+	}
+	return err
+}
+
+// faits rassemble ce que le domaine sait du dossier pour décider : le
+// titulaire de son contrat (la couverture), et l'expert missionné.
+func faits(ctx context.Context, r Repositories, sin *sinistre.Sinistre) (acces.Dossier, error) {
+	c, err := r.Couvertures.Lire(ctx, sin.Contrat())
+	if err != nil {
+		return acces.Dossier{}, err
+	}
+	return acces.Dossier{Titulaire: c.Courriel(), Expert: sin.Expert()}, nil
 }
 
 // NouvelleDeclaration est ce que l'assuré saisit.
@@ -100,10 +136,24 @@ func (s *SinistreService) dejaDeclare(ctx context.Context, cle, e string) (*sini
 		if retenue != e {
 			return ErrCleReutilisee
 		}
-		sin, err = r.Sinistres.Lire(ctx, numero)
-		return err
+		if sin, err = r.Sinistres.Lire(ctx, numero); err != nil {
+			return err
+		}
+		return s.voir(ctx, r, sin)
 	})
 	return sin, err
+}
+
+// voir : l'acteur peut-il voir ce dossier ?
+func (s *SinistreService) voir(ctx context.Context, r Repositories, sin *sinistre.Sinistre) error {
+	if !s.autoriser {
+		return nil
+	}
+	d, err := faits(ctx, r, sin)
+	if err != nil {
+		return err
+	}
+	return s.controler(ctx, acces.Voir, d, "sinistre "+sin.Numero())
 }
 
 // empreinte résume la déclaration : deux déclarations de même empreinte
@@ -123,6 +173,10 @@ func (s *SinistreService) declarer(ctx context.Context, d NouvelleDeclaration, i
 		c, err := r.Couvertures.Lire(ctx, d.Contrat)
 		if err != nil {
 			return fmt.Errorf("contrat %s : %w", d.Contrat, err)
+		}
+		if err := s.controler(ctx, acces.Declarer, acces.Dossier{Titulaire: c.Courriel()},
+			fmt.Sprintf("contrat %s : couverture %s", d.Contrat, d.Contrat)); err != nil {
+			return err
 		}
 		numero, err := r.Sinistres.Prochain(ctx)
 		if err != nil {
@@ -148,8 +202,15 @@ func (s *SinistreService) declarer(ctx context.Context, d NouvelleDeclaration, i
 
 // Expertiser enregistre le rapport de l'expert.
 func (s *SinistreService) Expertiser(ctx context.Context, numero string, dommages valeur.Montant) (*sinistre.Sinistre, error) {
-	return s.modifier(ctx, numero, func(sin *sinistre.Sinistre) error {
+	return s.modifier(ctx, numero, acces.Expertiser, func(sin *sinistre.Sinistre) error {
 		return sin.EnregistrerExpertise(dommages, s.now())
+	})
+}
+
+// Missionner confie l'expertise du dossier à un expert.
+func (s *SinistreService) Missionner(ctx context.Context, numero, expert string) (*sinistre.Sinistre, error) {
+	return s.modifier(ctx, numero, acces.Missionner, func(sin *sinistre.Sinistre) error {
+		return sin.Missionner(expert, s.now())
 	})
 }
 
@@ -159,7 +220,7 @@ func (s *SinistreService) RectifierCoordonnees(ctx context.Context, numero, iban
 	if err != nil {
 		return nil, err
 	}
-	return s.modifier(ctx, numero, func(sin *sinistre.Sinistre) error {
+	return s.modifier(ctx, numero, acces.Rectifier, func(sin *sinistre.Sinistre) error {
 		return sin.RectifierCoordonnees(i, s.now())
 	})
 }
@@ -169,8 +230,10 @@ func (s *SinistreService) Lire(ctx context.Context, numero string) (*sinistre.Si
 	var sin *sinistre.Sinistre
 	err := s.uow.Do(ctx, func(ctx context.Context, r Repositories) error {
 		var err error
-		sin, err = r.Sinistres.Lire(ctx, numero)
-		return err
+		if sin, err = r.Sinistres.Lire(ctx, numero); err != nil {
+			return err
+		}
+		return s.voir(ctx, r, sin)
 	})
 	return sin, err
 }
@@ -179,6 +242,15 @@ func (s *SinistreService) Lire(ctx context.Context, numero string) (*sinistre.Si
 func (s *SinistreService) DuContrat(ctx context.Context, contrat string) ([]*sinistre.Sinistre, error) {
 	var out []*sinistre.Sinistre
 	err := s.uow.Do(ctx, func(ctx context.Context, r Repositories) error {
+		if s.autoriser {
+			c, err := r.Couvertures.Lire(ctx, contrat)
+			if err != nil {
+				return err
+			}
+			if err := s.controler(ctx, acces.Voir, acces.Dossier{Titulaire: c.Courriel()}, "couverture "+contrat); err != nil {
+				return err
+			}
+		}
 		var err error
 		out, err = r.Sinistres.DuContrat(ctx, contrat)
 		return err
@@ -186,12 +258,25 @@ func (s *SinistreService) DuContrat(ctx context.Context, contrat string) ([]*sin
 	return out, err
 }
 
-func (s *SinistreService) modifier(ctx context.Context, numero string, f func(*sinistre.Sinistre) error) (*sinistre.Sinistre, error) {
+// modifier charge le dossier, contrôle le geste (regle) sur les faits du
+// dossier, puis applique la commande f, dans une seule transaction : la
+// décision porte sur l'état même que la commande modifie.
+func (s *SinistreService) modifier(ctx context.Context, numero string, regle func(acces.Acteur, acces.Dossier) error,
+	f func(*sinistre.Sinistre) error) (*sinistre.Sinistre, error) {
 	var sin *sinistre.Sinistre
 	err := s.uow.Do(ctx, func(ctx context.Context, r Repositories) error {
 		var err error
 		if sin, err = r.Sinistres.Lire(ctx, numero); err != nil {
 			return err
+		}
+		if s.autoriser {
+			d, err := faits(ctx, r, sin)
+			if err != nil {
+				return err
+			}
+			if err := s.controler(ctx, regle, d, "sinistre "+numero); err != nil {
+				return err
+			}
 		}
 		if err := f(sin); err != nil {
 			return err

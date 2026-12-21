@@ -107,6 +107,11 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 
 	uow := postgres.NewUnitOfWork(pool, func(tx pgx.Tx) app.Outbox { return messaging.NewOutbox(tx, wmLogger) })
 	contrats := app.NewContratService(uow, time.Now)
+	if cfg.Autorisation.Enabled {
+		contrats.ExigerAutorisation()
+	} else {
+		log.Warn("autorisation disabled: every caller may do anything")
+	}
 
 	h := health.New(2 * time.Second)
 	h.Add("postgres", pool.Ping)
@@ -114,10 +119,14 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	mux := http.NewServeMux()
 	h.Register(mux)
 	httpapi.New(mux, contrats, log)
+	var handler http.Handler = mux
+	if cfg.Autorisation.Enabled {
+		handler = httpapi.Identite(mux)
+	}
 
 	srv := &http.Server{
 		Addr:              cfg.HTTP.Address,
-		Handler:           httpmw.Chain(mux, httpmw.RequestID, httpmw.Tracing, httpmw.AccessLog(log), httpmw.Recover(log)),
+		Handler:           httpmw.Chain(handler, httpmw.RequestID, httpmw.Tracing, httpmw.AccessLog(log), httpmw.Recover(log)),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,

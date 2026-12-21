@@ -44,6 +44,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/espace/{contrat}/sinistres/{numero}/coordonnees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Changer l'IBAN de l'indemnité
+         * @description Un geste sensible (chapitre VII.3) : il demande une authentification récente, sinon 401 de type urn:espace-assure:reauthentification. Sinistres décide qui peut changer l'IBAN : le titulaire du contrat seul.
+         */
+        put: operations["rectifier-coordonnees"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -144,6 +164,10 @@ export interface components {
             /** Format: int64 */
             plafond_centimes: number;
         };
+        RectifierEntreeBody: {
+            /** @example FR76 3000 6000 0112 3456 7890 189 */
+            iban: string;
+        };
         Sinistre: {
             /**
              * Format: date-time
@@ -225,6 +249,42 @@ export interface operations {
             201: {
                 headers: {
                     "Idempotent-Replayed"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sinistre"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "rectifier-coordonnees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contrat: string;
+                numero: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RectifierEntreeBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {

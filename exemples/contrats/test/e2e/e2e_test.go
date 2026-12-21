@@ -178,6 +178,9 @@ func TestVieDUnContrat(t *testing.T) {
 			apiAddr, workerAddr := freeAddress(t), freeAddress(t)
 			common := map[string]string{
 				"POSTGRES_URL": dbURL, "LOG_FORMAT": "json", "TELEMETRY_ENABLED": "false", "SHUTDOWN_TIMEOUT": "5s",
+				// Le parcours d'abord, sans identité ; l'autorisation est
+				// vérifiée plus bas, par une seconde API.
+				"AUTORISATION_ENABLED": "false",
 			}
 			for k, v := range broker.env(t) {
 				common[k] = v
@@ -237,6 +240,39 @@ func TestVieDUnContrat(t *testing.T) {
 				t.Errorf("journal du worker sans « event handled »")
 			}
 
+			// L'autorisation (chapitre VII.3) : une seconde API, avec la
+			// configuration par défaut, et les en-têtes que pose le sidecar.
+			securiseeAddr := freeAddress(t)
+			envSecurisee := env(securiseeAddr)
+			delete(envSecurisee, "AUTORISATION_ENABLED")
+			securisee := start(t, "api", envSecurisee)
+			waitReady(t, securisee, securiseeAddr)
+			sb := "http://" + securiseeAddr
+			autre := strings.NewReplacer("H-1042", "H-2001", "Mme Martin", "M. Durand", "martin@", "durand@").Replace(souscription)
+			plafond := `{"plafond_centimes":20000000}` // 200 000 €, au-delà de la délégation
+			for _, c := range []struct {
+				qui, methode, url, corps string
+				code                     int
+			}{
+				{"", "POST", sb + "/v1/contrats", autre, http.StatusForbidden},
+				{"durand", "POST", sb + "/v1/contrats", autre, http.StatusForbidden},
+				{"lefebvre", "POST", sb + "/v1/contrats", autre, http.StatusCreated},
+				{"durand", "GET", sb + "/v1/contrats/H-2001", "", http.StatusOK},
+				{"martin", "GET", sb + "/v1/contrats/H-2001", "", http.StatusNotFound},
+				{"martin", "GET", sb + "/v1/contrats?limite=5", "", http.StatusForbidden},
+				{"lefebvre", "GET", sb + "/v1/contrats?limite=5", "", http.StatusOK},
+				{"durand", "PUT", sb + "/v1/contrats/H-2001/garanties/incendie/plafond", plafond, http.StatusForbidden},
+				{"lefebvre", "PUT", sb + "/v1/contrats/H-2001/garanties/incendie/plafond", plafond, http.StatusForbidden},
+				{"garnier", "PUT", sb + "/v1/contrats/H-2001/garanties/incendie/plafond", plafond, http.StatusOK},
+				{"martin", "POST", sb + "/v1/contrats/H-2001/resiliation", `{"fin":"2026-12-31"}`, http.StatusNotFound},
+				{"durand", "POST", sb + "/v1/contrats/H-2001/resiliation", `{"fin":"2026-12-31"}`, http.StatusOK},
+			} {
+				if r := callEn(t, c.qui, c.methode, c.url, c.corps); r.code != c.code {
+					t.Errorf("%s %s %s : %d, attendu %d (%v)", c.qui, c.methode, c.url, r.code, c.code, r.body)
+				}
+			}
+			securisee.stop(t)
+
 			api.stop(t)
 			worker.stop(t)
 		})
@@ -266,4 +302,39 @@ func attendreCourriers(t *testing.T, dbURL, numero string, n int) string {
 	}
 	t.Fatalf("%s : courriers %q après 30 s", numero, sortes)
 	return ""
+}
+
+// Les personnes du realm assurance, telles que le sidecar les présente.
+var personnes = map[string]struct{ courriel, roles string }{
+	"martin":   {"martin@example.com", "assure"},
+	"durand":   {"durand@example.com", "assure"},
+	"lefebvre": {"lefebvre@example.com", "gestionnaire"},
+	"garnier":  {"garnier@example.com", "gestionnaire-senior,gestionnaire"},
+}
+
+// callEn appelle comme la personne qui (vide : anonyme), avec les en-têtes
+// d'identité que pose le sidecar.
+func callEn(t *testing.T, qui, method, url, body string) response {
+	t.Helper()
+	req, err := http.NewRequest(method, url, strings.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if body != "" {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	if p, ok := personnes[qui]; ok {
+		req.Header.Set("X-Forwarded-User", "sub-"+qui)
+		req.Header.Set("X-Forwarded-Preferred-Username", qui)
+		req.Header.Set("X-Forwarded-Email", p.courriel)
+		req.Header.Set("X-Forwarded-Groups", p.roles)
+	}
+	r, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Body.Close()
+	res := response{code: r.StatusCode, hdr: r.Header}
+	_ = json.NewDecoder(r.Body).Decode(&res.body)
+	return res
 }

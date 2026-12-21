@@ -253,3 +253,36 @@ func TestLangagePublie(t *testing.T) {
 		}
 	}
 }
+
+// Changer l'IBAN : relayé à Sinistres pour un dossier du contrat de
+// l'adresse ; un dossier d'un autre contrat n'est pas touché ; le refus de
+// Sinistres passe tel quel.
+func TestRectifier(t *testing.T) {
+	var puts []string
+	sinistres := backend(t, "sinistres", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/v1/sinistres/S-000001":
+			fixe(200, sinistreS1)(w, r)
+		case r.Method == http.MethodPut && r.URL.Path == "/v1/sinistres/S-000001/coordonnees":
+			b, _ := io.ReadAll(r.Body)
+			puts = append(puts, string(b))
+			fixe(200, strings.Replace(sinistreS1, `"regle"`, `"reglement_demande"`, 1))(w, r)
+		default:
+			fixe(404, `{"title":"Not Found","status":404,"detail":"sinistre introuvable"}`)(w, r)
+		}
+	}), "/v1/sinistres", time.Second)
+	contrats := backend(t, "contrats", fixe(200, contratH1042), "/v1/contrats", time.Second)
+	mux := newMux(contrats, sinistres)
+	corps := `{"iban":"FR76 3000 6000 0112 3456 7890 189"}`
+
+	code, body := call(t, mux, http.MethodPut, "/api/espace/H-1042/sinistres/S-000001/coordonnees", corps)
+	if code != 200 || !strings.Contains(body, `"reglement_demande"`) || strings.Contains(body, "FR76") || len(puts) != 1 {
+		t.Errorf("rectification : %d %s %v", code, body, puts)
+	}
+	if code, _ := call(t, mux, http.MethodPut, "/api/espace/H-2077/sinistres/S-000001/coordonnees", corps); code != 404 || len(puts) != 1 {
+		t.Errorf("dossier d'un autre contrat : %d, %d PUT", code, len(puts))
+	}
+	if code, body := call(t, mux, http.MethodPut, "/api/espace/H-1042/sinistres/S-000009/coordonnees", corps); code != 404 || !strings.Contains(body, "sinistre introuvable") {
+		t.Errorf("dossier inconnu : %d %s", code, body)
+	}
+}

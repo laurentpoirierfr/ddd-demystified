@@ -19,6 +19,10 @@
       {
         "name": "expert",
         "description": "l'expert, sur les dossiers qu'on lui a confiés"
+      },
+      {
+        "name": "gestionnaire-senior",
+        "description": "le gestionnaire senior : sa délégation va plus loin"
       }
     ]
   },
@@ -64,6 +68,19 @@
             "access.token.claim": "true",
             "id.token.claim": "false",
             "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "rôles dans groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "groups",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
           }
         }
       ]
@@ -116,6 +133,19 @@
             "id.token.claim": "false",
             "introspection.token.claim": "true"
           }
+        },
+        {
+          "name": "rôles dans groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "groups",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
         }
       ]
     },
@@ -126,7 +156,22 @@
       "publicClient": false,
       "secret": "intranet-secret-dev",
       "standardFlowEnabled": false,
-      "directAccessGrantsEnabled": true
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "rôles dans groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "groups",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
     }
   ],
   "users": [
@@ -185,6 +230,25 @@
       ]
     },
     {
+      "username": "garnier",
+      "enabled": true,
+      "email": "garnier@example.com",
+      "emailVerified": true,
+      "firstName": "Anne",
+      "lastName": "Garnier",
+      "realmRoles": [
+        "gestionnaire",
+        "gestionnaire-senior"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "garnier",
+          "temporary": false
+        }
+      ]
+    },
+    {
       "username": "roussel",
       "enabled": true,
       "email": "roussel@example.com",
@@ -198,6 +262,24 @@
         {
           "type": "password",
           "value": "roussel",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "petit",
+      "enabled": true,
+      "email": "petit@example.com",
+      "emailVerified": true,
+      "firstName": "Luc",
+      "lastName": "Petit",
+      "realmRoles": [
+        "expert"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "petit",
           "temporary": false
         }
       ]

@@ -182,14 +182,14 @@ func course(t *testing.T, numeros ...contrat.Numero) {
 		}
 	}
 	j.vider()
-	plus10 := func(c *contrat.Contrat, m time.Time) error {
+	plus10 := app.Commande{Faire: func(c *contrat.Contrat, m time.Time) error {
 		for _, g := range c.Garanties() {
 			if g.Nature == contrat.DegatDesEaux {
 				return c.ModifierPlafond(g.Nature, g.Plafond.Plus(valeur.Euros(10)), m)
 			}
 		}
 		return errors.New("garantie absente")
-	}
+	}}
 	const conseillers, fois = 8, 25
 	var reussies, refusees atomic.Int64
 	var wg sync.WaitGroup

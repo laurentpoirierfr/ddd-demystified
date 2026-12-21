@@ -33,6 +33,7 @@ type sinistreDoc struct {
 	Reglements  int             `json:"reglements"`
 	Relances    int             `json:"relances"`
 	Escalade    bool            `json:"escalade"`
+	Expert      string          `json:"expert,omitempty"`
 	Historique  []changementDoc `json:"historique"`
 }
 
@@ -40,7 +41,7 @@ func versSinistreDoc(p sinistre.Photo) ([]byte, error) {
 	d := sinistreDoc{Contrat: p.Contrat, Nature: string(p.Nature), Survenu: p.Survenu.Format(formatJour), DeclareLe: p.DeclareLe,
 		Description: p.Description, IBAN: p.IBAN.Code(), Etat: string(p.Etat), Motif: p.Motif,
 		Dommages: p.Dommages.EnCentimes(), Indemnite: p.Indemnite.EnCentimes(), Reglements: p.Reglements,
-		Relances: p.Relances, Escalade: p.Escalade, Historique: make([]changementDoc, len(p.Historique))}
+		Relances: p.Relances, Escalade: p.Escalade, Expert: p.Expert, Historique: make([]changementDoc, len(p.Historique))}
 	if p.Garantie.Nature != "" {
 		g := versGarantieDoc(p.Garantie)
 		d.Garantie = &g
@@ -68,7 +69,7 @@ func depuisSinistreDoc(numero string, version int32, b []byte) (*sinistre.Sinist
 	p := sinistre.Photo{Numero: numero, Contrat: d.Contrat, Nature: couverture.Nature(d.Nature), Survenu: survenu,
 		DeclareLe: d.DeclareLe, Description: d.Description, IBAN: iban, Etat: sinistre.Etat(d.Etat), Motif: d.Motif,
 		Dommages: centimes(d.Dommages), Indemnite: centimes(d.Indemnite), Reglements: d.Reglements, Relances: d.Relances,
-		Escalade: d.Escalade, Version: int(version)}
+		Escalade: d.Escalade, Expert: d.Expert, Version: int(version)}
 	if d.Garantie != nil {
 		if p.Garantie, err = depuisGarantieDoc(*d.Garantie); err != nil {
 			return nil, err

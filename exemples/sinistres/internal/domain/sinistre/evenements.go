@@ -24,6 +24,7 @@ const (
 	EvtExpertRelance         TypeEvenement = "expert-relance"
 	EvtReglementRelance      TypeEvenement = "reglement-relance"
 	EvtDossierEscalade       TypeEvenement = "dossier-escalade"
+	EvtExpertMissionne       TypeEvenement = "expert-missionne"
 )
 
 // Evenement est publié dans le journal des sinistres, pour qui veut lire

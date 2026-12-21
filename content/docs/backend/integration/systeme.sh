@@ -60,10 +60,17 @@ pret() {
   echo "pas prêt : $1" >&2; return 1
 }
 
+# AUTORISATION : les API de Contrats et de Sinistres contrôlent-elles qui fait
+# quoi (chapitre VII.3) ? Faux par défaut : les démonstrations des parties V
+# et VI, et celles du chapitre VII.2, n'ont pas d'identité, ou montrent ce qui
+# arrive sans contrôle. Celles du chapitre VII.3 posent AUTORISATION=true
+# avant demarrer.
+AUTORISATION=${AUTORISATION:-false}
+
 # lancer NOM BINAIRE ADRESSE BASE : démarre un binaire, configuré par
 # l'environnement seul (il tourne dans $BIN, où il ne trouve aucun fichier).
 lancer() {
-  (cd "$BIN" && exec env HTTP_ADDRESS="$3" SERVICE_NAME="$1" \
+  (cd "$BIN" && exec env HTTP_ADDRESS="$3" SERVICE_NAME="$1" AUTORISATION_ENABLED="$AUTORISATION" \
     POSTGRES_URL="postgres://postgres:demo@127.0.0.1:$PG_PORT/$4?sslmode=disable" POSTGRES_AUTO_MIGRATE=true \
     MESSAGING_REDPANDA_BROKERS="127.0.0.1:$RP_PORT" MESSAGING_NATS_URL="nats://127.0.0.1:$NATS_PORT" \
     SAGA_ECHEANCIER_INTERVAL=1s LOG_FORMAT=json TELEMETRY_ENABLED=false SHUTDOWN_TIMEOUT=2s \
@@ -232,15 +239,64 @@ sidecar() {
   echo "sidecar $nom pas prêt" >&2; docker logs "ddd-v7-sidecar-$nom" 2>&1 | tail -n 20 >&2; return 1
 }
 
-# demarrer_securise : Keycloak, un sidecar devant Contrats et devant
-# Sinistres, et le BFF qui connecte l'assuré et passe par les sidecars.
+# demarrer_securise [VAR=VALEUR…] : Keycloak, un sidecar devant Contrats et
+# devant Sinistres, et le BFF qui connecte l'assuré et passe par les
+# sidecars ; VAR=VALEUR va au BFF (AUTH_RECENT=10s).
 demarrer_securise() {
   demarrer_keycloak || exit 1
   sidecar contrats 18151 "$CONTRATS" && sidecar sinistres 18152 "$SINISTRES" || exit 1
   demarrer_bff espace-assure 127.0.0.1:18145 \
     ROUTES_CONTRATS_TARGET="$SIDECAR_CONTRATS/v1/contrats" ROUTES_SINISTRES_TARGET="$SIDECAR_SINISTRES/v1/sinistres" \
     AUTH_ENABLED=true AUTH_ISSUER="$ISSUER" AUTH_CLIENT_ID=espace-assure AUTH_CLIENT_SECRET=espace-assure-secret-dev \
-    AUTH_REDIRECT_URL="$ESPACE/auth/retour" AUTH_COOKIE_SECURE=false
+    AUTH_REDIRECT_URL="$ESPACE/auth/retour" AUTH_COOKIE_SECURE=false "$@"
+}
+
+# en PERSONNE MÉTHODE URL [CORPS] : appelle avec le jeton de la personne
+# (vide : sans jeton), comme appel : CODE et CORPS. Les jetons sont gardés
+# le temps de la démonstration.
+declare -A JETONS
+en() {
+  local qui=$1 auth=()
+  shift
+  if [ -n "$qui" ]; then
+    [ -n "${JETONS[$qui]:-}" ] || JETONS[$qui]=$(jeton "$qui")
+    auth=(-H "Authorization: Bearer ${JETONS[$qui]}")
+  fi
+  CORPS=$(curl -s -w '\n%{http_code}' "${auth[@]}" -X "$1" -H 'Content-Type: application/json' ${3:+-d "$3"} "$2")
+  CODE=${CORPS##*$'\n'}
+  CORPS=${CORPS%$'\n'*}
+}
+
+# preparer_autorisation : le système du chapitre VII.3. Les services
+# contrôlent qui fait quoi ; Indemnisation tourne ; M. Lefebvre,
+# gestionnaire, souscrit H-1042 pour Mme Martin et H-2077 pour M. Durand.
+preparer_autorisation() {
+  AUTORISATION=true
+  demarrer || exit 1
+  demarrer_indemnisation
+  demarrer_securise "$@"
+  en lefebvre POST "$SIDECAR_CONTRATS/v1/contrats" "$SOUSCRIPTION"
+  [ "$CODE" = 201 ] || { echo "souscription H-1042 : $CODE $CORPS" >&2; exit 1; }
+  en lefebvre POST "$SIDECAR_CONTRATS/v1/contrats" "$SOUSCRIPTION_DURAND"
+  [ "$CODE" = 201 ] || { echo "souscription H-2077 : $CODE $CORPS" >&2; exit 1; }
+  for _ in $(seq 100); do en lefebvre GET "$SIDECAR_SINISTRES/v1/couvertures/H-2077"; [ "$CODE" = 200 ] && break; sleep 0.1; done
+  for _ in $(seq 100); do en lefebvre GET "$SIDECAR_SINISTRES/v1/couvertures/H-1042"; [ "$CODE" = 200 ] && break; sleep 0.1; done
+}
+
+SOUSCRIPTION_DURAND='{"numero":"H-2077","assure":{"nom":"Paul Durand","courriel":"durand@example.com"},
+  "bien":{"adresse":"3 place du Marché, Nantes","valeur_centimes":25000000},"effet":"2026-02-01",
+  "garanties":[{"nature":"incendie","franchise":{"fixe_centimes":30000},"plafond_centimes":12000000},
+    {"nature":"catastrophe-naturelle","franchise":{"pourcent":10,"min_centimes":38000,"max_centimes":150000},"plafond_centimes":12000000}]}'
+
+# etat_attendu URL ÉTAT : attend que le dossier soit dans cet état (lu par
+# M. Lefebvre), au plus 20 s.
+etat_attendu() {
+  for _ in $(seq 200); do
+    en lefebvre GET "$1"
+    [ "$(echo "$CORPS" | jq -r .etat)" = "$2" ] && return 0
+    sleep 0.1
+  done
+  echo "état $2 non atteint : $CORPS" >&2; return 1
 }
 
 # jeton PERSONNE [CLIENT] [CHAMP] : un jeton, par le flux « mot de passe »

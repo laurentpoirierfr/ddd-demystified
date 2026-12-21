@@ -88,7 +88,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 		a, err := auth.New(ctx, auth.Options{
 			Issuer: cfg.Auth.Issuer, ClientID: cfg.Auth.ClientID, ClientSecret: cfg.Auth.ClientSecret,
 			RedirectURL: cfg.Auth.RedirectURL, Scopes: cfg.Auth.Scopes, CookieSecure: cfg.Auth.CookieSecure,
-			SessionTTL: cfg.Auth.SessionTTL, Log: log,
+			SessionTTL: cfg.Auth.SessionTTL, Sensitive: cfg.Auth.Sensitive, Recent: cfg.Auth.Recent, Log: log,
 		})
 		if err != nil {
 			return err

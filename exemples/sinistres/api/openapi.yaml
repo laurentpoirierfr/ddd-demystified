@@ -304,6 +304,26 @@ components:
       required:
         - items
       type: object
+    MissionEntreeBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/MissionEntreeBody.json
+          format: uri
+          readOnly: true
+          type: string
+        expert:
+          description: Identifiant de l'expert
+          examples:
+            - roussel
+          maxLength: 64
+          minLength: 1
+          type: string
+      required:
+        - expert
+      type: object
     SinistreCorps:
       additionalProperties: false
       properties:
@@ -329,6 +349,9 @@ components:
             - refuse
             - annulation_demandee
             - a_recouvrer
+          type: string
+        expert:
+          description: L'expert missionné sur le dossier
           type: string
         historique:
           items:
@@ -693,6 +716,43 @@ paths:
                 $ref: "#/components/schemas/ErrorModel"
           description: Error
       summary: Enregistrer le rapport de l'expert
+      tags:
+        - sinistres
+  /v1/sinistres/{numero}/mission:
+    post:
+      description: Seul l'expert missionné pourra chiffrer les dommages ; un nouvel ordre remplace le précédent.
+      operationId: missionner-expert
+      parameters:
+        - description: Numéro du sinistre
+          in: path
+          name: numero
+          required: true
+          schema:
+            description: Numéro du sinistre
+            examples:
+              - S-000001
+            pattern: ^S-[0-9]{6}$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MissionEntreeBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SinistreCorps"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Confier l'expertise à un expert
       tags:
         - sinistres
   /v1/tableau:

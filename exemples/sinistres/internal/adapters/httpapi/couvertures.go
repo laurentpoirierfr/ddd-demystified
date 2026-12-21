@@ -18,6 +18,7 @@ type handlers struct {
 	sinistres   SinistreService
 	tableau     app.LectureTableau
 	log         *slog.Logger
+	autoriser   bool
 }
 
 func (h handlers) register(api huma.API) {
@@ -29,6 +30,9 @@ func (h handlers) register(api huma.API) {
 }
 
 func (h handlers) lire(ctx context.Context, in *ContratEntree) (*CouvertureSortie, error) {
+	if err := h.piloter(ctx); err != nil {
+		return nil, err
+	}
 	c, err := h.couvertures.Lire(ctx, in.Contrat)
 	if err != nil {
 		return nil, h.probleme(ctx, err)
@@ -37,6 +41,9 @@ func (h handlers) lire(ctx context.Context, in *ContratEntree) (*CouvertureSorti
 }
 
 func (h handlers) verifier(ctx context.Context, in *VerifierEntree) (*VerificationSortie, error) {
+	if err := h.piloter(ctx); err != nil {
+		return nil, err
+	}
 	jour, err := time.Parse(formatJour, in.Date)
 	if err != nil {
 		return nil, huma.Error422UnprocessableEntity("demande invalide",

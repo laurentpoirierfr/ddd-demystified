@@ -9,6 +9,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/app"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/acces"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/couverture"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/sinistre"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/valeur"
@@ -21,6 +22,7 @@ type SinistreService interface {
 	DeclarerUneFois(ctx context.Context, cle string, d app.NouvelleDeclaration) (*sinistre.Sinistre, bool, error)
 	Expertiser(ctx context.Context, numero string, dommages valeur.Montant) (*sinistre.Sinistre, error)
 	RectifierCoordonnees(ctx context.Context, numero, iban string) (*sinistre.Sinistre, error)
+	Missionner(ctx context.Context, numero, expert string) (*sinistre.Sinistre, error)
 	Lire(ctx context.Context, numero string) (*sinistre.Sinistre, error)
 	DuContrat(ctx context.Context, contrat string) ([]*sinistre.Sinistre, error)
 }
@@ -62,6 +64,14 @@ type ExpertiseEntree struct {
 	}
 }
 
+// MissionEntree désigne l'expert à qui confier le dossier.
+type MissionEntree struct {
+	SinistreEntree
+	Body struct {
+		Expert string `json:"expert" minLength:"1" maxLength:"64" doc:"Identifiant de l'expert" example:"roussel"`
+	}
+}
+
 // CoordonneesEntree porte un nouvel IBAN.
 type CoordonneesEntree struct {
 	SinistreEntree
@@ -81,6 +91,7 @@ type SinistreCorps struct {
 	Indemnite  int64             `json:"indemnite_centimes"`
 	IBAN       string            `json:"iban" doc:"Masqué : seuls les quatre premiers et les quatre derniers caractères"`
 	Escalade   bool              `json:"escalade" doc:"Confié à un gestionnaire senior"`
+	Expert     string            `json:"expert,omitempty" doc:"L'expert missionné sur le dossier"`
 	Historique []ChangementCorps `json:"historique"`
 	Version    int               `json:"version"`
 }
@@ -100,7 +111,7 @@ type DeclarationSortie struct {
 func versSinistre(s *sinistre.Sinistre) SinistreCorps {
 	b := SinistreCorps{Numero: s.Numero(), Contrat: s.Contrat(), Nature: string(s.Nature()), Survenu: s.Survenu().Format(formatJour),
 		Etat: string(s.Etat()), Motif: s.Motif(), Indemnite: s.Indemnite().EnCentimes(), IBAN: s.IBAN().Masque(),
-		Escalade: s.Escalade(), Version: s.Version()}
+		Escalade: s.Escalade(), Expert: s.Expert(), Version: s.Version()}
 	for _, t := range s.Historique() {
 		b.Historique = append(b.Historique, ChangementCorps{Le: t.Le, Quoi: t.Quoi})
 	}
@@ -116,6 +127,9 @@ func (h handlers) registerSinistres(api huma.API) {
 		Summary: "Les sinistres d'un contrat", Tags: tags}, h.lister)
 	huma.Register(api, huma.Operation{OperationID: "lire-sinistre", Method: http.MethodGet, Path: "/v1/sinistres/{numero}",
 		Summary: "Lire un sinistre et l'état de son règlement", Tags: tags}, h.lireSinistre)
+	huma.Register(api, huma.Operation{OperationID: "missionner-expert", Method: http.MethodPost, Path: "/v1/sinistres/{numero}/mission",
+		Summary: "Confier l'expertise à un expert", Tags: tags,
+		Description: "Seul l'expert missionné pourra chiffrer les dommages ; un nouvel ordre remplace le précédent."}, h.missionner)
 	huma.Register(api, huma.Operation{OperationID: "expertiser-sinistre", Method: http.MethodPost, Path: "/v1/sinistres/{numero}/expertise",
 		Summary: "Enregistrer le rapport de l'expert", Tags: tags,
 		Description: "Chiffre l'indemnité (franchise, puis plafond) et demande son règlement à Indemnisation."}, h.expertiser)
@@ -182,6 +196,14 @@ func (h handlers) expertiser(ctx context.Context, in *ExpertiseEntree) (*Sinistr
 	return &SinistreSortie{Body: versSinistre(s)}, nil
 }
 
+func (h handlers) missionner(ctx context.Context, in *MissionEntree) (*SinistreSortie, error) {
+	s, err := h.sinistres.Missionner(ctx, in.Numero, in.Body.Expert)
+	if err != nil {
+		return nil, h.problemeSinistre(ctx, err)
+	}
+	return &SinistreSortie{Body: versSinistre(s)}, nil
+}
+
 func (h handlers) rectifier(ctx context.Context, in *CoordonneesEntree) (*SinistreSortie, error) {
 	s, err := h.sinistres.RectifierCoordonnees(ctx, in.Numero, in.Body.IBAN)
 	if err != nil {
@@ -218,6 +240,15 @@ func (h handlers) problemeSinistre(ctx context.Context, err error) error {
 		}
 	}
 	switch {
+	case errors.Is(err, acces.ErrRefuse):
+		var r acces.Refus
+		motif := "geste refusé"
+		if errors.As(err, &r) {
+			motif = r.Motif
+		}
+		return huma.Error403Forbidden(motif)
+	case errors.Is(err, sinistre.ErrMission):
+		return huma.Error422UnprocessableEntity(err.Error())
 	case errors.Is(err, sinistre.ErrEtat), errors.Is(err, app.ErrConflit):
 		return huma.Error409Conflict(err.Error())
 	case errors.Is(err, app.ErrIntrouvable):

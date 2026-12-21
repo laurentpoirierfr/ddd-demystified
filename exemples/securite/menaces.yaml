@@ -60,11 +60,11 @@ operations:
 
   # Sinistres (chapitres V.4 à V.6)
   sinistres.lire-couverture:
-    acteurs: [service]
+    acteurs: [gestionnaire, service]
     menaces:
       - {stride: divulgation, quoi: "lire les garanties de n'importe quel contrat", exigences: [E6]}
   sinistres.verifier-couverture:
-    acteurs: [service]
+    acteurs: [gestionnaire, service]
     menaces:
       - {stride: divulgation, quoi: "sonder ce qu'un contrat couvre avant de déclarer", exigences: [E6]}
   sinistres.lister-sinistres:
@@ -84,6 +84,12 @@ operations:
     acteurs: [assure]
     menaces:
       - {stride: usurpation, quoi: "remplacer l'IBAN d'un dossier pour détourner l'indemnité", exigences: [E1, E2, E3, E4]}
+  sinistres.missionner-expert:
+    # Ajoutée au chapitre VII.3 : le test du registre l'a exigée.
+    acteurs: [gestionnaire]
+    menaces:
+      - {stride: elevation, quoi: "l'expert se missionne lui-même sur un dossier", exigences: [E3]}
+      - {stride: falsification, quoi: "confier un dossier à un expert complaisant", exigences: [E3, E4]}
   sinistres.expertiser-sinistre:
     acteurs: [expert]
     menaces:
@@ -108,6 +114,12 @@ operations:
     menaces:
       - {stride: usurpation, quoi: "déclarer depuis l'espace d'un autre", exigences: [E1, E3]}
       - {stride: falsification, quoi: "forger la requête depuis un autre site (CSRF)", exigences: [E1]}
+  espace.rectifier-coordonnees:
+    # Ajoutée au chapitre VII.3 : le test du registre l'a exigée.
+    acteurs: [assure]
+    menaces:
+      - {stride: usurpation, quoi: "détourner l'indemnité avec une session volée", exigences: [E2]}
+      - {stride: falsification, quoi: "changer l'IBAN d'un dossier d'un autre contrat", exigences: [E1, E3]}
 
 flux:
   # Les messages entre contextes (chapitres V.4 et V.5)

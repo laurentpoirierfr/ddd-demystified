@@ -103,16 +103,27 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	})
 	couvertures := app.NewCouvertureService(uow)
 	sinistres := app.NewSinistreService(uow, time.Now)
+	var apiOpts []httpapi.Option
+	if cfg.Autorisation.Enabled {
+		sinistres.ExigerAutorisation()
+		apiOpts = append(apiOpts, httpapi.AvecAutorisation())
+	} else {
+		log.Warn("autorisation disabled: every caller may do anything")
+	}
 
 	h := health.New(2 * time.Second)
 	h.Add("postgres", pool.Ping)
 	mux := http.NewServeMux()
 	h.Register(mux)
-	httpapi.New(mux, couvertures, sinistres, postgres.NewTableau(pool), log)
+	httpapi.New(mux, couvertures, sinistres, postgres.NewTableau(pool), log, apiOpts...)
+	var handler http.Handler = mux
+	if cfg.Autorisation.Enabled {
+		handler = httpapi.Identite(mux)
+	}
 
 	srv := &http.Server{
 		Addr:              cfg.HTTP.Address,
-		Handler:           httpmw.Chain(mux, httpmw.RequestID, httpmw.Tracing, httpmw.AccessLog(log), httpmw.Recover(log)),
+		Handler:           httpmw.Chain(handler, httpmw.RequestID, httpmw.Tracing, httpmw.AccessLog(log), httpmw.Recover(log)),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,

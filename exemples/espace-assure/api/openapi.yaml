@@ -167,6 +167,16 @@ components:
         - franchise
         - plafond_centimes
       type: object
+    RectifierEntreeBody:
+      additionalProperties: false
+      properties:
+        iban:
+          examples:
+            - FR76 3000 6000 0112 3456 7890 189
+          type: string
+      required:
+        - iban
+      type: object
     Sinistre:
       additionalProperties: false
       properties:
@@ -294,5 +304,48 @@ paths:
                 $ref: "#/components/schemas/ErrorModel"
           description: Error
       summary: Déclarer un sinistre
+      tags:
+        - Espace
+  /api/espace/{contrat}/sinistres/{numero}/coordonnees:
+    put:
+      description: "Un geste sensible (chapitre VII.3) : il demande une authentification récente, sinon 401 de type urn:espace-assure:reauthentification. Sinistres décide qui peut changer l'IBAN : le titulaire du contrat seul."
+      operationId: rectifier-coordonnees
+      parameters:
+        - in: path
+          name: contrat
+          required: true
+          schema:
+            examples:
+              - H-1042
+            pattern: ^[HA]-[0-9]{4,10}$
+            type: string
+        - in: path
+          name: numero
+          required: true
+          schema:
+            examples:
+              - S-000001
+            pattern: ^S-[0-9]{6,10}$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RectifierEntreeBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sinistre"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Changer l'IBAN de l'indemnité
       tags:
         - Espace

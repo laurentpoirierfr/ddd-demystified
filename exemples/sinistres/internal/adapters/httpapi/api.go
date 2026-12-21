@@ -37,7 +37,7 @@ func erreur(status int, msg string, errs ...error) huma.StatusError {
 }
 
 // New enregistre l'API sur mux.
-func New(mux *http.ServeMux, couvertures CouvertureService, sinistres SinistreService, tableau app.LectureTableau, log *slog.Logger) huma.API {
+func New(mux *http.ServeMux, couvertures CouvertureService, sinistres SinistreService, tableau app.LectureTableau, log *slog.Logger, opts ...Option) huma.API {
 	cfg := huma.DefaultConfig("API Sinistres", APIVersion)
 	cfg.Info.Description = "Les couvertures des contrats, vues de Sinistres : tenues à jour par les événements de Contrats, " +
 		"elles répondent sans interroger Contrats. Les sinistres : déclaration, expertise, et règlement par Indemnisation. " +
@@ -45,6 +45,9 @@ func New(mux *http.ServeMux, couvertures CouvertureService, sinistres SinistreSe
 	huma.NewError = erreur
 	api := humago.New(mux, cfg)
 	h := handlers{couvertures: couvertures, sinistres: sinistres, tableau: tableau, log: log}
+	for _, o := range opts {
+		o(&h)
+	}
 	h.register(api)
 	h.registerSinistres(api)
 	h.registerTableau(api)

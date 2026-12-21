@@ -195,7 +195,10 @@ func TestCouverture(t *testing.T) {
 	env := func(addr string) map[string]string {
 		return map[string]string{"HTTP_ADDRESS": addr, "POSTGRES_URL": dbURL, "MESSAGING_REDPANDA_BROKERS": redpanda,
 			"MESSAGING_NATS_URL": natsURL,
-			"LOG_FORMAT":         "json", "TELEMETRY_ENABLED": "false", "SHUTDOWN_TIMEOUT": "5s"}
+			"LOG_FORMAT":         "json", "TELEMETRY_ENABLED": "false", "SHUTDOWN_TIMEOUT": "5s",
+			// La saga d'abord, sans identité (parties V et VI) ; l'autorisation
+			// est vérifiée plus bas, par une seconde API.
+			"AUTORISATION_ENABLED": "false"}
 	}
 	api := start(t, "api", env(apiAddr))
 	worker := start(t, "worker", env(workerAddr))
@@ -273,8 +276,87 @@ func TestCouverture(t *testing.T) {
 	if c, _ := r.body["compteurs"].([]any); r.body["evenements"] != 4.0 || len(c) != 1 {
 		t.Fatalf("tableau : %v\n%s", r.body, worker.out.String())
 	}
+
+	// L'autorisation (chapitre VII.3) : une seconde API sur la même base,
+	// avec la configuration par défaut. Les en-têtes d'identité sont ceux
+	// que pose le sidecar.
+	securiseeAddr := freeAddress(t)
+	envSecurisee := env(securiseeAddr)
+	delete(envSecurisee, "AUTORISATION_ENABLED")
+	securisee := start(t, "api", envSecurisee)
+	waitReady(t, securisee, securiseeAddr)
+	sb := "http://" + securiseeAddr
+	declaration := `{"contrat":"H-1042","nature":"incendie","survenu_le":"2026-03-12","iban":"FR76 3000 6000 0112 3456 7890 189"}`
+	if r = callEn(t, "", "POST", sb+"/v1/sinistres", declaration); r.code != http.StatusNotFound {
+		t.Errorf("déclaration anonyme : %d %v", r.code, r.body)
+	}
+	if r = callEn(t, "durand", "POST", sb+"/v1/sinistres", declaration); r.code != http.StatusNotFound {
+		t.Errorf("déclaration de M. Durand sur H-1042 : %d %v", r.code, r.body)
+	}
+	r = callEn(t, "martin", "POST", sb+"/v1/sinistres", declaration)
+	if r.code != http.StatusCreated {
+		t.Fatalf("déclaration de Mme Martin : %d %v", r.code, r.body)
+	}
+	dossier := sb + "/v1/sinistres/" + r.body["numero"].(string)
+	for _, c := range []struct {
+		qui, methode, url, corps string
+		code                     int
+	}{
+		{"durand", "GET", dossier, "", http.StatusNotFound},
+		{"martin", "GET", dossier, "", http.StatusOK},
+		{"roussel", "POST", dossier + "/expertise", `{"dommages_centimes":100000}`, http.StatusNotFound}, // pas encore missionné : il ne voit pas le dossier
+		{"martin", "POST", dossier + "/mission", `{"expert":"roussel"}`, http.StatusForbidden},
+		{"lefebvre", "POST", dossier + "/mission", `{"expert":"roussel"}`, http.StatusOK},
+		{"martin", "POST", dossier + "/expertise", `{"dommages_centimes":100000}`, http.StatusForbidden},
+		{"petit", "POST", dossier + "/expertise", `{"dommages_centimes":100000}`, http.StatusNotFound}, // pas son dossier
+		{"roussel", "GET", dossier, "", http.StatusOK},
+		{"roussel", "POST", dossier + "/expertise", `{"dommages_centimes":100000}`, http.StatusOK},
+		{"martin", "GET", sb + "/v1/tableau", "", http.StatusForbidden},
+		{"lefebvre", "GET", sb + "/v1/tableau", "", http.StatusOK},
+	} {
+		if r = callEn(t, c.qui, c.methode, c.url, c.corps); r.code != c.code {
+			t.Errorf("%s %s %s : %d, attendu %d (%v)", c.qui, c.methode, c.url, r.code, c.code, r.body)
+		}
+	}
+	securisee.stop(t)
 	api.stop(t)
 	worker.stop(t)
+}
+
+// Les personnes du realm assurance, telles que le sidecar les présente.
+var personnes = map[string]struct{ courriel, roles string }{
+	"martin":   {"martin@example.com", "assure"},
+	"durand":   {"durand@example.com", "assure"},
+	"lefebvre": {"lefebvre@example.com", "gestionnaire"},
+	"roussel":  {"roussel@example.com", "expert"},
+	"petit":    {"petit@example.com", "expert"},
+}
+
+// callEn appelle comme la personne qui (vide : anonyme), avec les en-têtes
+// d'identité que pose le sidecar.
+func callEn(t *testing.T, qui, method, url, body string) response {
+	t.Helper()
+	req, err := http.NewRequest(method, url, strings.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if body != "" {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	if p, ok := personnes[qui]; ok {
+		req.Header.Set("X-Forwarded-User", "sub-"+qui)
+		req.Header.Set("X-Forwarded-Preferred-Username", qui)
+		req.Header.Set("X-Forwarded-Email", p.courriel)
+		req.Header.Set("X-Forwarded-Groups", p.roles)
+	}
+	r, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Body.Close()
+	res := response{code: r.StatusCode, hdr: r.Header}
+	_ = json.NewDecoder(r.Body).Decode(&res.body)
+	return res
 }
 
 // jouerIndemnisation lit la commande de règlement dans le stream

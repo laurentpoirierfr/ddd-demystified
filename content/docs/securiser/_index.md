@@ -16,6 +16,10 @@ services.
 2. **VII.2** [Authentifier](authentifier/) : Keycloak et OpenID Connect,
    le BFF qui garde les jetons derrière un cookie de session, et un sidecar
    oauth2-proxy qui vérifie le jeton devant chaque service.
+3. **VII.3** [Autoriser selon le domaine](autoriser/) : une politique
+   d'accès dans le domaine de chaque contexte, refusé ou introuvable, le
+   plafond de délégation, et une authentification récente pour changer
+   l'IBAN de l'indemnité.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

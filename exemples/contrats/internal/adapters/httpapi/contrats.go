@@ -13,6 +13,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/app"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/acces"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/contrat"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/valeur"
 )
@@ -205,6 +206,13 @@ func (h handlers) probleme(ctx context.Context, err error, location string) erro
 		return huma.Error422UnprocessableEntity("demande invalide", details...)
 	case errors.Is(err, app.ErrIntrouvable):
 		return huma.Error404NotFound("contrat introuvable")
+	case errors.Is(err, acces.ErrRefuse):
+		var r acces.Refus
+		motif := "geste refusé"
+		if errors.As(err, &r) {
+			motif = r.Motif
+		}
+		return huma.Error403Forbidden(motif)
 	case refus:
 		// Le type nomme la règle enfreinte : l'écran peut réagir au code
 		// (proposer d'ajouter la garantie catastrophe naturelle), le détail

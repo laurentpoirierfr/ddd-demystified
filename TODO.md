@@ -148,7 +148,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 
 ### Partie VII — Sécuriser
 
-- [ ] **VII.1 Menaces et exigences** : le modèle de menaces du domaine (la
+- [x] **VII.1 Menaces et exigences** : le modèle de menaces du domaine (la
   fausse déclaration, l'usurpation d'un assuré, le gestionnaire trop
   généreux), les obligations légales, la sécurité dès la conception
 - [ ] **VII.2 Authentifier** : OpenID Connect avec Keycloak, trois populations

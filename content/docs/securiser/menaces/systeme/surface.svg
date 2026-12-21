@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" role="img" aria-labelledby="titre">
+  <title id="titre">La surface d'attaque du système des parties V et VI : depuis Internet, le BFF laisse lister les contrats, lire l'espace d'un autre et déclarer chez un autre ; depuis le réseau de la compagnie, on peut expertiser son propre dossier et publier un faux contrat sur le journal ; le domaine refuse déjà une partie des gestes, sans savoir qui appelle</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}
+    .m{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:11.5px}
+    .s{font-size:12px;fill:#4b5563}
+    .box{fill:#fff;stroke:#374151;stroke-width:1.2}
+    .acc{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    .ko{fill:#fde2d3;stroke:#c2410c;stroke-width:1.2}
+    .ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.2}
+    .zone{fill:none;stroke:#9ca3af;stroke-width:1.2;stroke-dasharray:6 4}
+    .lko{fill:none;stroke:#c2410c;stroke-width:1.6}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}
+      .box{fill:#1f2937;stroke:#9ca3af}.acc{fill:#0c4a6e;stroke:#7dd3fc}
+      .ko{fill:#7c2d12;stroke:#fb923c}.ok{fill:#14532d;stroke:#4ade80}
+      .zone{stroke:#6b7280}.lko{stroke:#fb923c}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" class="lko"/></marker>
+  </defs>
+
+  <rect x="20" y="40" width="190" height="40" rx="6" class="ko"/>
+  <text x="115" y="65" text-anchor="middle" class="b">quelqu'un, sur Internet</text>
+  <rect x="20" y="300" width="190" height="40" rx="6" class="ko"/>
+  <text x="115" y="325" text-anchor="middle" class="b">quelqu'un, dans le réseau</text>
+
+  <rect x="230" y="14" width="650" height="404" rx="10" class="zone"/>
+  <text x="866" y="34" text-anchor="end" class="s">le réseau de la compagnie</text>
+
+  <rect x="260" y="40" width="150" height="40" rx="6" class="acc"/>
+  <text x="335" y="65" text-anchor="middle" class="b">BFF</text>
+  <rect x="520" y="40" width="140" height="40" rx="6" class="box"/>
+  <text x="590" y="65" text-anchor="middle" class="b">Contrats</text>
+  <rect x="520" y="170" width="140" height="40" rx="6" class="box"/>
+  <text x="590" y="195" text-anchor="middle" class="b">Sinistres</text>
+  <rect x="720" y="170" width="140" height="40" rx="6" class="box"/>
+  <text x="790" y="195" text-anchor="middle" class="b">Indemnisation</text>
+  <rect x="520" y="290" width="140" height="40" rx="6" class="box"/>
+  <text x="590" y="315" text-anchor="middle" class="m">journal contrats</text>
+  <line x1="410" y1="60" x2="518" y2="60" class="zone"/>
+  <path d="M410,70 H490 V190 H518" class="zone"/>
+  <line x1="660" y1="190" x2="718" y2="190" class="zone"/>
+  <line x1="590" y1="80" x2="590" y2="170" class="zone"/>
+  <line x1="590" y1="210" x2="590" y2="290" class="zone"/>
+
+  <line x1="210" y1="60" x2="258" y2="60" class="lko" marker-end="url(#f)"/>
+  <text x="260" y="100" class="s">200 : la liste des assurés</text>
+  <text x="260" y="115" class="s">et de leurs courriels</text>
+  <text x="260" y="133" class="s">200 : l'espace de M. Durand</text>
+  <text x="260" y="151" class="s">201 : un dossier chez Mme Martin,</text>
+  <text x="260" y="166" class="s">IBAN du fraudeur</text>
+
+  <path d="M210,320 C330,320 400,220 518,200" class="lko" marker-end="url(#f)"/>
+  <text x="262" y="236" class="s">200 : expertiser son propre dossier</text>
+  <text x="262" y="252" class="s">→ 2 000 € virés au fraudeur</text>
+  <line x1="210" y1="320" x2="518" y2="312" class="lko" marker-end="url(#f)"/>
+  <text x="262" y="345" class="s">un faux ContratOuvert : Sinistres couvre H-6666,</text>
+  <text x="262" y="361" class="s">que Contrats ne connaît pas (404)</text>
+
+  <rect x="690" y="250" width="176" height="152" rx="6" class="ok"/>
+  <text x="702" y="272" class="b">Le domaine refuse déjà</text>
+  <text x="702" y="294" class="s">l'IBAN changé en expertise</text>
+  <text x="702" y="312" class="s">une seconde expertise</text>
+  <text x="702" y="330" class="s">un vol non souscrit</text>
+  <text x="702" y="348" class="s">plus que le plafond</text>
+  <text x="702" y="374" class="s">… sans savoir qui</text>
+  <text x="702" y="390" class="s">appelle</text>
+</svg>

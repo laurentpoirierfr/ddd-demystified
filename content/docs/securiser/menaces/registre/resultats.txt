@@ -1,0 +1,30 @@
+== Le registre : 19 opérations publiées, 3 flux de messages, 26 menaces
+  contrats    8 entrées,  8 menaces
+  sinistres   9 entrées, 11 menaces
+  espace      2 entrées,  3 menaces
+  redpanda    2 entrées,  2 menaces
+  nats        1 entrée,  2 menaces
+
+== Par catégorie STRIDE
+  usurpation      5   contrats.resilier, contrats.souscrire, espace.declarer-sinistre, sinistres.declarer-sinistre, sinistres.rectifier-coordonnees
+  falsification   6   contrats.ajouter-garantie, contrats.changer-de-bien, espace.declarer-sinistre, sinistres.expertiser-sinistre, nats.indemnisation, redpanda.contrats
+  repudiation     1   contrats.retirer-garantie
+  divulgation    11   contrats.lire-contrat, contrats.lister-contrats, espace.lire-espace, sinistres.lire-couverture, sinistres.lire-delais-expertise, sinistres.lire-sinistre, sinistres.lire-tableau, sinistres.lister-sinistres, sinistres.verifier-couverture, nats.indemnisation, redpanda.sinistres
+  deni            1   sinistres.declarer-sinistre
+  elevation       2   contrats.modifier-plafond, sinistres.expertiser-sinistre
+
+== Par exigence : les menaces qu'elle doit écarter, et son chapitre
+  E1  VII.2  11 menaces  authentifier chaque personne, et traiter l'anonyme comme un profil à part entière
+  E2  VII.2   1 menace   confirmer hors du canal habituel les gestes qui déplacent de l'argent
+  E3  VII.3  16 menaces  autoriser selon le domaine : son contrat, son portefeuille, ses missions, son plafond
+  E4  VII.4   7 menaces  tracer qui a décidé quoi, quand, sur quelle base, sans pouvoir le réécrire
+  E5  VII.5   4 menaces  ne publier et ne garder que les données personnelles nécessaires
+  E6  VII.6   9 menaces  authentifier les services, propager l'identité, valider chaque message reçu
+  E7  VII.7   0 menace   n'offrir à l'écran que les gestes permis, sans y voir une protection
+
+== Écarts avec les contrats publiés
+  aucun
+
+== Sinistres publie une nouvelle opération : clôturer un dossier
+  registre_test.go:18: opération publiée sans entrée dans le registre : sinistres.cloturer-sinistre
+FAIL	github.com/laurentpoirierfr/ddd-demystified/exemples/securite

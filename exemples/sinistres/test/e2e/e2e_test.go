@@ -27,6 +27,8 @@ import (
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/commandes"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/messaging"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/postgres"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/app/audit"
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/testenv"
 )
@@ -319,6 +321,39 @@ func TestCouverture(t *testing.T) {
 		}
 	}
 	securisee.stop(t)
+
+	// Le journal d'audit (chapitre VII.4) : chaque geste de la seconde API,
+	// permis ou refusé, chaîné. Celui de la première ? Ses gestes y sont
+	// aussi, anonymes : le journal ne dépend pas de l'autorisation.
+	pool, err := postgres.Connect(context.Background(), dbURL, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	journal, err := postgres.JournalAudit(context.Background(), pool)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := audit.Verifier(journal); err != nil {
+		t.Errorf("chaîne : %v", err)
+	}
+	compte := map[string]int{}
+	for _, e := range journal {
+		if e.Acteur != "" {
+			compte[e.Acteur+" "+e.Geste+" "+string(e.Decision)]++
+		}
+	}
+	for cle, n := range map[string]int{
+		"martin declarer-sinistre permis": 1, "durand declarer-sinistre introuvable": 1,
+		"durand lire-sinistre introuvable":  1,
+		"lefebvre missionner-expert permis": 1, "martin missionner-expert refusé": 1,
+		"roussel expertiser-sinistre introuvable": 1, "roussel expertiser-sinistre permis": 1,
+		"martin lire-tableau refusé": 0, // le pilotage est refusé par l'adaptateur HTTP, pas consigné
+	} {
+		if compte[cle] != n {
+			t.Errorf("%s : %d entrée(s), %d attendue(s)", cle, compte[cle], n)
+		}
+	}
 	api.stop(t)
 	worker.stop(t)
 }

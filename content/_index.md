@@ -137,9 +137,11 @@ devient un lien quand il est publié.
   portefeuille, l'expert ses missions ; le plafond de délégation, règle
   métier et règle de sécurité ; une authentification récente pour changer
   l'IBAN de l'indemnité.
-- **VII.4** Traçabilité et audit : qui a décidé quoi, quand, et sur quelle
-  base ; le journal d'audit métier distinct des journaux techniques ; un
-  journal chaîné qu'on ne peut pas réécrire sans le voir.
+- **VII.4** [Traçabilité et audit](docs/securiser/tracer/) : qui a
+  décidé quoi, quand, et sur quelle base ; un journal d'audit métier
+  distinct des journaux techniques, écrit dans la transaction du geste ;
+  une chaîne d'empreintes et une ancre, pour qu'on ne le réécrive pas sans
+  le voir.
 - **VII.5** Les données personnelles : le RGPD contexte par contexte,
   minimisation, chiffrement des champs sensibles, pseudonymisation des
   projections et des traces, l'effacement face aux événements

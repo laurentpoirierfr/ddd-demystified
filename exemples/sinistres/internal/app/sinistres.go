@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/app/audit"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/acces"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/couverture"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/domain/sinistre"
@@ -49,14 +50,78 @@ func (s *SinistreService) ExigerAutorisation() *SinistreService {
 // controler applique une règle d'accès aux faits du dossier, si
 // l'autorisation est exigée. Un dossier qui ne regarde pas l'acteur est dit
 // introuvable, avec le message d'un dossier qui n'existe pas.
-func (s *SinistreService) controler(ctx context.Context, regle func(acces.Acteur, acces.Dossier) error,
-	d acces.Dossier, introuvable string) error {
+//
+// Un refus porte l'entrée du journal d'audit qui le consigne (voir
+// consigner) : geste, objet et quoi la décrivent.
+func (s *SinistreService) controler(ctx context.Context, geste, objet, quoi string,
+	regle func(acces.Acteur, acces.Dossier) error, d acces.Dossier, introuvable string) error {
 	if !s.autoriser {
 		return nil
 	}
 	err := regle(acces.Du(ctx), d)
+	if err == nil {
+		return nil
+	}
+	e := s.entree(ctx, geste, objet, quoi)
 	if errors.Is(err, acces.ErrInvisible) {
-		return fmt.Errorf("%s : %w", introuvable, ErrIntrouvable)
+		e.Decision = audit.Introuvable
+		return &refusConsigne{e, fmt.Errorf("%s : %w", introuvable, ErrIntrouvable)}
+	}
+	e.Decision = audit.Refuse
+	var r acces.Refus
+	if errors.As(err, &r) {
+		e.Motif = r.Motif
+	}
+	return &refusConsigne{e, err}
+}
+
+// entree prépare l'entrée du journal d'audit d'un geste de l'acteur.
+func (s *SinistreService) entree(ctx context.Context, geste, objet, quoi string) audit.Entree {
+	a := acces.Du(ctx)
+	roles := make([]string, len(a.Roles))
+	for i, r := range a.Roles {
+		roles[i] = string(r)
+	}
+	return audit.Entree{Le: s.now(), ActeurID: a.ID, Acteur: a.Identifiant, Roles: roles,
+		Geste: geste, Objet: objet, Quoi: quoi}
+}
+
+// inscrire consigne un geste permis, dans sa transaction.
+func (s *SinistreService) inscrire(ctx context.Context, r Repositories, geste, objet, quoi string, version int) error {
+	if r.Audit == nil {
+		return nil
+	}
+	e := s.entree(ctx, geste, objet, quoi)
+	e.Decision, e.Version = audit.Permis, version
+	return r.Audit.Inscrire(ctx, e)
+}
+
+// refusConsigne : un geste refusé, à consigner au journal une fois sa
+// transaction annulée.
+type refusConsigne struct {
+	entree audit.Entree
+	err    error
+}
+
+func (r *refusConsigne) Error() string { return r.err.Error() }
+func (r *refusConsigne) Unwrap() error { return r.err }
+
+// consigner inscrit au journal, dans une transaction à elle, le refus que
+// porte err ; err est rendue telle quelle. Si le journal ne peut pas
+// l'inscrire, l'erreur le dit : un refus non consigné ne passe pas en
+// silence.
+func (s *SinistreService) consigner(ctx context.Context, err error) error {
+	var r *refusConsigne
+	if !errors.As(err, &r) {
+		return err
+	}
+	if e := s.uow.Do(ctx, func(ctx context.Context, rs Repositories) error {
+		if rs.Audit == nil {
+			return nil
+		}
+		return rs.Audit.Inscrire(ctx, r.entree)
+	}); e != nil {
+		return fmt.Errorf("consigner le refus : %w", e)
 	}
 	return err
 }
@@ -141,7 +206,7 @@ func (s *SinistreService) dejaDeclare(ctx context.Context, cle, e string) (*sini
 		}
 		return s.voir(ctx, r, sin)
 	})
-	return sin, err
+	return sin, s.consigner(ctx, err)
 }
 
 // voir : l'acteur peut-il voir ce dossier ?
@@ -153,7 +218,7 @@ func (s *SinistreService) voir(ctx context.Context, r Repositories, sin *sinistr
 	if err != nil {
 		return err
 	}
-	return s.controler(ctx, acces.Voir, d, "sinistre "+sin.Numero())
+	return s.controler(ctx, "lire-sinistre", sin.Numero(), "", acces.Voir, d, "sinistre "+sin.Numero())
 }
 
 // empreinte résume la déclaration : deux déclarations de même empreinte
@@ -174,7 +239,8 @@ func (s *SinistreService) declarer(ctx context.Context, d NouvelleDeclaration, i
 		if err != nil {
 			return fmt.Errorf("contrat %s : %w", d.Contrat, err)
 		}
-		if err := s.controler(ctx, acces.Declarer, acces.Dossier{Titulaire: c.Courriel()},
+		quoi := fmt.Sprintf("%s du %s sur %s", d.Nature, d.Survenu.Format(time.DateOnly), d.Contrat)
+		if err := s.controler(ctx, "declarer-sinistre", d.Contrat, quoi, acces.Declarer, acces.Dossier{Titulaire: c.Courriel()},
 			fmt.Sprintf("contrat %s : couverture %s", d.Contrat, d.Contrat)); err != nil {
 			return err
 		}
@@ -190,6 +256,11 @@ func (s *SinistreService) declarer(ctx context.Context, d NouvelleDeclaration, i
 		if err := r.Sinistres.Creer(ctx, sin); err != nil {
 			return err
 		}
+		if err := s.inscrire(ctx, r, "declarer-sinistre", sin.Numero(),
+			fmt.Sprintf("%s du %s sur %s, IBAN %s", d.Nature, d.Survenu.Format(time.DateOnly), d.Contrat, iban.Masque()),
+			1); err != nil {
+			return err
+		}
 		if aussi != nil {
 			if err := aussi(ctx, r, sin); err != nil {
 				return err
@@ -197,19 +268,19 @@ func (s *SinistreService) declarer(ctx context.Context, d NouvelleDeclaration, i
 		}
 		return emporter(ctx, r, sin)
 	})
-	return sin, err
+	return sin, s.consigner(ctx, err)
 }
 
 // Expertiser enregistre le rapport de l'expert.
 func (s *SinistreService) Expertiser(ctx context.Context, numero string, dommages valeur.Montant) (*sinistre.Sinistre, error) {
-	return s.modifier(ctx, numero, acces.Expertiser, func(sin *sinistre.Sinistre) error {
+	return s.modifier(ctx, numero, "expertiser-sinistre", "dommages "+dommages.String(), acces.Expertiser, func(sin *sinistre.Sinistre) error {
 		return sin.EnregistrerExpertise(dommages, s.now())
 	})
 }
 
 // Missionner confie l'expertise du dossier à un expert.
 func (s *SinistreService) Missionner(ctx context.Context, numero, expert string) (*sinistre.Sinistre, error) {
-	return s.modifier(ctx, numero, acces.Missionner, func(sin *sinistre.Sinistre) error {
+	return s.modifier(ctx, numero, "missionner-expert", "expert "+expert, acces.Missionner, func(sin *sinistre.Sinistre) error {
 		return sin.Missionner(expert, s.now())
 	})
 }
@@ -220,7 +291,7 @@ func (s *SinistreService) RectifierCoordonnees(ctx context.Context, numero, iban
 	if err != nil {
 		return nil, err
 	}
-	return s.modifier(ctx, numero, acces.Rectifier, func(sin *sinistre.Sinistre) error {
+	return s.modifier(ctx, numero, "rectifier-coordonnees", "IBAN "+i.Masque(), acces.Rectifier, func(sin *sinistre.Sinistre) error {
 		return sin.RectifierCoordonnees(i, s.now())
 	})
 }
@@ -235,7 +306,7 @@ func (s *SinistreService) Lire(ctx context.Context, numero string) (*sinistre.Si
 		}
 		return s.voir(ctx, r, sin)
 	})
-	return sin, err
+	return sin, s.consigner(ctx, err)
 }
 
 // DuContrat rend les sinistres d'un contrat, par numéro.
@@ -247,7 +318,7 @@ func (s *SinistreService) DuContrat(ctx context.Context, contrat string) ([]*sin
 			if err != nil {
 				return err
 			}
-			if err := s.controler(ctx, acces.Voir, acces.Dossier{Titulaire: c.Courriel()}, "couverture "+contrat); err != nil {
+			if err := s.controler(ctx, "lister-sinistres", contrat, "", acces.Voir, acces.Dossier{Titulaire: c.Courriel()}, "couverture "+contrat); err != nil {
 				return err
 			}
 		}
@@ -255,13 +326,13 @@ func (s *SinistreService) DuContrat(ctx context.Context, contrat string) ([]*sin
 		out, err = r.Sinistres.DuContrat(ctx, contrat)
 		return err
 	})
-	return out, err
+	return out, s.consigner(ctx, err)
 }
 
 // modifier charge le dossier, contrôle le geste (regle) sur les faits du
 // dossier, puis applique la commande f, dans une seule transaction : la
 // décision porte sur l'état même que la commande modifie.
-func (s *SinistreService) modifier(ctx context.Context, numero string, regle func(acces.Acteur, acces.Dossier) error,
+func (s *SinistreService) modifier(ctx context.Context, numero, geste, quoi string, regle func(acces.Acteur, acces.Dossier) error,
 	f func(*sinistre.Sinistre) error) (*sinistre.Sinistre, error) {
 	var sin *sinistre.Sinistre
 	err := s.uow.Do(ctx, func(ctx context.Context, r Repositories) error {
@@ -274,7 +345,7 @@ func (s *SinistreService) modifier(ctx context.Context, numero string, regle fun
 			if err != nil {
 				return err
 			}
-			if err := s.controler(ctx, regle, d, "sinistre "+numero); err != nil {
+			if err := s.controler(ctx, geste, numero, quoi, regle, d, "sinistre "+numero); err != nil {
 				return err
 			}
 		}
@@ -284,9 +355,12 @@ func (s *SinistreService) modifier(ctx context.Context, numero string, regle fun
 		if err := r.Sinistres.Enregistrer(ctx, sin); err != nil {
 			return err
 		}
+		if err := s.inscrire(ctx, r, geste, numero, quoi, sin.Version()+1); err != nil {
+			return err
+		}
 		return emporter(ctx, r, sin)
 	})
-	return sin, err
+	return sin, s.consigner(ctx, err)
 }
 
 // emporter écrit les effets du sinistre dans la transaction : les commandes

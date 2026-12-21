@@ -50,5 +50,6 @@ reprend celui de la précédente.
   - **VII.1** [Menaces et exigences](securiser/menaces/)
   - **VII.2** [Authentifier](securiser/authentifier/)
   - **VII.3** [Autoriser selon le domaine](securiser/autoriser/)
+  - **VII.4** [Traçabilité et audit](securiser/tracer/)
 - **[Partie VIII — Déployer](deployer/)**
 - **[Annexes](annexes/)**

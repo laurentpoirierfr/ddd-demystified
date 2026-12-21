@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/app/audit"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/acces"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/contrat"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/valeur"
@@ -40,14 +41,77 @@ func (s *ContratService) ExigerAutorisation() *ContratService {
 }
 
 // controler applique une règle d'accès, si l'autorisation est exigée ; un
-// contrat qui ne regarde pas l'acteur est dit introuvable.
-func (s *ContratService) controler(ctx context.Context, n contrat.Numero, regle func(acces.Acteur) error) error {
+// contrat qui ne regarde pas l'acteur est dit introuvable. Un refus porte
+// l'entrée du journal d'audit qui le consigne (voir consigner).
+func (s *ContratService) controler(ctx context.Context, geste string, n contrat.Numero, quoi string,
+	regle func(acces.Acteur) error) error {
 	if !s.autoriser {
 		return nil
 	}
 	err := regle(acces.Du(ctx))
+	if err == nil {
+		return nil
+	}
+	e := s.entree(ctx, geste, n, quoi)
 	if errors.Is(err, acces.ErrInvisible) {
-		return fmt.Errorf("contrat %s : %w", n, ErrIntrouvable)
+		e.Decision = audit.Introuvable
+		return &refusConsigne{e, fmt.Errorf("contrat %s : %w", n, ErrIntrouvable)}
+	}
+	e.Decision = audit.Refuse
+	var r acces.Refus
+	if errors.As(err, &r) {
+		e.Motif = r.Motif
+	}
+	return &refusConsigne{e, err}
+}
+
+// entree prépare l'entrée du journal d'audit d'un geste de l'acteur.
+func (s *ContratService) entree(ctx context.Context, geste string, n contrat.Numero, quoi string) audit.Entree {
+	a := acces.Du(ctx)
+	roles := make([]string, len(a.Roles))
+	for i, r := range a.Roles {
+		roles[i] = string(r)
+	}
+	return audit.Entree{Le: s.maintenant(), ActeurID: a.ID, Acteur: a.Identifiant, Roles: roles,
+		Geste: geste, Objet: string(n), Quoi: quoi}
+}
+
+// inscrire consigne un geste permis, dans sa transaction.
+func (s *ContratService) inscrire(ctx context.Context, r Repositories, geste string, n contrat.Numero, quoi string, version int) error {
+	if r.Audit == nil {
+		return nil
+	}
+	e := s.entree(ctx, geste, n, quoi)
+	e.Decision, e.Version = audit.Permis, version
+	return r.Audit.Inscrire(ctx, e)
+}
+
+// refusConsigne : un geste refusé, à consigner au journal une fois sa
+// transaction annulée.
+type refusConsigne struct {
+	entree audit.Entree
+	err    error
+}
+
+func (r *refusConsigne) Error() string { return r.err.Error() }
+func (r *refusConsigne) Unwrap() error { return r.err }
+
+// consigner inscrit au journal, dans une transaction à elle, le refus que
+// porte err ; err est rendue telle quelle. Si le journal ne peut pas
+// l'inscrire, l'erreur le dit : un refus non consigné ne passe pas en
+// silence.
+func (s *ContratService) consigner(ctx context.Context, err error) error {
+	var r *refusConsigne
+	if !errors.As(err, &r) {
+		return err
+	}
+	if e := s.uow.Do(ctx, func(ctx context.Context, rs Repositories) error {
+		if rs.Audit == nil {
+			return nil
+		}
+		return rs.Audit.Inscrire(ctx, r.entree)
+	}); e != nil {
+		return fmt.Errorf("consigner le refus : %w", e)
 	}
 	return err
 }
@@ -64,8 +128,9 @@ type Souscription struct {
 // Souscrire ouvre un contrat, et enregistre son événement dans la même
 // transaction.
 func (s *ContratService) Souscrire(ctx context.Context, cmd Souscription) (*contrat.Contrat, error) {
-	if err := s.controler(ctx, cmd.Numero, acces.Gerer); err != nil {
-		return nil, err
+	quoi := fmt.Sprintf("pour %s, %d garantie(s), effet %s", cmd.Assure.Courriel, len(cmd.Garanties), cmd.Effet.Format(time.DateOnly))
+	if err := s.controler(ctx, "souscrire", cmd.Numero, quoi, acces.Gerer); err != nil {
+		return nil, s.consigner(ctx, err)
 	}
 	c, err := contrat.Souscrire(cmd.Numero, cmd.Assure, cmd.Bien, cmd.Effet, cmd.Garanties, s.maintenant())
 	if err != nil {
@@ -73,6 +138,9 @@ func (s *ContratService) Souscrire(ctx context.Context, cmd Souscription) (*cont
 	}
 	err = s.uow.Do(ctx, func(ctx context.Context, r Repositories) error {
 		if err := r.Contrats.Creer(ctx, c); err != nil {
+			return err
+		}
+		if err := s.inscrire(ctx, r, "souscrire", cmd.Numero, quoi, 1); err != nil {
 			return err
 		}
 		return r.Outbox.Add(ctx, c.RetirerEvenements()...)
@@ -91,9 +159,9 @@ func (s *ContratService) Lire(ctx context.Context, n contrat.Numero) (*contrat.C
 		if c, err = r.Contrats.Lire(ctx, n); err != nil {
 			return err
 		}
-		return s.controler(ctx, n, func(a acces.Acteur) error { return acces.Voir(a, c.Assure().Courriel) })
+		return s.controler(ctx, "lire-contrat", n, "", func(a acces.Acteur) error { return acces.Voir(a, c.Assure().Courriel) })
 	})
-	return c, err
+	return c, s.consigner(ctx, err)
 }
 
 // Page est une page de contrats ; Suivant est le curseur de la suivante
@@ -105,8 +173,8 @@ type Page struct {
 
 // Lister renvoie une page de contrats, par numéro croissant.
 func (s *ContratService) Lister(ctx context.Context, f Filtre) (Page, error) {
-	if err := s.controler(ctx, "", acces.Gerer); err != nil {
-		return Page{}, err
+	if err := s.controler(ctx, "lister-contrats", "", "", acces.Gerer); err != nil {
+		return Page{}, s.consigner(ctx, err)
 	}
 	if f.Limite <= 0 {
 		f.Limite = TaillePage
@@ -134,6 +202,9 @@ func (s *ContratService) Lister(ctx context.Context, f Filtre) (Page, error) {
 // Commande est une modification du contrat, exprimée dans le langage du
 // domaine : ce qu'elle fait, et qui peut la donner.
 type Commande struct {
+	// Geste est son nom au journal d'audit (l'operationId de l'API), Quoi
+	// ce qu'elle demande, en clair.
+	Geste, Quoi string
 	// Faire applique la commande au contrat.
 	Faire func(c *contrat.Contrat, maintenant time.Time) error
 	// Regle dit si l'acteur peut la donner, sur ce contrat. Nulle : la
@@ -159,7 +230,7 @@ func (s *ContratService) Modifier(ctx context.Context, n contrat.Numero, attendu
 		}
 	}
 	if err != nil {
-		return nil, fmt.Errorf("contrat %s : %w", n, err)
+		return nil, s.consigner(ctx, fmt.Errorf("contrat %s : %w", n, err))
 	}
 	return s.Lire(ctx, n)
 }
@@ -178,7 +249,7 @@ func (s *ContratService) tenter(ctx context.Context, n contrat.Numero, attendue 
 		}
 		// La décision porte sur le contrat que la commande va modifier, lu
 		// dans la même transaction.
-		if err := s.controler(ctx, n, func(a acces.Acteur) error {
+		if err := s.controler(ctx, cmd.Geste, n, cmd.Quoi, func(a acces.Acteur) error {
 			if err := acces.Voir(a, c.Assure().Courriel); err != nil {
 				return err
 			}
@@ -195,6 +266,9 @@ func (s *ContratService) tenter(ctx context.Context, n contrat.Numero, attendue 
 		if err := r.Contrats.Enregistrer(ctx, c); err != nil {
 			return err
 		}
+		if err := s.inscrire(ctx, r, cmd.Geste, n, cmd.Quoi, c.Version()+1); err != nil {
+			return err
+		}
 		return r.Outbox.Add(ctx, c.RetirerEvenements()...)
 	})
 }
@@ -203,18 +277,21 @@ func (s *ContratService) tenter(ctx context.Context, n contrat.Numero, attendue 
 
 // AjouterGarantie souscrit une garantie de plus.
 func AjouterGarantie(g contrat.Garantie) Commande {
-	return Commande{Faire: func(c *contrat.Contrat, m time.Time) error { return c.AjouterGarantie(g, m) }}
+	return Commande{Geste: "ajouter-garantie", Quoi: fmt.Sprintf("%s, plafond %s", g.Nature, g.Plafond),
+		Faire: func(c *contrat.Contrat, m time.Time) error { return c.AjouterGarantie(g, m) }}
 }
 
 // RetirerGarantie retire une garantie.
 func RetirerGarantie(n contrat.Nature) Commande {
-	return Commande{Faire: func(c *contrat.Contrat, m time.Time) error { return c.RetirerGarantie(n, m) }}
+	return Commande{Geste: "retirer-garantie", Quoi: string(n),
+		Faire: func(c *contrat.Contrat, m time.Time) error { return c.RetirerGarantie(n, m) }}
 }
 
 // ModifierPlafond change le plafond d'une garantie, dans la délégation de
 // l'acteur.
 func ModifierPlafond(n contrat.Nature, p valeur.Montant) Commande {
 	return Commande{
+		Geste: "modifier-plafond", Quoi: fmt.Sprintf("%s : %s", n, p),
 		Faire: func(c *contrat.Contrat, m time.Time) error { return c.ModifierPlafond(n, p, m) },
 		Regle: func(a acces.Acteur, c *contrat.Contrat) error {
 			ancien := valeur.Montant{}
@@ -230,12 +307,14 @@ func ModifierPlafond(n contrat.Nature, p valeur.Montant) Commande {
 
 // ChangerBien enregistre un déménagement.
 func ChangerBien(b contrat.Bien) Commande {
-	return Commande{Faire: func(c *contrat.Contrat, m time.Time) error { return c.ChangerBien(b, m) }}
+	return Commande{Geste: "changer-de-bien", Quoi: fmt.Sprintf("%s, valeur %s", b.Adresse, b.Valeur),
+		Faire: func(c *contrat.Contrat, m time.Time) error { return c.ChangerBien(b, m) }}
 }
 
 // Resilier met fin au contrat.
 func Resilier(fin time.Time, motif string) Commande {
 	return Commande{
+		Geste: "resilier", Quoi: fmt.Sprintf("fin %s : %s", fin.Format(time.DateOnly), motif),
 		Faire: func(c *contrat.Contrat, m time.Time) error { return c.Resilier(fin, motif, m) },
 		Regle: func(a acces.Acteur, c *contrat.Contrat) error { return acces.Resilier(a, c.Assure().Courriel) },
 	}

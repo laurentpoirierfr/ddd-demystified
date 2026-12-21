@@ -20,6 +20,9 @@ services.
    d'accès dans le domaine de chaque contexte, refusé ou introuvable, le
    plafond de délégation, et une authentification récente pour changer
    l'IBAN de l'indemnité.
+4. **VII.4** [Traçabilité et audit](tracer/) : un journal d'audit métier
+   dans Contrats et Sinistres, écrit dans la transaction du geste, refus
+   compris, et chaîné pour qu'on ne le réécrive pas sans le voir.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

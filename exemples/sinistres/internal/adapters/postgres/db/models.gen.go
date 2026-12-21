@@ -10,6 +10,28 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Audit struct {
+	Seq        int64
+	Le         time.Time
+	ActeurID   string
+	Acteur     string
+	Roles      []string
+	Geste      string
+	Objet      string
+	Decision   string
+	Motif      string
+	Quoi       string
+	Version    int32
+	Precedente []byte
+	Empreinte  []byte
+}
+
+type AuditTete struct {
+	Seule     bool
+	Seq       int64
+	Empreinte []byte
+}
+
 type Couverture struct {
 	Contrat   string
 	Document  []byte

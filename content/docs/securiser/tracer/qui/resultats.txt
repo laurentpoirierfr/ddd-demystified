@@ -1,0 +1,35 @@
+== Le fait publié : contrat.plafond-modifie.v1, dans le journal contrats
+  metadata : ce_source=assurance/contrats ce_subject=H-1042 ce_type=contrat.plafond-modifie.v1
+  data     : {"contrat":"H-1042","nature":"incendie","ancien_centimes":14000000,"nouveau_centimes":20000000}
+  metadata : ce_source=assurance/contrats ce_subject=H-1042 ce_type=contrat.plafond-modifie.v1
+  data     : {"contrat":"H-1042","nature":"incendie","ancien_centimes":20000000,"nouveau_centimes":18000000}
+
+== L'historique du dossier S-000001
+  déclaration : degat-des-eaux le 02/04/2026
+  expert missionné : roussel
+  expertise : dommages 3 450,00 €, franchise 300,00 €, plafond 2 000,00 € → indemnité 2 000,00 €
+  règlement S-000001/R1 demandé : 2 000,00 € sur FR76 **** **** 0143
+  règlement S-000001/R1 rejeté : la banque refuse le virement : compte clos ; coordonnées à rectifier
+  coordonnées rectifiées : FR76 **** **** 0189
+  règlement S-000001/R2 demandé : 2 000,00 € sur FR76 **** **** 0189
+  règlement S-000001/R2 effectué le 21/12/2026
+
+== Le journal de l'API Contrats : les requêtes sur le plafond
+  PUT /v1/contrats/H-1042/garanties/incendie/plafond 403
+  PUT /v1/contrats/H-1042/garanties/incendie/plafond 200
+  PUT /v1/contrats/H-1042/garanties/incendie/plafond 200
+  champs d'une ligne : bytes, duration, level, method, msg, path, request_id, service, status, time, version
+
+== Le journal du sidecar de Contrats
+  1 × PUT  /v1/contrats/H-1042/garanties/incendie/plafond 200  garnier@example.com
+  1 × PUT  /v1/contrats/H-1042/garanties/incendie/plafond 200  lefebvre@example.com
+  1 × PUT  /v1/contrats/H-1042/garanties/incendie/plafond 403  lefebvre@example.com
+
+== Le journal du sidecar de Sinistres
+  1 × GET  /v1/sinistres/{numero}         404  durand@example.com
+  1 × POST /v1/sinistres                  201  martin@example.com
+  1 × POST /v1/sinistres/{numero}/expertise 200  roussel@example.com
+  1 × POST /v1/sinistres/{numero}/expertise 403  martin@example.com
+  1 × POST /v1/sinistres/{numero}/mission 200  lefebvre@example.com
+  1 × PUT  /v1/sinistres/{numero}/coordonnees 200  martin@example.com
+  1 × PUT  /v1/sinistres/{numero}/coordonnees 403  lefebvre@example.com

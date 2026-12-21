@@ -100,7 +100,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	uow := postgres.NewUnitOfWork(pool, postgres.Sorties{
 		Outbox:  func(tx pgx.Tx) app.Outbox { return commandes.NewOutbox(tx, wmLogger) },
 		Journal: func(tx pgx.Tx) app.Journal { return messaging.NewJournal(tx, wmLogger) },
-	})
+	}).AvecAudit()
 	couvertures := app.NewCouvertureService(uow)
 	sinistres := app.NewSinistreService(uow, time.Now)
 	var apiOpts []httpapi.Option

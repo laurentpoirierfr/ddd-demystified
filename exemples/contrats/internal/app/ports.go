@@ -9,6 +9,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/app/audit"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/contrat"
 )
 
@@ -78,6 +79,14 @@ type Repositories struct {
 	Outbox    Outbox
 	Courriers CourrierRepository
 	Inbox     Inbox
+	// Audit : le journal des décisions (chapitre VII.4). Nul : rien n'est
+	// inscrit (la base en mémoire des tests).
+	Audit Audit
+}
+
+// Audit inscrit une décision au journal, dans la transaction du geste.
+type Audit interface {
+	Inscrire(ctx context.Context, e audit.Entree) error
 }
 
 // UnitOfWork exécute f dans une transaction : tout ce que f écrit est

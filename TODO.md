@@ -189,19 +189,25 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   quand les droits changent ; tests par profil, anonyme compris.
   Décision de l'utilisateur : le service de menu est **le seul à décoder le
   jeton d'authentification** ; les autres services sont sécurisés par un
-  **side car** (choix à faire en temps voulu : oauth2-proxy, Envoy avec son
-  filtre JWT ou ext_authz, un maillage comme Istio ou Linkerd…), ce qui
+  **side car** : **oauth2-proxy** (décision du 2026-12-21, plus simple
+  qu'Envoy ; Istio est étudié en VIII.4), ce qui
   touche aussi VII.2 (authentifier) et VII.6 (échanges entre services)
 
 ### Partie VIII — Déployer
 
 - [ ] **VIII.1 Les images** : une image par service, petite et reproductible
 - [ ] **VIII.2 Kubernetes** : un espace de noms, les manifestes avec Kustomize,
-  la configuration et les secrets
+  la configuration et les secrets ; **Traefik** comme ingress, son
+  middleware ForwardAuth délégant à oauth2-proxy (idée de l'utilisateur,
+  2026-12-21)
 - [ ] **VIII.3 Les dépendances dans le cluster** : PostgreSQL, Redpanda, NATS, Keycloak,
   une base par contexte
 - [ ] **VIII.4 Sécuriser le cluster** : politiques réseau entre contextes,
-  Pod Security, comptes de service, secrets chiffrés
+  Pod Security, comptes de service, secrets chiffrés ; une page « du
+  sidecar au maillage » : **Istio** (mTLS, identités SPIFFE,
+  RequestAuthentication, AuthorizationPolicy) comparé à oauth2-proxy
+  devant le même service, au regard du registre des menaces (idée de
+  l'utilisateur, 2026-12-21)
 - [ ] **VIII.5 L'observabilité** : traces OpenTelemetry d'un sinistre, de
   l'écran à l'indemnisation, sans donnée personnelle
 - [ ] **VIII.6 La livraison continue** : intégration continue, analyse des

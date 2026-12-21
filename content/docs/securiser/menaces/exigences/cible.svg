@@ -84,7 +84,7 @@
   <text x="752" y="370" text-anchor="end" class="e">E4 · VII.4</text>
 
   <rect x="20" y="330" width="380" height="64" rx="6" class="side"/>
-  <text x="34" y="352" class="b">quel sidecar ?</text>
-  <text x="34" y="370" class="s">oauth2-proxy, Envoy (filtre JWT ou ext_authz),</text>
-  <text x="34" y="386" class="s">un maillage (Istio, Linkerd)… choix en VII.6</text>
+  <text x="34" y="352" class="b">le sidecar : oauth2-proxy</text>
+  <text x="34" y="370" class="s">un binaire, quelques options, OpenID Connect natif ;</text>
+  <text x="34" y="386" class="s">un maillage (Istio) est étudié en VIII.4</text>
 </svg>

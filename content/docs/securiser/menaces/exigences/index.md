@@ -140,10 +140,12 @@ Quatre principes guident la suite :
   (chapitre VII.7). Aucun autre code applicatif ne manipule le jeton.
 - **Devant chaque service, un sidecar vérifie le jeton** : signature,
   émetteur, expiration. Il transmet au service une identité déjà vérifiée ;
-  le service n'a plus qu'à la lire et à décider. Le choix du sidecar
-  (oauth2-proxy, Envoy et son filtre JWT ou ext_authz, un maillage comme
-  Istio ou Linkerd) est laissé au chapitre VII.6, quand l'identité des
-  services entrera en jeu.
+  le service n'a plus qu'à la lire et à décider. Le livre retient
+  **oauth2-proxy** : un seul binaire, quelques options, OpenID Connect
+  connu nativement. Envoy (filtre JWT ou ext_authz) ferait le même travail
+  avec une configuration bien plus longue ; un maillage comme Istio
+  ajoute l'identité des services, mais suppose Kubernetes : il est étudié
+  au chapitre VIII.4.
 - **Le domaine décide** (chapitre VII.3), **trace** chaque décision dans un
   journal qu'on ne peut pas réécrire sans le voir (chapitre VII.4), et ne
   publie que les données nécessaires (chapitre VII.5).

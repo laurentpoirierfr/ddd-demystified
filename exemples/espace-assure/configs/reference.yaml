@@ -54,6 +54,34 @@ routes:
     # env : ROUTES_USERS_METHODS
     methods: [GET]
 
+# Connexion OpenID Connect : le BFF garde les jetons, le navigateur n'a qu'un cookie de session
+auth:
+  # Exiger une session sur /api/ et joindre le jeton d'accès aux appels des backends
+  # env : AUTH_ENABLED
+  enabled: false
+  # Émetteur OpenID Connect (son .well-known/openid-configuration est lu au démarrage)
+  # env : AUTH_ISSUER
+  issuer: ""
+  # Identifiant du BFF chez le fournisseur d'identité
+  # env : AUTH_CLIENT_ID
+  client_id: ""
+  # Secret du BFF chez le fournisseur d'identité
+  # env : AUTH_CLIENT_SECRET
+  # secret : jamais affiché en clair
+  client_secret: ""
+  # Adresse de retour après connexion ; son origine est la seule admise pour les écritures
+  # env : AUTH_REDIRECT_URL
+  redirect_url: ""
+  # Portées demandées, séparées par des virgules dans l'environnement
+  # env : AUTH_SCOPES
+  scopes: [openid, profile, email]
+  # Cookie de session réservé à HTTPS (préfixe __Host-) ; faux seulement en développement local
+  # env : AUTH_COOKIE_SECURE
+  cookie_secure: true
+  # Durée maximale d'une session
+  # env : AUTH_SESSION_TTL
+  session_ttl: 8h
+
 # Journal
 log:
   # Niveau : debug, info, warn ou error

@@ -46,7 +46,7 @@ sept, chacune confiée à un chapitre de la partie VII
 ```text
 == Par exigence : les menaces qu'elle doit écarter, et son chapitre
   E1  VII.2  11 menaces  authentifier chaque personne, et traiter l'anonyme comme un profil à part entière
-  E2  VII.2   1 menace   confirmer hors du canal habituel les gestes qui déplacent de l'argent
+  E2  VII.3   1 menace   confirmer hors du canal habituel les gestes qui déplacent de l'argent
   E3  VII.3  16 menaces  autoriser selon le domaine : son contrat, son portefeuille, ses missions, son plafond
   E4  VII.4   7 menaces  tracer qui a décidé quoi, quand, sur quelle base, sans pouvoir le réécrire
   E5  VII.5   4 menaces  ne publier et ne garder que les données personnelles nécessaires
@@ -62,7 +62,9 @@ ce dossier est sur un autre contrat que le sien.
 **E2 n'écarte qu'une menace**, mais la plus coûteuse : remplacer l'IBAN
 d'un dossier pour détourner l'indemnité. Une session volée suffit à le
 faire ; une confirmation hors du canal habituel (un code envoyé à l'assuré,
-une validation par le gestionnaire) l'empêche.
+une validation par le gestionnaire) l'empêche. Elle viendra avec le
+chapitre VII.3, quand l'espace assuré permettra de rectifier son IBAN, et
+seulement sur ses propres dossiers.
 
 **E7 n'écarte aucune menace**, et c'est voulu. Le menu selon le profil
 (chapitre VII.7) améliore l'écran : l'assuré ne voit pas « expertiser », et
@@ -140,10 +142,12 @@ Quatre principes guident la suite :
   (chapitre VII.7). Aucun autre code applicatif ne manipule le jeton.
 - **Devant chaque service, un sidecar vérifie le jeton** : signature,
   émetteur, expiration. Il transmet au service une identité déjà vérifiée ;
-  le service n'a plus qu'à la lire et à décider. Le choix du sidecar
-  (oauth2-proxy, Envoy et son filtre JWT ou ext_authz, un maillage comme
-  Istio ou Linkerd) est laissé au chapitre VII.6, quand l'identité des
-  services entrera en jeu.
+  le service n'a plus qu'à la lire et à décider. Le livre retient
+  **oauth2-proxy** : un seul binaire, quelques options, OpenID Connect
+  connu nativement. Envoy (filtre JWT ou ext_authz) ferait le même travail
+  avec une configuration bien plus longue ; un maillage comme Istio
+  ajoute l'identité des services, mais suppose Kubernetes : il est étudié
+  au chapitre VIII.4.
 - **Le domaine décide** (chapitre VII.3), **trace** chaque décision dans un
   journal qu'on ne peut pas réécrire sans le voir (chapitre VII.4), et ne
   publie que les données nécessaires (chapitre VII.5).

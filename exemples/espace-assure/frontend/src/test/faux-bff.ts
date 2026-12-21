@@ -3,10 +3,10 @@
 // du chapitre VI.3) : une donnée de test qui ne respecte plus le contrat ne
 // compile pas, comme l'écran.
 import { vi } from 'vitest'
-import type { Espace, Problem, Sinistre } from '../api'
+import type { Espace, Moi, Problem, Sinistre } from '../api'
 
 export type Requete = { methode: string; chemin: string; corps?: unknown; cle?: string; a: number }
-type Reponse = { status: number; corps: Espace | Sinistre | Problem } | 'coupure' | 'attente'
+type Reponse = { status: number; corps: Espace | Sinistre | Problem | Moi } | 'coupure' | 'attente'
 
 // fauxBFF remplace fetch : chaque requête reçoit la réponse suivante de la
 // liste (la dernière se répète), et s'inscrit dans requetes. « coupure » :

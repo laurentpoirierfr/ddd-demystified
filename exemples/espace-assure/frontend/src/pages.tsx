@@ -1,7 +1,18 @@
-import type { ApiError } from './api'
+import { connexion, type ApiError } from './api'
 import { Link } from './router'
 
 export function Failure({ error, retry }: { error: ApiError; retry: () => void }) {
+  if (error.problem.status === 401) {
+    return (
+      <div className="error" role="alert">
+        <strong>Connectez-vous pour voir votre espace</strong>
+        <p>Votre session est fermée, ou n'a jamais été ouverte.</p>
+        <a className="bouton" href={connexion(window.location.pathname)}>
+          Se connecter
+        </a>
+      </div>
+    )
+  }
   return (
     <div className="error" role="alert">
       <strong>
@@ -13,8 +24,8 @@ export function Failure({ error, retry }: { error: ApiError; retry: () => void }
   )
 }
 
-// L'accueil. L'authentification viendra en partie VII : en attendant, le
-// contrat se choisit dans l'adresse.
+// L'accueil. Le contrat se choisit encore dans l'adresse : le chapitre VII.3
+// le tirera de la personne connectée.
 export function AccueilPage() {
   return (
     <section className="carte accueil">

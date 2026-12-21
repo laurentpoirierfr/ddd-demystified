@@ -1,0 +1,27 @@
+== Le realm assurance
+  rôles     : assure, gestionnaire, expert
+  clients   : espace-assure, contrats, sinistres, banc-essai, intranet
+  personnes : martin (assure), durand (assure), lefebvre (gestionnaire), roussel (expert)
+
+== L'espace, sans session : Connectez-vous pour voir votre espace
+
+== Le flux, page par page
+  GET  BFF      /contrats/H-1042  → 200
+  GET  BFF      /auth/connexion ?retour  → 302
+  GET  Keycloak …/auth ?client_id&code_challenge&code_challenge_method&nonce&redirect_uri&response_type&scope&state  → 200
+  POST Keycloak /realms/assurance/login-actions/authenticate ?session_code&execution&client_id&tab_id&client_data  → 302
+  GET  BFF      /auth/retour ?state&session_state&iss&code  → 302
+  GET  BFF      /contrats/H-1042  → 304
+
+== De retour dans l'espace
+  en-tête : Claire Martin
+  titre   : Contrat H-1042
+
+== Ce que contiennent les jetons de Mme Martin
+  jeton d'identité : typ ID, aud banc-essai, Claire Martin <martin@example.com>, valable 300 s
+  jeton d'accès    : typ Bearer, aud sinistres,contrats, rôles assure, valable 300 s
+
+== Le jeton d'accès, pour chaque population
+  martin    rôles assure
+  lefebvre  rôles gestionnaire
+  roussel   rôles expert

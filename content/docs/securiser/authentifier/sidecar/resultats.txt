@@ -1,0 +1,24 @@
+== Devant Sinistres, le sidecar vérifie le jeton
+  sans jeton                                 : 401
+  le jeton de Mme Martin, signature altérée  : 403
+  le même contenu, sans signature (alg none) : 403
+  un jeton de l'intranet, sans audience      : 403 (aud : null)
+  le jeton de Mme Martin                     : 200
+
+== Ce que le service reçoit de l'appelant (un service écho derrière un sidecar)
+  Authorization: Bearer eyJhbG…
+  X-Forwarded-Email: martin@example.com
+  X-Forwarded-Preferred-Username: martin
+  X-Forwarded-User: (un identifiant opaque)
+  X-Forwarded-User = sub de Martin : oui
+  en-têtes falsifiés par l'appelant (lefebvre, gestionnaire) : reçu martin@example.com, groupes aucun
+
+== Ce que le sidecar ne fait pas
+  Mme Martin déclare S-000001                          : 201
+  Mme Martin expertise elle-même S-000001, 1 000 000 € : 200
+  M. Durand lit le dossier S-000001 de Mme Martin     : 200
+  sans jeton, sur le port du service, sans le sidecar : 200
+
+== Ce qu'il coûte : 200 lectures d'un dossier, une à la fois
+  directement      : médiane 1,1 ms
+  par le sidecar   : médiane 1,8 ms

@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/espace-assure/frontend"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/espace-assure/internal/auth"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/espace-assure/internal/compose"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/espace-assure/internal/platform/config"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/espace-assure/internal/platform/health"
@@ -81,6 +82,24 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 		return err
 	}
 	transport := proxy.Transport()
+	// La connexion (chapitre VII.2) : sans elle, les API sont ouvertes à tous.
+	var protect func(http.Handler) http.Handler
+	if cfg.Auth.Enabled {
+		a, err := auth.New(ctx, auth.Options{
+			Issuer: cfg.Auth.Issuer, ClientID: cfg.Auth.ClientID, ClientSecret: cfg.Auth.ClientSecret,
+			RedirectURL: cfg.Auth.RedirectURL, Scopes: cfg.Auth.Scopes, CookieSecure: cfg.Auth.CookieSecure,
+			SessionTTL: cfg.Auth.SessionTTL, Log: log,
+		})
+		if err != nil {
+			return err
+		}
+		a.Register(mux)
+		protect = a.Protect
+		transport = auth.Transport(transport)
+		log.Info("authentication", "issuer", cfg.Auth.Issuer, "client", cfg.Auth.ClientID)
+	} else {
+		log.Warn("authentication disabled: /api/ is open to anyone")
+	}
 	proxy.Register(mux, routes, proxy.Options{MaxBodyBytes: cfg.Proxy.MaxBodyBytes, Transport: transport, Log: log})
 	for _, r := range routes {
 		log.Info("route", "name", r.Name, "prefix", r.Prefix, "target", r.Target.Redacted(), "timeout", r.Timeout)
@@ -101,9 +120,13 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	}
 	mux.Handle("/", app)
 
+	var handler http.Handler = mux
+	if protect != nil {
+		handler = protect(mux)
+	}
 	srv := &http.Server{
 		Addr:              cfg.HTTP.Address,
-		Handler:           httpmw.Chain(mux, httpmw.RequestID, httpmw.Tracing, httpmw.AccessLog(log), httpmw.Recover(log)),
+		Handler:           httpmw.Chain(handler, httpmw.RequestID, httpmw.Tracing, httpmw.AccessLog(log), httpmw.Recover(log)),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      60 * time.Second, // au-delà du plus long délai d'un backend

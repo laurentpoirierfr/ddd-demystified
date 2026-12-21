@@ -43,7 +43,24 @@ async function request<T>(path: string, init?: RequestInit, headers: Record<stri
   return body as T
 }
 
+// La session (chapitre VII.2) : le BFF garde les jetons, l'écran ne sait
+// que le nom de la personne connectée. /api/moi n'est pas une API composée :
+// il vient de la connexion du BFF, et n'existe pas quand elle est désactivée.
+export type Moi = { connecte: boolean; nom?: string }
+
+// L'adresse qui lance la connexion, et ramène ensuite à la page retour.
+export const connexion = (retour: string) => `/auth/connexion?retour=${encodeURIComponent(retour)}`
+
 export const api = {
+  // null : le BFF ne demande pas de connexion (parties V et VI).
+  moi: () =>
+    request<Moi>('/api/moi').catch((e: ApiError) => {
+      if (e.problem.status === 404) return null
+      throw e
+    }),
+  // Le BFF ferme sa session et rend l'adresse où fermer celle du
+  // fournisseur d'identité.
+  deconnecter: () => request<{ redirection: string }>('/auth/deconnexion', { method: 'POST' }),
   // Composition : le BFF appelle Contrats et Sinistres en parallèle.
   espace: (contrat: string) => request<Espace>(`/api/espace/${encodeURIComponent(contrat)}`),
   // La déclaration passe par le BFF, qui la relaie à Sinistres avec sa clé

@@ -45,6 +45,7 @@ type Config struct {
 	Web       WebConfig              `mapstructure:"web" doc:"Application web embarquée (le build de web/)"`
 	Proxy     ProxyConfig            `mapstructure:"proxy" doc:"Proxy vers les API (réglages communes à toutes les routes)"`
 	Routes    map[string]RouteConfig `mapstructure:"routes" doc:"Table de routage : une entrée par API, nommée (users, orders…)"`
+	Auth      AuthConfig             `mapstructure:"auth" doc:"Connexion OpenID Connect : le BFF garde les jetons, le navigateur n'a qu'un cookie de session"`
 	Log       LogConfig              `mapstructure:"log" doc:"Journal"`
 	Telemetry TelemetryConfig        `mapstructure:"telemetry" doc:"Traces OpenTelemetry, envoyées au collecteur"`
 	Shutdown  ShutdownConfig         `mapstructure:"shutdown" doc:"Arrêt"`
@@ -75,6 +76,19 @@ type RouteConfig struct {
 	Target  string        `mapstructure:"target" example:"http://localhost:8091/api/v1/users" doc:"URL du backend qui remplace le préfixe"`
 	Timeout time.Duration `mapstructure:"timeout" example:"5s" doc:"Délai de cette route (facultatif : proxy.default_timeout)"`
 	Methods []string      `mapstructure:"methods" example:"GET" doc:"Méthodes HTTP relayées, séparées par des virgules dans l'environnement ; une autre méthode reçoit 405. Sans méthode, rien n'est relayé : le backend ne sert qu'aux API de composition"`
+}
+
+// AuthConfig règle la connexion par OpenID Connect (chapitre VII.2). Désactivée,
+// les API sont ouvertes à tous, comme aux parties V et VI.
+type AuthConfig struct {
+	Enabled      bool          `mapstructure:"enabled" default:"false" doc:"Exiger une session sur /api/ et joindre le jeton d'accès aux appels des backends"`
+	Issuer       string        `mapstructure:"issuer" example:"http://localhost:18180/realms/assurance" doc:"Émetteur OpenID Connect (son .well-known/openid-configuration est lu au démarrage)"`
+	ClientID     string        `mapstructure:"client_id" example:"espace-assure" doc:"Identifiant du BFF chez le fournisseur d'identité"`
+	ClientSecret string        `mapstructure:"client_secret" secret:"true" example:"change-me" doc:"Secret du BFF chez le fournisseur d'identité"`
+	RedirectURL  string        `mapstructure:"redirect_url" example:"http://localhost:8080/auth/retour" doc:"Adresse de retour après connexion ; son origine est la seule admise pour les écritures"`
+	Scopes       []string      `mapstructure:"scopes" default:"openid,profile,email" doc:"Portées demandées, séparées par des virgules dans l'environnement"`
+	CookieSecure bool          `mapstructure:"cookie_secure" default:"true" doc:"Cookie de session réservé à HTTPS (préfixe __Host-) ; faux seulement en développement local"`
+	SessionTTL   time.Duration `mapstructure:"session_ttl" default:"8h" doc:"Durée maximale d'une session"`
 }
 
 type LogConfig struct {
@@ -169,6 +183,20 @@ func (c Config) validate() error {
 		errs = append(errs, fmt.Errorf("proxy.max_body_bytes: %d, must be positive", c.Proxy.MaxBodyBytes))
 	}
 	errs = append(errs, c.validateRoutes()...)
+	if c.Auth.Enabled {
+		if err := checkURL(c.Auth.Issuer, "http", "https"); err != nil {
+			errs = append(errs, fmt.Errorf("auth.issuer: %w", err))
+		}
+		if err := checkURL(c.Auth.RedirectURL, "http", "https"); err != nil {
+			errs = append(errs, fmt.Errorf("auth.redirect_url: %w", err))
+		}
+		if c.Auth.ClientID == "" || c.Auth.ClientSecret == "" {
+			errs = append(errs, errors.New("auth.client_id, auth.client_secret: required when auth.enabled"))
+		}
+		if c.Auth.SessionTTL <= 0 {
+			errs = append(errs, fmt.Errorf("auth.session_ttl: %v, must be positive", c.Auth.SessionTTL))
+		}
+	}
 	var level slog.Level
 	if err := level.UnmarshalText([]byte(c.Log.Level)); err != nil {
 		errs = append(errs, fmt.Errorf("log.level: %w", err))

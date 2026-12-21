@@ -32,7 +32,7 @@
   <text x="290" y="61" text-anchor="middle" class="b">Keycloak</text>
   <text x="290" y="79" text-anchor="middle" class="s">OpenID Connect</text>
   <line x1="290" y1="92" x2="290" y2="173" class="l" marker-start="url(#f)" marker-end="url(#f)"/>
-  <text x="298" y="138" class="e">E1 E2 · VII.2</text>
+  <text x="298" y="138" class="e">E1 · VII.2</text>
 
   <rect x="200" y="175" width="180" height="50" rx="6" class="acc"/>
   <text x="290" y="196" text-anchor="middle" class="b">BFF</text>
@@ -84,7 +84,7 @@
   <text x="752" y="370" text-anchor="end" class="e">E4 · VII.4</text>
 
   <rect x="20" y="330" width="380" height="64" rx="6" class="side"/>
-  <text x="34" y="352" class="b">quel sidecar ?</text>
-  <text x="34" y="370" class="s">oauth2-proxy, Envoy (filtre JWT ou ext_authz),</text>
-  <text x="34" y="386" class="s">un maillage (Istio, Linkerd)… choix en VII.6</text>
+  <text x="34" y="352" class="b">le sidecar : oauth2-proxy</text>
+  <text x="34" y="370" class="s">un binaire, quelques options, OpenID Connect natif ;</text>
+  <text x="34" y="386" class="s">un maillage (Istio) est étudié en VIII.4</text>
 </svg>

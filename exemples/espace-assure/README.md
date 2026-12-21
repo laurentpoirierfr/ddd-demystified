@@ -36,6 +36,16 @@ go run ./cmd/bff -print-config     # configuration effective, source de chaque v
 make config-reference              # régénère reference.yaml et bff.env.example
 ```
 
+## Connexion (chapitre VII.2)
+
+Désactivée par défaut (`auth.enabled: false`) : les API sont alors ouvertes
+à tous, comme aux parties V et VI. Activée, le BFF connecte la personne par
+OpenID Connect (code d'autorisation avec PKCE), garde ses jetons dans une
+session en mémoire, ne donne au navigateur qu'un cookie HttpOnly, exige
+une session sur `/api/` (sauf `/api/moi`), refuse les écritures venues
+d'une autre origine, et joint le jeton d'accès aux appels des backends
+(`internal/auth`). Les clés `auth.*` sont dans `configs/reference.yaml`.
+
 ## Tests
 
 | Niveau | Ce qui est testé | Commande |

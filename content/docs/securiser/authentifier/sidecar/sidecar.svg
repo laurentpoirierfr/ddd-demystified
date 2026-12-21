@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-labelledby="titre">
+  <title id="titre">Le sidecar oauth2-proxy devant Sinistres : il refuse une requête sans jeton (401), un jeton altéré, non signé ou adressé à une autre application (403) ; il laisse passer le jeton de Mme Martin et transmet son identité au service ; mais il ne dit pas si elle a le droit d'expertiser, et le port du service reste joignable sans lui</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}
+    .s{font-size:12px;fill:#4b5563}
+    .m{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:11.5px}
+    .box{fill:#fff;stroke:#374151;stroke-width:1.2}
+    .acc{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    .ko{fill:#fde2d3;stroke:#c2410c;stroke-width:1.2}
+    .side{fill:#fef3c7;stroke:#b45309;stroke-width:1.2;stroke-dasharray:5 3}
+    .zone{fill:none;stroke:#9ca3af;stroke-width:1.2;stroke-dasharray:6 4}
+    .l{fill:none;stroke:#374151;stroke-width:1.4}
+    .lko{fill:none;stroke:#c2410c;stroke-width:1.6}
+    .fl{fill:#374151}.fk{fill:#c2410c}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}
+      .box{fill:#1f2937;stroke:#9ca3af}.acc{fill:#0c4a6e;stroke:#7dd3fc}
+      .ko{fill:#7c2d12;stroke:#fb923c}.side{fill:#78350f;stroke:#fbbf24}
+      .zone{stroke:#6b7280}.l{stroke:#d1d5db}.fl{fill:#d1d5db}.lko{stroke:#fb923c}.fk{fill:#fb923c}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fl"/></marker>
+    <marker id="k" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fk"/></marker>
+  </defs>
+
+  <rect x="20" y="60" width="170" height="50" rx="6" class="acc"/>
+  <text x="105" y="81" text-anchor="middle" class="b">BFF</text>
+  <text x="105" y="99" text-anchor="middle" class="s">session de Mme Martin</text>
+
+  <rect x="20" y="240" width="170" height="50" rx="6" class="ko"/>
+  <text x="105" y="261" text-anchor="middle" class="b">quelqu'un,</text>
+  <text x="105" y="279" text-anchor="middle" class="s">dans le réseau</text>
+
+  <rect x="300" y="30" width="570" height="140" rx="10" class="zone"/>
+  <text x="856" y="50" text-anchor="end" class="s">en Kubernetes : un pod, un seul port exposé (partie VIII)</text>
+
+  <rect x="320" y="60" width="200" height="50" rx="6" class="side"/>
+  <text x="420" y="81" text-anchor="middle" class="b">sidecar oauth2-proxy</text>
+  <text x="420" y="99" text-anchor="middle" class="s">:18152</text>
+
+  <rect x="660" y="60" width="190" height="50" rx="6" class="box"/>
+  <text x="755" y="81" text-anchor="middle" class="b">Sinistres</text>
+  <text x="755" y="99" text-anchor="middle" class="s">:18142</text>
+
+  <line x1="190" y1="85" x2="318" y2="85" class="l" marker-end="url(#f)"/>
+  <text x="200" y="76" class="m">Bearer eyJ…</text>
+  <line x1="520" y1="85" x2="658" y2="85" class="l" marker-end="url(#f)"/>
+  <text x="530" y="128" class="m">X-Forwarded-User</text>
+  <text x="530" y="144" class="m">X-Forwarded-Email</text>
+  <text x="530" y="160" class="m">Authorization</text>
+  <text x="532" y="76" class="s">200 : l'identité vérifiée</text>
+
+  <path d="M190,255 C250,255 300,170 330,112" class="lko" marker-end="url(#k)"/>
+  <text x="330" y="200" class="s">sans jeton : 401</text>
+  <text x="330" y="216" class="s">signature altérée : 403</text>
+  <text x="330" y="232" class="s">sans signature (alg none) : 403</text>
+  <text x="330" y="248" class="s">jeton de l'intranet, sans audience : 403</text>
+
+  <path d="M190,275 C450,300 700,260 750,112" class="lko" marker-end="url(#k)"/>
+  <text x="600" y="300" class="s">sans jeton, droit sur le port du service : 200</text>
+  <text x="600" y="316" class="s">→ un seul chemin vers le service (VIII.4)</text>
+
+  <text x="20" y="352" class="b">Et avec un jeton valide ?</text>
+  <text x="20" y="372" class="s">Mme Martin expertise elle-même son dossier : 200. M. Durand lit le dossier de Mme Martin : 200.</text>
+  <text x="20" y="390" class="s">Le sidecar sait qui appelle ; il ne sait pas ce qu'elle a le droit de faire : c'est le domaine qui décide (VII.3).</text>
+</svg>

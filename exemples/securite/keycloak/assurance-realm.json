@@ -1,0 +1,206 @@
+{
+  "realm": "assurance",
+  "enabled": true,
+  "displayName": "Assurance habitation",
+  "sslRequired": "external",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "assure",
+        "description": "l'assuré, sur ses propres contrats et dossiers"
+      },
+      {
+        "name": "gestionnaire",
+        "description": "le gestionnaire, sur son portefeuille"
+      },
+      {
+        "name": "expert",
+        "description": "l'expert, sur les dossiers qu'on lui a confiés"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "espace-assure",
+      "name": "Espace assuré (BFF)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "espace-assure-secret-dev",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://127.0.0.1:18145/auth/retour"
+      ],
+      "webOrigins": [
+        "http://127.0.0.1:18145"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://127.0.0.1:18145/"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience contrats",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "contrats",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience sinistres",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "sinistres",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "contrats",
+      "name": "API Contrats (son sidecar)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "contrats-secret-dev",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    },
+    {
+      "clientId": "sinistres",
+      "name": "API Sinistres (son sidecar)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "sinistres-secret-dev",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    },
+    {
+      "clientId": "banc-essai",
+      "name": "Banc d'essai des démonstrations : jamais en production",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "banc-essai-secret-dev",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "audience contrats",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "contrats",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience sinistres",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "sinistres",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "intranet",
+      "name": "Intranet de la compagnie : une autre application",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "intranet-secret-dev",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "martin",
+      "enabled": true,
+      "email": "martin@example.com",
+      "emailVerified": true,
+      "firstName": "Claire",
+      "lastName": "Martin",
+      "realmRoles": [
+        "assure"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "martin",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "durand",
+      "enabled": true,
+      "email": "durand@example.com",
+      "emailVerified": true,
+      "firstName": "Paul",
+      "lastName": "Durand",
+      "realmRoles": [
+        "assure"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "durand",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "lefebvre",
+      "enabled": true,
+      "email": "lefebvre@example.com",
+      "emailVerified": true,
+      "firstName": "Sophie",
+      "lastName": "Lefebvre",
+      "realmRoles": [
+        "gestionnaire"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "lefebvre",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "roussel",
+      "enabled": true,
+      "email": "roussel@example.com",
+      "emailVerified": true,
+      "firstName": "Marc",
+      "lastName": "Roussel",
+      "realmRoles": [
+        "expert"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "roussel",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

@@ -186,8 +186,9 @@ devient un lien quand il est publié.
   puis ouvrir chaque flux, le port 8080 fermé ; Redpanda et NATS avec des
   comptes et des droits ; Pod Security, pas de jeton de l'API, les Secrets
   chiffrés dans etcd.
-- **VIII.5** L'observabilité : traces OpenTelemetry d'un sinistre, de l'écran
-  à l'indemnisation, sans donnée personnelle.
+- **VIII.5** [L'observabilité](docs/deployer/observabilite/) : une trace de
+  l'écran au règlement, à travers Redpanda et NATS ; ce que la trace ne doit
+  pas dire, nettoyé dans le collecteur ; échantillonner à la racine.
 - **VIII.6** La livraison continue : intégration continue, analyse des
   vulnérabilités, images signées et SBOM, GitOps.
 - **VIII.7** Faire évoluer le domaine : une nouvelle garantie, versionner les

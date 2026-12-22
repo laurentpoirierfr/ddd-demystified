@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" role="img" aria-labelledby="titre">
+  <title id="titre">Le chemin d'une trace : le BFF ouvre une nouvelle trace pour chaque requête du navigateur, et ne garde le traceparent reçu que comme lien. Le contexte passe ensuite dans l'en-tête HTTP traceparent jusqu'à l'API Sinistres, à travers le sidecar qui le relaie sans rien y ajouter, puis dans les métadonnées des messages : par Redpanda vers le worker de Sinistres, par NATS vers Indemnisation et retour. Chaque service envoie ses spans au collecteur, qui retire l'adresse IP, le navigateur et la chaîne de requête, et masque courriels et IBAN, avant de les confier à Jaeger, consulté par port-forward.</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}
+    .s{font-size:12px;fill:#4b5563}
+    .m{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:11.5px;fill:#0369a1}
+    .box{fill:#fff;stroke:#374151;stroke-width:1.2}
+    .acc{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    .ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.2}
+    .side{fill:#fef3c7;stroke:#b45309;stroke-width:1.2;stroke-dasharray:5 3}
+    .l{fill:none;stroke:#374151;stroke-width:1.4}
+    .d{fill:none;stroke:#6b7280;stroke-width:1.2;stroke-dasharray:4 4}
+    .fl{fill:#374151}
+    .fd{fill:#6b7280}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}.m{fill:#7dd3fc}
+      .box{fill:#1f2937;stroke:#9ca3af}.acc{fill:#0c4a6e;stroke:#7dd3fc}
+      .ok{fill:#14532d;stroke:#4ade80}.side{fill:#78350f;stroke:#fbbf24}
+      .l{stroke:#d1d5db}.d{stroke:#9ca3af}.fl{fill:#d1d5db}.fd{fill:#9ca3af}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fl"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fd"/></marker>
+  </defs>
+
+  <!-- Ligne du haut : la requête -->
+  <rect x="20" y="40" width="130" height="56" rx="6" class="box"/>
+  <text x="85" y="64" text-anchor="middle" class="b">Navigateur</text>
+  <text x="85" y="82" text-anchor="middle" class="s">traceparent ignoré</text>
+
+  <rect x="200" y="40" width="140" height="56" rx="6" class="acc"/>
+  <text x="270" y="64" text-anchor="middle" class="b">BFF</text>
+  <text x="270" y="82" text-anchor="middle" class="s">ouvre la trace</text>
+
+  <rect x="400" y="40" width="120" height="56" rx="6" class="side"/>
+  <text x="460" y="64" text-anchor="middle" class="b">sidecar</text>
+  <text x="460" y="82" text-anchor="middle" class="s">relaie l'en-tête</text>
+
+  <rect x="580" y="40" width="150" height="56" rx="6" class="acc"/>
+  <text x="655" y="64" text-anchor="middle" class="b">API Sinistres</text>
+  <text x="655" y="82" text-anchor="middle" class="s">+ outbox</text>
+
+  <line x1="150" y1="68" x2="198" y2="68" class="l" marker-end="url(#f)"/>
+  <line x1="340" y1="68" x2="398" y2="68" class="l" marker-end="url(#f)"/>
+  <line x1="520" y1="68" x2="578" y2="68" class="l" marker-end="url(#f)"/>
+  <text x="369" y="30" text-anchor="middle" class="m">traceparent</text>
+  <text x="549" y="30" text-anchor="middle" class="m">traceparent</text>
+
+  <!-- Ligne du milieu : les messages -->
+  <rect x="470" y="170" width="120" height="50" rx="6" class="box"/>
+  <text x="530" y="192" text-anchor="middle" class="b">Redpanda</text>
+  <text x="530" y="209" text-anchor="middle" class="s">journal sinistres</text>
+  <rect x="680" y="170" width="120" height="50" rx="6" class="box"/>
+  <text x="740" y="192" text-anchor="middle" class="b">NATS</text>
+  <text x="740" y="209" text-anchor="middle" class="s">commandes</text>
+
+  <path d="M630,96 L560,168" class="l" marker-end="url(#f)"/>
+  <path d="M690,96 L725,168" class="l" marker-end="url(#f)"/>
+  <text x="560" y="135" text-anchor="end" class="m">métadonnées</text>
+  <text x="718" y="135" class="m">en-têtes</text>
+
+  <rect x="400" y="270" width="160" height="56" rx="6" class="acc"/>
+  <text x="480" y="294" text-anchor="middle" class="b">worker Sinistres</text>
+  <text x="480" y="312" text-anchor="middle" class="s">tableau, délais, réponses</text>
+  <rect x="660" y="270" width="160" height="56" rx="6" class="acc"/>
+  <text x="740" y="294" text-anchor="middle" class="b">Indemnisation</text>
+  <text x="740" y="312" text-anchor="middle" class="s">règle, puis répond</text>
+
+  <line x1="515" y1="220" x2="495" y2="268" class="l" marker-end="url(#f)"/>
+  <line x1="740" y1="220" x2="740" y2="268" class="l" marker-end="url(#f)"/>
+  <path d="M660,312 C620,330 590,330 562,312" class="l" marker-end="url(#f)"/>
+  <text x="611" y="345" text-anchor="middle" class="s">réponse, par NATS</text>
+
+  <!-- Le collecteur et Jaeger -->
+  <rect x="40" y="400" width="300" height="86" rx="6" class="ok"/>
+  <text x="190" y="424" text-anchor="middle" class="b">Collecteur OpenTelemetry</text>
+  <text x="190" y="444" text-anchor="middle" class="s">retire : adresse IP, navigateur, requête</text>
+  <text x="190" y="462" text-anchor="middle" class="s">masque : courriels, IBAN</text>
+  <text x="190" y="478" text-anchor="middle" class="s">un seul endroit, pour tous les services</text>
+
+  <rect x="420" y="415" width="150" height="56" rx="6" class="box"/>
+  <text x="495" y="439" text-anchor="middle" class="b">Jaeger</text>
+  <text x="495" y="457" text-anchor="middle" class="s">en mémoire</text>
+  <line x1="340" y1="443" x2="418" y2="443" class="l" marker-end="url(#f)"/>
+  <text x="680" y="439" class="s">consulté par port-forward,</text>
+  <text x="680" y="457" class="s">hors de l'entrée publique</text>
+  <line x1="676" y1="443" x2="572" y2="443" class="d" marker-end="url(#g)"/>
+
+  <!-- Les spans vers le collecteur -->
+  <path d="M270,96 L230,398" class="d" marker-end="url(#g)"/>
+  <path d="M580,90 C350,160 300,300 270,398" class="d" marker-end="url(#g)"/>
+  <path d="M400,310 C340,340 320,370 300,398" class="d" marker-end="url(#g)"/>
+  <path d="M660,326 C560,390 420,380 330,404" class="d" marker-end="url(#g)"/>
+  <text x="120" y="250" class="s">les spans (OTLP)</text>
+</svg>

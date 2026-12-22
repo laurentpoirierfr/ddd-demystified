@@ -1,0 +1,14 @@
+# L'observabilité (chapitre VIII.5) : les services envoient leurs traces au
+# collecteur OpenTelemetry, qui retire ce qui touche aux personnes, puis les
+# confie à Jaeger. Jaeger n'est pas sur l'entrée publique : on le consulte
+# par port-forward, un geste d'administrateur.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - collecteur.yaml
+  - jaeger.yaml
+  - reseau.yaml
+configMapGenerator:
+  - name: collecteur
+    files:
+      - collecteur.conf.yaml

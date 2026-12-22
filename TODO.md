@@ -289,8 +289,13 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   durcies), compte default sans jeton, Secrets chiffrés dans etcd
   (chiffrement.sh, secretbox). Fait le 2026-12-22. Istio renvoyé à VIII.10 ;
   TLS entre services et bus aussi (mTLS du maillage)
-- [ ] **VIII.5 L'observabilité** : traces OpenTelemetry d'un sinistre, de
-  l'écran à l'indemnisation, sans donnée personnelle
+- [x] **VIII.5 L'observabilité** : collecteur OpenTelemetry 0.167 et
+  Jaeger 2.23 (composant observabilite), Indemnisation instrumenté (traces
+  et trace_id dans les journaux), middleware Route (spans nommés par la
+  route), BFF en entrée publique (WithPublicEndpointFn), nettoyage dans le
+  collecteur (attributes + redaction), échantillonnage ParentBased démontré.
+  Fait le 2026-12-22. Reste possible : métriques (RED, spanmetrics),
+  tail sampling, le menu instrumenté
 - [ ] **VIII.6 La livraison continue** : intégration continue, analyse des
   vulnérabilités, images signées et SBOM, GitOps
 - [ ] **VIII.7 Faire évoluer le domaine** : une nouvelle garantie, versionner

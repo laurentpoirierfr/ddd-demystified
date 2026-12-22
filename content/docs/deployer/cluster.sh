@@ -141,3 +141,29 @@ sleep 1
 SH
 )
 tableau() { while IFS='|' read -r l v; do ligne "$l" "$v"; done; }
+
+# Jaeger (chapitre VIII.5), par port-forward sur le port 18686 du poste :
+# il n'est pas sur l'entrée publique.
+JAEGER=http://127.0.0.1:18686
+PFJ=
+jaeger_ouvrir() {
+  "${KA[@]}" port-forward svc/jaeger 18686:16686 >/dev/null 2>&1 &
+  PFJ=$!
+  for _ in $(seq 50); do curl -s -o /dev/null "$JAEGER/" && return 0; sleep 0.2; done
+  echo "Jaeger injoignable" >&2; return 1
+}
+jaeger_fermer() { [ -n "$PFJ" ] && kill "$PFJ" 2>/dev/null; PFJ=; }
+
+# traces SERVICE [OPÉRATION] [MINUTES] : les identifiants des traces récentes
+# d'un service (10 minutes par défaut), les plus récentes d'abord.
+traces() {
+  local op=${2:-} min=${3:-10}
+  curl -s -G "$JAEGER/api/v3/traces" --data-urlencode "query.service_name=$1" \
+    ${op:+--data-urlencode "query.operation_name=$op"} \
+    --data-urlencode "query.start_time_min=$(date -u -d "-$min min" +%Y-%m-%dT%H:%M:%SZ)" \
+    --data-urlencode "query.start_time_max=$(date -u -d '+1 min' +%Y-%m-%dT%H:%M:%SZ)" |
+    jq -r '[.result.resourceSpans[]?.scopeSpans[].spans[] | {traceId, t: (.startTimeUnixNano | tonumber)}]
+      | group_by(.traceId) | map({traceId: .[0].traceId, t: (map(.t) | min)}) | sort_by(-.t) | .[].traceId'
+}
+# trace ID : la trace complète (OTLP JSON).
+trace() { curl -s "$JAEGER/api/v3/traces/$1"; }

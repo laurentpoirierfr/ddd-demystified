@@ -59,4 +59,5 @@ reprend celui de la précédente.
   - **VIII.2** [Kubernetes](deployer/kubernetes/)
   - **VIII.3** [Les dépendances dans le cluster](deployer/dependances/)
   - **VIII.4** [Sécuriser le cluster](deployer/securite/)
+  - **VIII.5** [L'observabilité](deployer/observabilite/)
 - **[Annexes](annexes/)**

@@ -1,0 +1,31 @@
+# Le collecteur reçoit les traces des pods de l'espace de noms ; Jaeger ne
+# reçoit que celles du collecteur. L'interface de Jaeger (16686) n'est
+# ouverte à aucun pod : on la consulte par port-forward.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-collecteur
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: collecteur}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - {protocol: TCP, port: 4318}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-jaeger
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: jaeger}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: collecteur}
+      ports:
+        - {protocol: TCP, port: 4317}

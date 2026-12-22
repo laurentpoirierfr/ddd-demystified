@@ -1,0 +1,53 @@
+# Le collecteur OpenTelemetry : il reçoit les traces des services (OTLP),
+# les nettoie, puis les envoie à Jaeger. Le nettoyage se fait ici, à un seul
+# endroit, quel que soit le service ou la bibliothèque qui a produit le span.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 200
+  # Les attributs qui désignent une personne ou sa machine, posés d'office
+  # par l'instrumentation HTTP : l'adresse IP, le navigateur, la chaîne de
+  # requête. Ils ne servent pas à comprendre le système.
+  attributes/personnes:
+    actions:
+      - {key: client.address, action: delete}
+      - {key: network.peer.address, action: delete}
+      - {key: network.peer.port, action: delete}
+      - {key: user_agent.original, action: delete}
+      - {key: url.query, action: delete}
+      - {key: enduser.id, action: delete}
+  # Le filet : une valeur qui ressemble à un courriel ou à un IBAN, quel que
+  # soit l'attribut, est masquée. Ce qu'il attrape est un défaut à corriger
+  # dans le service : le compteur redaction.masked.count le signale.
+  redaction:
+    allow_all_keys: true
+    blocked_values:
+      - '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+      - '\b[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}\b'
+    summary: info
+
+exporters:
+  otlp_grpc/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+    # Les spans partent par lots, depuis une file : le processeur batch est
+    # déprécié au profit de cette file de l'exportateur.
+    sending_queue:
+      batch: {}
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/personnes, redaction]
+      exporters: [otlp_grpc/jaeger]
+  telemetry:
+    logs:
+      level: warn

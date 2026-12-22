@@ -134,9 +134,10 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	}
 	mux.Handle("/", app)
 
-	var handler http.Handler = mux
+	// Route nomme chaque span par sa route : il se place juste devant mux.
+	var handler = httpmw.Route(mux)
 	if protect != nil {
-		handler = protect(mux)
+		handler = protect(handler)
 	}
 	srv := &http.Server{
 		Addr:              cfg.HTTP.Address,

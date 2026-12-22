@@ -147,6 +147,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VIII.4.1 | `content/docs/deployer/securite/reseau/demo.sh` | depuis le menu, le BFF et un pod imposteur : ce qui est joignable sans puis avec les politiques réseau | Podman, Go, kubectl, helm, minikube, jq |
 | VIII.4.2 | `content/docs/deployer/securite/bus/demo.sh` | les refus de Redpanda et de NATS, puis un sinistre réglé de bout en bout | Podman, Go, kubectl, helm, minikube, jq, curl |
 | VIII.4.3 | `content/docs/deployer/securite/pods/demo.sh` | Pod Security, les jetons de l'API, les Secrets chiffrés dans etcd | Podman, Go, kubectl, helm, minikube, jq |
+| VIII.5.1 | `content/docs/deployer/observabilite/trace/demo.sh` | la trace d'une déclaration depuis l'écran et celle d'une expertise jusqu'au règlement, leurs journaux | Podman, Go, kubectl, helm, minikube, jq, curl, Python 3, réseau |
+| VIII.5.2 | `content/docs/deployer/observabilite/personnes/demo.sh` | un span piégé nettoyé par le collecteur, la fouille des traces réelles | Podman, Go, kubectl, helm, minikube, jq, curl |
+| VIII.5.3 | `content/docs/deployer/observabilite/exploiter/demo.sh` | l'échantillonnage décidé à la racine, ce que coûte une trace | Podman, Go, kubectl, helm, minikube, jq, curl |
 
 ## Licence
 

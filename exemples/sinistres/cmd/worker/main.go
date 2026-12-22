@@ -194,7 +194,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	h.Register(mux)
 	srv := &http.Server{
 		Addr:              cfg.HTTP.Address,
-		Handler:           httpmw.Chain(mux, httpmw.RequestID, httpmw.Tracing, httpmw.AccessLog(log), httpmw.Recover(log)),
+		Handler:           httpmw.Chain(httpmw.Route(mux), httpmw.RequestID, httpmw.Tracing, httpmw.AccessLog(log), httpmw.Recover(log)),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	return runner.Run(ctx, log,

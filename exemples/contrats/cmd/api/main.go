@@ -156,9 +156,10 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	mux := http.NewServeMux()
 	h.Register(mux)
 	httpapi.New(mux, contrats, log)
-	var handler http.Handler = mux
+	// Route nomme chaque span par sa route : il se place juste devant mux.
+	var handler = httpmw.Route(mux)
 	if cfg.Autorisation.Enabled {
-		handler = httpapi.Identite(mux)
+		handler = httpapi.Identite(handler)
 	}
 
 	srv := &http.Server{

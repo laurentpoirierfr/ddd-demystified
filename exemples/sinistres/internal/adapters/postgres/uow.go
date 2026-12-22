@@ -25,6 +25,7 @@ type UnitOfWork struct {
 	pool    *pgxpool.Pool
 	sorties Sorties
 	audit   bool
+	coffre  Coffre
 }
 
 // AvecAudit donne aux transactions le journal d'audit (chapitre VII.4).
@@ -32,6 +33,13 @@ type UnitOfWork struct {
 // précédentes s'en passent, et leurs traces restent celles qu'ils montrent.
 func (u *UnitOfWork) AvecAudit() *UnitOfWork {
 	u.audit = true
+	return u
+}
+
+// AvecCoffre scelle les données personnelles en base : le courriel et
+// l'adresse des couvertures, l'IBAN des dossiers (chapitre VII.5).
+func (u *UnitOfWork) AvecCoffre(c Coffre) *UnitOfWork {
+	u.coffre = c
 	return u
 }
 
@@ -58,7 +66,7 @@ func (u *UnitOfWork) Do(ctx context.Context, f func(ctx context.Context, r app.R
 		if u.audit {
 			a = auditRepository{q}
 		}
-		return f(ctx, app.Repositories{Couvertures: couvertureRepository{q}, Sinistres: sinistreRepository{q},
+		return f(ctx, app.Repositories{Couvertures: couvertureRepository{q, donnees{u.coffre}}, Sinistres: sinistreRepository{q, donnees{u.coffre}},
 			Echeances: echeancier{q}, Outbox: outbox, Journal: journal, Inbox: inbox{q}, Idempotence: idempotence{q},
 			Audit: a})
 	})

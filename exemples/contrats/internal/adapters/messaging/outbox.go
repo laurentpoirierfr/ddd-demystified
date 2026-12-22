@@ -35,13 +35,28 @@ var queueSchema = sql.PostgreSQLQueueSchema{}
 // Outbox écrit les événements dans la table de l'outbox, avec la transaction
 // des données. Le forwarder les relaie ensuite vers Redpanda.
 type Outbox struct {
-	pub message.Publisher
-	now func() time.Time
+	pub      message.Publisher
+	now      func() time.Time
+	scelleur Scelleur
 }
+
+// Scelleur chiffre une donnée personnelle avec la clé de son sujet : le
+// coffre du chapitre VII.5 (coffre.Coffre).
+type Scelleur interface {
+	Sceller(ctx context.Context, sujet, clair string) (string, error)
+}
+
+// Option règle l'outbox.
+type Option func(*Outbox)
+
+// AvecCoffre scelle les données personnelles des événements (le nom et le
+// courriel de l'assuré, l'adresse du bien) avec la clé du contrat, avant de
+// les publier dans un journal qui ne s'efface pas (chapitre VII.5).
+func AvecCoffre(s Scelleur) Option { return func(o *Outbox) { o.scelleur = s } }
 
 // NewOutbox crée l'outbox d'une transaction : à brancher sur
 // postgres.NewUnitOfWork.
-func NewOutbox(tx pgx.Tx, logger watermill.LoggerAdapter) app.Outbox {
+func NewOutbox(tx pgx.Tx, logger watermill.LoggerAdapter, options ...Option) app.Outbox {
 	sqlPub, err := sql.NewPublisher(sql.TxFromPgx(tx), sql.PublisherConfig{
 		SchemaAdapter:        queueSchema,
 		AutoInitializeSchema: false, // la table est créée par les migrations, jamais dans une transaction
@@ -51,10 +66,14 @@ func NewOutbox(tx pgx.Tx, logger watermill.LoggerAdapter) app.Outbox {
 	}
 	// Le publieur du forwarder enveloppe chaque message avec son sujet de
 	// destination, et l'écrit dans le topic de l'outbox.
-	return Outbox{
+	o := Outbox{
 		pub: forwarder.NewPublisher(sqlPub, forwarder.PublisherConfig{ForwarderTopic: OutboxTopic}),
 		now: time.Now,
 	}
+	for _, opt := range options {
+		opt(&o)
+	}
+	return o
 }
 
 // Add enregistre les événements dans la transaction en cours. Chaque message
@@ -71,6 +90,10 @@ func (o Outbox) Add(ctx context.Context, events ...contrat.Evenement) error {
 
 func (o Outbox) add(ctx context.Context, e contrat.Evenement) error {
 	id := uuid.Must(uuid.NewV7()).String()
+	e, err := o.sceller(ctx, e)
+	if err != nil {
+		return err
+	}
 	topic, msg, err := Encode(e, id, o.now())
 	if err != nil {
 		return err
@@ -89,6 +112,35 @@ func (o Outbox) add(ctx context.Context, e contrat.Evenement) error {
 		return fmt.Errorf("outbox %s: %w", e.Type(), err)
 	}
 	return nil
+}
+
+// sceller remplace les données personnelles d'un événement par leur forme
+// scellée. Le reste (garanties, montants, dates) reste lisible de tous.
+func (o Outbox) sceller(ctx context.Context, e contrat.Evenement) (contrat.Evenement, error) {
+	if o.scelleur == nil {
+		return e, nil
+	}
+	var err error
+	s := func(v *string) {
+		if err == nil {
+			*v, err = o.scelleur.Sceller(ctx, string(e.Concerne()), *v)
+		}
+	}
+	switch ev := e.(type) {
+	case contrat.ContratSouscrit:
+		s(&ev.Assure.Nom)
+		s(&ev.Assure.Courriel)
+		s(&ev.Bien.Adresse)
+		e = ev
+	case contrat.BienChange:
+		s(&ev.Ancien.Adresse)
+		s(&ev.Nouveau.Adresse)
+		e = ev
+	}
+	if err != nil {
+		return nil, fmt.Errorf("outbox %s : %w", e.Type(), err)
+	}
+	return e, nil
 }
 
 type failingOutbox struct{ err error }

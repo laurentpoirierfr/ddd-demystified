@@ -142,10 +142,10 @@ devient un lien quand il est publié.
   distinct des journaux techniques, écrit dans la transaction du geste ;
   une chaîne d'empreintes et une ancre, pour qu'on ne le réécrive pas sans
   le voir.
-- **VII.5** Les données personnelles : le RGPD contexte par contexte,
-  minimisation, chiffrement des champs sensibles, pseudonymisation des
-  projections et des traces, l'effacement face aux événements
-  (crypto-shredding).
+- **VII.5** [Les données personnelles](docs/securiser/donnees/) :
+  l'inventaire d'une personne, contexte par contexte ; minimiser, puis
+  sceller chaque donnée avec une clé par contrat ; l'effacement face à un
+  journal d'événements qui ne se réécrit pas (crypto-shredding).
 - **VII.6** Les échanges entre services : l'identité des services, l'identité
   de l'utilisateur propagée dans les appels et les événements, des messages
   validés à l'entrée de chaque contexte.

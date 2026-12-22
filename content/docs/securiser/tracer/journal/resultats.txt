@@ -1,18 +1,18 @@
 == Le journal d'audit de Contrats
-  1  15:09:10  lefebvre  souscrire             H-1042   permis       pour martin@example.com, 3 garantie(s), effet 2026-01-01  (v1)
-  2  15:09:10  lefebvre  souscrire             H-2077   permis       pour durand@example.com, 2 garantie(s), effet 2026-02-01  (v1)
-  3  15:09:11  lefebvre  modifier-plafond      H-1042   refusé       « un plafond de 200 000,00 € dépasse la délégation d'un gestionnaire (150 000,00 €) : il faut un gestionnaire senior »
-  4  15:09:11  garnier   modifier-plafond      H-1042   permis       incendie : 200 000,00 €  (v2)
-  5  15:09:11  lefebvre  modifier-plafond      H-1042   permis       incendie : 180 000,00 €  (v3)
+  1  15:35:56  lefebvre  souscrire             H-1042   permis       3 garantie(s), effet 2026-01-01  (v1)
+  2  15:35:56  lefebvre  souscrire             H-2077   permis       2 garantie(s), effet 2026-02-01  (v1)
+  3  15:35:57  lefebvre  modifier-plafond      H-1042   refusé       « un plafond de 200 000,00 € dépasse la délégation d'un gestionnaire (150 000,00 €) : il faut un gestionnaire senior »
+  4  15:35:57  garnier   modifier-plafond      H-1042   permis       incendie : 200 000,00 €  (v2)
+  5  15:35:57  lefebvre  modifier-plafond      H-1042   permis       incendie : 180 000,00 €  (v3)
 
 == Le journal d'audit de Sinistres
-  1  15:09:11  martin    declarer-sinistre     S-000001 permis       degat-des-eaux du 2026-04-02 sur H-1042, IBAN FR76 **** **** 0143  (v1)
-  2  15:09:11  durand    lire-sinistre         S-000001 introuvable
-  3  15:09:11  lefebvre  missionner-expert     S-000001 permis       expert roussel  (v2)
-  4  15:09:11  martin    expertiser-sinistre   S-000001 refusé       « l'assuré n'expertise pas son propre dossier »
-  5  15:09:11  roussel   expertiser-sinistre   S-000001 permis       dommages 3 450,00 €  (v3)
-  6  15:09:11  lefebvre  rectifier-coordonnees S-000001 refusé       « seul le titulaire du contrat change l'IBAN de l'indemnité »
-  7  15:09:11  martin    rectifier-coordonnees S-000001 permis       IBAN FR76 **** **** 0189  (v5)
+  1  15:35:57  martin    declarer-sinistre     S-000001 permis       degat-des-eaux du 2026-04-02 sur H-1042, IBAN FR76 **** **** 0143  (v1)
+  2  15:35:57  durand    lire-sinistre         S-000001 introuvable
+  3  15:35:57  lefebvre  missionner-expert     S-000001 permis       expert roussel  (v2)
+  4  15:35:57  martin    expertiser-sinistre   S-000001 refusé       « l'assuré n'expertise pas son propre dossier »
+  5  15:35:57  roussel   expertiser-sinistre   S-000001 permis       dommages 3 450,00 €  (v3)
+  6  15:35:57  lefebvre  rectifier-coordonnees S-000001 refusé       « seul le titulaire du contrat change l'IBAN de l'indemnité »
+  7  15:35:57  martin    rectifier-coordonnees S-000001 permis       IBAN FR76 **** **** 0189  (v5)
 
 == Qui a porté le plafond incendie de H-1042 à 200 000 €, et sur quelle base ?
   lefebvre  [gestionnaire] refusé : un plafond de 200 000,00 € dépasse la délégation d'un gestionnaire (150 000,00 €) : il faut un gestionnaire senior

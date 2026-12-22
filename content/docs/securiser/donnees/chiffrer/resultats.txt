@@ -1,0 +1,24 @@
+== Les données personnelles de Mme Martin, lieu par lieu, avec le coffre
+  lieu (lignes trouvées)                      nom  courriel   adresse      IBAN
+  base contrats, table contrats                  1         1         1         0
+  base indemnisation, table reglements           0         0         0         2
+  Redpanda, topic contrats                       0         0         0         0
+  Redpanda, topic sinistres                      0         0         0         0
+  NATS, fichiers des streams                     0         0         0         0
+  journaux des services                          0         0         0         0
+  journaux des sidecars                          0         3         0         0
+
+== Le fait publié contrat.souscrit.v1 de H-1042, dans le journal contrats
+  {"contrat":"H-1042","assure":{"nom":"coffre:v1:bcsKnyMnuBHE…","courriel":"coffre:v1:jr455F2VrTfY…"},"bien":{"adresse":"coffre:v1:QkROLJx69IyB…","valeur_centimes":30000000},"effet":"2026-01-01"}
+
+== La base de Sinistres : la couverture et le dossier, tels qu'écrits
+  couverture : H-1042|coffre:v1:CwWAghQdWd25…|coffre:v1:dcS2gW4ney0V…
+  dossier    : S-000001|coffre:v1:5oyLeeqS0lb1…
+
+== Ce que lisent les services, eux, avec la clé du contrat
+  couverture H-1042 (200) : martin@example.com, 12 rue des Lilas, Lyon
+  dossier S-000001, lu par Mme Martin (200) : regle, IBAN FR76 **** **** 0189
+
+== La base de Sinistres seule, sans le coffre (une sauvegarde volée)
+  700 lignes ; IBAN complets : 0 ; courriels de Mme Martin : 0
+  clés dans la base coffre : 2 (H-1042, H-2077)

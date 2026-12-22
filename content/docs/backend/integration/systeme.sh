@@ -66,6 +66,11 @@ pret() {
 # arrive sans contrôle. Celles du chapitre VII.3 posent AUTORISATION=true
 # avant demarrer.
 AUTORISATION=${AUTORISATION:-false}
+# COFFRE=true : les données personnelles sont scellées avec une clé par
+# contrat, gardée dans la base coffre (chapitre VII.5). Sans lui, elles
+# restent en clair, comme dans les démonstrations des chapitres précédents.
+COFFRE=${COFFRE:-false}
+COFFRE_URL_DEMO="postgres://postgres:demo@127.0.0.1:$PG_PORT/coffre?sslmode=disable"
 
 # lancer NOM BINAIRE ADRESSE BASE : démarre un binaire, configuré par
 # l'environnement seul (il tourne dans $BIN, où il ne trouve aucun fichier).
@@ -74,6 +79,7 @@ lancer() {
     POSTGRES_URL="postgres://postgres:demo@127.0.0.1:$PG_PORT/$4?sslmode=disable" POSTGRES_AUTO_MIGRATE=true \
     MESSAGING_REDPANDA_BROKERS="127.0.0.1:$RP_PORT" MESSAGING_NATS_URL="nats://127.0.0.1:$NATS_PORT" \
     SAGA_ECHEANCIER_INTERVAL=1s LOG_FORMAT=json TELEMETRY_ENABLED=false SHUTDOWN_TIMEOUT=2s \
+    COFFRE_URL="$([ "$COFFRE" = true ] && echo "$COFFRE_URL_DEMO")" \
     "$BIN/$2" >"$BIN/$1.log" 2>&1) &
   PIDS[$1]=$!
 }
@@ -104,7 +110,7 @@ demarrer() {
   redpanda_pret
   sleep 1
   sql postgres "CREATE DATABASE contrats" >/dev/null && sql postgres "CREATE DATABASE sinistres" >/dev/null &&
-    sql postgres "CREATE DATABASE indemnisation" >/dev/null
+    sql postgres "CREATE DATABASE indemnisation" >/dev/null && sql postgres "CREATE DATABASE coffre" >/dev/null
   lancer contrats-api contrats-api 127.0.0.1:18141 contrats
   lancer sinistres-worker sinistres-worker 127.0.0.1:18143 sinistres
   pret "$CONTRATS" && pret "$WORKER" || exit 1
@@ -343,4 +349,12 @@ journal_audit() {
   shift
   [ -x "$BIN/audit-$ctx" ] || (cd "$RACINE/exemples/$ctx" && go build -o "$BIN/audit-$ctx" ./cmd/audit) || exit 1
   POSTGRES_URL="postgres://postgres:demo@127.0.0.1:$PG_PORT/$ctx?sslmode=disable" "$BIN/audit-$ctx" "$@"
+}
+
+# oubli CONTRAT : efface les données personnelles de l'assuré du contrat, par
+# la commande oubli de Contrats (chapitre VII.5).
+oubli() {
+  [ -x "$BIN/oubli" ] || (cd "$RACINE/exemples/contrats" && go build -o "$BIN/oubli" ./cmd/oubli) || exit 1
+  POSTGRES_URL="postgres://postgres:demo@127.0.0.1:$PG_PORT/contrats?sslmode=disable" COFFRE_URL="$COFFRE_URL_DEMO" \
+    "$BIN/oubli" -contrat "$1"
 }

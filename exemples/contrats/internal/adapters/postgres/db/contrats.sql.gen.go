@@ -63,6 +63,21 @@ func (q *Queries) CreerContrat(ctx context.Context, arg CreerContratParams) (int
 	return result.RowsAffected(), nil
 }
 
+const effacerDonneesPersonnelles = `-- name: EffacerDonneesPersonnelles :execrows
+UPDATE contrats SET assure_nom = '', assure_courriel = '', bien_adresse = ''
+WHERE numero = $1
+`
+
+// L'effacement des données personnelles de l'assuré (chapitre VII.5) : la
+// base de Contrats se réécrit, ses copies scellées s'effacent par la clé.
+func (q *Queries) EffacerDonneesPersonnelles(ctx context.Context, numero string) (int64, error) {
+	result, err := q.db.Exec(ctx, effacerDonneesPersonnelles, numero)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const enregistrerContrat = `-- name: EnregistrerContrat :execrows
 UPDATE contrats
 SET assure_nom = $1, assure_courriel = $2,

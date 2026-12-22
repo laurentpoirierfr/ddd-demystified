@@ -1,0 +1,29 @@
+== L'oubli de Mme Martin, assurée du contrat H-1042
+  contrat H-1042 : nom, courriel et adresse de l'assuré effacés de la base de Contrats
+  contrat H-1042 : clé oubliée dans le coffre ; ses copies scellées ne se liront plus
+
+== Les données personnelles de Mme Martin, lieu par lieu, après l'oubli
+  lieu (lignes trouvées)                      nom  courriel   adresse      IBAN
+  base indemnisation, table reglements           0         0         0         2
+  Redpanda, topic contrats                       0         0         0         0
+  Redpanda, topic sinistres                      0         0         0         0
+  NATS, fichiers des streams                     0         0         0         0
+  journaux des services                          0         0         0         0
+  journaux des sidecars                          0         3         0         0
+
+== Le journal contrats n'a pas été réécrit
+  messages de H-1042 : 3 avant l'oubli, 3 après
+  {"contrat":"H-1042","assure":{"nom":"coffre:v1:eigmPMs5KjVw…","courriel":"coffre:v1:NVyXPWneGeRO…"}}
+
+== Ce que lisent les services : le contrat et le dossier, sans la personne
+  contrat H-1042 (200) : assuré «  », 3 garanties, version 3
+  couverture H-1042 (200) : courriel «  », adresse «  », 3 garanties
+  dossier S-000001 (200) : regle, indemnité 2000 €, IBAN «  », 8 faits
+  le même, demandé par Mme Martin : 404
+
+== Le journal d'audit de Sinistres, toujours intact
+  chaîne intacte : 8 entrées, tête ff9dc3e26af5…
+    1  15:35:18  martin    declarer-sinistre     S-000001 permis       degat-des-eaux du 2026-04-02 sur H-1042, IBAN FR76 **** **** 0143  (v1)
+    4  15:35:18  martin    expertiser-sinistre   S-000001 refusé       « l'assuré n'expertise pas son propre dossier »
+    7  15:35:18  martin    rectifier-coordonnees S-000001 permis       IBAN FR76 **** **** 0189  (v5)
+    8  15:35:21  martin    lire-sinistre         S-000001 introuvable

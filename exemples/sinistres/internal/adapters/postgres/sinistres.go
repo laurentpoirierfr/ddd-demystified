@@ -37,7 +37,7 @@ type sinistreDoc struct {
 	Historique  []changementDoc `json:"historique"`
 }
 
-func versSinistreDoc(p sinistre.Photo) ([]byte, error) {
+func versSinistreDoc(ctx context.Context, pd donnees, p sinistre.Photo) ([]byte, error) {
 	d := sinistreDoc{Contrat: p.Contrat, Nature: string(p.Nature), Survenu: p.Survenu.Format(formatJour), DeclareLe: p.DeclareLe,
 		Description: p.Description, IBAN: p.IBAN.Code(), Etat: string(p.Etat), Motif: p.Motif,
 		Dommages: p.Dommages.EnCentimes(), Indemnite: p.Indemnite.EnCentimes(), Reglements: p.Reglements,
@@ -49,10 +49,13 @@ func versSinistreDoc(p sinistre.Photo) ([]byte, error) {
 	for i, t := range p.Historique {
 		d.Historique[i] = changementDoc{Le: t.Le, Quoi: t.Quoi}
 	}
+	if err := pd.sceller(ctx, p.Contrat, &d.IBAN); err != nil {
+		return nil, err
+	}
 	return json.Marshal(d)
 }
 
-func depuisSinistreDoc(numero string, version int32, b []byte) (*sinistre.Sinistre, error) {
+func depuisSinistreDoc(ctx context.Context, pd donnees, numero string, version int32, b []byte) (*sinistre.Sinistre, error) {
 	var d sinistreDoc
 	if err := json.Unmarshal(b, &d); err != nil {
 		return nil, fmt.Errorf("sinistre %s : document illisible : %w", numero, err)
@@ -61,9 +64,15 @@ func depuisSinistreDoc(numero string, version int32, b []byte) (*sinistre.Sinist
 	if err != nil {
 		return nil, err
 	}
-	iban, err := valeur.LireIBAN(d.IBAN)
-	if err != nil {
+	if err := pd.ouvrir(ctx, d.Contrat, &d.IBAN); err != nil {
 		return nil, err
+	}
+	// Un IBAN vide : sa clé a été oubliée (chapitre VII.5).
+	var iban valeur.IBAN
+	if d.IBAN != "" {
+		if iban, err = valeur.LireIBAN(d.IBAN); err != nil {
+			return nil, err
+		}
 	}
 	centimes := func(c int64) valeur.Montant { m, _ := valeur.Centimes(c); return m }
 	p := sinistre.Photo{Numero: numero, Contrat: d.Contrat, Nature: couverture.Nature(d.Nature), Survenu: survenu,
@@ -81,7 +90,10 @@ func depuisSinistreDoc(numero string, version int32, b []byte) (*sinistre.Sinist
 	return sinistre.Reconstituer(p), nil
 }
 
-type sinistreRepository struct{ q *db.Queries }
+type sinistreRepository struct {
+	q *db.Queries
+	p donnees
+}
 
 func (r sinistreRepository) Prochain(ctx context.Context) (string, error) {
 	n, err := r.q.ProchainNumero(ctx)
@@ -92,7 +104,7 @@ func (r sinistreRepository) Prochain(ctx context.Context) (string, error) {
 }
 
 func (r sinistreRepository) Creer(ctx context.Context, s *sinistre.Sinistre) error {
-	doc, err := versSinistreDoc(s.Photo())
+	doc, err := versSinistreDoc(ctx, r.p, s.Photo())
 	if err != nil {
 		return err
 	}
@@ -114,11 +126,11 @@ func (r sinistreRepository) Lire(ctx context.Context, numero string) (*sinistre.
 	if err != nil {
 		return nil, fmt.Errorf("lire le sinistre %s : %w", numero, err)
 	}
-	return depuisSinistreDoc(l.Numero, l.Version, l.Document)
+	return depuisSinistreDoc(ctx, r.p, l.Numero, l.Version, l.Document)
 }
 
 func (r sinistreRepository) Enregistrer(ctx context.Context, s *sinistre.Sinistre) error {
-	doc, err := versSinistreDoc(s.Photo())
+	doc, err := versSinistreDoc(ctx, r.p, s.Photo())
 	if err != nil {
 		return err
 	}
@@ -143,7 +155,7 @@ func (r sinistreRepository) DuContrat(ctx context.Context, contrat string) ([]*s
 	}
 	out := make([]*sinistre.Sinistre, 0, len(rows))
 	for _, l := range rows {
-		s, err := depuisSinistreDoc(l.Numero, l.Version, l.Document)
+		s, err := depuisSinistreDoc(ctx, r.p, l.Numero, l.Version, l.Document)
 		if err != nil {
 			return nil, err
 		}

@@ -20,6 +20,7 @@ import (
 	"github.com/ThreeDotsLabs/watermill"
 	"github.com/jackc/pgx/v5"
 
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/coffre"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/commandes"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/messaging"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/postgres"
@@ -97,6 +98,18 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 		Outbox:  func(tx pgx.Tx) app.Outbox { return commandes.NewOutbox(tx, wmLogger) },
 		Journal: func(tx pgx.Tx) app.Journal { return messaging.NewJournal(tx, wmLogger) },
 	})
+	// Le coffre (chapitre VII.5) : les données personnelles sont scellées
+	// en base avec la clé du contrat.
+	if cfg.Coffre.URL != "" {
+		c, err := coffre.Ouvrir(ctx, cfg.Coffre.URL)
+		if err != nil {
+			return err
+		}
+		defer c.Fermer()
+		uow.AvecCoffre(c)
+	} else {
+		log.Warn("coffre disabled: personal data stored in clear")
+	}
 	sinistres := app.NewSinistreService(uow, time.Now)
 	// Une résiliation reçue de Contrats revoit, dans la même transaction, les
 	// sinistres du contrat : c'est là que commencent les compensations.

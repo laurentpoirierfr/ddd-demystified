@@ -1,0 +1,31 @@
+== Un span piégé, envoyé au collecteur
+  envoyé au collecteur : HTTP 200
+  ce que Jaeger en garde :
+    assure.courriel = ****
+    http.route = /v1/sinistres
+    note = virement sur ****
+    redaction.masked.count = 2
+    sinistre.numero = S-000042
+
+== Les traces réelles des dix dernières minutes
+  traces                             : 61
+  spans                              : 626
+  attributs différents               : 24
+  « martin@example.com »             : 0 fois
+  « FR7630006000011234567890189 »    : 0 fois
+  « Claire Martin »                  : 0 fois
+  « Mozilla »                        : 0 fois
+  « code= »                          : 0 fois
+  le SQL tracé, par exemple :
+    -- name: LireSinistre :one
+    SELECT numero, document, version FROM sinistres WHERE numero = $1
+  les URL des API tracées :
+    /api/contrats
+    /api/espace/H-1042/sinistres
+    /api/menu/espace
+    /api/moi
+    /v1/contrats
+    /v1/sinistres
+    /v1/sinistres/S-…
+    /v1/sinistres/S-…/expertise
+    /v1/sinistres/S-…/mission

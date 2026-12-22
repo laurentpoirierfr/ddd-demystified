@@ -4,3 +4,10 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - indemnisation.yaml
+configMapGenerator:
+  # Les traces, vers le collecteur (chapitre VIII.5), par les variables
+  # standard d'OpenTelemetry.
+  - name: indemnisation
+    literals:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://collecteur:4318
+      - OTEL_SERVICE_NAME=indemnisation

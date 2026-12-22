@@ -10,6 +10,9 @@ configMapGenerator:
   - name: espace-assure
     literals:
       - SERVICE_NAME=espace-assure
+      # Les traces, vers le collecteur (chapitre VIII.5).
+      - TELEMETRY_ENABLED=true
+      - TELEMETRY_ENDPOINT=http://collecteur:4318
       - ROUTES_CONTRATS_PREFIX=/api/contrats
       - ROUTES_CONTRATS_TARGET=http://contrats-api/v1/contrats
       - ROUTES_CONTRATS_METHODS=GET

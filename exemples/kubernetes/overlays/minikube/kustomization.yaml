@@ -11,6 +11,7 @@ resources:
   - entree.yaml
 components:
   - ../../composants/dependances
+  - ../../composants/observabilite
 configMapGenerator:
   # Ce qui change d'un environnement à l'autre, sans être secret.
   - name: environnement

@@ -1,0 +1,36 @@
+== La déclaration, depuis l'écran
+  sinistre déclaré                   : S-000010
+  traceparent envoyé par l'appelant  : 0af7651916cd43dd…
+  trace ouverte par le BFF           : 25940452765999a6…
+  lien vers le contexte reçu         : 1
+  POST /api/espace/{contrat}/sinistres                               espace-assure          4.6 ms
+    HTTP POST                                                        espace-assure          4.3 ms
+      POST /v1/sinistres                                             sinistres-api          3.3 ms
+        sinistres send                                               sinistres-api          0.1 ms
+          sinistre.declare.v1 process (tableau)                      sinistres-worker       4.3 ms
+          sinistre.declare.v1 process (delais-expertise)             sinistres-worker       0.1 ms
+  29 spans, 3 services
+
+== L'expertise, jusqu'au règlement
+  état du dossier                    : regle
+  POST /v1/sinistres/{numero}/expertise                              sinistres-api          6.6 ms
+    sinistres send                                                   sinistres-api          0.3 ms
+      sinistre.expertise.v1 process (delais-expertise)               sinistres-worker       2.1 ms
+      sinistre.expertise.v1 process (tableau)                        sinistres-worker       4.6 ms
+    sinistres send                                                   sinistres-api          0.3 ms
+      sinistre.reglement-demande.v1 process (delais-expertise)       sinistres-worker       0.1 ms
+      sinistre.reglement-demande.v1 process (tableau)                sinistres-worker       4.8 ms
+    indemnisation.regler send                                        sinistres-api          0.3 ms
+      indemnisation.regler process                                   indemnisation          5.0 ms
+        sinistres.reglement-effectue send                            indemnisation          0.9 ms
+          sinistres.reglement-effectue.v1 process                    sinistres-worker      11.3 ms
+            sinistres send                                           sinistres-worker       1.7 ms
+              sinistre.regle.v1 process (delais-expertise)           sinistres-worker       0.1 ms
+              sinistre.regle.v1 process (tableau)                    sinistres-worker       7.4 ms
+  64 spans, 3 services
+  dont SQL : 50 spans
+
+== Les journaux de la même trace
+  sinistres-api     request /v1/sinistres/S-000010/expertise
+  sinistres-worker  reply handled S-000010/R1
+  indemnisation     règlement S-000010/R1

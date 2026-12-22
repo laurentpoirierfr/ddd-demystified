@@ -13,6 +13,9 @@ configMapGenerator:
     literals:
       - MESSAGING_REDPANDA_BROKERS=redpanda:9092
       - LOG_FORMAT=json
+      # Les traces, vers le collecteur (chapitre VIII.5).
+      - TELEMETRY_ENABLED=true
+      - TELEMETRY_ENDPOINT=http://collecteur:4318
   # Ce que le compte du service perd après les migrations.
   - name: contrats-droits
     files:

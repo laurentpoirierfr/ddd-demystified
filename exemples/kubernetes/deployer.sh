@@ -35,7 +35,8 @@ helm --kube-context "$CONTEXTE" upgrade --install traefik oci://ghcr.io/traefik/
 # Les dépendances d'abord, puis les services, qui en ont besoin pour être prêts.
 for d in statefulset/postgres statefulset/coffre statefulset/redpanda statefulset/nats deployment/valkey \
   deployment/keycloak deployment/passerelle deployment/indemnisation deployment/menu deployment/contrats-api \
-  deployment/contrats-worker deployment/sinistres-api deployment/sinistres-worker deployment/espace-assure; do
+  deployment/contrats-worker deployment/sinistres-api deployment/sinistres-worker deployment/espace-assure \
+  deployment/collecteur deployment/jaeger; do
   "${K[@]}" -n assurance rollout status "$d" --timeout=300s >/dev/null
 done
 "${K[@]}" -n assurance wait --for=condition=complete job/redpanda-comptes --timeout=300s >/dev/null

@@ -29,6 +29,12 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
+
+	"github.com/exaring/otelpgx"
 )
 
 // Le schéma : les règlements, avec leur statut, et les recours. La clé est
@@ -87,7 +93,7 @@ type service struct {
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	log := slog.New(slog.NewJSONHandler(os.Stderr, nil)).With("service", "indemnisation")
+	log := slog.New(journalTrace{slog.NewJSONHandler(os.Stderr, nil)}).With("service", "indemnisation")
 	if err := run(ctx, log); err != nil {
 		log.Error("arrêt", "err", err)
 		os.Exit(1)
@@ -95,7 +101,19 @@ func main() {
 }
 
 func run(ctx context.Context, log *slog.Logger) error {
-	pool, err := pgxpool.New(ctx, env("INDEMNISATION_POSTGRES_URL", "postgres://postgres:postgres@localhost:5432/indemnisation"))
+	arreterTraces, err := installerTraces(ctx)
+	if err != nil {
+		return fmt.Errorf("traces : %w", err)
+	}
+	defer func() { _ = arreterTraces(context.WithoutCancel(ctx)) }()
+	cfg, err := pgxpool.ParseConfig(env("INDEMNISATION_POSTGRES_URL", "postgres://postgres:postgres@localhost:5432/indemnisation"))
+	if err != nil {
+		return err
+	}
+	// Chaque requête SQL devient un span (le texte de la requête, sans les
+	// valeurs des paramètres).
+	cfg.ConnConfig.Tracer = otelpgx.NewTracer()
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return err
 	}
@@ -137,8 +155,18 @@ func run(ctx context.Context, log *slog.Logger) error {
 		}
 	}
 	cc, err := cons.Consume(func(m jetstream.Msg) {
-		if err := s.traiter(ctx, m); err != nil {
-			log.Warn("commande en échec, relivrée plus tard", "sujet", m.Subject(), "err", err)
+		// La trace de la commande continue ici : le contexte vient de
+		// l'en-tête traceparent écrit par Sinistres.
+		mctx := otel.GetTextMapPropagator().Extract(ctx, entetes(m.Headers()))
+		mctx, span := tracer.Start(mctx, m.Subject()+" process", trace.WithSpanKind(trace.SpanKindConsumer),
+			trace.WithAttributes(attribute.String("messaging.system", "nats"),
+				attribute.String("messaging.destination.name", m.Subject()),
+				attribute.String("messaging.message.id", m.Headers().Get("ce-id"))))
+		defer span.End()
+		if err := s.traiter(mctx, m); err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, "relivrée plus tard")
+			log.WarnContext(mctx, "commande en échec, relivrée plus tard", "sujet", m.Subject(), "err", err)
 			_ = m.NakWithDelay(2 * time.Second)
 			return
 		}
@@ -171,7 +199,7 @@ func (s *service) consommateur(ctx context.Context) (jetstream.Consumer, error) 
 func (s *service) traiter(ctx context.Context, m jetstream.Msg) error {
 	var c commande
 	if err := json.Unmarshal(m.Data(), &c); err != nil || c.Demande == "" {
-		s.log.Error("commande illisible, écartée", "sujet", m.Subject(), "err", err)
+		s.log.ErrorContext(ctx, "commande illisible, écartée", "sujet", m.Subject(), "err", err)
 		return nil
 	}
 	var typ string
@@ -186,9 +214,9 @@ func (s *service) traiter(ctx context.Context, m jetstream.Msg) error {
 		case "indemnisation.recouvrer":
 			_, err = tx.Exec(ctx, `INSERT INTO recours (demande, sinistre, montant, motif) VALUES ($1, $2, $3, $4)
 				ON CONFLICT (demande) DO NOTHING`, c.Demande, c.Sinistre, c.Montant, c.Motif)
-			s.log.Info("recours engagé", "demande", c.Demande, "montant_centimes", c.Montant)
+			s.log.InfoContext(ctx, "recours engagé", "demande", c.Demande, "montant_centimes", c.Montant)
 		default:
-			s.log.Warn("commande inconnue, écartée", "sujet", m.Subject())
+			s.log.WarnContext(ctx, "commande inconnue, écartée", "sujet", m.Subject())
 		}
 		return err
 	})
@@ -212,9 +240,9 @@ func (s *service) regler(ctx context.Context, tx pgx.Tx, c commande) (string, re
 		}
 		_, err = tx.Exec(ctx, `INSERT INTO reglements (demande, sinistre, montant, iban, statut, motif, traite_le)
 			VALUES ($1, $2, $3, $4, $5, $6, $7)`, c.Demande, c.Sinistre, c.Montant, c.IBAN, statut, motif, le)
-		s.log.Info("règlement", "demande", c.Demande, "statut", statut, "montant_centimes", c.Montant)
+		s.log.InfoContext(ctx, "règlement", "demande", c.Demande, "statut", statut, "montant_centimes", c.Montant)
 	} else if err == nil {
-		s.log.Info("demande déjà traitée : même réponse", "demande", c.Demande, "statut", statut)
+		s.log.InfoContext(ctx, "demande déjà traitée : même réponse", "demande", c.Demande, "statut", statut)
 	}
 	return "sinistres.reglement-" + statut, reponse{Demande: c.Demande, Le: le, Motif: motif}, err
 }
@@ -233,7 +261,7 @@ func (s *service) annuler(ctx context.Context, tx pgx.Tx, c commande) (string, r
 		_, err = tx.Exec(ctx, `INSERT INTO reglements (demande, sinistre, montant, iban, statut, motif, demandes)
 			VALUES ($1, $2, 0, '', 'annule', 'annulé avant réception', 0)`, c.Demande, c.Sinistre)
 	}
-	s.log.Info("annulation", "demande", c.Demande, "statut", statut)
+	s.log.InfoContext(ctx, "annulation", "demande", c.Demande, "statut", statut)
 	return "sinistres.reglement-" + statut, reponse{Demande: c.Demande, Le: le, Motif: motif}, err
 }
 
@@ -245,6 +273,10 @@ func (s *service) repondre(ctx context.Context, typ string, rep reponse) error {
 		return err
 	}
 	id := uuid.Must(uuid.NewV7()).String()
+	ctx, span := tracer.Start(ctx, typ+" send", trace.WithSpanKind(trace.SpanKindProducer),
+		trace.WithAttributes(attribute.String("messaging.system", "nats"),
+			attribute.String("messaging.destination.name", typ), attribute.String("messaging.message.id", id)))
+	defer span.End()
 	msg := nats.NewMsg(typ)
 	msg.Data = b
 	for k, v := range map[string]string{
@@ -253,7 +285,14 @@ func (s *service) repondre(ctx context.Context, typ string, rep reponse) error {
 	} {
 		msg.Header.Set(k, v)
 	}
+	// La réponse emporte le contexte de trace : Sinistres la rattache à la
+	// même trace.
+	otel.GetTextMapPropagator().Inject(ctx, entetes(msg.Header))
 	_, err = s.js.PublishMsg(ctx, msg, jetstream.WithMsgID(id))
+	if err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, "publication")
+	}
 	return err
 }
 

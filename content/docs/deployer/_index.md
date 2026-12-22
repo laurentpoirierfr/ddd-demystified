@@ -20,6 +20,8 @@ cluster, observabilité, livraison continue, et l'évolution du domaine.
    coffre à part ; les sessions du BFF dans Valkey.
 4. **VIII.4** [Sécuriser le cluster](securite/) : les politiques réseau,
    les bus fermés par des comptes, Pod Security, les Secrets chiffrés.
+5. **VIII.5** [L'observabilité](observabilite/) : le collecteur et Jaeger,
+   une trace de l'écran au règlement, sans donnée personnelle.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

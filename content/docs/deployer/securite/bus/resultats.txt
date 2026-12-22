@@ -1,0 +1,19 @@
+== Redpanda
+  sans compte, lister les topics     : refusé : le broker ferme la connexion (SASL exigé)
+  Sinistres lit le topic contrats    : permis
+  Sinistres écrit dans contrats      : refusé : TOPIC_AUTHORIZATION_FAILED
+  Sinistres supprime contrats        : refusé : TOPIC_AUTHORIZATION_FAILED
+  Contrats lit le topic sinistres    : refusé : TOPIC_AUTHORIZATION_FAILED
+  ACL en place                       : 14
+
+== NATS, avec le compte de Sinistres
+  sans compte, lister les flux       : refusé : Authorization Violation
+  lister les flux                    : refusé : publier sur "$JS.API.STREAM.LIST"
+  lire la file d'Indemnisation       : refusé : publier sur "$JS.API.CONSUMER.INFO.INDEMNISATION.indemnisation"
+  écouter indemnisation.>            : refusé : s'abonner à "indemnisation.>"
+  supprimer son flux SINISTRES       : refusé : publier sur "$JS.API.STREAM.DELETE.SINISTRES"
+
+== Un sinistre, de la déclaration au règlement
+  déclaré par Mme Martin             : S-000005
+  expertisé                          : reglement_demande, indemnité 3150 €
+  après Indemnisation, par NATS      : regle

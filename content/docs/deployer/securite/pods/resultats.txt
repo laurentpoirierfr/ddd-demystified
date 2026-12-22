@@ -1,0 +1,23 @@
+== Pod Security : le niveau restricted
+  niveau de l'espace de noms         : restricted
+  pods en écart                      : 0
+  un pod busybox ordinaire :
+    refusé, restricted:latest :
+    allowPrivilegeEscalation != false (container "root" must set securityContext.allowPrivilegeEscalation=false)
+    unrestricted capabilities (container "root" must set securityContext.capabilities.drop=["ALL"])
+    runAsNonRoot != true (pod or container "root" must set securityContext.runAsNonRoot=true)
+    seccompProfile (pod or container "root" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+
+== Le compte de service
+  automountServiceAccountToken       : false
+  avant redémarrage                  : 19 pods, 10 avec un jeton
+  après redémarrage                  : 19 pods, 0 avec un jeton
+  default lit les Secrets            : no
+  default liste les pods             : no
+
+== Dans etcd
+  le Secret valkey, en tête          : k8s:enc:secretbox:v1:cle-1:…
+  son mot de passe, en clair         : 0 fois
+  AUTH_ISSUER, dans la ConfigMap     : 1 fois en clair
+  Secrets chiffrés, tous espaces     : 34 sur 34
+  la clé, sur le nœud                : -rw------- root

@@ -93,3 +93,51 @@ navigateur() {
 # ligne LIBELLÉ VALEUR : « libellé : valeur », le libellé sur 34 caractères
 # (et non 34 octets, comme printf, qui décale les libellés accentués).
 ligne() { printf '  %s%*s : %s\n' "$1" $((34 - ${#1})) "" "$2"; }
+
+# depuis APPLI IMAGE SCRIPT [SECRET] : lance SCRIPT (sh) dans un conteneur
+# éphémère d'un pod de APPLI. Il partage le réseau du pod, donc ses
+# politiques réseau (chapitre VIII.4) ; il suit le niveau « restricted » de
+# Pod Security. SECRET : un Secret dont il reçoit les variables, par
+# référence (aucun mot de passe dans la définition du pod). Affiche la
+# sortie, une fois le script terminé.
+depuis() {
+  local appli=$1 image=$2 script=$3 secret=${4:-} pod nom custom etat
+  pod=$("${KA[@]}" get pods -l app.kubernetes.io/name="$appli" --field-selector=status.phase=Running \
+    -o jsonpath='{.items[0].metadata.name}')
+  custom=$(mktemp)
+  jq -n --arg s "$secret" '{securityContext: {runAsUser: 65532, runAsGroup: 65532}, env: [{name: "HOME", value: "/tmp"}]}
+    + (if $s == "" then {} else {envFrom: [{secretRef: {name: $s}}]} end)' >"$custom"
+  nom=sonde-$RANDOM
+  "${KA[@]}" debug "$pod" -q --container="$nom" --image="$image" --profile=restricted \
+    --custom="$custom" -- sh -c "$script" >/dev/null
+  rm -f "$custom"
+  for _ in $(seq 180); do
+    etat=$("${KA[@]}" get pod "$pod" -o jsonpath="{.status.ephemeralContainerStatuses[?(@.name==\"$nom\")].state.terminated.reason}")
+    [ -n "$etat" ] && break
+    sleep 1
+  done
+  "${KA[@]}" logs "$pod" -c "$nom"
+}
+
+# secret_de APPLI : le nom (avec son empreinte) du Secret des variables de
+# APPLI, tel que son pod le référence.
+secret_de() {
+  "${KA[@]}" get pods -l app.kubernetes.io/name="$1" -o json |
+    jq -r '[.items[0].spec.containers[].envFrom[]? | .secretRef.name // empty][0]'
+}
+
+# SONDES : les fonctions sh des conteneurs éphémères. port LIBELLÉ HÔTE PORT
+# ouvre une connexion TCP ; http LIBELLÉ URL [EN-TÊTE…] fait un GET. Chacune
+# écrit « libellé|résultat », que tableau met en colonnes.
+SONDES=$(cat <<'SH'
+port() { if nc -w 2 "$2" "$3" </dev/null >/dev/null 2>&1; then echo "$1|ouvert"; else echo "$1|bloqué"; fi; }
+http() {
+  l=$1 u=$2; shift 2; set -- $(for h in "$@"; do printf -- "--header=%s " "$h"; done)
+  if r=$(wget -q -T 3 -O - "$@" "$u" 2>/dev/null); then
+    echo "$l|répond : $(echo "$r" | grep -o '"numero":"[^"]*"\|"nom":"[^"]*"' | tr '\n' ' ' | sed 's/ $//')"
+  else echo "$l|bloqué"; fi
+}
+sleep 1
+SH
+)
+tableau() { while IFS='|' read -r l v; do ligne "$l" "$v"; done; }

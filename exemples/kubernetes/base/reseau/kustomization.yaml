@@ -1,0 +1,9 @@
+# Qui parle à qui (chapitre VIII.4) : tout est refusé par défaut dans
+# l'espace de noms, puis chaque flux attendu est ouvert, du côté de celui
+# qui reçoit. Les sorties sont limitées à l'espace de noms, au DNS et à
+# Traefik (par où passe keycloak.localhost).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - defaut.yaml
+  - entrees.yaml

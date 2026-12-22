@@ -1,0 +1,33 @@
+== Sans politique réseau : depuis le menu
+  PostgreSQL                         : ouvert
+  le coffre                          : ouvert
+  les sessions (Valkey)              : ouvert
+  NATS                               : ouvert
+  Redpanda                           : ouvert
+  H-1042, faux en-têtes, port 8080   : répond : "numero":"H-1042" "nom":"Claire Martin"
+  Internet                           : ouvert
+
+== Avec les politiques : depuis le menu
+  politiques dans l'espace de noms : 13
+  PostgreSQL                         : ouvert
+  le coffre                          : bloqué
+  les sessions (Valkey)              : bloqué
+  NATS                               : bloqué
+  Redpanda                           : bloqué
+  H-1042, faux en-têtes, port 8080   : bloqué
+  Internet                           : bloqué
+
+== Avec les politiques : depuis le BFF
+  Contrats, par son sidecar          : ouvert
+  Contrats, port 8080                : bloqué
+  les sessions (Valkey)              : ouvert
+  Keycloak, par Traefik              : ouvert
+  PostgreSQL                         : bloqué
+
+== Une étiquette n'est pas une identité
+  étiquette : aucune
+  le coffre                          : bloqué
+  Redpanda                           : bloqué
+  étiquette : contrats-api
+  le coffre                          : ouvert
+  Redpanda                           : ouvert

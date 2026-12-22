@@ -26,7 +26,6 @@ spec:
         - name: indemnisation
           image: localhost/ddd/indemnisation
           envFrom:
-            - configMapRef: {name: indemnisation}
             - secretRef: {name: indemnisation}
           ports:
             - {name: http, containerPort: 8090}

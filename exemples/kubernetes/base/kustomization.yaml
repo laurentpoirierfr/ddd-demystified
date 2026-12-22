@@ -16,6 +16,7 @@ resources:
   - espace-assure
   - menu
   - entree
+  - reseau
 images:
   - name: localhost/ddd/contrats-api
     newTag: 1.0.0

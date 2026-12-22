@@ -48,6 +48,13 @@ messaging:
     # Copies de chaque partition : 1 en développement, 3 en production
     # env : MESSAGING_REDPANDA_REPLICATION_FACTOR
     replication_factor: 1
+    # Compte du service chez Redpanda (SASL SCRAM-SHA-256) ; vide : sans authentification
+    # env : MESSAGING_REDPANDA_USER
+    user: ""
+    # Mot de passe du compte Redpanda
+    # env : MESSAGING_REDPANDA_PASSWORD
+    # secret : jamais affiché en clair
+    password: ""
   # NATS JetStream : les commandes et les réponses de la saga d'indemnisation
   nats:
     # URL du serveur (plusieurs : séparées par des virgules)

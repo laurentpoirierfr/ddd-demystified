@@ -16,10 +16,19 @@ spec:
         app.kubernetes.io/name: redpanda
     spec:
       securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
         fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: redpanda
           image: docker.io/redpandadata/redpanda:v25.2.4
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
           # Un seul nœud : l'adresse annoncée aux clients est le nom du
           # service. Les journaux sont sur le volume.
           args:
@@ -32,6 +41,7 @@ spec:
             - --advertise-kafka-addr=redpanda:9092
           ports:
             - {name: kafka, containerPort: 9092}
+            - {name: admin, containerPort: 9644}
           readinessProbe:
             exec:
               command: [rpk, cluster, health, --exit-when-healthy]
@@ -50,6 +60,65 @@ spec:
         resources:
           requests: {storage: 2Gi}
 ---
+# Les comptes de Redpanda (chapitre VIII.4) : un superutilisateur pour
+# l'administration, un compte par service, et des ACL qui disent qui écrit
+# et qui lit chaque topic. Puis l'authentification devient obligatoire
+# (enable_sasl). Le Job se rejoue sans dommage : chaque étape est
+# idempotente.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: redpanda-comptes
+spec:
+  backoffLimit: 20
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: redpanda-comptes
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: rpk
+          image: docker.io/redpandadata/redpanda:v25.2.4
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          envFrom:
+            - secretRef: {name: redpanda-comptes}
+          command:
+            - bash
+            - -euc
+            - |
+              A=(-X admin.hosts=redpanda:9644)
+              K=(-X brokers=redpanda:9092 -X user=admin -X pass="$MDP_ADMIN" -X sasl.mechanism=SCRAM-SHA-256)
+              compte() {
+                rpk security user list "${A[@]}" | grep -qx "$1" ||
+                  rpk security user create "$1" -p "$2" --mechanism SCRAM-SHA-256 "${A[@]}"
+              }
+              compte admin "$MDP_ADMIN"
+              rpk cluster config set superusers '["admin"]' "${A[@]}"
+              rpk cluster config set enable_sasl true "${A[@]}"
+              compte contrats "$MDP_CONTRATS"
+              compte sinistres "$MDP_SINISTRES"
+              acl() { rpk security acl create "$@" "${K[@]}" >/dev/null; }
+              # Contrats possède son journal ; son consommateur courriers.
+              acl --allow-principal User:contrats --operation all --topic contrats --topic dlq.courriers --group courriers
+              acl --allow-principal User:contrats --operation idempotent_write --cluster
+              # Sinistres lit le journal de Contrats, sans pouvoir y écrire,
+              # et possède le sien et ses consommateurs.
+              acl --allow-principal User:sinistres --operation read --operation describe --topic contrats
+              acl --allow-principal User:sinistres --operation all --topic sinistres --topic dlq.couvertures \
+                --topic dlq.tableau --topic dlq.delais-expertise --group couvertures --group tableau --group delais-expertise
+              acl --allow-principal User:sinistres --operation idempotent_write --cluster
+              echo "comptes et ACL en place"
+---
 apiVersion: v1
 kind: Service
 metadata:
@@ -59,3 +128,4 @@ spec:
     app.kubernetes.io/name: redpanda
   ports:
     - {name: kafka, port: 9092, targetPort: kafka}
+    - {name: admin, port: 9644, targetPort: admin}

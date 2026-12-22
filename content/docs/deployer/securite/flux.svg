@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 604" width="920" height="604" role="img" aria-labelledby="titre">
+  <title id="titre">Les flux permis par les politiques réseau de l'espace de noms assurance : une ligne par appelant, une colonne par destinataire et son port. Traefik joint le BFF, Keycloak, la passerelle et le sidecar de l'API Contrats ; le BFF joint les sidecars des API, le menu et Valkey ; chaque service joint sa base, le coffre s'il en a l'usage, et son bus. Tout le reste est refusé, et aucun pod ne sort vers Internet.</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}
+    .s{font-size:12px;fill:#4b5563}
+    .m{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:11px;fill:#4b5563}
+    .grille{fill:none;stroke:#d1d5db;stroke-width:1}
+    .ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.2}
+    .non{fill:#f3f4f6}
+    .v{fill:#15803d;font-weight:700;font-size:15px}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s,.m{fill:#9ca3af}
+      .grille{stroke:#4b5563}.ok{fill:#14532d;stroke:#4ade80}.non{fill:#1f2937}.v{fill:#4ade80}
+    }
+  </style>
+  <text x="198" y="138" text-anchor="end" class="s">appelant ↓  destinataire →</text>
+  <text transform="translate(244.0,120) rotate(-45)" class="b">BFF</text>
+  <text x="240.0" y="142" text-anchor="middle" class="m">8080</text>
+  <text transform="translate(304.0,120) rotate(-45)" class="b">Keycloak</text>
+  <text x="300.0" y="142" text-anchor="middle" class="m">8080</text>
+  <text transform="translate(364.0,120) rotate(-45)" class="b">passerelle</text>
+  <text x="360.0" y="142" text-anchor="middle" class="m">4180</text>
+  <text transform="translate(424.0,120) rotate(-45)" class="b">API Contrats</text>
+  <text x="420.0" y="142" text-anchor="middle" class="m">4180</text>
+  <text transform="translate(484.0,120) rotate(-45)" class="b">API Sinistres</text>
+  <text x="480.0" y="142" text-anchor="middle" class="m">4180</text>
+  <text transform="translate(544.0,120) rotate(-45)" class="b">menu</text>
+  <text x="540.0" y="142" text-anchor="middle" class="m">8080</text>
+  <text transform="translate(604.0,120) rotate(-45)" class="b">Valkey</text>
+  <text x="600.0" y="142" text-anchor="middle" class="m">6379</text>
+  <text transform="translate(664.0,120) rotate(-45)" class="b">PostgreSQL</text>
+  <text x="660.0" y="142" text-anchor="middle" class="m">5432</text>
+  <text transform="translate(724.0,120) rotate(-45)" class="b">coffre</text>
+  <text x="720.0" y="142" text-anchor="middle" class="m">5432</text>
+  <text transform="translate(784.0,120) rotate(-45)" class="b">Redpanda</text>
+  <text x="780.0" y="142" text-anchor="middle" class="m">9092</text>
+  <text transform="translate(844.0,120) rotate(-45)" class="b">NATS</text>
+  <text x="840.0" y="142" text-anchor="middle" class="m">4222</text>
+  <text x="198" y="171.0" text-anchor="end">Traefik</text>
+  <rect x="213" y="153" width="54" height="28" rx="4" class="ok"/><text x="240.0" y="172.0" text-anchor="middle" class="v">✓</text>
+  <rect x="273" y="153" width="54" height="28" rx="4" class="ok"/><text x="300.0" y="172.0" text-anchor="middle" class="v">✓</text>
+  <rect x="333" y="153" width="54" height="28" rx="4" class="ok"/><text x="360.0" y="172.0" text-anchor="middle" class="v">✓</text>
+  <rect x="393" y="153" width="54" height="28" rx="4" class="ok"/><text x="420.0" y="172.0" text-anchor="middle" class="v">✓</text>
+  <rect x="453" y="153" width="54" height="28" rx="4" class="non"/>
+  <rect x="513" y="153" width="54" height="28" rx="4" class="non"/>
+  <rect x="573" y="153" width="54" height="28" rx="4" class="non"/>
+  <rect x="633" y="153" width="54" height="28" rx="4" class="non"/>
+  <rect x="693" y="153" width="54" height="28" rx="4" class="non"/>
+  <rect x="753" y="153" width="54" height="28" rx="4" class="non"/>
+  <rect x="813" y="153" width="54" height="28" rx="4" class="non"/>
+  <text x="198" y="205.0" text-anchor="end">BFF</text>
+  <rect x="213" y="187" width="54" height="28" rx="4" class="non"/>
+  <rect x="273" y="187" width="54" height="28" rx="4" class="non"/>
+  <rect x="333" y="187" width="54" height="28" rx="4" class="non"/>
+  <rect x="393" y="187" width="54" height="28" rx="4" class="ok"/><text x="420.0" y="206.0" text-anchor="middle" class="v">✓</text>
+  <rect x="453" y="187" width="54" height="28" rx="4" class="ok"/><text x="480.0" y="206.0" text-anchor="middle" class="v">✓</text>
+  <rect x="513" y="187" width="54" height="28" rx="4" class="ok"/><text x="540.0" y="206.0" text-anchor="middle" class="v">✓</text>
+  <rect x="573" y="187" width="54" height="28" rx="4" class="ok"/><text x="600.0" y="206.0" text-anchor="middle" class="v">✓</text>
+  <rect x="633" y="187" width="54" height="28" rx="4" class="non"/>
+  <rect x="693" y="187" width="54" height="28" rx="4" class="non"/>
+  <rect x="753" y="187" width="54" height="28" rx="4" class="non"/>
+  <rect x="813" y="187" width="54" height="28" rx="4" class="non"/>
+  <text x="198" y="239.0" text-anchor="end">API Contrats</text>
+  <rect x="213" y="221" width="54" height="28" rx="4" class="non"/>
+  <rect x="273" y="221" width="54" height="28" rx="4" class="non"/>
+  <rect x="333" y="221" width="54" height="28" rx="4" class="non"/>
+  <rect x="393" y="221" width="54" height="28" rx="4" class="non"/>
+  <rect x="453" y="221" width="54" height="28" rx="4" class="non"/>
+  <rect x="513" y="221" width="54" height="28" rx="4" class="non"/>
+  <rect x="573" y="221" width="54" height="28" rx="4" class="non"/>
+  <rect x="633" y="221" width="54" height="28" rx="4" class="ok"/><text x="660.0" y="240.0" text-anchor="middle" class="v">✓</text>
+  <rect x="693" y="221" width="54" height="28" rx="4" class="ok"/><text x="720.0" y="240.0" text-anchor="middle" class="v">✓</text>
+  <rect x="753" y="221" width="54" height="28" rx="4" class="ok"/><text x="780.0" y="240.0" text-anchor="middle" class="v">✓</text>
+  <rect x="813" y="221" width="54" height="28" rx="4" class="non"/>
+  <text x="198" y="273.0" text-anchor="end">worker Contrats</text>
+  <rect x="213" y="255" width="54" height="28" rx="4" class="non"/>
+  <rect x="273" y="255" width="54" height="28" rx="4" class="non"/>
+  <rect x="333" y="255" width="54" height="28" rx="4" class="non"/>
+  <rect x="393" y="255" width="54" height="28" rx="4" class="non"/>
+  <rect x="453" y="255" width="54" height="28" rx="4" class="non"/>
+  <rect x="513" y="255" width="54" height="28" rx="4" class="non"/>
+  <rect x="573" y="255" width="54" height="28" rx="4" class="non"/>
+  <rect x="633" y="255" width="54" height="28" rx="4" class="ok"/><text x="660.0" y="274.0" text-anchor="middle" class="v">✓</text>
+  <rect x="693" y="255" width="54" height="28" rx="4" class="ok"/><text x="720.0" y="274.0" text-anchor="middle" class="v">✓</text>
+  <rect x="753" y="255" width="54" height="28" rx="4" class="ok"/><text x="780.0" y="274.0" text-anchor="middle" class="v">✓</text>
+  <rect x="813" y="255" width="54" height="28" rx="4" class="non"/>
+  <text x="198" y="307.0" text-anchor="end">API Sinistres</text>
+  <rect x="213" y="289" width="54" height="28" rx="4" class="non"/>
+  <rect x="273" y="289" width="54" height="28" rx="4" class="non"/>
+  <rect x="333" y="289" width="54" height="28" rx="4" class="non"/>
+  <rect x="393" y="289" width="54" height="28" rx="4" class="non"/>
+  <rect x="453" y="289" width="54" height="28" rx="4" class="non"/>
+  <rect x="513" y="289" width="54" height="28" rx="4" class="non"/>
+  <rect x="573" y="289" width="54" height="28" rx="4" class="non"/>
+  <rect x="633" y="289" width="54" height="28" rx="4" class="ok"/><text x="660.0" y="308.0" text-anchor="middle" class="v">✓</text>
+  <rect x="693" y="289" width="54" height="28" rx="4" class="ok"/><text x="720.0" y="308.0" text-anchor="middle" class="v">✓</text>
+  <rect x="753" y="289" width="54" height="28" rx="4" class="ok"/><text x="780.0" y="308.0" text-anchor="middle" class="v">✓</text>
+  <rect x="813" y="289" width="54" height="28" rx="4" class="ok"/><text x="840.0" y="308.0" text-anchor="middle" class="v">✓</text>
+  <text x="198" y="341.0" text-anchor="end">worker Sinistres</text>
+  <rect x="213" y="323" width="54" height="28" rx="4" class="non"/>
+  <rect x="273" y="323" width="54" height="28" rx="4" class="non"/>
+  <rect x="333" y="323" width="54" height="28" rx="4" class="non"/>
+  <rect x="393" y="323" width="54" height="28" rx="4" class="non"/>
+  <rect x="453" y="323" width="54" height="28" rx="4" class="non"/>
+  <rect x="513" y="323" width="54" height="28" rx="4" class="non"/>
+  <rect x="573" y="323" width="54" height="28" rx="4" class="non"/>
+  <rect x="633" y="323" width="54" height="28" rx="4" class="ok"/><text x="660.0" y="342.0" text-anchor="middle" class="v">✓</text>
+  <rect x="693" y="323" width="54" height="28" rx="4" class="ok"/><text x="720.0" y="342.0" text-anchor="middle" class="v">✓</text>
+  <rect x="753" y="323" width="54" height="28" rx="4" class="ok"/><text x="780.0" y="342.0" text-anchor="middle" class="v">✓</text>
+  <rect x="813" y="323" width="54" height="28" rx="4" class="ok"/><text x="840.0" y="342.0" text-anchor="middle" class="v">✓</text>
+  <text x="198" y="375.0" text-anchor="end">Indemnisation</text>
+  <rect x="213" y="357" width="54" height="28" rx="4" class="non"/>
+  <rect x="273" y="357" width="54" height="28" rx="4" class="non"/>
+  <rect x="333" y="357" width="54" height="28" rx="4" class="non"/>
+  <rect x="393" y="357" width="54" height="28" rx="4" class="non"/>
+  <rect x="453" y="357" width="54" height="28" rx="4" class="non"/>
+  <rect x="513" y="357" width="54" height="28" rx="4" class="non"/>
+  <rect x="573" y="357" width="54" height="28" rx="4" class="non"/>
+  <rect x="633" y="357" width="54" height="28" rx="4" class="ok"/><text x="660.0" y="376.0" text-anchor="middle" class="v">✓</text>
+  <rect x="693" y="357" width="54" height="28" rx="4" class="non"/>
+  <rect x="753" y="357" width="54" height="28" rx="4" class="non"/>
+  <rect x="813" y="357" width="54" height="28" rx="4" class="ok"/><text x="840.0" y="376.0" text-anchor="middle" class="v">✓</text>
+  <text x="198" y="409.0" text-anchor="end">menu</text>
+  <rect x="213" y="391" width="54" height="28" rx="4" class="non"/>
+  <rect x="273" y="391" width="54" height="28" rx="4" class="non"/>
+  <rect x="333" y="391" width="54" height="28" rx="4" class="non"/>
+  <rect x="393" y="391" width="54" height="28" rx="4" class="non"/>
+  <rect x="453" y="391" width="54" height="28" rx="4" class="non"/>
+  <rect x="513" y="391" width="54" height="28" rx="4" class="non"/>
+  <rect x="573" y="391" width="54" height="28" rx="4" class="non"/>
+  <rect x="633" y="391" width="54" height="28" rx="4" class="ok"/><text x="660.0" y="410.0" text-anchor="middle" class="v">✓</text>
+  <rect x="693" y="391" width="54" height="28" rx="4" class="non"/>
+  <rect x="753" y="391" width="54" height="28" rx="4" class="non"/>
+  <rect x="813" y="391" width="54" height="28" rx="4" class="non"/>
+  <text x="198" y="443.0" text-anchor="end">Keycloak</text>
+  <rect x="213" y="425" width="54" height="28" rx="4" class="non"/>
+  <rect x="273" y="425" width="54" height="28" rx="4" class="non"/>
+  <rect x="333" y="425" width="54" height="28" rx="4" class="non"/>
+  <rect x="393" y="425" width="54" height="28" rx="4" class="non"/>
+  <rect x="453" y="425" width="54" height="28" rx="4" class="non"/>
+  <rect x="513" y="425" width="54" height="28" rx="4" class="non"/>
+  <rect x="573" y="425" width="54" height="28" rx="4" class="non"/>
+  <rect x="633" y="425" width="54" height="28" rx="4" class="ok"/><text x="660.0" y="444.0" text-anchor="middle" class="v">✓</text>
+  <rect x="693" y="425" width="54" height="28" rx="4" class="non"/>
+  <rect x="753" y="425" width="54" height="28" rx="4" class="non"/>
+  <rect x="813" y="425" width="54" height="28" rx="4" class="non"/>
+  <text x="198" y="477.0" text-anchor="end">sauvegarde du coffre</text>
+  <rect x="213" y="459" width="54" height="28" rx="4" class="non"/>
+  <rect x="273" y="459" width="54" height="28" rx="4" class="non"/>
+  <rect x="333" y="459" width="54" height="28" rx="4" class="non"/>
+  <rect x="393" y="459" width="54" height="28" rx="4" class="non"/>
+  <rect x="453" y="459" width="54" height="28" rx="4" class="non"/>
+  <rect x="513" y="459" width="54" height="28" rx="4" class="non"/>
+  <rect x="573" y="459" width="54" height="28" rx="4" class="non"/>
+  <rect x="633" y="459" width="54" height="28" rx="4" class="non"/>
+  <rect x="693" y="459" width="54" height="28" rx="4" class="ok"/><text x="720.0" y="478.0" text-anchor="middle" class="v">✓</text>
+  <rect x="753" y="459" width="54" height="28" rx="4" class="non"/>
+  <rect x="813" y="459" width="54" height="28" rx="4" class="non"/>
+  <text x="198" y="511.0" text-anchor="end">comptes Redpanda (Job)</text>
+  <rect x="213" y="493" width="54" height="28" rx="4" class="non"/>
+  <rect x="273" y="493" width="54" height="28" rx="4" class="non"/>
+  <rect x="333" y="493" width="54" height="28" rx="4" class="non"/>
+  <rect x="393" y="493" width="54" height="28" rx="4" class="non"/>
+  <rect x="453" y="493" width="54" height="28" rx="4" class="non"/>
+  <rect x="513" y="493" width="54" height="28" rx="4" class="non"/>
+  <rect x="573" y="493" width="54" height="28" rx="4" class="non"/>
+  <rect x="633" y="493" width="54" height="28" rx="4" class="non"/>
+  <rect x="693" y="493" width="54" height="28" rx="4" class="non"/>
+  <rect x="753" y="493" width="54" height="28" rx="4" class="ok"/><text x="780.0" y="512.0" text-anchor="middle" class="v">✓</text>
+  <rect x="813" y="493" width="54" height="28" rx="4" class="non"/>
+  <rect x="210" y="150" width="660" height="374" class="grille"/>
+  <text x="20" y="552" class="s">En sortie, chaque pod ne joint que l'espace de noms, le DNS du cluster et Traefik (keycloak.localhost).</text>
+  <text x="20" y="572" class="s">Une case vide : la connexion n'aboutit pas. Le port 8080 des API n'est ouvert à personne : seul leur sidecar, dans le pod, le joint.</text>
+</svg>

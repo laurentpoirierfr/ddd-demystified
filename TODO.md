@@ -164,7 +164,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [x] **VII.4 Traçabilité et audit** : qui a décidé quoi, quand, et sur
   quelle base ; le journal d'audit métier distinct des journaux techniques ;
   un journal chaîné qu'on ne peut pas réécrire sans le voir
-- [ ] **VII.5 Les données personnelles** : le RGPD contexte par contexte,
+- [x] **VII.5 Les données personnelles** : le RGPD contexte par contexte,
   minimisation, chiffrement des champs sensibles, pseudonymisation des
   projections et des traces, l'effacement face aux événements
   (crypto-shredding)
@@ -215,7 +215,10 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   middleware ForwardAuth délégant à oauth2-proxy (idée de l'utilisateur,
   2026-12-21)
 - [ ] **VIII.3 Les dépendances dans le cluster** : PostgreSQL, Redpanda, NATS, Keycloak,
-  une base par contexte
+  une base par contexte. Promesses faites au lecteur : un rôle PostgreSQL
+  par API, limité à INSERT et SELECT sur la table audit (VII.4.3) ; le
+  coffre des clés hors des bases des contextes, avec ses propres droits et
+  des sauvegardes qui expirent (VII.5.2, VII.5.3)
 - [ ] **VIII.4 Sécuriser le cluster** : politiques réseau entre contextes,
   Pod Security, comptes de service, secrets chiffrés ; une page « du
   sidecar au maillage » : **Istio** (mTLS, identités SPIFFE,

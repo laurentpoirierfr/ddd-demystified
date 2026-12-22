@@ -43,9 +43,17 @@ type Config struct {
 	Consumer     ConsumerConfig     `mapstructure:"consumer" doc:"Consommation des événements (worker seulement)"`
 	Saga         SagaConfig         `mapstructure:"saga" doc:"Saga d'indemnisation (worker seulement)"`
 	Autorisation AutorisationConfig `mapstructure:"autorisation" doc:"Qui peut faire quoi sur les dossiers (API seulement, chapitre VII.3)"`
+	Coffre       CoffreConfig       `mapstructure:"coffre" doc:"Le coffre des clés des données personnelles (chapitre VII.5)"`
 	Log          LogConfig          `mapstructure:"log" doc:"Journal"`
 	Telemetry    TelemetryConfig    `mapstructure:"telemetry" doc:"Traces OpenTelemetry, envoyées au collecteur"`
 	Shutdown     ShutdownConfig     `mapstructure:"shutdown" doc:"Arrêt"`
+}
+
+// CoffreConfig : sans URL, le courriel et l'adresse des couvertures, et
+// l'IBAN des dossiers, restent en clair dans la base, comme dans les
+// démonstrations des parties IV à VII.4.
+type CoffreConfig struct {
+	URL string `mapstructure:"url" secret:"true" doc:"URL du coffre ; vide : pas de scellement des données personnelles"`
 }
 
 type ServiceConfig struct {

@@ -128,7 +128,9 @@ type Souscription struct {
 // Souscrire ouvre un contrat, et enregistre son événement dans la même
 // transaction.
 func (s *ContratService) Souscrire(ctx context.Context, cmd Souscription) (*contrat.Contrat, error) {
-	quoi := fmt.Sprintf("pour %s, %d garantie(s), effet %s", cmd.Assure.Courriel, len(cmd.Garanties), cmd.Effet.Format(time.DateOnly))
+	// Ni le nom ni le courriel de l'assuré : le contrat le désigne déjà, et
+	// le journal d'audit ne s'efface pas (chapitre VII.5).
+	quoi := fmt.Sprintf("%d garantie(s), effet %s", len(cmd.Garanties), cmd.Effet.Format(time.DateOnly))
 	if err := s.controler(ctx, "souscrire", cmd.Numero, quoi, acces.Gerer); err != nil {
 		return nil, s.consigner(ctx, err)
 	}

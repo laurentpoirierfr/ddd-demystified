@@ -1,0 +1,11 @@
+== Les données personnelles de Mme Martin, lieu par lieu
+  lieu (lignes trouvées)                      nom  courriel   adresse      IBAN
+  base contrats, table contrats                  1         1         1         0
+  base sinistres, table couvertures              0         1         1         0
+  base sinistres, table sinistres                0         0         0         1
+  base indemnisation, table reglements           0         0         0         2
+  Redpanda, topic contrats                       1         1         1         0
+  Redpanda, topic sinistres                      0         0         0         0
+  NATS, fichiers des streams                     0         0         0         0
+  journaux des services                          0         0         0         0
+  journaux des sidecars                          0         3         0         0

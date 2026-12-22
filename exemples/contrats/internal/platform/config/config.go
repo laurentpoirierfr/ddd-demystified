@@ -42,6 +42,7 @@ type Config struct {
 	Messaging    MessagingConfig    `mapstructure:"messaging" doc:"Messagerie : publication et consommation des événements"`
 	Consumer     ConsumerConfig     `mapstructure:"consumer" doc:"Consommation des événements (worker seulement)"`
 	Autorisation AutorisationConfig `mapstructure:"autorisation" doc:"Qui peut faire quoi sur les contrats (API seulement, chapitre VII.3)"`
+	Coffre       CoffreConfig       `mapstructure:"coffre" doc:"Le coffre des clés des données personnelles (API seulement, chapitre VII.5)"`
 	Log          LogConfig          `mapstructure:"log" doc:"Journal"`
 	Telemetry    TelemetryConfig    `mapstructure:"telemetry" doc:"Traces OpenTelemetry, envoyées au collecteur"`
 	Shutdown     ShutdownConfig     `mapstructure:"shutdown" doc:"Arrêt"`
@@ -52,6 +53,12 @@ type Config struct {
 // (en-têtes X-Forwarded-*), et refuse ce que le domaine ne permet pas.
 type AutorisationConfig struct {
 	Enabled bool `mapstructure:"enabled" default:"true" doc:"Contrôler chaque geste selon l'acteur et le contrat ; faux seulement pour les démonstrations des parties IV à VI, sans identité"`
+}
+
+// CoffreConfig : sans URL, les données personnelles partent en clair dans
+// les événements, comme dans les démonstrations des parties IV à VII.4.
+type CoffreConfig struct {
+	URL string `mapstructure:"url" secret:"true" doc:"URL du coffre ; vide : pas de scellement des données personnelles"`
 }
 
 type ServiceConfig struct {

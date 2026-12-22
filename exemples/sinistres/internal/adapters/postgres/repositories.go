@@ -61,7 +61,13 @@ func depuisGarantieDoc(g garantieDoc) (couverture.Garantie, error) {
 	return couverture.Garantie{Nature: couverture.Nature(g.Nature), Franchise: f, Plafond: centimes(g.Plafond)}, nil
 }
 
-func versDocument(e couverture.Etat) ([]byte, error) {
+func versDocument(ctx context.Context, p donnees, e couverture.Etat) ([]byte, error) {
+	if err := p.sceller(ctx, e.Contrat, &e.Courriel); err != nil {
+		return nil, err
+	}
+	if err := p.sceller(ctx, e.Contrat, &e.Adresse); err != nil {
+		return nil, err
+	}
 	d := document{Courriel: e.Courriel, Adresse: e.Adresse, Effet: e.Periode.Debut().Format(formatJour),
 		Garanties: make([]garantieDoc, len(e.Garanties)), Changements: make([]changementDoc, len(e.Changements))}
 	if fin, close := e.Periode.Fin(); close {
@@ -76,10 +82,16 @@ func versDocument(e couverture.Etat) ([]byte, error) {
 	return json.Marshal(d)
 }
 
-func depuisDocument(contrat string, version int32, b []byte) (*couverture.Couverture, error) {
+func depuisDocument(ctx context.Context, p donnees, contrat string, version int32, b []byte) (*couverture.Couverture, error) {
 	var d document
 	if err := json.Unmarshal(b, &d); err != nil {
 		return nil, fmt.Errorf("couverture %s : document illisible : %w", contrat, err)
+	}
+	if err := p.ouvrir(ctx, contrat, &d.Courriel); err != nil {
+		return nil, err
+	}
+	if err := p.ouvrir(ctx, contrat, &d.Adresse); err != nil {
+		return nil, err
 	}
 	effet, err := time.Parse(formatJour, d.Effet)
 	if err != nil {
@@ -109,10 +121,13 @@ func depuisDocument(contrat string, version int32, b []byte) (*couverture.Couver
 	return couverture.Reconstituer(e), nil
 }
 
-type couvertureRepository struct{ q *db.Queries }
+type couvertureRepository struct {
+	q *db.Queries
+	p donnees
+}
 
 func (r couvertureRepository) Creer(ctx context.Context, c *couverture.Couverture) error {
-	doc, err := versDocument(c.Etat())
+	doc, err := versDocument(ctx, r.p, c.Etat())
 	if err != nil {
 		return err
 	}
@@ -134,11 +149,11 @@ func (r couvertureRepository) Lire(ctx context.Context, contrat string) (*couver
 	if err != nil {
 		return nil, fmt.Errorf("lire la couverture %s : %w", contrat, err)
 	}
-	return depuisDocument(l.Contrat, l.Version, l.Document)
+	return depuisDocument(ctx, r.p, l.Contrat, l.Version, l.Document)
 }
 
 func (r couvertureRepository) Enregistrer(ctx context.Context, c *couverture.Couverture) error {
-	doc, err := versDocument(c.Etat())
+	doc, err := versDocument(ctx, r.p, c.Etat())
 	if err != nil {
 		return err
 	}

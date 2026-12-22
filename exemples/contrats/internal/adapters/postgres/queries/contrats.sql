@@ -39,3 +39,9 @@ SET assure_nom = @assure_nom, assure_courriel = @assure_courriel,
     fin = @fin, resilie = @resilie, modifie_le = @modifie_le,
     version = version + 1
 WHERE numero = @numero AND version = @version;
+
+-- name: EffacerDonneesPersonnelles :execrows
+-- L'effacement des données personnelles de l'assuré (chapitre VII.5) : la
+-- base de Contrats se réécrit, ses copies scellées s'effacent par la clé.
+UPDATE contrats SET assure_nom = '', assure_courriel = '', bien_adresse = ''
+WHERE numero = $1;

@@ -126,6 +126,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VII.4.1 | `content/docs/securiser/tracer/qui/demo.sh` | ce que gardent le fait publié, l'historique, le journal de l'API et celui du sidecar | Go, curl, jq, Python 3, Docker |
 | VII.4.2 | `content/docs/securiser/tracer/journal/demo.sh` | le journal d'audit de Contrats et de Sinistres, refus compris | Go, curl, jq, Python 3, Docker |
 | VII.4.3 | `content/docs/securiser/tracer/chaine/demo.sh` | le déclencheur, la chaîne rompue, la chaîne recalculée et l'ancre | Go, curl, jq, Python 3, Docker |
+| VII.5.1 | `content/docs/securiser/donnees/ou/demo.sh` | l'inventaire des données de Mme Martin, lieu par lieu | Go, curl, jq, Python 3, Docker |
+| VII.5.2 | `content/docs/securiser/donnees/chiffrer/demo.sh` | le même inventaire avec le coffre ; ce que lisent les services, ce que livre une sauvegarde | Go, curl, jq, Python 3, Docker |
+| VII.5.3 | `content/docs/securiser/donnees/effacer/demo.sh` | l'oubli de Mme Martin : la clé détruite, le journal intact, le métier lisible | Go, curl, jq, Python 3, Docker |
 
 ## Licence
 

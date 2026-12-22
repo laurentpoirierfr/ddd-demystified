@@ -91,6 +91,13 @@ autorisation:
   # env : AUTORISATION_ENABLED
   enabled: true
 
+# Le coffre des clés des données personnelles (chapitre VII.5)
+coffre:
+  # URL du coffre ; vide : pas de scellement des données personnelles
+  # env : COFFRE_URL
+  # secret : jamais affiché en clair
+  url: ""
+
 # Journal
 log:
   # Niveau : debug, info, warn ou error

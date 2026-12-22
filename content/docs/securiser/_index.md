@@ -23,6 +23,10 @@ services.
 4. **VII.4** [Traçabilité et audit](tracer/) : un journal d'audit métier
    dans Contrats et Sinistres, écrit dans la transaction du geste, refus
    compris, et chaîné pour qu'on ne le réécrive pas sans le voir.
+5. **VII.5** [Les données personnelles](donnees/) : l'inventaire des
+   données d'une assurée, puis une clé par contrat dans un coffre, qui
+   scelle ses données dans les événements et dans Sinistres, et les efface
+   toutes en étant oubliée.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

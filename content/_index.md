@@ -160,8 +160,9 @@ devient un lien quand il est publié.
 - **VIII.1** [Les images](docs/deployer/images/) : ce qu'il y a dans une
   image, de l'image naïve à l'image distroless ; une image par service,
   sans configuration ; des images reproductibles, et un cache qui ment.
-- **VIII.2** Kubernetes : un espace de noms, les manifestes avec Kustomize, la
-  configuration et les secrets.
+- **VIII.2** [Kubernetes](docs/deployer/kubernetes/) : les manifestes, les sondes et le
+  sidecar dans le pod ; Kustomize, la configuration et les secrets ; Traefik,
+  une seule adresse pour Keycloak, l'API des partenaires derrière ForwardAuth.
 - **VIII.3** Les dépendances dans le cluster : PostgreSQL, Redpanda, NATS, Keycloak, une
   base par contexte.
 - **VIII.4** Sécuriser le cluster : politiques réseau entre contextes, Pod

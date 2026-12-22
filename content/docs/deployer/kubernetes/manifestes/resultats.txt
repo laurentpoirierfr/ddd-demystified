@@ -1,0 +1,33 @@
+== Les déploiements du système (espace de noms assurance)
+  contrats-api       2/2
+  contrats-worker    1/1
+  espace-assure      1/1
+  indemnisation      1/1
+  keycloak           1/1
+  menu               2/2
+  nats               1/1
+  passerelle         2/2
+  postgres           1/1
+  redpanda           1/1
+  sinistres-api      2/2
+  sinistres-worker   1/1
+
+== Un pod de l'API Contrats
+  oauth2-proxy : conteneur d'initialisation, restartPolicy Always, port 4180
+  api : conteneur principal, port 8080
+  utilisateur 65532, racine en lecture seule : true
+  le service contrats-api mène au port nommé http : celui du sidecar
+
+== Un pod disparaît
+  contrats-api-b54448d6b-jxbkh supprimé ; remplacé, prêt en 2 s
+  pods de l'API : 2 × 2/2 
+
+== PostgreSQL s'arrête
+  contrats-api, pods : 2 × 1/2 Running 
+  adresses prêtes derrière le service : 0
+  redémarrages de l'API : 0
+  PostgreSQL revenu : 2 adresses prêtes, sans redémarrage
+
+== Un utilisateur par son nom
+  état : CreateContainerConfigError
+  Error: container has runAsNonRoot and image has non-numeric user (nonroot), cannot verify user is non-root

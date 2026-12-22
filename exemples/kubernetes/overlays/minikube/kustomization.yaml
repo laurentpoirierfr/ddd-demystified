@@ -1,0 +1,35 @@
+# La variante minikube (chapitre VIII.2.2) : la base, les dépendances au
+# plus simple, les adresses publiques en *.localhost:18200, et les secrets
+# créés sur le poste par secrets.sh (jamais versionnés).
+#
+#   ../../secrets.sh && ../../deployer.sh
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: assurance
+resources:
+  - ../../base
+  - entree.yaml
+components:
+  - ../../composants/dependances
+configMapGenerator:
+  # Ce qui change d'un environnement à l'autre, sans être secret.
+  - name: environnement
+    literals:
+      - KEYCLOAK_URL=http://keycloak.localhost:18200
+      - AUTH_ISSUER=http://keycloak.localhost:18200/realms/assurance
+      - ESPACE_RETOUR=http://espace.localhost:18200/auth/retour
+      - COOKIE_SECURE=false
+  - name: keycloak-realm
+    files:
+      - ../../../securite/keycloak/assurance-realm.json
+secretGenerator:
+  - {name: postgres, envs: [secrets/postgres.env]}
+  - {name: keycloak, envs: [secrets/keycloak.env]}
+  - {name: contrats, envs: [secrets/contrats.env]}
+  - {name: contrats-sidecar, envs: [secrets/contrats-sidecar.env]}
+  - {name: sinistres, envs: [secrets/sinistres.env]}
+  - {name: sinistres-sidecar, envs: [secrets/sinistres-sidecar.env]}
+  - {name: indemnisation, envs: [secrets/indemnisation.env]}
+  - {name: menu, envs: [secrets/menu.env]}
+  - {name: espace-assure, envs: [secrets/espace-assure.env]}
+  - {name: passerelle, envs: [secrets/passerelle.env]}

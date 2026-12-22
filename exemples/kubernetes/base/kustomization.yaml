@@ -1,0 +1,33 @@
+# La base : les services du système, tels qu'ils tournent partout (chapitre
+# VIII.2.2). Elle ne connaît ni les adresses publiques ni les secrets : une
+# variante (overlays/) les ajoute. Les dépendances (PostgreSQL, Redpanda,
+# NATS, Keycloak) sont un composant à part (composants/dependances).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: assurance
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: assurance
+resources:
+  - namespace.yaml
+  - contrats
+  - sinistres
+  - indemnisation
+  - espace-assure
+  - menu
+  - entree
+images:
+  - name: localhost/ddd/contrats-api
+    newTag: 1.0.0
+  - name: localhost/ddd/contrats-worker
+    newTag: 1.0.0
+  - name: localhost/ddd/sinistres-api
+    newTag: 1.0.0
+  - name: localhost/ddd/sinistres-worker
+    newTag: 1.0.0
+  - name: localhost/ddd/indemnisation
+    newTag: 1.0.0
+  - name: localhost/ddd/espace-assure
+    newTag: 1.0.0
+  - name: localhost/ddd/menu
+    newTag: 1.0.0

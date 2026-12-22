@@ -38,14 +38,16 @@
       "implicitFlowEnabled": false,
       "serviceAccountsEnabled": false,
       "redirectUris": [
-        "http://127.0.0.1:18145/auth/retour"
+        "http://127.0.0.1:18145/auth/retour",
+        "http://espace.localhost:18200/auth/retour"
       ],
       "webOrigins": [
-        "http://127.0.0.1:18145"
+        "http://127.0.0.1:18145",
+        "http://espace.localhost:18200"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://127.0.0.1:18145/"
+        "post.logout.redirect.uris": "http://127.0.0.1:18145/##http://espace.localhost:18200/"
       },
       "protocolMappers": [
         {

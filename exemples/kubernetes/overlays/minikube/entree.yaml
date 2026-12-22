@@ -1,0 +1,32 @@
+# Les adresses publiques, servies par Traefik (chapitre VIII.2.3).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: public
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: espace.localhost
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: espace-assure, port: {name: http}}}}
+    - host: keycloak.localhost
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: keycloak, port: {name: http}}}}
+---
+# L'API des partenaires : Contrats en lecture, derrière la vérification du
+# jeton par la passerelle (ForwardAuth), puis par le sidecar de l'API.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: partenaires
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: assurance-verifier-jeton@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: api.localhost
+      http:
+        paths:
+          - {path: /v1/contrats, pathType: Prefix, backend: {service: {name: contrats-api, port: {name: http}}}}

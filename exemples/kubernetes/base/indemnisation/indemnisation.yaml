@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: indemnisation
+  labels:
+    app.kubernetes.io/name: indemnisation
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: indemnisation
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: indemnisation
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        # L'image dit « nonroot » : un nom, que le kubelet ne peut pas
+        # vérifier sans lire /etc/passwd. L'UID numérique de distroless, si.
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: indemnisation
+          image: localhost/ddd/indemnisation
+          envFrom:
+            - configMapRef: {name: indemnisation}
+            - secretRef: {name: indemnisation}
+          ports:
+            - {name: http, containerPort: 8090}
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: indemnisation
+spec:
+  selector:
+    app.kubernetes.io/name: indemnisation
+  ports:
+    - {name: http, port: 80, targetPort: http}

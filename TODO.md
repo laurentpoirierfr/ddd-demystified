@@ -226,10 +226,17 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   indemnisation ; content/docs/deployer/images.sh (construire, charger dans
   minikube profil ddd-demystified). À faire en VIII.6 : épingler les images
   de base par empreinte, avec mise à jour par robot
-- [ ] **VIII.2 Kubernetes** : un espace de noms, les manifestes avec Kustomize,
+- [x] **VIII.2 Kubernetes** : un espace de noms, les manifestes avec Kustomize,
   la configuration et les secrets ; **Traefik** comme ingress, son
   middleware ForwardAuth délégant à oauth2-proxy (idée de l'utilisateur,
-  2026-12-21)
+  2026-12-21). Fait : exemples/kubernetes (base, composants/dependances,
+  overlays/minikube, secrets.sh, deployer.sh, coredns.sh, traefik/values.yaml),
+  content/docs/deployer/cluster.sh. Promesses faites au lecteur : VIII.3
+  rend les dépendances durables et range les sessions du BFF dans un magasin
+  partagé (une seule copie du BFF en VIII.2) ; VIII.4 ferme NATS (comptes
+  du VII.6), le port 8080 des API à côté du sidecar, les droits de lecture
+  des Secret et leur chiffrement au repos ; VIII.7 sépare la migration du
+  démarrage (API et worker migrent tous deux, sous le verrou de migrate)
 - [ ] **VIII.3 Les dépendances dans le cluster** : PostgreSQL, Redpanda, NATS, Keycloak,
   une base par contexte. Promesses faites au lecteur : un rôle PostgreSQL
   par API, limité à INSERT et SELECT sur la table audit (VII.4.3) ; le

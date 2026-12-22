@@ -1,0 +1,10 @@
+# Indemnisation : le simulateur du service de la compagnie (chapitre V.5),
+# qui répond par NATS aux demandes de règlement de Sinistres.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - indemnisation.yaml
+configMapGenerator:
+  - name: indemnisation
+    literals:
+      - INDEMNISATION_NATS_URL=nats://nats:4222

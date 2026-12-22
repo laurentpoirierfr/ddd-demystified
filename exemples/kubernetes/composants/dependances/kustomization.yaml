@@ -1,0 +1,15 @@
+# Les dépendances du système, au plus simple : une copie de chacune, sans
+# disque durable. Assez pour faire tourner le système dans le cluster
+# (chapitre VIII.2) ; le chapitre VIII.3 les rend durables, avec une base
+# et un compte par contexte.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - postgres.yaml
+  - redpanda.yaml
+  - nats.yaml
+  - keycloak.yaml
+configMapGenerator:
+  - name: postgres-init
+    files:
+      - bases.sql

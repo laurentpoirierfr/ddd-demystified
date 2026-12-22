@@ -1,0 +1,17 @@
+# Configuration de sqlc : make generate régénère internal/postgres/db, à
+# partir des migrations (le schéma) et des requêtes.
+version: "2"
+sql:
+  - engine: "postgresql"
+    schema: "internal/postgres/migrations"
+    queries: "internal/postgres/queries"
+    gen:
+      go:
+        package: "db"
+        out: "internal/postgres/db"
+        sql_package: "pgx/v5"
+        emit_empty_slices: true
+        emit_pointers_for_null_types: true
+        output_files_suffix: ".gen"
+        output_db_file_name: "db.gen.go"
+        output_models_file_name: "models.gen.go"

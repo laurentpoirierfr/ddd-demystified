@@ -58,10 +58,13 @@ NODE = docker run --rm $(CONTAINER_USER) -e HOME=/tmp -e npm_config_cache=/tmp/.
 web:
 	$(NODE) $(NODE_IMAGE) sh -c 'npm ci --no-audit --no-fund && npm run build'
 
-## web-types : régénère les types TypeScript de l'application (frontend/src/generated/espace.ts) à partir de api/openapi.yaml
+## web-types : régénère les types TypeScript de l'application (frontend/src/generated) à partir des contrats OpenAPI de l'espace, du menu et de Contrats
 # openapi-typescript attend TypeScript 5 : lancé par npx, en version fixée, il apporte le sien sans toucher à celui du projet.
 web-types:
 	$(NODE) --volume "$(CURDIR)/api:/api:ro" $(NODE_IMAGE) npx --yes openapi-typescript@7.13.0 /api/openapi.yaml -o src/generated/espace.ts
+	# Le menu (chapitre VII.7) et la liste des contrats, relayée telle quelle par la route contrats.
+	$(NODE) --volume "$(CURDIR)/../menu/api:/api:ro" $(NODE_IMAGE) npx --yes openapi-typescript@7.13.0 /api/openapi.yaml -o src/generated/menu.ts
+	$(NODE) --volume "$(CURDIR)/../contrats/api:/api:ro" $(NODE_IMAGE) npx --yes openapi-typescript@7.13.0 /api/openapi.yaml -o src/generated/contrats.ts
 
 ## web-test : les tests de composants de l'application (Vitest, jsdom), dans un conteneur Node
 web-test:

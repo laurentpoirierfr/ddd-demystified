@@ -150,9 +150,10 @@ devient un lien quand il est publié.
   quatre attaques depuis le réseau des services ; un compte par service
   sur NATS, des droits par sujet ; des faits signés par Contrats et
   validés à l'entrée de Sinistres.
-- **VII.7** Le menu selon l'utilisateur : un service qui compose le menu de
-  l'application selon le profil, l'anonyme compris, seul à lire le jeton
-  d'authentification ; un menu masqué ne protège rien.
+- **VII.7** [Le menu selon l'utilisateur](docs/securiser/menu/) : un menu
+  masqué ne protège rien ; un service du menu, seul à lire le jeton, qui
+  compose le menu selon le profil, l'anonyme compris ; des entrées dans une
+  table, changées par migration, confrontées aux routes de l'application.
 
 ### Partie VIII — Déployer
 

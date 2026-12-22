@@ -1,16 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api, connexion, type Moi } from './api'
-import { EspacePage } from './espace/EspacePage'
-import { AccueilPage, NotFoundPage } from './pages'
+import { Menu } from './menu'
 import { usePath } from './navigation'
-import { Link } from './router'
-
-function page(path: string) {
-  if (path === '/') return <AccueilPage />
-  const m = path.match(/^\/contrats\/([HA]-\d{4,10})$/)
-  if (m) return <EspacePage contrat={m[1]} />
-  return <NotFoundPage />
-}
+import { Page } from './Page'
 
 export default function App() {
   const path = usePath()
@@ -19,11 +11,13 @@ export default function App() {
       <header>
         <strong>Espace assuré</strong>
         <nav>
-          <Link to="/">Accueil</Link>
+          <Menu path={path} />
           <Compte path={path} />
         </nav>
       </header>
-      <main>{page(path)}</main>
+      <main>
+        <Page path={path} />
+      </main>
     </>
   )
 }

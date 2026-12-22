@@ -1,0 +1,26 @@
+== L'historique, tel que les migrations l'ont rempli
+  migration 2  entrees     INSERT  6 ligne(s)
+  migration 2  visibilite  INSERT  10 ligne(s)
+
+== Un changement à la main, hors migration
+  17  postgres  hors migration  UPDATE  Mes contrats → Mes polices
+  UPDATE historique SET par = 'personne' → ERROR:  l'historique du menu ne se réécrit pas
+  DELETE FROM historique                 → ERROR:  l'historique du menu ne se réécrit pas
+  TRUNCATE historique                    → ERROR:  l'historique du menu ne se réécrit pas
+
+== Une route retirée de l'application, le menu encore dessus
+  routes.json, sans /devis : / /contrats /contrats/:numero /urgence /garanties
+  l'entrée "Demander un devis" (/devis) ne mène à aucune route de l'application
+  FAIL
+  avec le vrai routes.json :
+  ok
+
+== Un rôle retiré : le menu suit le jeton, comme les services
+  le rôle assure est retiré à Mme Martin dans Keycloak
+  ancien jeton : menu authentifie,assure → Accueil · Mes polices · Que faire après un sinistre · Nos garanties ; Contrats 200
+  nouveau      : menu authentifie → Accueil ; Contrats 403
+  un jeton reste valable 300 s après sa délivrance
+
+== Le menu est propre à la personne : aucun cache partagé ne le garde
+  Cache-Control: private, no-store
+  Vary: Authorization

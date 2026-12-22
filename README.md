@@ -132,6 +132,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VII.6.1 | `content/docs/securiser/echanges/qui/demo.sh` | quatre attaques depuis le réseau des services : API sans sidecar, faux contrat, écoute, faux virement | Go, curl, jq, Python 3, Docker |
 | VII.6.2 | `content/docs/securiser/echanges/bus/demo.sh` | un compte par service sur NATS : écoute et virement refusés | Go, curl, jq, Python 3, Docker |
 | VII.6.3 | `content/docs/securiser/echanges/signer/demo.sh` | des faits signés : le faux contrat et la copie modifiée partent en DLQ | Go, curl, jq, Python 3, Docker |
+| VII.7.1 | `content/docs/securiser/menu/masque/demo.sh` | le menu de chaque profil, et ce que les services répondent aux gestes qu'il ne montre pas | Go, curl, jq, Docker |
+| VII.7.2 | `content/docs/securiser/menu/service/demo.sh` | le service du menu : sa table, le menu de chaque profil, les jetons refusés, le navigateur | Go, curl, jq, Docker |
+| VII.7.3 | `content/docs/securiser/menu/juste/demo.sh` | l'historique du menu, une entrée sans route repérée par le test, un rôle retiré | Go, curl, jq, Docker |
 
 ## Licence
 

@@ -24,14 +24,13 @@ export function Failure({ error, retry }: { error: ApiError; retry: () => void }
   )
 }
 
-// L'accueil. Le contrat se choisit encore dans l'adresse : le chapitre VII.3
-// le tirera de la personne connectée.
+// L'accueil. Le menu dit où aller : ses contrats pour l'assuré, les pages
+// publiques pour l'anonyme (chapitre VII.7).
 export function AccueilPage() {
   return (
     <section className="carte accueil">
       <h1>Bienvenue dans votre espace</h1>
       <p>Vos garanties, vos sinistres et leur avancement, au même endroit.</p>
-      <Link to="/contrats/H-1042">Voir mon contrat H-1042</Link>
     </section>
   )
 }

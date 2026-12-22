@@ -76,6 +76,20 @@ func Gerer(a Acteur) error {
 	return Refus{"réservé aux gestionnaires"}
 }
 
+// Lister : un gestionnaire parcourt le portefeuille, avec le filtre qu'il
+// demande ; un assuré, ses seuls contrats, quel que soit le filtre demandé
+// (chapitre VII.7, pour le menu « Mes contrats »). Rend le courriel à
+// filtrer.
+func Lister(a Acteur, courriel string) (string, error) {
+	if a.Est(Gestionnaire) {
+		return courriel, nil
+	}
+	if a.Est(Assure) && a.Courriel != "" {
+		return a.Courriel, nil
+	}
+	return "", Refus{"réservé aux gestionnaires, et aux assurés pour leurs contrats"}
+}
+
 // Resilier : le titulaire, ou un gestionnaire.
 func Resilier(a Acteur, titulaire string) error {
 	return Voir(a, titulaire)

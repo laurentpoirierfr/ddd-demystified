@@ -53,6 +53,9 @@ routes:
     # Méthodes HTTP relayées, séparées par des virgules dans l'environnement ; une autre méthode reçoit 405. Sans méthode, rien n'est relayé : le backend ne sert qu'aux API de composition
     # env : ROUTES_USERS_METHODS
     methods: [GET]
+    # Route ouverte sans session, en lecture seulement (GET) : le jeton de la session est joint s'il y en a une, rien sinon (le menu, chapitre VII.7)
+    # env : ROUTES_USERS_ANONYMOUS
+    anonymous: false
 
 # Connexion OpenID Connect : le BFF garde les jetons, le navigateur n'a qu'un cookie de session
 auth:

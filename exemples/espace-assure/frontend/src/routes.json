@@ -1,0 +1,8 @@
+[
+  { "chemin": "/", "page": "accueil" },
+  { "chemin": "/contrats", "page": "contrats" },
+  { "chemin": "/contrats/:numero", "page": "espace" },
+  { "chemin": "/urgence", "page": "urgence" },
+  { "chemin": "/garanties", "page": "garanties" },
+  { "chemin": "/devis", "page": "devis" }
+]

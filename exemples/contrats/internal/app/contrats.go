@@ -175,7 +175,12 @@ type Page struct {
 
 // Lister renvoie une page de contrats, par numéro croissant.
 func (s *ContratService) Lister(ctx context.Context, f Filtre) (Page, error) {
-	if err := s.controler(ctx, "lister-contrats", "", "", acces.Gerer); err != nil {
+	regle := func(a acces.Acteur) error {
+		var err error
+		f.Courriel, err = acces.Lister(a, f.Courriel)
+		return err
+	}
+	if err := s.controler(ctx, "lister-contrats", "", "", regle); err != nil {
 		return Page{}, s.consigner(ctx, err)
 	}
 	if f.Limite <= 0 {

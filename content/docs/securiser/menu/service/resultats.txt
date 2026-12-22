@@ -1,0 +1,33 @@
+== La table du menu (base menu)
+  10  /                                    Accueil                       anonyme,authentifie
+  20  /contrats                            Mes contrats                  assure
+  30  /urgence                             Que faire après un sinistre   anonyme,assure
+  40  /garanties                           Nos garanties                 anonyme,assure
+  50  /devis                               Demander un devis             anonyme
+  90  https://intranet.assurance.example/  L'intranet des gestionnaires  expert,gestionnaire
+
+== Le menu que rend le service, profil par profil
+  anonyme   anonyme → Accueil · Que faire après un sinistre · Nos garanties · Demander un devis
+  martin    authentifie,assure → Accueil · Mes contrats · Que faire après un sinistre · Nos garanties
+  lefebvre  authentifie,gestionnaire → Accueil · L'intranet des gestionnaires
+  roussel   authentifie,expert → Accueil · L'intranet des gestionnaires
+
+== Les jetons qu'il refuse
+  le jeton de l'intranet (aud sans menu)   401 invalid access token
+  celui de Mme Martin, rôle gestionnaire   401 invalid access token
+  un mot de passe (Basic)                  401 invalid access token
+  le journal du service :
+    oidc: expected audience "menu" got []
+    failed to verify signature: failed to verify id token signature
+    en-tête Authorization sans jeton Bearer
+
+== Par le BFF, sans session
+  GET  /api/menu/espace → anonyme : Accueil · Que faire après un sinistre · Nos garanties · Demander un devis
+  POST /api/menu/espace → 401
+
+== Dans le navigateur, l'anonyme
+  menu : Accueil · Que faire après un sinistre · Nos garanties · Demander un devis
+
+== Mme Martin, connectée, sur « Mes contrats »
+  menu    : Accueil · Mes contrats · Que faire après un sinistre · Nos garanties
+  contrats: H-1042 | 12 rue des Lilas, Lyon | 2026-01-01

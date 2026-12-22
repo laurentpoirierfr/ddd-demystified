@@ -9,6 +9,7 @@ use (
 	./exemples/espace-assure
 	./exemples/indemnisation
 	./exemples/langage
+	./exemples/menu
 	./exemples/modele
 	./exemples/pourquoi
 	./exemples/securite

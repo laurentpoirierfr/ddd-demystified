@@ -72,10 +72,11 @@ type ProxyConfig struct {
 // Prefix sont relayées vers Target, le reste du chemin et la requête
 // (?query) conservés.
 type RouteConfig struct {
-	Prefix  string        `mapstructure:"prefix" example:"/api/users" doc:"Préfixe des chemins relayés (sous /api/)"`
-	Target  string        `mapstructure:"target" example:"http://localhost:8091/api/v1/users" doc:"URL du backend qui remplace le préfixe"`
-	Timeout time.Duration `mapstructure:"timeout" example:"5s" doc:"Délai de cette route (facultatif : proxy.default_timeout)"`
-	Methods []string      `mapstructure:"methods" example:"GET" doc:"Méthodes HTTP relayées, séparées par des virgules dans l'environnement ; une autre méthode reçoit 405. Sans méthode, rien n'est relayé : le backend ne sert qu'aux API de composition"`
+	Prefix    string        `mapstructure:"prefix" example:"/api/users" doc:"Préfixe des chemins relayés (sous /api/)"`
+	Target    string        `mapstructure:"target" example:"http://localhost:8091/api/v1/users" doc:"URL du backend qui remplace le préfixe"`
+	Timeout   time.Duration `mapstructure:"timeout" example:"5s" doc:"Délai de cette route (facultatif : proxy.default_timeout)"`
+	Methods   []string      `mapstructure:"methods" example:"GET" doc:"Méthodes HTTP relayées, séparées par des virgules dans l'environnement ; une autre méthode reçoit 405. Sans méthode, rien n'est relayé : le backend ne sert qu'aux API de composition"`
+	Anonymous bool          `mapstructure:"anonymous" example:"false" doc:"Route ouverte sans session, en lecture seulement (GET) : le jeton de la session est joint s'il y en a une, rien sinon (le menu, chapitre VII.7)"`
 }
 
 // AuthConfig règle la connexion par OpenID Connect (chapitre VII.2). Désactivée,
@@ -251,6 +252,11 @@ func (c Config) validateRoutes() []error {
 			if !slices.Contains(knownMethods, m) {
 				errs = append(errs, fmt.Errorf("%s.methods: %q, expected one of %s", key, m, strings.Join(knownMethods, ", ")))
 			}
+			// Une route anonyme ne relaie que des lectures : une écriture sans
+			// session serait refusée par le BFF, la déclarer serait trompeur.
+			if r.Anonymous && m != "GET" && m != "HEAD" {
+				errs = append(errs, fmt.Errorf("%s.methods: %q, an anonymous route only relays GET and HEAD", key, m))
+			}
 		}
 		if r.Timeout <= 0 {
 			errs = append(errs, fmt.Errorf("%s.timeout: %v, must be positive", key, r.Timeout))
@@ -260,7 +266,7 @@ func (c Config) validateRoutes() []error {
 }
 
 // routeEnvRe reconnaît une variable de route : ROUTES_<NOM>_<CLÉ>.
-var routeEnvRe = regexp.MustCompile(`^ROUTES_([A-Z][A-Z0-9]*)_(PREFIX|TARGET|TIMEOUT|METHODS)$`)
+var routeEnvRe = regexp.MustCompile(`^ROUTES_([A-Z][A-Z0-9]*)_(PREFIX|TARGET|TIMEOUT|METHODS|ANONYMOUS)$`)
 
 // knownMethods sont les méthodes qu'une route peut relayer, en majuscules.
 var knownMethods = []string{"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
@@ -509,7 +515,8 @@ func Explain(opts Options) (string, error) {
 		for _, name := range RouteNames(c.Routes) {
 			fmt.Fprintf(&b, "  %s:\n", name)
 			r := c.Routes[name]
-			values := map[string]string{"prefix": r.Prefix, "target": r.Target, "timeout": r.Timeout.String(), "methods": strings.Join(r.Methods, ",")}
+			values := map[string]string{"prefix": r.Prefix, "target": r.Target, "timeout": r.Timeout.String(),
+				"methods": strings.Join(r.Methods, ","), "anonymous": strconv.FormatBool(r.Anonymous)}
 			for _, f := range RouteFields(name) {
 				writeLeaf(f, values[lastPart(f.Key)])
 			}
@@ -576,7 +583,8 @@ func EnvExample(opts Options, title string) (string, error) {
 	}
 	for _, name := range RouteNames(c.Routes) {
 		r := c.Routes[name]
-		values := map[string]string{"prefix": r.Prefix, "target": r.Target, "timeout": r.Timeout.String(), "methods": strings.Join(r.Methods, ",")}
+		values := map[string]string{"prefix": r.Prefix, "target": r.Target, "timeout": r.Timeout.String(),
+			"methods": strings.Join(r.Methods, ","), "anonymous": strconv.FormatBool(r.Anonymous)}
 		for _, f := range RouteFields(name) {
 			write(f, values[lastPart(f.Key)])
 		}

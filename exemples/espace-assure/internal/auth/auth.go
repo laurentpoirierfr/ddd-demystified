@@ -39,6 +39,9 @@ type Options struct {
 	// Ils demandent une authentification de moins de Recent.
 	Sensitive []string
 	Recent    time.Duration
+	// Anonymous : les préfixes ouverts sans session, en lecture (le menu,
+	// chapitre VII.7). Avec une session, le jeton est joint comme ailleurs.
+	Anonymous []string
 	Log       *slog.Logger
 }
 
@@ -250,6 +253,10 @@ func (a *Auth) Protect(next http.Handler) http.Handler {
 			return
 		}
 		s := a.session(r)
+		if s == nil && a.anonymous(r) {
+			next.ServeHTTP(w, r) // sans jeton : le backend sert l'anonyme
+			return
+		}
 		if s == nil {
 			problem(w, http.StatusUnauthorized, "authentication required")
 			return
@@ -289,6 +296,20 @@ func (a *Auth) fresh(ctx context.Context, s *session) (string, error) {
 		a.mu.Unlock()
 	}
 	return t.AccessToken, nil
+}
+
+// anonymous dit si la requête est une lecture sur un préfixe ouvert sans
+// session.
+func (a *Auth) anonymous(r *http.Request) bool {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		return false
+	}
+	for _, p := range a.o.Anonymous {
+		if r.URL.Path == p || strings.HasPrefix(r.URL.Path, p+"/") {
+			return true
+		}
+	}
+	return false
 }
 
 type tokenKey struct{}

@@ -1,0 +1,17 @@
+== Ce que montre le menu
+  anonyme   anonyme → Accueil · Que faire après un sinistre · Nos garanties · Demander un devis
+  martin    authentifie,assure → Accueil · Mes contrats · Que faire après un sinistre · Nos garanties
+  lefebvre  authentifie,gestionnaire → Accueil · L'intranet des gestionnaires
+  roussel   authentifie,expert → Accueil · L'intranet des gestionnaires
+
+== Une page cachée s'ouvre : l'application n'est qu'un écran
+  anonyme   GET /contrats/H-1042 (la page)               → 200
+  anonyme   GET /api/espace/H-1042 (les données)         → 401
+
+== Ce que répondent les services, menu ou pas
+  martin    lister les contrats                          → 200 H-1042
+  martin    lister ceux de M. Durand                     → 200 H-1042
+  martin    lire H-2077, le contrat de M. Durand         → 404 contrat introuvable
+  martin    relever un plafond de H-1042                 → 403 réservé aux gestionnaires
+  lefebvre  lister les contrats (pas dans son menu)      → 200 H-1042, H-2077
+  roussel   lister les contrats                          → 403 réservé aux gestionnaires, et aux assurés pour leurs contrats

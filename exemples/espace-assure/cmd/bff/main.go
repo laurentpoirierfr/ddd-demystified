@@ -88,7 +88,8 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 		a, err := auth.New(ctx, auth.Options{
 			Issuer: cfg.Auth.Issuer, ClientID: cfg.Auth.ClientID, ClientSecret: cfg.Auth.ClientSecret,
 			RedirectURL: cfg.Auth.RedirectURL, Scopes: cfg.Auth.Scopes, CookieSecure: cfg.Auth.CookieSecure,
-			SessionTTL: cfg.Auth.SessionTTL, Sensitive: cfg.Auth.Sensitive, Recent: cfg.Auth.Recent, Log: log,
+			SessionTTL: cfg.Auth.SessionTTL, Sensitive: cfg.Auth.Sensitive, Recent: cfg.Auth.Recent,
+			Anonymous: anonymousPrefixes(cfg), Log: log,
 		})
 		if err != nil {
 			return err
@@ -147,6 +148,17 @@ func proxyRoutes(cfg config.Config) ([]proxy.Route, error) {
 		routes = append(routes, proxy.Route{Name: name, Prefix: r.Prefix, Target: target, Timeout: r.Timeout, Methods: r.Methods})
 	}
 	return routes, nil
+}
+
+// anonymousPrefixes rend les préfixes des routes ouvertes sans session.
+func anonymousPrefixes(cfg config.Config) []string {
+	var ps []string
+	for _, name := range config.RouteNames(cfg.Routes) {
+		if r := cfg.Routes[name]; r.Anonymous {
+			ps = append(ps, r.Prefix)
+		}
+	}
+	return ps
 }
 
 // composeBackends trouve les backends des routes contrats et sinistres.

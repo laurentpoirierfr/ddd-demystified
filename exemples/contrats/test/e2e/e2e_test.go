@@ -259,7 +259,7 @@ func TestVieDUnContrat(t *testing.T) {
 				{"lefebvre", "POST", sb + "/v1/contrats", autre, http.StatusCreated},
 				{"durand", "GET", sb + "/v1/contrats/H-2001", "", http.StatusOK},
 				{"martin", "GET", sb + "/v1/contrats/H-2001", "", http.StatusNotFound},
-				{"martin", "GET", sb + "/v1/contrats?limite=5", "", http.StatusForbidden},
+				{"martin", "GET", sb + "/v1/contrats?limite=5", "", http.StatusOK},
 				{"lefebvre", "GET", sb + "/v1/contrats?limite=5", "", http.StatusOK},
 				{"durand", "PUT", sb + "/v1/contrats/H-2001/garanties/incendie/plafond", plafond, http.StatusForbidden},
 				{"lefebvre", "PUT", sb + "/v1/contrats/H-2001/garanties/incendie/plafond", plafond, http.StatusForbidden},
@@ -270,6 +270,12 @@ func TestVieDUnContrat(t *testing.T) {
 				if r := callEn(t, c.qui, c.methode, c.url, c.corps); r.code != c.code {
 					t.Errorf("%s %s %s : %d, attendu %d (%v)", c.qui, c.methode, c.url, r.code, c.code, r.body)
 				}
+			}
+			// Un assuré ne liste que ses contrats, même s'il demande ceux d'un
+			// autre (chapitre VII.7).
+			r = callEn(t, "durand", "GET", sb+"/v1/contrats?courriel=martin@example.com&limite=5", "")
+			if cs, _ := r.body["contrats"].([]any); r.code != http.StatusOK || len(cs) != 1 || cs[0].(map[string]any)["numero"] != "H-2001" {
+				t.Errorf("M. Durand liste les contrats de Mme Martin : %d %v", r.code, r.body)
 			}
 			securisee.stop(t)
 

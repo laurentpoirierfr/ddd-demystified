@@ -29,6 +29,27 @@ func TestVoir(t *testing.T) {
 	}
 }
 
+// Lister : un assuré ne liste que ses contrats, quoi qu'il demande.
+func TestLister(t *testing.T) {
+	for _, c := range []struct {
+		a               Acteur
+		demande, filtre string
+		permis          bool
+	}{
+		{lefebvre, "", "", true},
+		{lefebvre, "durand@example.com", "durand@example.com", true},
+		{martin, "", "martin@example.com", true},
+		{martin, "durand@example.com", "martin@example.com", true},
+		{Acteur{Roles: []Role{Assure}}, "", "", false},
+		{Acteur{}, "", "", false},
+	} {
+		f, err := Lister(c.a, c.demande)
+		if (err == nil) != c.permis || f != c.filtre {
+			t.Errorf("%q demande %q : filtre %q, %v", c.a.Identifiant, c.demande, f, err)
+		}
+	}
+}
+
 // La délégation : relever un plafond au-delà demande un senior ; le
 // baisser, non.
 func TestDelegation(t *testing.T) {

@@ -168,3 +168,8 @@ button:disabled { opacity: 0.6; cursor: progress; }
   background: var(--ok);
   color: var(--texte);
 }
+
+/* Le menu (chapitre VII.7) : les entrées que le service du menu donne. */
+.menu { display: flex; gap: 1.2rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.menu a[aria-current='page'] { text-decoration: underline; text-underline-offset: 0.3rem; }
+.etapes { margin: 0; padding-left: 2.6rem; display: grid; gap: 0.6rem; }

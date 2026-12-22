@@ -7,6 +7,8 @@
 // partir du code du BFF (make openapi). Un champ renommé dans le BFF casse la
 // compilation de l'application, au lieu d'afficher « NaN € ».
 import type { components } from './generated/espace'
+import type { components as menuComponents } from './generated/menu'
+import type { components as contratsComponents } from './generated/contrats'
 
 type Schemas = components['schemas']
 export type Espace = Schemas['Espace']
@@ -18,6 +20,12 @@ export type Declaration = Schemas['Declaration']
 // Le langage publié par Sinistres, repris par le contrat de l'espace assuré.
 export type Nature = Declaration['nature']
 export type Etat = Sinistre['etat']
+
+// Le menu (chapitre VII.7), du service du menu ; la liste des contrats, de
+// Contrats, relayée telle quelle par le BFF.
+export type Menu = menuComponents['schemas']['MenuOutputBody']
+export type EntreeMenu = menuComponents['schemas']['EntreeDTO']
+export type ContratListe = contratsComponents['schemas']['ContratCorps']
 
 // Les erreurs du BFF suivent la RFC 9457 (application/problem+json) ; les
 // refus du métier sont ceux de Sinistres, avec leur type et leurs champs.
@@ -61,6 +69,12 @@ export const api = {
   // Le BFF ferme sa session et rend l'adresse où fermer celle du
   // fournisseur d'identité.
   deconnecter: () => request<{ redirection: string }>('/auth/deconnexion', { method: 'POST' }),
+  // Le menu de l'espace : celui de l'anonyme sans session ; avec une
+  // session, le BFF joint le jeton, et le service du menu le lit.
+  menu: () => request<Menu>('/api/menu/espace'),
+  // Les contrats de la personne connectée : Contrats ne rend à un assuré que
+  // les siens, quel que soit le filtre demandé.
+  contrats: () => request<{ contrats: ContratListe[] | null }>('/api/contrats?limite=20'),
   // Composition : le BFF appelle Contrats et Sinistres en parallèle.
   espace: (contrat: string) => request<Espace>(`/api/espace/${encodeURIComponent(contrat)}`),
   // La déclaration passe par le BFF, qui la relaie à Sinistres avec sa clé

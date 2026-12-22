@@ -57,4 +57,5 @@ reprend celui de la précédente.
 - **[Partie VIII — Déployer](deployer/)**
   - **VIII.1** [Les images](deployer/images/)
   - **VIII.2** [Kubernetes](deployer/kubernetes/)
+  - **VIII.3** [Les dépendances dans le cluster](deployer/dependances/)
 - **[Annexes](annexes/)**

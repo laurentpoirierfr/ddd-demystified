@@ -22,11 +22,33 @@ spec:
         runAsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
-      # Le sidecar : un conteneur d'initialisation qui ne s'arrête pas
-      # (restartPolicy: Always). Il démarre avant l'API et s'arrête après
-      # elle. Il vérifie le jeton de chaque appel, puis le relaie à l'API
-      # par la boucle locale du pod, avec l'identité dans X-Forwarded-*.
+      # Avant le service : les migrations, par le compte propriétaire du
+      # schéma, puis les droits que le compte du service perd après elles
+      # (chapitre VIII.3). Le service démarre ensuite avec son propre compte.
       initContainers:
+        - name: migrer
+          image: localhost/ddd/sinistres-api
+          args: [-migrate]
+          envFrom:
+            - configMapRef: {name: sinistres}
+            - secretRef: {name: sinistres-proprietaire}
+          securityContext: &durci-init
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+        - name: droits
+          image: docker.io/library/postgres:18
+          command: [sh, -c, 'psql --quiet -v ON_ERROR_STOP=1 "$POSTGRES_URL" -f /droits/droits.sql']
+          envFrom:
+            - secretRef: {name: sinistres-proprietaire}
+          volumeMounts:
+            - {name: droits, mountPath: /droits}
+          securityContext: *durci-init
+        # Le sidecar : un conteneur d'initialisation qui ne s'arrête pas
+        # (restartPolicy: Always). Il démarre avant l'API et s'arrête après
+        # elle. Il vérifie le jeton de chaque appel, puis le relaie à l'API
+        # par la boucle locale du pod, avec l'identité dans X-Forwarded-*.
         - name: oauth2-proxy
           image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
           restartPolicy: Always
@@ -82,6 +104,9 @@ spec:
           resources:
             requests: {cpu: 50m, memory: 64Mi}
             limits: {memory: 256Mi}
+      volumes:
+        - name: droits
+          configMap: {name: sinistres-droits}
 ---
 # Le service pointe sur le sidecar, pas sur l'API : un appel passe par la
 # vérification du jeton.

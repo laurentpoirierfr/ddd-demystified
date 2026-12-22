@@ -90,7 +90,15 @@ const origine = "https://espace.example"
 
 func nouveauBFF(t *testing.T, f *fauxFournisseur) (*Auth, http.Handler, *[]string) {
 	t.Helper()
+	return nouveauBFFAvec(t, f, nil)
+}
+
+// nouveauBFFAvec : une copie du BFF qui range ses sessions dans store (en
+// mémoire, à elle seule, si nil).
+func nouveauBFFAvec(t *testing.T, f *fauxFournisseur, store Store) (*Auth, http.Handler, *[]string) {
+	t.Helper()
 	a, err := New(t.Context(), Options{
+		Store:  store,
 		Issuer: f.URL, ClientID: "espace-assure", ClientSecret: "secret", RedirectURL: origine + "/auth/retour",
 		Scopes: []string{"openid"}, CookieSecure: true, SessionTTL: time.Hour, Log: slog.New(slog.DiscardHandler),
 		Sensitive: []string{"PUT /api/espace/*/sinistres/*/coordonnees"}, Recent: 5 * time.Minute,

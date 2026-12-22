@@ -22,10 +22,32 @@ spec:
         runAsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
+      # Les migrations du menu (changer le menu, c'est livrer une migration)
+      # par le compte propriétaire ; le service ne fait ensuite que lire.
+      initContainers:
+        - name: migrer
+          image: localhost/ddd/menu
+          args: [-migrate]
+          envFrom:
+            - secretRef: {name: menu-proprietaire}
+          securityContext: &durci-init
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+        - name: droits
+          image: docker.io/library/postgres:18
+          command: [sh, -c, 'psql --quiet -v ON_ERROR_STOP=1 "$POSTGRES_URL" -f /droits/droits.sql']
+          envFrom:
+            - secretRef: {name: menu-proprietaire}
+          volumeMounts:
+            - {name: droits, mountPath: /droits}
+          securityContext: *durci-init
       containers:
         - name: menu
           image: localhost/ddd/menu
           env:
+            - {name: POSTGRES_AUTO_MIGRATE, value: "false"}
             - name: AUTH_ISSUER
               valueFrom:
                 configMapKeyRef: {name: environnement, key: AUTH_ISSUER}
@@ -44,6 +66,9 @@ spec:
           resources:
             requests: {cpu: 10m, memory: 32Mi}
             limits: {memory: 128Mi}
+      volumes:
+        - name: droits
+          configMap: {name: menu-droits}
 ---
 apiVersion: v1
 kind: Service

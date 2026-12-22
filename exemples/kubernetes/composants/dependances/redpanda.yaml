@@ -1,13 +1,12 @@
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: redpanda
   labels:
     app.kubernetes.io/name: redpanda
 spec:
+  serviceName: redpanda
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: redpanda
@@ -16,11 +15,13 @@ spec:
       labels:
         app.kubernetes.io/name: redpanda
     spec:
+      securityContext:
+        fsGroup: 101
       containers:
         - name: redpanda
           image: docker.io/redpandadata/redpanda:v25.2.4
-          # L'adresse annoncée aux clients est le nom du service : c'est
-          # celle que les pods joignent.
+          # Un seul nœud : l'adresse annoncée aux clients est le nom du
+          # service. Les journaux sont sur le volume.
           args:
             - redpanda
             - start
@@ -36,9 +37,18 @@ spec:
               command: [rpk, cluster, health, --exit-when-healthy]
             periodSeconds: 5
             timeoutSeconds: 5
+          volumeMounts:
+            - {name: donnees, mountPath: /var/lib/redpanda/data}
           resources:
             requests: {cpu: 200m, memory: 1280Mi}
             limits: {memory: 1536Mi}
+  volumeClaimTemplates:
+    - metadata:
+        name: donnees
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 2Gi}
 ---
 apiVersion: v1
 kind: Service

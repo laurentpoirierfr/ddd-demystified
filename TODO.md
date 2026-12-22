@@ -237,13 +237,20 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   du VII.6), le port 8080 des API à côté du sidecar, les droits de lecture
   des Secret et leur chiffrement au repos ; VIII.7 sépare la migration du
   démarrage (API et worker migrent tous deux, sous le verrou de migrate)
-- [ ] **VIII.3 Les dépendances dans le cluster** : PostgreSQL, Redpanda, NATS, Keycloak,
+- [x] **VIII.3 Les dépendances dans le cluster** : PostgreSQL, Redpanda, NATS, Keycloak,
   une base par contexte. Promesses faites au lecteur : un rôle PostgreSQL
   par API, limité à INSERT et SELECT sur la table audit (VII.4.3) ; le
   coffre des clés hors des bases des contextes, avec ses propres droits et
   des sauvegardes qui expirent (VII.5.2, VII.5.3) ; le service du menu
   avec son propre compte, sans droit sur la table historique au-delà de
   l'insertion par le déclencheur (VII.7.3)
+  Fait : StatefulSet et volumes (postgres, coffre, redpanda, nats), Keycloak
+  sur PostgreSQL, comptes.sh (propriétaire et service par contexte,
+  privilèges par défaut), base/<ctx>/droits.sql, conteneurs d'initialisation
+  migrer (-migrate) et droits, coffre.sh (coffre, coffre_contrats,
+  coffre_sinistres, coffre_oubli, coffre_sauvegarde), CronJob
+  sauvegarde-coffre (rétention 7 jours), Valkey et auth.Store dans le BFF
+  (sessions scellées, deux copies)
 - [ ] **VIII.4 Sécuriser le cluster** : politiques réseau entre contextes,
   Pod Security, comptes de service, secrets chiffrés ; une page « du
   sidecar au maillage » : **Istio** (mTLS, identités SPIFFE,

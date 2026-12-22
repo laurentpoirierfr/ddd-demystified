@@ -1,15 +1,20 @@
-# Les dépendances du système, au plus simple : une copie de chacune, sans
-# disque durable. Assez pour faire tourner le système dans le cluster
-# (chapitre VIII.2) ; le chapitre VIII.3 les rend durables, avec une base
-# et un compte par contexte.
+# Les dépendances du système (chapitre VIII.3) : chacune avec son disque
+# (StatefulSet et volume persistant), PostgreSQL avec une base et deux
+# comptes par contexte, le coffre des clés dans une instance à part, avec
+# ses sauvegardes qui expirent, et Valkey pour les sessions du BFF.
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 resources:
   - postgres.yaml
+  - coffre.yaml
   - redpanda.yaml
   - nats.yaml
+  - valkey.yaml
   - keycloak.yaml
 configMapGenerator:
   - name: postgres-init
     files:
-      - bases.sql
+      - comptes.sh
+  - name: coffre-init
+    files:
+      - coffre.sh

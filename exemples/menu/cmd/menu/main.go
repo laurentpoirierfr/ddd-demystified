@@ -8,12 +8,19 @@
 //	AUTH_ISSUER       l'émetteur des jetons, https://idp/realms/assurance (obligatoire)
 //	AUTH_AUDIENCE     le destinataire attendu dans les jetons (menu)
 //	AUTH_ROLES_CLAIM  la revendication qui porte les rôles (groups)
+//	POSTGRES_AUTO_MIGRATE  appliquer les migrations au démarrage (true)
+//
+// L'option -migrate applique les migrations, puis s'arrête : dans le
+// cluster, un conteneur d'initialisation le fait avec le compte
+// propriétaire du schéma, et le service démarre avec un compte qui ne peut
+// que lire le menu (chapitre VIII.3), POSTGRES_AUTO_MIGRATE=false.
 package main
 
 import (
 	"cmp"
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -38,13 +45,30 @@ func main() {
 func run(log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	migrateOnly := flag.Bool("migrate", false, "apply the database migrations, then exit")
+	flag.Parse()
 	url, issuer := os.Getenv("POSTGRES_URL"), os.Getenv("AUTH_ISSUER")
+	if *migrateOnly {
+		if url == "" {
+			return errors.New("POSTGRES_URL is required")
+		}
+		version, err := postgres.Migrate(url)
+		if err != nil {
+			return err
+		}
+		log.Info("database migrated", "schema", version)
+		return nil
+	}
 	if url == "" || issuer == "" {
 		return errors.New("POSTGRES_URL and AUTH_ISSUER are required")
 	}
-	version, err := postgres.Migrate(url)
-	if err != nil {
-		return err
+	var version uint
+	if os.Getenv("POSTGRES_AUTO_MIGRATE") != "false" {
+		v, err := postgres.Migrate(url)
+		if err != nil {
+			return err
+		}
+		version = v
 	}
 	pool, err := postgres.Connect(ctx, url)
 	if err != nil {

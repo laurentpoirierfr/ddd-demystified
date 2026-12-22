@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# Les secrets de la variante minikube (chapitre VIII.2.2), créés sur le poste
-# dans overlays/minikube/secrets/*.env, que git ignore. Kustomize en fait
-# des Secret Kubernetes. Un secret déjà créé est gardé : relancer ce script
-# ne change rien.
+# Les secrets de la variante minikube (chapitres VIII.2 et VIII.3), créés sur
+# le poste dans overlays/minikube/secrets/*.env, que git ignore. Kustomize
+# en fait des Secret Kubernetes. Un secret déjà créé est gardé : relancer ce
+# script ne change rien.
 #
-# Les secrets des clients OpenID Connect sont ceux du realm du livre
+# Chaque compte PostgreSQL a son mot de passe, tiré au hasard. Les secrets
+# des clients OpenID Connect sont ceux du realm du livre
 # (exemples/securite/keycloak) : publics, pour un banc d'essai seulement.
 set -euo pipefail
 ICI=$(cd "$(dirname "$0")" && pwd)
 D="$ICI/overlays/minikube/secrets"
-aleatoire() { head -c 32 /dev/urandom | base64 | tr -d '\n/+=' | head -c 32; }
+aleatoire() { head -c 48 /dev/urandom | base64 | tr -d '\n/+=' | head -c 32; }
 ecrire() {
   local nom=$1
   shift
@@ -17,25 +18,46 @@ ecrire() {
   printf '%s\n' "$@" >"$D/$nom.env"
   echo "créé : $nom.env"
 }
+# lire FICHIER CLÉ : une valeur déjà écrite.
+lire() { sed -n "s/^$2=//p" "$D/$1.env"; }
 
-if [ ! -f "$D/postgres.env" ]; then
-  echo "POSTGRES_PASSWORD=$(aleatoire)" >"$D/postgres.env"
-  echo "créé : postgres.env"
-fi
-PG=$(sed -n 's/^POSTGRES_PASSWORD=//p' "$D/postgres.env")
-url() { echo "postgres://postgres:$PG@postgres:5432/$1?sslmode=disable"; }
+# Les comptes des deux instances PostgreSQL : un mot de passe chacun.
+ecrire postgres "POSTGRES_PASSWORD=$(aleatoire)"
+ecrire postgres-comptes \
+  "MDP_CONTRATS=$(aleatoire)" "MDP_CONTRATS_SERVICE=$(aleatoire)" \
+  "MDP_SINISTRES=$(aleatoire)" "MDP_SINISTRES_SERVICE=$(aleatoire)" \
+  "MDP_MENU=$(aleatoire)" "MDP_MENU_SERVICE=$(aleatoire)" \
+  "MDP_INDEMNISATION=$(aleatoire)" "MDP_KEYCLOAK=$(aleatoire)"
+ecrire coffre "POSTGRES_PASSWORD=$(aleatoire)"
+ecrire coffre-comptes \
+  "MDP_COFFRE=$(aleatoire)" "MDP_COFFRE_CONTRATS=$(aleatoire)" "MDP_COFFRE_SINISTRES=$(aleatoire)" \
+  "MDP_COFFRE_OUBLI=$(aleatoire)" "MDP_COFFRE_SAUVEGARDE=$(aleatoire)"
+# url HÔTE COMPTE MDP BASE
+url() { echo "postgres://$2:$3@$1:5432/$4?sslmode=disable"; }
+pg() { url postgres "$1" "$(lire postgres-comptes "$2")" "$3"; }
+cf() { url coffre "$1" "$(lire coffre-comptes "$2")" coffre; }
+
+ecrire contrats-proprietaire "POSTGRES_URL=$(pg contrats MDP_CONTRATS contrats)"
+ecrire sinistres-proprietaire "POSTGRES_URL=$(pg sinistres MDP_SINISTRES sinistres)"
+ecrire menu-proprietaire "POSTGRES_URL=$(pg menu MDP_MENU menu)"
+ecrire coffre-sauvegarde "COFFRE_URL=$(cf coffre_sauvegarde MDP_COFFRE_SAUVEGARDE)"
 
 # La paire de clés qui signe les événements de Contrats (chapitre VII.6) :
 # la clé privée pour Contrats, la clé publique pour Sinistres.
 if [ ! -f "$D/contrats.env" ]; then
   paire=$(cd "$ICI/../contrats" && go run ./cmd/cles)
-  ecrire contrats "POSTGRES_URL=$(url contrats)" "COFFRE_URL=$(url coffre)" "$(grep '^SIGNATURE_CLE=' <<<"$paire")"
-  ecrire sinistres "POSTGRES_URL=$(url sinistres)" "COFFRE_URL=$(url coffre)" "$(grep '^SIGNATURE_CONTRATS=' <<<"$paire")"
+  ecrire contrats "POSTGRES_URL=$(pg contrats_service MDP_CONTRATS_SERVICE contrats)" \
+    "COFFRE_URL=$(cf coffre_contrats MDP_COFFRE_CONTRATS)" "$(grep '^SIGNATURE_CLE=' <<<"$paire")"
+  ecrire sinistres "POSTGRES_URL=$(pg sinistres_service MDP_SINISTRES_SERVICE sinistres)" \
+    "COFFRE_URL=$(cf coffre_sinistres MDP_COFFRE_SINISTRES)" "$(grep '^SIGNATURE_CONTRATS=' <<<"$paire")"
 fi
-ecrire indemnisation "INDEMNISATION_POSTGRES_URL=$(url indemnisation)"
-ecrire menu "POSTGRES_URL=$(url menu)"
-ecrire keycloak "KC_BOOTSTRAP_ADMIN_USERNAME=admin" "KC_BOOTSTRAP_ADMIN_PASSWORD=$(aleatoire)"
-ecrire espace-assure "AUTH_CLIENT_SECRET=espace-assure-secret-dev"
+ecrire menu "POSTGRES_URL=$(pg menu_service MDP_MENU_SERVICE menu)"
+ecrire indemnisation "INDEMNISATION_POSTGRES_URL=$(pg indemnisation MDP_INDEMNISATION indemnisation)"
+ecrire keycloak "KC_BOOTSTRAP_ADMIN_USERNAME=admin" "KC_BOOTSTRAP_ADMIN_PASSWORD=$(aleatoire)" \
+  "KC_DB_PASSWORD=$(lire postgres-comptes MDP_KEYCLOAK)"
+ecrire valkey "VALKEY_PASSWORD=$(aleatoire)"
+ecrire espace-assure "AUTH_CLIENT_SECRET=espace-assure-secret-dev" \
+  "AUTH_STORE_URL=valkey://:$(lire valkey VALKEY_PASSWORD)@valkey:6379/0"
 ecrire contrats-sidecar "OAUTH2_PROXY_CLIENT_SECRET=contrats-secret-dev" "OAUTH2_PROXY_COOKIE_SECRET=$(aleatoire)"
 ecrire sinistres-sidecar "OAUTH2_PROXY_CLIENT_SECRET=sinistres-secret-dev" "OAUTH2_PROXY_COOKIE_SECRET=$(aleatoire)"
 ecrire passerelle "OAUTH2_PROXY_CLIENT_SECRET=contrats-secret-dev" "OAUTH2_PROXY_COOKIE_SECRET=$(aleatoire)"

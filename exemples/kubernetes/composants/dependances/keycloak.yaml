@@ -19,11 +19,16 @@ spec:
       containers:
         - name: keycloak
           image: quay.io/keycloak/keycloak:26.8.4
-          # Mode développement, realm du livre importé au démarrage. Keycloak
-          # annonce l'adresse publique (KC_HOSTNAME) : c'est l'émetteur des
-          # jetons, la même pour le navigateur et pour les pods (VIII.2.3).
+          # Mode développement, realm du livre importé au premier démarrage
+          # (gardé ensuite : il est dans PostgreSQL, chapitre VIII.3).
+          # Keycloak annonce l'adresse publique (KC_HOSTNAME) : c'est
+          # l'émetteur des jetons, la même pour le navigateur et pour les
+          # pods (VIII.2.3).
           args: [start-dev, --import-realm]
           env:
+            - {name: KC_DB, value: postgres}
+            - {name: KC_DB_URL, value: "jdbc:postgresql://postgres:5432/keycloak"}
+            - {name: KC_DB_USERNAME, value: keycloak}
             - name: KC_HOSTNAME
               valueFrom:
                 configMapKeyRef: {name: environnement, key: KEYCLOAK_URL}

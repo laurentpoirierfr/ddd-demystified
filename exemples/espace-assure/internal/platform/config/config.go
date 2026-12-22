@@ -92,6 +92,7 @@ type AuthConfig struct {
 	SessionTTL   time.Duration `mapstructure:"session_ttl" default:"8h" doc:"Durée maximale d'une session"`
 	Sensitive    []string      `mapstructure:"sensitive" default:"PUT /api/espace/*/sinistres/*/coordonnees" doc:"Gestes qui demandent une authentification récente (exigence E2), « MÉTHODE motif-de-chemin », séparés par des virgules dans l'environnement"`
 	Recent       time.Duration `mapstructure:"recent" default:"5m" doc:"Âge maximal de l'authentification pour un geste sensible ; au-delà, l'écran demande de confirmer son identité"`
+	StoreURL     string        `mapstructure:"store_url" secret:"true" example:"valkey://:change-me@valkey:6379/0" doc:"Magasin des sessions partagé par les copies du BFF (Valkey) ; vide : en mémoire, pour une seule copie"`
 }
 
 type LogConfig struct {

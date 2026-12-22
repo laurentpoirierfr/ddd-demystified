@@ -90,6 +90,10 @@ auth:
   # Âge maximal de l'authentification pour un geste sensible ; au-delà, l'écran demande de confirmer son identité
   # env : AUTH_RECENT
   recent: 5m
+  # Magasin des sessions partagé par les copies du BFF (Valkey) ; vide : en mémoire, pour une seule copie
+  # env : AUTH_STORE_URL
+  # secret : jamais affiché en clair
+  store_url: ""
 
 # Journal
 log:

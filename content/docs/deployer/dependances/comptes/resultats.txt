@@ -1,0 +1,29 @@
+== Qui a passé les migrations
+  conteneur migrer : database migrated, version 3
+  propriétaire des tables de contrats : contrats
+
+== Le compte de l'API Contrats (contrats_service)
+  lire les contrats                  : permis
+  inscrire dans l'audit              : permis
+  réécrire l'audit                   : permission denied for table audit
+  désarmer le déclencheur            : must be owner of table audit
+  créer une table                    : permission denied for schema public
+  changer la version du schéma       : permission denied for table schema_migrations
+  ouvrir la base de Sinistres        : permission denied for database "sinistres"
+
+== Le compte du menu (menu_service)
+  lire les entrées                   : permis
+  ajouter une entrée                 : permission denied for table entrees
+  lire l'historique                  : permission denied for table historique
+
+== Le coffre, une instance à part
+  les clés, dans la base de Contrats : relation "cles" does not exist
+  Contrats lit une clé               : permis
+  Contrats oublie une clé            : permission denied for table cles
+  la commande oubli oublie une clé   : permis
+  la sauvegarde change une clé       : permission denied for table cles
+
+== Les sauvegardes du coffre
+  rétention : 7 jours, chaque jour à 2 h 30
+  sauvegarde : coffre-AAAAMMJJTHHMMSSZ.dump
+  expirée : coffre-ancienne.dump

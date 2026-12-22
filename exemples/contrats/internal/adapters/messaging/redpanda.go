@@ -19,6 +19,9 @@ type RedpandaConfig struct {
 	Brokers           []string
 	Partitions        int32 // par topic : le parallélisme maximal d'un consommateur
 	ReplicationFactor int16 // 1 en développement, 3 en production
+	// User et Password : le compte du service chez Redpanda (SASL
+	// SCRAM-SHA-256, chapitre VIII.4) ; vides, sans authentification.
+	User, Password string
 }
 
 // Redpanda porte le journal des événements du contexte (streaming) :
@@ -53,7 +56,7 @@ func NewRedpanda(cfg RedpandaConfig, logger watermill.LoggerAdapter) (*Redpanda,
 		return kafka.NewPublisher(kafka.PublisherConfig{
 			Brokers:               cfg.Brokers,
 			Marshaler:             partitionParContrat,
-			OverwriteSaramaConfig: producerConfig(),
+			OverwriteSaramaConfig: producerConfig(cfg),
 		}, logger)
 	}}
 	return r, nil
@@ -67,8 +70,9 @@ var partitionParContrat = kafka.NewWithPartitioningMarshaler(func(_ string, msg 
 
 // producerConfig rend le producteur idempotent : ses propres réessais ne
 // créent pas de doublon.
-func producerConfig() *sarama.Config {
+func producerConfig(cfg RedpandaConfig) *sarama.Config {
 	c := kafka.DefaultSaramaSyncPublisherConfig()
+	cfg.authenticate(c)
 	c.Version = sarama.V2_8_0_0
 	c.Producer.Idempotent = true
 	c.Producer.RequiredAcks = sarama.WaitForAll
@@ -91,6 +95,7 @@ func (r *Redpanda) Subscriber(c ConsumerConfig) (message.Subscriber, error) {
 	sc := kafka.DefaultSaramaSubscriberConfig()
 	sc.Version = sarama.V2_8_0_0
 	sc.Consumer.Offsets.Initial = sarama.OffsetOldest
+	r.cfg.authenticate(sc)
 	return kafka.NewSubscriber(kafka.SubscriberConfig{
 		Brokers:               r.cfg.Brokers,
 		Unmarshaler:           partitionParContrat,
@@ -167,6 +172,7 @@ func (r *Redpanda) withAdmin(ctx context.Context, f func(sarama.ClusterAdmin) er
 		c.Version = sarama.V2_8_0_0
 		c.Net.DialTimeout = 3 * time.Second
 		c.Admin.Timeout = 5 * time.Second
+		r.cfg.authenticate(c)
 		admin, err := sarama.NewClusterAdmin(r.cfg.Brokers, c)
 		if err != nil {
 			r.mu.Unlock()

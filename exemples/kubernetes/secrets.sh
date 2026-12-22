@@ -18,6 +18,13 @@ ecrire() {
   printf '%s\n' "$@" >"$D/$nom.env"
   echo "créé : $nom.env"
 }
+# completer NOM CLÉ VALEUR : ajoute une clé à un fichier déjà créé (les
+# secrets d'un chapitre suivant), sans toucher aux autres.
+completer() {
+  grep -q "^$2=" "$D/$1.env" 2>/dev/null && return 0
+  echo "$2=$3" >>"$D/$1.env"
+  echo "complété : $1.env ($2)"
+}
 # lire FICHIER CLÉ : une valeur déjà écrite.
 lire() { sed -n "s/^$2=//p" "$D/$1.env"; }
 
@@ -61,3 +68,14 @@ ecrire espace-assure "AUTH_CLIENT_SECRET=espace-assure-secret-dev" \
 ecrire contrats-sidecar "OAUTH2_PROXY_CLIENT_SECRET=contrats-secret-dev" "OAUTH2_PROXY_COOKIE_SECRET=$(aleatoire)"
 ecrire sinistres-sidecar "OAUTH2_PROXY_CLIENT_SECRET=sinistres-secret-dev" "OAUTH2_PROXY_COOKIE_SECRET=$(aleatoire)"
 ecrire passerelle "OAUTH2_PROXY_CLIENT_SECRET=contrats-secret-dev" "OAUTH2_PROXY_COOKIE_SECRET=$(aleatoire)"
+
+# Les bus (chapitre VIII.4) : un compte par service chez NATS et chez
+# Redpanda.
+ecrire nats-comptes "NATS_MDP_SINISTRES=$(aleatoire)" "NATS_MDP_INDEMNISATION=$(aleatoire)"
+ecrire redpanda-comptes "MDP_ADMIN=$(aleatoire)" "MDP_CONTRATS=$(aleatoire)" "MDP_SINISTRES=$(aleatoire)"
+completer contrats MESSAGING_REDPANDA_USER contrats
+completer contrats MESSAGING_REDPANDA_PASSWORD "$(lire redpanda-comptes MDP_CONTRATS)"
+completer sinistres MESSAGING_REDPANDA_USER sinistres
+completer sinistres MESSAGING_REDPANDA_PASSWORD "$(lire redpanda-comptes MDP_SINISTRES)"
+completer sinistres MESSAGING_NATS_URL "nats://sinistres:$(lire nats-comptes NATS_MDP_SINISTRES)@nats:4222"
+completer indemnisation INDEMNISATION_NATS_URL "nats://indemnisation:$(lire nats-comptes NATS_MDP_INDEMNISATION)@nats:4222"

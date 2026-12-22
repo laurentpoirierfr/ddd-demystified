@@ -92,6 +92,8 @@ type RedpandaConfig struct {
 	Brokers           []string `mapstructure:"brokers" default:"localhost:19092" doc:"Adresses Kafka des brokers (hôte:port)"`
 	Partitions        int32    `mapstructure:"partitions" default:"3" doc:"Partitions par topic créé : le parallélisme maximal d'un consommateur"`
 	ReplicationFactor int16    `mapstructure:"replication_factor" default:"1" doc:"Copies de chaque partition : 1 en développement, 3 en production"`
+	User              string   `mapstructure:"user" example:"contrats" doc:"Compte du service chez Redpanda (SASL SCRAM-SHA-256) ; vide : sans authentification"`
+	Password          string   `mapstructure:"password" secret:"true" example:"change-me" doc:"Mot de passe du compte Redpanda"`
 }
 
 type ConsumerConfig struct {

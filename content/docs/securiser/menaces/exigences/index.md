@@ -147,7 +147,7 @@ Quatre principes guident la suite :
   connu nativement. Envoy (filtre JWT ou ext_authz) ferait le même travail
   avec une configuration bien plus longue ; un maillage comme Istio
   ajoute l'identité des services, mais suppose Kubernetes : il est étudié
-  au chapitre VIII.4.
+  au chapitre VIII.10.
 - **Le domaine décide** (chapitre VII.3), **trace** chaque décision dans un
   journal qu'on ne peut pas réécrire sans le voir (chapitre VII.4), et ne
   publie que les données nécessaires (chapitre VII.5).

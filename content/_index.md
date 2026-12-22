@@ -77,6 +77,8 @@ devient un lien quand il est publié.
   Team Topologies, un contexte par équipe.
 - **III.5** [La couche anticorruption](docs/decouper/anticorruption/) :
   intégrer le système de gestion historique sans en adopter le modèle.
+- **III.6** Remplacer l'existant pas à pas : le figuier étrangleur, la
+  bascule contrat par contrat, le retour arrière.
 
 ### Partie IV — Modéliser en Go
 
@@ -110,6 +112,20 @@ devient un lien quand il est publié.
   autrement qu'on écrit.
 - **V.7** [Tester le domaine et le service](docs/backend/tests/) : des tests en
   *given-when-then*, Testcontainers, de bout en bout.
+- **V.8** Les avenants dans le service : dates d'effet et de saisie, les
+  garanties d'un contrat le jour du sinistre.
+- **V.9** Le tarif dans le service : des grilles versionnées et datées, une
+  prime qui s'explique après coup.
+- **V.10** Les tests de contrat entre contextes : un contrat d'événement
+  vérifié par celui qui publie et par celui qui lit.
+- **V.11** L'event sourcing : le dossier de sinistre rebâti de ses
+  événements, ce qu'il apporte et ce qu'il coûte.
+- **V.12** Les échéances et les paiements : appels de cotisation,
+  prélèvements, idempotence et rapprochement.
+- **V.13** Les documents : l'attestation, la signature, l'archivage à valeur
+  probante.
+- **V.14** Les données pour l'analyse : un entrepôt pour les actuaires, sans
+  données personnelles.
 
 ### Partie VI — L'interface
 
@@ -166,14 +182,22 @@ devient un lien quand il est publié.
 - **VIII.3** [Les dépendances dans le cluster](docs/deployer/dependances/) : des volumes
   persistants, deux comptes PostgreSQL par contexte, le coffre à part et ses
   sauvegardes qui expirent, les sessions du BFF partagées dans Valkey.
-- **VIII.4** Sécuriser le cluster : politiques réseau entre contextes, Pod
-  Security, comptes de service, secrets chiffrés.
+- **VIII.4** [Sécuriser le cluster](docs/deployer/securite/) : refuser tout
+  puis ouvrir chaque flux, le port 8080 fermé ; Redpanda et NATS avec des
+  comptes et des droits ; Pod Security, pas de jeton de l'API, les Secrets
+  chiffrés dans etcd.
 - **VIII.5** L'observabilité : traces OpenTelemetry d'un sinistre, de l'écran
   à l'indemnisation, sans donnée personnelle.
 - **VIII.6** La livraison continue : intégration continue, analyse des
   vulnérabilités, images signées et SBOM, GitOps.
 - **VIII.7** Faire évoluer le domaine : une nouvelle garantie, versionner les
   événements, migrer sans interruption.
+- **VIII.8** La reprise après sinistre : restaurer PostgreSQL à un instant
+  donné, et mesurer la perte et la durée d'interruption.
+- **VIII.9** Tenir la charge : un test de charge, la mise à l'échelle
+  automatique, la limitation de débit.
+- **VIII.10** Du sidecar au maillage : Istio, mTLS et identités de service,
+  comparé à oauth2-proxy.
 
 ### Annexes
 

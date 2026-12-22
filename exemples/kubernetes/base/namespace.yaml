@@ -2,3 +2,19 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: assurance
+  labels:
+    # Pod Security (chapitre VIII.4) : un pod qui ne respecte pas le niveau
+    # « restricted » (utilisateur non root, pas d'élévation de privilèges,
+    # aucune capacité, profil seccomp) n'est pas admis dans l'espace de noms.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+---
+# Aucun pod de l'espace de noms ne parle à l'API de Kubernetes : le compte de
+# service par défaut ne monte pas de jeton. Un pod compromis n'a pas
+# d'identité à présenter au cluster.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: default
+  namespace: assurance
+automountServiceAccountToken: false

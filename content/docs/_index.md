@@ -58,4 +58,5 @@ reprend celui de la précédente.
   - **VIII.1** [Les images](deployer/images/)
   - **VIII.2** [Kubernetes](deployer/kubernetes/)
   - **VIII.3** [Les dépendances dans le cluster](deployer/dependances/)
+  - **VIII.4** [Sécuriser le cluster](deployer/securite/)
 - **[Annexes](annexes/)**

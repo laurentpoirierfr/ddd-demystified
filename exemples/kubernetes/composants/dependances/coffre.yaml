@@ -19,9 +19,22 @@ spec:
       labels:
         app.kubernetes.io/name: coffre
     spec:
+      # Le niveau « restricted » de Pod Security (chapitre VIII.4) :
+      # l'utilisateur postgres de l'image, par son UID.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: postgres
           image: docker.io/library/postgres:18
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
           env:
             - name: POSTGRES_PASSWORD
               valueFrom:
@@ -83,6 +96,9 @@ spec:
     spec:
       backoffLimit: 2
       template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: sauvegarde-coffre
         spec:
           restartPolicy: OnFailure
           securityContext:

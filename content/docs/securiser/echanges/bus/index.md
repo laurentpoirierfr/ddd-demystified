@@ -98,13 +98,12 @@ même : un compte par service, des droits par sujet.
 **Les droits restent larges sur JetStream.** `$JS.API.>` permet à un
 compte de créer un consommateur sur n'importe quel stream, donc de lire
 les demandes de règlement s'il le veut. Restreindre ces sujets stream par
-stream est possible, mais long à écrire ; le chapitre VIII.4 le fera avec
-des comptes NATS séparés, un par contexte, qui n'exportent que leurs
-sujets.
+stream est possible, mais long à écrire ; le chapitre VIII.4 le fait, en
+écrivant chaque geste JetStream permis, flux par flux.
 
 **Le chiffrement du transport** manque encore : sur le réseau, le mot de
 passe et l'IBAN circulent en clair. TLS entre les services et le bus
-relève lui aussi du déploiement.
+relève lui aussi du déploiement (chapitre VIII.10, le maillage).
 
 **Redpanda** appelle la même réponse : des comptes SASL par service, et des
 ACL par topic (Contrats écrit dans `contrats`, Sinistres le lit). Elle

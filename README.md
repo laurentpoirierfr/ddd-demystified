@@ -144,6 +144,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VIII.3.1 | `content/docs/deployer/dependances/durables/demo.sh` | les volumes, un contrat souscrit, tous les pods des dépendances recréés | Podman, Go, kubectl, helm, minikube, jq |
 | VIII.3.2 | `content/docs/deployer/dependances/comptes/demo.sh` | ce que le compte de chaque service peut et ne peut pas faire, les sauvegardes du coffre qui expirent | Podman, Go, kubectl, helm, minikube, jq |
 | VIII.3.3 | `content/docs/deployer/dependances/sessions/demo.sh` | deux copies du BFF, une copie supprimée en pleine session, ce que Valkey garde | Podman, Go, kubectl, helm, minikube, jq, réseau |
+| VIII.4.1 | `content/docs/deployer/securite/reseau/demo.sh` | depuis le menu, le BFF et un pod imposteur : ce qui est joignable sans puis avec les politiques réseau | Podman, Go, kubectl, helm, minikube, jq |
+| VIII.4.2 | `content/docs/deployer/securite/bus/demo.sh` | les refus de Redpanda et de NATS, puis un sinistre réglé de bout en bout | Podman, Go, kubectl, helm, minikube, jq, curl |
+| VIII.4.3 | `content/docs/deployer/securite/pods/demo.sh` | Pod Security, les jetons de l'API, les Secrets chiffrés dans etcd | Podman, Go, kubectl, helm, minikube, jq |
 
 ## Licence
 

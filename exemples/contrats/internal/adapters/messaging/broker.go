@@ -65,7 +65,8 @@ type Options struct {
 // OptionsFrom traduit la configuration des binaires.
 func OptionsFrom(cfg config.Config) Options {
 	r := cfg.Messaging.Redpanda
-	return Options{Redpanda: RedpandaConfig{Brokers: r.Brokers, Partitions: r.Partitions, ReplicationFactor: r.ReplicationFactor}}
+	return Options{Redpanda: RedpandaConfig{Brokers: r.Brokers, Partitions: r.Partitions, ReplicationFactor: r.ReplicationFactor,
+		User: r.User, Password: r.Password}}
 }
 
 // NewBroker crée le broker : Redpanda, le journal des événements.

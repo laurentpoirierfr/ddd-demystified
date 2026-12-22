@@ -1,0 +1,228 @@
+# L'espace assuré : depuis Traefik seulement.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-espace-assure
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: espace-assure}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: traefik}
+          podSelector:
+            matchLabels: {app.kubernetes.io/name: traefik}
+      ports:
+        - {protocol: TCP, port: 8080}
+---
+# Keycloak : depuis Traefik seulement ; les pods passent par lui.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-keycloak
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: keycloak}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: traefik}
+          podSelector:
+            matchLabels: {app.kubernetes.io/name: traefik}
+      ports:
+        - {protocol: TCP, port: 8080}
+---
+# La passerelle : Traefik la consulte avant chaque appel des partenaires.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-passerelle
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: passerelle}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: traefik}
+          podSelector:
+            matchLabels: {app.kubernetes.io/name: traefik}
+      ports:
+        - {protocol: TCP, port: 4180}
+---
+# L'API Contrats : son sidecar seulement (4180), depuis le BFF et Traefik ;
+# le port 8080 de l'API n'est ouvert à personne : seul le sidecar, dans le
+# même pod, le joint par la boucle locale.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-contrats-api
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: contrats-api}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: espace-assure}
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: traefik}
+          podSelector:
+            matchLabels: {app.kubernetes.io/name: traefik}
+      ports:
+        - {protocol: TCP, port: 4180}
+---
+# L'API Sinistres : son sidecar seulement, depuis le BFF.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-sinistres-api
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: sinistres-api}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: espace-assure}
+      ports:
+        - {protocol: TCP, port: 4180}
+---
+# Le menu : depuis le BFF.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-menu
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: menu}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: espace-assure}
+      ports:
+        - {protocol: TCP, port: 8080}
+---
+# Valkey : les sessions, pour le BFF seulement.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-valkey
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: valkey}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: espace-assure}
+      ports:
+        - {protocol: TCP, port: 6379}
+---
+# PostgreSQL : les services qui ont une base, et Keycloak.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-postgres
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: postgres}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: contrats-api}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: contrats-worker}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: sinistres-api}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: sinistres-worker}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: indemnisation}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: menu}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: keycloak}
+      ports:
+        - {protocol: TCP, port: 5432}
+---
+# Le coffre : Contrats, Sinistres et la sauvegarde.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-coffre
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: coffre}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: contrats-api}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: contrats-worker}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: sinistres-api}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: sinistres-worker}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: sauvegarde-coffre}
+      ports:
+        - {protocol: TCP, port: 5432}
+---
+# Redpanda : Contrats et Sinistres (Kafka), le Job des comptes (administration),
+# et les brokers eux-mêmes : un broker se joint par l'adresse qu'il annonce
+# (redpanda:9092), et dans un cluster de plusieurs brokers, ils se parlent.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-redpanda
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: redpanda}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: contrats-api}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: contrats-worker}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: sinistres-api}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: sinistres-worker}
+      ports:
+        - {protocol: TCP, port: 9092}
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: redpanda-comptes}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: redpanda}
+      ports:
+        - {protocol: TCP, port: 9092}
+        - {protocol: TCP, port: 9644}
+        - {protocol: TCP, port: 33145}
+---
+# NATS : Sinistres et Indemnisation.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-nats
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: nats}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: sinistres-api}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: sinistres-worker}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: indemnisation}
+      ports:
+        - {protocol: TCP, port: 4222}

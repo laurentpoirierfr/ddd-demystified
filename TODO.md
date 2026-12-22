@@ -103,6 +103,10 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [x] **III.5 La couche anticorruption** : intégrer le système de gestion
   historique sans en adopter le modèle
 
+- [ ] **III.6 Remplacer l'existant pas à pas** (idée 10, 2026-12-22) : le
+  figuier étrangleur ; le système de gestion historique cède les contrats
+  un par un au contexte Contrats, l'anticorruption (III.5) comme couture,
+  la double écriture évitée, la bascule et le retour arrière
 ### Partie IV — Modéliser en Go
 
 - [x] **IV.1 Les objets-valeurs** : montant, période de garantie, franchise ;
@@ -136,6 +140,33 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [x] **V.7 Tester le domaine et le service** : des tests en
   *given-when-then*, Testcontainers, de bout en bout
 
+- [ ] **V.8 Les avenants dans le service** (idée 1, 2026-12-22) : porter
+  dans Contrats le modèle du chapitre IV.6 (date d'effet et date de saisie,
+  avenant rétroactif, bitemporalité) ; « quelles garanties couvraient
+  H-1042 le jour du sinistre ? » demandé par Sinistres ; résiliation,
+  suspension ; les événements d'avenant et leur effet sur les couvertures
+- [ ] **V.9 Le tarif dans le service** (idée 2) : porter les règles du
+  chapitre IV.5 ; grilles de tarifs versionnées et datées, la prime
+  expliquée après coup (quelle grille, quelles règles, quels facteurs),
+  le devis anonyme de l'espace assuré
+- [ ] **V.10 Les tests de contrat entre contextes** (idée 3) : Contrats
+  publie, Sinistres consomme ; un contrat d'événement vérifié des deux
+  côtés (schéma partagé ou Pact), la construction qui casse avant la
+  production ; à relier à VIII.7 (versionner les événements)
+- [ ] **V.11 L'event sourcing** (idée 4) : le dossier de sinistre
+  reconstruit à partir de ses événements, comparé à l'état et l'outbox ;
+  instantanés, projections rejouées, migration des événements ; quand le
+  choisir, ce qu'il coûte
+- [ ] **V.12 Les échéances et les paiements** (idée 5) : appels de
+  cotisation, prélèvements SEPA, un prestataire de paiement externe
+  (anticorruption), clés d'idempotence, rapprochement, impayés ; du
+  traitement par lots dans un monde d'événements
+- [ ] **V.13 Les documents** (idée 6) : l'attestation d'assurance en PDF,
+  la signature électronique, l'archivage à valeur probante, relié à
+  l'audit (VII.4) et au coffre (VII.5)
+- [ ] **V.14 Les données pour l'analyse** (idée 9) : alimenter un entrepôt
+  pour les actuaires depuis les événements (ou par CDC), sans données
+  personnelles : pseudonymisation, ce que permettent les clés du coffre
 ### Partie VI — L'interface
 
 - [x] **VI.1 Le BFF** : une passerelle par interface, composition et proxy,
@@ -251,17 +282,13 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   coffre_sinistres, coffre_oubli, coffre_sauvegarde), CronJob
   sauvegarde-coffre (rétention 7 jours), Valkey et auth.Store dans le BFF
   (sessions scellées, deux copies)
-- [ ] **VIII.4 Sécuriser le cluster** : politiques réseau entre contextes,
-  Pod Security, comptes de service, secrets chiffrés ; une page « du
-  sidecar au maillage » : **Istio** (mTLS, identités SPIFFE,
-  RequestAuthentication, AuthorizationPolicy) comparé à oauth2-proxy
-  devant le même service, au regard du registre des menaces (idée de
-  l'utilisateur, 2026-12-21). Promesse faite au lecteur (VII.6) : l'API
-  n'écoute que son sidecar (même pod, boucle locale, politique réseau),
-  pour que l'appel direct avec de faux en-têtes X-Forwarded-* échoue ;
-  Redpanda avec SASL et des ACL par service, comme NATS au chapitre VII.6 ;
-  NATS avec un compte par contexte (exports et imports de sujets) au lieu
-  de $JS.API.> ouvert, et TLS entre les services et les bus
+- [x] **VIII.4 Sécuriser le cluster** : politiques réseau (refus par défaut,
+  une par destinataire, port 8080 fermé), Redpanda SASL SCRAM et ACL (Job
+  redpanda-comptes), NATS un utilisateur par service et gestes JetStream
+  écrits en entier (nats.conf), Pod Security restricted (dépendances
+  durcies), compte default sans jeton, Secrets chiffrés dans etcd
+  (chiffrement.sh, secretbox). Fait le 2026-12-22. Istio renvoyé à VIII.10 ;
+  TLS entre services et bus aussi (mTLS du maillage)
 - [ ] **VIII.5 L'observabilité** : traces OpenTelemetry d'un sinistre, de
   l'écran à l'indemnisation, sans donnée personnelle
 - [ ] **VIII.6 La livraison continue** : intégration continue, analyse des
@@ -269,7 +296,19 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [ ] **VIII.7 Faire évoluer le domaine** : une nouvelle garantie, versionner
   les événements, migrer sans interruption
 
+- [ ] **VIII.8 La reprise après sinistre** (idée 7, 2026-12-22) : un
+  exercice de restauration réel ; PostgreSQL remis à un instant donné par
+  ses journaux (PITR), l'opérateur CloudNativePG, les objectifs de perte
+  et de durée d'interruption mesurés, le coffre restauré à part
+- [ ] **VIII.9 Tenir la charge** (idée 8) : un test de charge (k6) sur la
+  déclaration de sinistre, l'autoscaling (HPA), PgBouncer, la limitation
+  de débit à l'entrée (Traefik), PodDisruptionBudget
 ### Annexes
+- [ ] **VIII.10 Du sidecar au maillage** : Istio (mTLS, identités SPIFFE,
+  RequestAuthentication, AuthorizationPolicy) comparé à oauth2-proxy devant
+  le même service, au regard du registre des menaces (idée de
+  l'utilisateur, 2026-12-21) ; répond aux deux limites de VIII.4 : une
+  étiquette n'est pas une identité, les échanges en clair entre pods
 
 - [ ] **A Glossaire DDD** : les termes du DDD et de la sécurité, en français
   et en anglais

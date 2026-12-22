@@ -15,12 +15,27 @@ spec:
       labels:
         app.kubernetes.io/name: nats
     spec:
+      # L'image tourne en root ; rien ne l'exige : un UID quelconque, à
+      # qui fsGroup donne le volume.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: nats
           image: docker.io/library/nats:2.12-alpine
-          # JetStream, ses flux sur le volume (-sd). Sans les comptes du
-          # chapitre VII.6 : le chapitre VIII.4 ferme NATS.
-          args: [-js, -sd, /data, -m, "8222"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          # JetStream, ses flux sur le volume ; un utilisateur par service,
+          # limité à ses sujets et à ses flux (nats.conf, chapitre VIII.4).
+          args: [-c, /etc/nats/nats.conf]
+          envFrom:
+            - secretRef: {name: nats-comptes}
           ports:
             - {name: client, containerPort: 4222}
             - {name: suivi, containerPort: 8222}
@@ -29,9 +44,13 @@ spec:
             periodSeconds: 5
           volumeMounts:
             - {name: donnees, mountPath: /data}
+            - {name: configuration, mountPath: /etc/nats}
           resources:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {memory: 256Mi}
+      volumes:
+        - name: configuration
+          configMap: {name: nats}
   volumeClaimTemplates:
     - metadata:
         name: donnees

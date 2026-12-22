@@ -16,9 +16,20 @@ spec:
       labels:
         app.kubernetes.io/name: keycloak
     spec:
+      # L'utilisateur keycloak de l'image, par son UID.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: keycloak
           image: quay.io/keycloak/keycloak:26.8.4
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
           # Mode développement, realm du livre importé au premier démarrage
           # (gardé ensuite : il est dans PostgreSQL, chapitre VIII.3).
           # Keycloak annonce l'adresse publique (KC_HOSTNAME) : c'est

@@ -32,6 +32,8 @@ secretGenerator:
   - {name: sinistres-proprietaire, envs: [secrets/sinistres-proprietaire.env]}
   - {name: menu-proprietaire, envs: [secrets/menu-proprietaire.env]}
   - {name: valkey, envs: [secrets/valkey.env]}
+  - {name: nats-comptes, envs: [secrets/nats-comptes.env]}
+  - {name: redpanda-comptes, envs: [secrets/redpanda-comptes.env]}
   - {name: keycloak, envs: [secrets/keycloak.env]}
   - {name: contrats, envs: [secrets/contrats.env]}
   - {name: contrats-sidecar, envs: [secrets/contrats-sidecar.env]}

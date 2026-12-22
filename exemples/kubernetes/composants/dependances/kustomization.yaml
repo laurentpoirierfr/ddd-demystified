@@ -18,3 +18,6 @@ configMapGenerator:
   - name: coffre-init
     files:
       - coffre.sh
+  - name: nats
+    files:
+      - nats.conf

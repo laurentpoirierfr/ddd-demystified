@@ -18,6 +18,8 @@ cluster, observabilité, livraison continue, et l'évolution du domaine.
 3. **VIII.3** [Les dépendances dans le cluster](dependances/) : des
    volumes persistants ; un propriétaire et un service par contexte, le
    coffre à part ; les sessions du BFF dans Valkey.
+4. **VIII.4** [Sécuriser le cluster](securite/) : les politiques réseau,
+   les bus fermés par des comptes, Pod Security, les Secrets chiffrés.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

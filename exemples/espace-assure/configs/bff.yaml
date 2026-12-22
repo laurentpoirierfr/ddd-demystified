@@ -22,6 +22,14 @@ routes:
     prefix: /api/sinistres
     target: http://localhost:18142/v1/sinistres
     timeout: 2s
+  # Le menu (chapitre VII.7) : ouvert sans session, en lecture ; le jeton de
+  # la session suit quand il y en a une.
+  menu:
+    prefix: /api/menu
+    target: http://localhost:18146/v1/menu
+    timeout: 2s
+    methods: [GET]
+    anonymous: true
 
 log:
   format: text # lisible dans un terminal ; json par défaut, pour les collecteurs

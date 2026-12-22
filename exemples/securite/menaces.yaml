@@ -26,7 +26,9 @@ exigences:
 operations:
   # Contrats (chapitre V.3)
   contrats.lister-contrats:
-    acteurs: [gestionnaire]
+    # L'assuré liste ses seuls contrats depuis le chapitre VII.7 (le menu
+    # « Mes contrats ») : le filtre est son courriel, quoi qu'il demande.
+    acteurs: [gestionnaire, assure]
     menaces:
       - {stride: divulgation, quoi: "lister tous les assurés : noms, adresses, courriels", exigences: [E1, E3, E5]}
   contrats.souscrire:
@@ -120,6 +122,14 @@ operations:
     menaces:
       - {stride: usurpation, quoi: "détourner l'indemnité avec une session volée", exigences: [E2]}
       - {stride: falsification, quoi: "changer l'IBAN d'un dossier d'un autre contrat", exigences: [E1, E3]}
+
+  # Le menu (chapitre VII.7) : le seul service qui décode le jeton.
+  menu.lire-menu:
+    acteurs: [anonyme, assure, gestionnaire, expert]
+    menaces:
+      - {stride: elevation, quoi: "croire protégé un geste parce que le menu le cache", exigences: [E3, E7]}
+      - {stride: usurpation, quoi: "obtenir le menu d'un autre profil avec un jeton forgé, expiré ou destiné à un autre service", exigences: [E1, E7]}
+      - {stride: divulgation, quoi: "servir à une personne le menu d'une autre, par un cache partagé", exigences: [E7]}
 
 flux:
   # Les messages entre contextes (chapitres V.4 et V.5)

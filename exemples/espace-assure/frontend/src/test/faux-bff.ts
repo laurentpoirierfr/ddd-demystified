@@ -3,15 +3,30 @@
 // du chapitre VI.3) : une donnée de test qui ne respecte plus le contrat ne
 // compile pas, comme l'écran.
 import { vi } from 'vitest'
-import type { Espace, Moi, Problem, Sinistre } from '../api'
+import type { ContratListe, Espace, Menu, Moi, Problem, Sinistre } from '../api'
 
 export type Requete = { methode: string; chemin: string; corps?: unknown; cle?: string; a: number }
-type Reponse = { status: number; corps: Espace | Sinistre | Problem | Moi } | 'coupure' | 'attente'
+type Corps = Espace | Sinistre | Problem | Moi | Menu | { contrats: ContratListe[] | null }
+type Reponse = { status: number; corps: Corps } | 'coupure' | 'attente'
 
 // fauxBFF remplace fetch : chaque requête reçoit la réponse suivante de la
 // liste (la dernière se répète), et s'inscrit dans requetes. « coupure » :
 // la connexion tombe sans réponse ; « attente » : la réponse n'arrive pas.
 export function fauxBFF(...reponses: Reponse[]) {
+  return fauxBFFPar((_, n) => reponses[Math.min(n, reponses.length) - 1])
+}
+
+// fauxBFFParChemin : la réponse dépend du début du chemin (le plus long
+// préfixe connu) ; 404 pour un chemin inconnu.
+export function fauxBFFParChemin(table: Record<string, Reponse>) {
+  const prefixes = Object.keys(table).sort((a, b) => b.length - a.length)
+  return fauxBFFPar((chemin) => {
+    const p = prefixes.find((p) => chemin.startsWith(p))
+    return p ? table[p] : { status: 404, corps: { type: 'about:blank', title: 'Not Found', status: 404 } }
+  })
+}
+
+function fauxBFFPar(repondre: (chemin: string, n: number) => Reponse) {
   const requetes: Requete[] = []
   vi.stubGlobal(
     'fetch',
@@ -24,7 +39,7 @@ export function fauxBFF(...reponses: Reponse[]) {
         cle: entetes.get('Idempotency-Key') ?? undefined,
         a: Date.now(),
       })
-      const r = reponses[Math.min(requetes.length, reponses.length) - 1]
+      const r = repondre(chemin, requetes.length)
       if (r === 'coupure') throw new TypeError('Failed to fetch')
       if (r === 'attente') return new Promise<Response>(() => {})
       // Pas de vrai Response : la lecture de son corps passe par des minuteurs,
@@ -57,4 +72,9 @@ export const espace = (sinistres: Sinistre[] | null = []): Espace => ({
   },
   sinistres,
   partial: sinistres === null,
+})
+
+export const menu = (...chemins: string[]): Menu => ({
+  profils: ['anonyme'],
+  entrees: chemins.map((chemin) => ({ chemin, libelle: `libellé ${chemin}`, externe: chemin.startsWith('https://') })),
 })

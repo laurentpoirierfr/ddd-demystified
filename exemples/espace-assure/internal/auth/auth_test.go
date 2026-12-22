@@ -94,6 +94,7 @@ func nouveauBFF(t *testing.T, f *fauxFournisseur) (*Auth, http.Handler, *[]strin
 		Issuer: f.URL, ClientID: "espace-assure", ClientSecret: "secret", RedirectURL: origine + "/auth/retour",
 		Scopes: []string{"openid"}, CookieSecure: true, SessionTTL: time.Hour, Log: slog.New(slog.DiscardHandler),
 		Sensitive: []string{"PUT /api/espace/*/sinistres/*/coordonnees"}, Recent: 5 * time.Minute,
+		Anonymous: []string{"/api/menu"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -199,6 +200,37 @@ func TestSansSession(t *testing.T) {
 	}
 	if len(*vus) != 0 {
 		t.Errorf("un backend a été appelé sans session : %q", *vus)
+	}
+}
+
+// Le menu s'ouvre sans session, en lecture seulement : l'anonyme a son
+// menu ; avec une session, le jeton suit comme ailleurs (chapitre VII.7).
+func TestRouteAnonyme(t *testing.T) {
+	f := nouveauFournisseur(t)
+	_, bff, vus := nouveauBFF(t, f)
+	for _, c := range []struct {
+		methode, chemin string
+		code            int
+	}{
+		{http.MethodGet, "/api/menu/espace", 200},
+		{http.MethodGet, "/api/menu", 200},
+		{http.MethodPost, "/api/menu/espace", 401}, // une écriture demande une session
+		{http.MethodGet, "/api/menuiserie", 401},   // un préfixe, pas un début de mot
+	} {
+		w := httptest.NewRecorder()
+		bff.ServeHTTP(w, httptest.NewRequest(c.methode, c.chemin, nil))
+		if w.Code != c.code {
+			t.Errorf("%s %s : %d, attendu %d", c.methode, c.chemin, w.Code, c.code)
+		}
+	}
+	if len(*vus) != 2 || (*vus)[0] != "" || (*vus)[1] != "" {
+		t.Fatalf("l'anonyme : Authorization %q", *vus)
+	}
+	retour := connecter(t, f, bff, "/")
+	w := httptest.NewRecorder()
+	bff.ServeHTTP(w, avecCookie(httptest.NewRequest(http.MethodGet, "/api/menu/espace", nil), retour))
+	if w.Code != 200 || (*vus)[2] != "Bearer acces-1" {
+		t.Errorf("avec une session : %d, Authorization %q", w.Code, *vus)
 	}
 }
 

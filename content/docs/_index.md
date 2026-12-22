@@ -53,5 +53,6 @@ reprend celui de la précédente.
   - **VII.4** [Traçabilité et audit](securiser/tracer/)
   - **VII.5** [Les données personnelles](securiser/donnees/)
   - **VII.6** [Les échanges entre services](securiser/echanges/)
+  - **VII.7** [Le menu selon l'utilisateur](securiser/menu/)
 - **[Partie VIII — Déployer](deployer/)**
 - **[Annexes](annexes/)**

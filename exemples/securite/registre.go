@@ -58,6 +58,7 @@ var contrats = map[string]string{
 	"contrats":  "contrats/api/openapi.yaml",
 	"sinistres": "sinistres/api/openapi.yaml",
 	"espace":    "espace-assure/api/openapi.yaml",
+	"menu":      "menu/api/openapi.yaml",
 }
 
 // operationsPubliees rend les opérations de chaque contrat OpenAPI, sous la

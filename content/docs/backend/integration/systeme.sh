@@ -22,6 +22,7 @@ SINISTRES=http://127.0.0.1:18142
 WORKER=http://127.0.0.1:18143
 INDEMNISATION=http://127.0.0.1:18144
 ESPACE=http://127.0.0.1:18145
+MENU=http://127.0.0.1:18146
 # Partie VII : Keycloak, et un sidecar oauth2-proxy devant Contrats et Sinistres.
 KC=ddd-v7-keycloak
 KEYCLOAK=http://127.0.0.1:18180
@@ -114,7 +115,7 @@ demarrer() {
   # Un autre système déjà lancé (make ihm, une autre démonstration) garde ces
   # ports : la démonstration lui parlerait sans le savoir. Refuser.
   local p
-  for p in 18141 18142 18143 18144 18145 "$PG_PORT"; do
+  for p in 18141 18142 18143 18144 18145 18146 "$PG_PORT"; do
     if (exec 3<>"/dev/tcp/127.0.0.1/$p") 2>/dev/null; then
       echo "échec : le port $p est déjà pris (make ihm, ou une autre démonstration, tourne encore ?)" >&2
       return 1
@@ -147,7 +148,8 @@ demarrer() {
   redpanda_pret
   sleep 1
   sql postgres "CREATE DATABASE contrats" >/dev/null && sql postgres "CREATE DATABASE sinistres" >/dev/null &&
-    sql postgres "CREATE DATABASE indemnisation" >/dev/null && sql postgres "CREATE DATABASE coffre" >/dev/null
+    sql postgres "CREATE DATABASE indemnisation" >/dev/null && sql postgres "CREATE DATABASE coffre" >/dev/null &&
+      sql postgres "CREATE DATABASE menu" >/dev/null
   lancer contrats-api contrats-api 127.0.0.1:18141 contrats
   lancer sinistres-worker sinistres-worker 127.0.0.1:18143 sinistres
   pret "$CONTRATS" && pret "$WORKER" || exit 1
@@ -282,14 +284,31 @@ sidecar() {
   echo "sidecar $nom pas prêt" >&2; docker logs "ddd-v7-sidecar-$nom" 2>&1 | tail -n 20 >&2; return 1
 }
 
+# demarrer_menu : le service du menu (chapitre VII.7), sans sidecar : il est
+# le seul à lire le jeton lui-même.
+demarrer_menu() {
+  (cd "$RACINE/exemples/menu" && go build -o "$BIN/menu" ./cmd/menu) || exit 1
+  (cd "$BIN" && exec env HTTP_ADDRESS=127.0.0.1:18146 AUTH_ISSUER="$ISSUER" \
+    POSTGRES_URL="postgres://postgres:demo@127.0.0.1:$PG_PORT/menu?sslmode=disable" \
+    "$BIN/menu" >"$BIN/menu.log" 2>&1) &
+  PIDS[menu]=$!
+  for _ in $(seq 100); do
+    [ "$(curl -s -o /dev/null -w '%{http_code}' "$MENU/healthz")" = 204 ] && return 0
+    sleep 0.2
+  done
+  echo "menu pas prêt" >&2; tail -n 20 "$BIN/menu.log" >&2; return 1
+}
+
 # demarrer_securise [VAR=VALEUR…] : Keycloak, un sidecar devant Contrats et
-# devant Sinistres, et le BFF qui connecte l'assuré et passe par les
-# sidecars ; VAR=VALEUR va au BFF (AUTH_RECENT=10s).
+# devant Sinistres, le service du menu, et le BFF qui connecte l'assuré et
+# passe par les sidecars ; VAR=VALEUR va au BFF (AUTH_RECENT=10s).
 demarrer_securise() {
   demarrer_keycloak || exit 1
   sidecar contrats 18151 "$CONTRATS" && sidecar sinistres 18152 "$SINISTRES" || exit 1
+  demarrer_menu
   demarrer_bff espace-assure 127.0.0.1:18145 \
     ROUTES_CONTRATS_TARGET="$SIDECAR_CONTRATS/v1/contrats" ROUTES_SINISTRES_TARGET="$SIDECAR_SINISTRES/v1/sinistres" \
+    ROUTES_MENU_PREFIX=/api/menu ROUTES_MENU_TARGET="$MENU/v1/menu" ROUTES_MENU_METHODS=GET ROUTES_MENU_ANONYMOUS=true \
     AUTH_ENABLED=true AUTH_ISSUER="$ISSUER" AUTH_CLIENT_ID=espace-assure AUTH_CLIENT_SECRET=espace-assure-secret-dev \
     AUTH_REDIRECT_URL="$ESPACE/auth/retour" AUTH_COOKIE_SECURE=false "$@"
 }

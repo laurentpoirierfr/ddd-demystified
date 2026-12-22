@@ -133,6 +133,21 @@ func TestValidationErrors(t *testing.T) {
 	}
 }
 
+func TestRouteAnonymeEnLecture(t *testing.T) {
+	t.Setenv("ROUTES_MENU_PREFIX", "/api/menu")
+	t.Setenv("ROUTES_MENU_TARGET", "http://menu:8080/v1/menu")
+	t.Setenv("ROUTES_MENU_METHODS", "GET,POST")
+	t.Setenv("ROUTES_MENU_ANONYMOUS", "true")
+	if _, err := Load(Options{}); err == nil || !strings.Contains(err.Error(), "anonymous route only relays GET") {
+		t.Errorf("une route anonyme qui écrit : %v", err)
+	}
+	t.Setenv("ROUTES_MENU_METHODS", "GET")
+	c, err := Load(Options{})
+	if err != nil || !c.Routes["menu"].Anonymous {
+		t.Errorf("une route anonyme en lecture : %+v %v", c.Routes["menu"], err)
+	}
+}
+
 // Chaque clé et chaque section sont documentées ; chaque clé de route a un
 // exemple.
 func TestEveryFieldDocumented(t *testing.T) {

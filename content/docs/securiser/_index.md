@@ -30,6 +30,9 @@ services.
 6. **VII.6** [Les échanges entre services](echanges/) : un compte par
    service sur NATS, des événements signés par Contrats et validés à
    l'entrée de Sinistres ; l'appel direct à l'API, laissé au déploiement.
+7. **VII.7** [Le menu selon l'utilisateur](menu/) : un service du menu,
+   seul à lire le jeton, qui rend à chacun ses entrées, l'anonyme compris ;
+   un menu masqué ne protège rien, et chaque service revérifie.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

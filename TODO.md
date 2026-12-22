@@ -181,7 +181,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   à l'appel. Pistes : un point d'entrée « capacités » par contexte, leur
   agrégation dans le BFF (VI.1), le lien avec VII.3 (autorisation métier)
   et VI.3 (le langage jusqu'à l'écran)
-- [ ] **VII.7 Le menu selon l'utilisateur** (demande de l'utilisateur) : un
+- [x] **VII.7 Le menu selon l'utilisateur** (demande de l'utilisateur) : un
   service qui fournit le menu dynamique de l'application React selon le
   profil de l'utilisateur authentifié (assuré, gestionnaire, expert), et qui
   prend en charge un utilisateur anonyme, avec peu d'accès (devis,
@@ -206,6 +206,17 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   du domaine (VII.3 montre que les rôles seuls ne suffisent pas : le menu
   peut s'en contenter, car il ne protège rien) ; historique des
   modifications (VII.4)
+  **Décisions de l'utilisateur (2026-12-22)** : visibilité selon les
+  **rôles du jeton** (pas les capacités du domaine) ; profils montrés :
+  **anonyme et assuré** (gestionnaire et expert : menu vide ou lien vers
+  l'intranet) ; modifications par **migrations**, avec une table
+  d'**historique** qui ne se réécrit pas (pas d'API d'administration) ;
+  l'anonyme voit **Accueil, Se connecter, Que faire en cas de sinistre
+  (urgence), Documentation des garanties, Demander un devis** (pages
+  statiques ou formulaire sans back-end). Plan : 1. un menu masqué ne
+  protège rien ; 2. le service de menu (table, seul à décoder le jeton,
+  401 pour un jeton invalide, anonyme sans jeton) ; 3. garder le menu
+  juste (routes partagées React/test Go, historique, cache)
 
 ### Partie VIII — Déployer
 
@@ -218,7 +229,9 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   une base par contexte. Promesses faites au lecteur : un rôle PostgreSQL
   par API, limité à INSERT et SELECT sur la table audit (VII.4.3) ; le
   coffre des clés hors des bases des contextes, avec ses propres droits et
-  des sauvegardes qui expirent (VII.5.2, VII.5.3)
+  des sauvegardes qui expirent (VII.5.2, VII.5.3) ; le service du menu
+  avec son propre compte, sans droit sur la table historique au-delà de
+  l'insertion par le déclencheur (VII.7.3)
 - [ ] **VIII.4 Sécuriser le cluster** : politiques réseau entre contextes,
   Pod Security, comptes de service, secrets chiffrés ; une page « du
   sidecar au maillage » : **Istio** (mTLS, identités SPIFFE,

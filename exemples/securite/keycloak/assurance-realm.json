@@ -71,6 +71,17 @@
           }
         },
         {
+          "name": "audience menu",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "menu",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
           "name": "rôles dans groups",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-usermodel-realm-role-mapper",
@@ -129,6 +140,17 @@
           "protocolMapper": "oidc-audience-mapper",
           "config": {
             "included.custom.audience": "sinistres",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience menu",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "menu",
             "access.token.claim": "true",
             "id.token.claim": "false",
             "introspection.token.claim": "true"

@@ -8,7 +8,8 @@ sont publics, et ne doivent servir nulle part ailleurs.
   copiés dans la revendication `groups` du jeton d'accès (chapitre VII.3), que
   le sidecar transmet au service (`X-Forwarded-Groups`) ;
 - `espace-assure` : le BFF, client confidentiel, flux « code d'autorisation »
-  avec PKCE ; ses jetons d'accès sont adressés à `contrats` et `sinistres` ;
+  avec PKCE ; ses jetons d'accès sont adressés à `contrats`, `sinistres` et
+  `menu` (le service du menu, chapitre VII.7) ;
 - `contrats`, `sinistres` : les clients des sidecars oauth2-proxy ;
 - `banc-essai` : obtient un jeton par mot de passe, pour les scripts ; ce
   flux est déconseillé, et réservé ici aux démonstrations ;

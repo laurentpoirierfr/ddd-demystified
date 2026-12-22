@@ -8,11 +8,13 @@
 # l'embarquant, et l'image finale ne contient que le binaire statique (pas
 # de shell, pas de configuration, utilisateur non root).
 
-ARG GO_VERSION=1.27
-ARG NODE_VERSION=24
+# Les images de base sont épinglées par leur empreinte (chapitre VIII.6) :
+# une étiquette comme golang:1.27 change de contenu sans prévenir, une
+# empreinte jamais. L'étiquette reste pour le lecteur et pour Renovate, qui
+# propose les mises à jour.
 
 # --- Application React --------------------------------------------------------
-FROM docker.io/library/node:${NODE_VERSION}-alpine AS web
+FROM docker.io/library/node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS web
 WORKDIR /web
 # Les dépendances d'abord : cette couche ne change qu'avec package-lock.json.
 COPY frontend/package.json frontend/package-lock.json ./
@@ -21,7 +23,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # --- Compilation ---------------------------------------------------------------
-FROM docker.io/library/golang:${GO_VERSION} AS build
+FROM docker.io/library/golang:1.27.5@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 # Les modules vont dans cette couche, pas dans un cache monté : un cache
@@ -42,7 +44,7 @@ RUN CGO_ENABLED=0 go build -trimpath \
       -o /out/app ./cmd/${APP}
 
 # --- Exécution -----------------------------------------------------------------
-FROM gcr.io/distroless/static-debian13:nonroot
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 ARG PORT=8080
 WORKDIR /app
 COPY --from=build /out/app /app/app

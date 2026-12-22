@@ -9,10 +9,13 @@
 # gestionnaire de paquets, pas de configuration, un utilisateur non root. La
 # configuration et les secrets (POSTGRES_URL…) viennent de l'environnement.
 
-ARG GO_VERSION=1.27
+# Les images de base sont épinglées par leur empreinte (chapitre VIII.6) :
+# une étiquette comme golang:1.27 change de contenu sans prévenir, une
+# empreinte jamais. L'étiquette reste pour le lecteur et pour Renovate, qui
+# propose les mises à jour.
 
 # --- Compilation ---------------------------------------------------------------
-FROM docker.io/library/golang:${GO_VERSION} AS build
+FROM docker.io/library/golang:1.27.5@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS build
 WORKDIR /src
 
 # Les dépendances d'abord : cette couche ne change que si go.mod ou go.sum
@@ -37,7 +40,7 @@ RUN CGO_ENABLED=0 go build -trimpath \
       -o /out/app ./cmd/${APP}
 
 # --- Exécution -----------------------------------------------------------------
-FROM gcr.io/distroless/static-debian13:nonroot
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 ARG APP=api
 ARG PORT=8080
 

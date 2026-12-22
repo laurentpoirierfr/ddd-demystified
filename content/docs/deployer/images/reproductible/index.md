@@ -70,9 +70,9 @@ reconstruction d'une image ancienne ne donne plus la même image.
 La réponse habituelle est d'**épingler l'image de base par son empreinte**
 (`FROM golang:1.27@sha256:187ee…`) et de confier à un robot (Renovate,
 Dependabot) la proposition d'une nouvelle empreinte, qui passe en revue
-comme un changement de code. Le livre garde les étiquettes, pour que ses
-exemples suivent les correctifs ; le chapitre VIII.6 (la livraison
-continue) épingle et met à jour.
+comme un changement de code. Ce chapitre garde les étiquettes ; le
+chapitre [VIII.6](../../livraison/origine/) (la livraison continue)
+épingle les images de base, et confie leur mise à jour à Renovate.
 
 ## Un cache qui ment
 

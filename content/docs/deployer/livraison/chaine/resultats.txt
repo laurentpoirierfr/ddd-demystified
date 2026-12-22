@@ -1,0 +1,28 @@
+== govulncheck, avec le Go du poste
+  go version                         : go1.27.4
+  contrats                           : 6, dans la bibliothèque standard
+  sinistres                          : 6, dans la bibliothèque standard
+  espace-assure                      : 6, dans la bibliothèque standard
+  indemnisation                      : 6, dans la bibliothèque standard
+  menu                               : 6, dans la bibliothèque standard
+
+== govulncheck, avec la chaîne d'outils de go.work
+  toolchain (go.work)                : go1.27.5
+  go version                         : go1.27.5
+  contrats                           : aucune
+  sinistres                          : aucune
+  espace-assure                      : aucune
+  indemnisation                      : aucune
+  menu                               : aucune
+
+== Les images, depuis des bases épinglées
+  docker.io/library/golang:1.27.5 @ sha256:3e9fdd830830…
+  docker.io/library/node:24.24.0-alpine @ sha256:deb5d6677935…
+  gcr.io/distroless/static-debian13:nonroot @ sha256:8ce6dd87e982…
+  contrats-api                       : go1.27.5, govulncheck : aucune, Trivy : 0
+  contrats-worker                    : go1.27.5, govulncheck : aucune, Trivy : 0
+  sinistres-api                      : go1.27.5, govulncheck : aucune, Trivy : 0
+  sinistres-worker                   : go1.27.5, govulncheck : aucune, Trivy : 0
+  indemnisation                      : go1.27.5, govulncheck : aucune, Trivy : 0
+  espace-assure                      : go1.27.5, govulncheck : aucune, Trivy : 0
+  menu                               : go1.27.5, govulncheck : aucune, Trivy : 0

@@ -255,8 +255,8 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   Fait : Dockerfile sans cache Go monté (cache tronqué par systemd-tmpfiles
   sous /var/tmp), sans configs/*.yaml dans l'image, Dockerfile pour menu et
   indemnisation ; content/docs/deployer/images.sh (construire, charger dans
-  minikube profil ddd-demystified). À faire en VIII.6 : épingler les images
-  de base par empreinte, avec mise à jour par robot
+  minikube profil ddd-demystified). Épinglage des images de base par
+  empreinte et mise à jour par robot : faits en VIII.6
 - [x] **VIII.2 Kubernetes** : un espace de noms, les manifestes avec Kustomize,
   la configuration et les secrets ; **Traefik** comme ingress, son
   middleware ForwardAuth délégant à oauth2-proxy (idée de l'utilisateur,
@@ -296,8 +296,12 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   collecteur (attributes + redaction), échantillonnage ParentBased démontré.
   Fait le 2026-12-22. Reste possible : métriques (RED, spanmetrics),
   tail sampling, le menu instrumenté
-- [ ] **VIII.6 La livraison continue** : intégration continue, analyse des
-  vulnérabilités, images signées et SBOM, GitOps
+- [x] **VIII.6 La livraison continue** : workflow exemples.yml (tests,
+  golangci-lint, govulncheck, images + Trivy + SBOM, actions épinglées par
+  commit), toolchain go1.27.5 dans go.work, images de base épinglées par
+  empreinte, dépendances d'Indemnisation mises à jour, syft et cosign
+  (registre local, clé locale, fraudes refusées), renovate.json. Fait le
+  2026-12-22. GitOps renvoyé à VIII.11
 - [ ] **VIII.7 Faire évoluer le domaine** : une nouvelle garantie, versionner
   les événements, migrer sans interruption
 
@@ -308,6 +312,11 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [ ] **VIII.9 Tenir la charge** (idée 8) : un test de charge (k6) sur la
   déclaration de sinistre, l'autoscaling (HPA), PgBouncer, la limitation
   de débit à l'entrée (Traefik), PodDisruptionBudget
+- [ ] **VIII.11 Déployer depuis git** (renvoyé de VIII.6) : Argo CD, les
+  secrets hors du dépôt (Sealed Secrets ou External Secrets), un registre
+  dans le cluster et l'admission des seules images signées
+  (policy-controller ou Kyverno), la promotion d'un environnement à
+  l'autre
 ### Annexes
 - [ ] **VIII.10 Du sidecar au maillage** : Istio (mTLS, identités SPIFFE,
   RequestAuthentication, AuthorizationPolicy) comparé à oauth2-proxy devant

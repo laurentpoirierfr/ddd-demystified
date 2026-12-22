@@ -1,0 +1,43 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Les mises à jour des exemples (chapitre VIII.6) : chaque proposition est une pull request, vérifiée par la chaîne comme un changement de code.",
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "timezone": "Europe/Paris",
+  "schedule": ["before 7am on monday"],
+  "prConcurrentLimit": 5,
+  "postUpdateOptions": ["gomodTidy"],
+  "kubernetes": {
+    "managerFilePatterns": ["/^exemples/kubernetes/.+\\.yaml$/"]
+  },
+  "packageRules": [
+    {
+      "description": "OpenTelemetry avance d'un bloc : ses modules se mettent à jour ensemble.",
+      "matchPackageNames": ["go.opentelemetry.io/**"],
+      "groupName": "OpenTelemetry"
+    },
+    {
+      "description": "Les images de base des Dockerfile, d'un bloc pour tous les services.",
+      "matchManagers": ["dockerfile"],
+      "groupName": "images de base"
+    },
+    {
+      "description": "Les correctifs des dépendances Go, sans attendre le lundi : ils portent souvent un correctif de sécurité.",
+      "matchManagers": ["gomod"],
+      "matchUpdateTypes": ["patch", "digest"],
+      "schedule": ["at any time"]
+    },
+    {
+      "description": "Une version majeure change l'API : jamais regroupée, toujours relue.",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "labels": ["sécurité"],
+    "schedule": ["at any time"]
+  }
+}

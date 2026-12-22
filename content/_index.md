@@ -189,8 +189,9 @@ devient un lien quand il est publié.
 - **VIII.5** [L'observabilité](docs/deployer/observabilite/) : une trace de
   l'écran au règlement, à travers Redpanda et NATS ; ce que la trace ne doit
   pas dire, nettoyé dans le collecteur ; échantillonner à la racine.
-- **VIII.6** La livraison continue : intégration continue, analyse des
-  vulnérabilités, images signées et SBOM, GitOps.
+- **VIII.6** [La livraison continue](docs/deployer/livraison/) : une chaîne
+  qui teste et cherche les vulnérabilités à chaque poussée ; des images
+  épinglées, décrites et signées ; Renovate pour les mises à jour.
 - **VIII.7** Faire évoluer le domaine : une nouvelle garantie, versionner les
   événements, migrer sans interruption.
 - **VIII.8** La reprise après sinistre : restaurer PostgreSQL à un instant
@@ -199,6 +200,8 @@ devient un lien quand il est publié.
   automatique, la limitation de débit.
 - **VIII.10** Du sidecar au maillage : Istio, mTLS et identités de service,
   comparé à oauth2-proxy.
+- **VIII.11** Déployer depuis git : Argo CD, les secrets hors du dépôt,
+  l'admission des seules images signées.
 
 ### Annexes
 

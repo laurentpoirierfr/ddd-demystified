@@ -60,4 +60,5 @@ reprend celui de la précédente.
   - **VIII.3** [Les dépendances dans le cluster](deployer/dependances/)
   - **VIII.4** [Sécuriser le cluster](deployer/securite/)
   - **VIII.5** [L'observabilité](deployer/observabilite/)
+  - **VIII.6** [La livraison continue](deployer/livraison/)
 - **[Annexes](annexes/)**

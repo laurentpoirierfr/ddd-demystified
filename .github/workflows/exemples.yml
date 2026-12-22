@@ -1,0 +1,97 @@
+# La chaîne d'intégration des exemples (chapitre VIII.6). À chaque poussée :
+#   1. le formatage, go vet et les tests de tous les modules (make exemples,
+#      Testcontainers compris) ;
+#   2. golangci-lint et govulncheck sur les services ;
+#   3. les sept images, analysées par Trivy, avec leur nomenclature (SBOM).
+# Rien n'est publié : les images restent dans la machine de la chaîne.
+#
+# Les actions sont épinglées par l'empreinte de leur commit, et non par une
+# étiquette (v7) : une étiquette se déplace, et une action reçoit le code et
+# les secrets du dépôt. Le commentaire garde la version pour le lecteur et
+# pour Renovate.
+name: Exemples
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exemples-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # La version de Go vient de go.work (directive toolchain) : la même
+      # que sur le poste et dans les images.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.work
+          cache: false
+      - name: Formatage, go vet et tests
+        run: make exemples
+
+  analyse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [contrats, sinistres, espace-assure, indemnisation, menu]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.work
+          cache: false
+      - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        with:
+          version: v2.15.0
+          working-directory: exemples/${{ matrix.module }}
+        env:
+          GOWORK: "off"
+      # Les vulnérabilités connues, dans le code qui est vraiment appelé.
+      - name: govulncheck
+        working-directory: exemples/${{ matrix.module }}
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {image: contrats-api, module: contrats, args: "--build-arg APP=api --build-arg PORT=8080"}
+          - {image: contrats-worker, module: contrats, args: "--build-arg APP=worker --build-arg PORT=8081"}
+          - {image: sinistres-api, module: sinistres, args: "--build-arg APP=api --build-arg PORT=8080"}
+          - {image: sinistres-worker, module: sinistres, args: "--build-arg APP=worker --build-arg PORT=8081"}
+          - {image: indemnisation, module: indemnisation, args: ""}
+          - {image: espace-assure, module: espace-assure, args: "--build-arg APP=bff"}
+          - {image: menu, module: menu, args: ""}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Construction
+        run: docker build ${{ matrix.args }} --build-arg VERSION=${{ github.sha }} -t ddd/${{ matrix.image }}:ci exemples/${{ matrix.module }}
+      # Une vulnérabilité haute ou critique, déjà corrigée en amont, arrête
+      # la chaîne : il suffit de mettre à jour pour la corriger.
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ddd/${{ matrix.image }}:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      # La nomenclature de l'image : ce qu'elle contient, module par module.
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ddd/${{ matrix.image }}:ci
+          format: spdx-json
+          artifact-name: sbom-${{ matrix.image }}.spdx.json

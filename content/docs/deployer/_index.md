@@ -22,6 +22,9 @@ cluster, observabilité, livraison continue, et l'évolution du domaine.
    les bus fermés par des comptes, Pod Security, les Secrets chiffrés.
 5. **VIII.5** [L'observabilité](observabilite/) : le collecteur et Jaeger,
    une trace de l'écran au règlement, sans donnée personnelle.
+6. **VIII.6** [La livraison continue](livraison/) : la chaîne
+   d'intégration, govulncheck et Trivy ; les images épinglées, la
+   nomenclature et la signature ; Renovate.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

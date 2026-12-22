@@ -150,6 +150,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VIII.5.1 | `content/docs/deployer/observabilite/trace/demo.sh` | la trace d'une déclaration depuis l'écran et celle d'une expertise jusqu'au règlement, leurs journaux | Podman, Go, kubectl, helm, minikube, jq, curl, Python 3, réseau |
 | VIII.5.2 | `content/docs/deployer/observabilite/personnes/demo.sh` | un span piégé nettoyé par le collecteur, la fouille des traces réelles | Podman, Go, kubectl, helm, minikube, jq, curl |
 | VIII.5.3 | `content/docs/deployer/observabilite/exploiter/demo.sh` | l'échantillonnage décidé à la racine, ce que coûte une trace | Podman, Go, kubectl, helm, minikube, jq, curl |
+| VIII.6.1 | `content/docs/deployer/livraison/chaine/demo.sh` | govulncheck avec le Go du poste puis celui de go.work, les sept images analysées (govulncheck en mode binaire, Trivy) | Podman, Go, govulncheck, jq |
+| VIII.6.2 | `content/docs/deployer/livraison/origine/demo.sh` | un registre local, la nomenclature (syft), la signature et l'attestation (cosign), deux fraudes refusées | Podman, jq, curl |
+| VIII.6.3 | `content/docs/deployer/livraison/mises-a-jour/demo.sh` | Renovate en mode recherche : ce qu'il surveille et ce qu'il proposerait | Podman, jq |
 
 ## Licence
 

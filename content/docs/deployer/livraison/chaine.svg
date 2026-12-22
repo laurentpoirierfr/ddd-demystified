@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-labelledby="titre">
+  <title id="titre">La chaîne de livraison du livre : une poussée ou une pull request déclenche trois travaux, les tests de tous les modules, l'analyse des services (golangci-lint et govulncheck) et la construction des sept images depuis des bases épinglées par empreinte, chacune analysée par Trivy et accompagnée de sa nomenclature. Une image vérifiée est signée et sa nomenclature attestée par cosign dans le registre ; le cluster ne devrait accepter que des images signées. Renovate surveille les dépendances et propose chaque mise à jour sous forme de pull request, qui repasse par la même chaîne.</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}
+    .s{font-size:12px;fill:#4b5563}
+    .box{fill:#fff;stroke:#374151;stroke-width:1.2}
+    .acc{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    .ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.2}
+    .side{fill:#fef3c7;stroke:#b45309;stroke-width:1.2;stroke-dasharray:5 3}
+    .l{fill:none;stroke:#374151;stroke-width:1.4}
+    .d{fill:none;stroke:#6b7280;stroke-width:1.2;stroke-dasharray:5 4}
+    .fl{fill:#374151}
+    .fd{fill:#6b7280}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}
+      .box{fill:#1f2937;stroke:#9ca3af}.acc{fill:#0c4a6e;stroke:#7dd3fc}
+      .ok{fill:#14532d;stroke:#4ade80}.side{fill:#78350f;stroke:#fbbf24}
+      .l{stroke:#d1d5db}.d{stroke:#9ca3af}.fl{fill:#d1d5db}.fd{fill:#9ca3af}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fl"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fd"/></marker>
+  </defs>
+
+  <rect x="20" y="160" width="140" height="60" rx="6" class="box"/>
+  <text x="90" y="185" text-anchor="middle" class="b">Poussée ou</text>
+  <text x="90" y="203" text-anchor="middle" class="b">pull request</text>
+
+  <rect x="230" y="40" width="210" height="76" rx="6" class="acc"/>
+  <text x="335" y="64" text-anchor="middle" class="b">Tests</text>
+  <text x="335" y="83" text-anchor="middle" class="s">make exemples : gofmt, vet,</text>
+  <text x="335" y="100" text-anchor="middle" class="s">go test, Testcontainers</text>
+
+  <rect x="230" y="152" width="210" height="76" rx="6" class="acc"/>
+  <text x="335" y="176" text-anchor="middle" class="b">Analyse des services</text>
+  <text x="335" y="195" text-anchor="middle" class="s">golangci-lint, govulncheck</text>
+  <text x="335" y="212" text-anchor="middle" class="s">Go de go.work (toolchain)</text>
+
+  <rect x="230" y="264" width="210" height="76" rx="6" class="acc"/>
+  <text x="335" y="288" text-anchor="middle" class="b">Sept images</text>
+  <text x="335" y="307" text-anchor="middle" class="s">bases épinglées par empreinte</text>
+  <text x="335" y="324" text-anchor="middle" class="s">Trivy, nomenclature (SBOM)</text>
+
+  <path d="M160,180 C195,180 195,78 228,78" class="l" marker-end="url(#f)"/>
+  <line x1="160" y1="190" x2="228" y2="190" class="l" marker-end="url(#f)"/>
+  <path d="M160,200 C195,200 195,302 228,302" class="l" marker-end="url(#f)"/>
+
+  <rect x="510" y="264" width="170" height="76" rx="6" class="ok"/>
+  <text x="595" y="288" text-anchor="middle" class="b">Registre</text>
+  <text x="595" y="307" text-anchor="middle" class="s">image signée (cosign)</text>
+  <text x="595" y="324" text-anchor="middle" class="s">nomenclature attestée</text>
+  <line x1="440" y1="302" x2="508" y2="302" class="l" marker-end="url(#f)"/>
+
+  <rect x="740" y="264" width="140" height="76" rx="6" class="side"/>
+  <text x="810" y="288" text-anchor="middle" class="b">Cluster</text>
+  <text x="810" y="307" text-anchor="middle" class="s">n'admet que</text>
+  <text x="810" y="324" text-anchor="middle" class="s">les images signées</text>
+  <line x1="680" y1="302" x2="738" y2="302" class="d" marker-end="url(#g)"/>
+
+  <rect x="600" y="60" width="200" height="76" rx="6" class="box"/>
+  <text x="700" y="84" text-anchor="middle" class="b">Renovate</text>
+  <text x="700" y="103" text-anchor="middle" class="s">modules Go, images, actions</text>
+  <text x="700" y="120" text-anchor="middle" class="s">une pull request par mise à jour</text>
+  <path d="M600,100 C480,140 180,110 120,158" class="d" marker-end="url(#g)"/>
+  <text x="470" y="140" class="s">repasse par la chaîne</text>
+
+  <text x="20" y="390" class="s">Trait plein : la chaîne du livre ; la signature est rejouée sur le poste (VIII.6.2). Pointillés : Renovate,</text>
+  <text x="20" y="408" class="s">et l&apos;admission des seules images signées, décrite mais non déployée dans le cluster du livre.</text>
+</svg>

@@ -220,7 +220,12 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 
 ### Partie VIII — Déployer
 
-- [ ] **VIII.1 Les images** : une image par service, petite et reproductible
+- [x] **VIII.1 Les images** : une image par service, petite et reproductible.
+  Fait : Dockerfile sans cache Go monté (cache tronqué par systemd-tmpfiles
+  sous /var/tmp), sans configs/*.yaml dans l'image, Dockerfile pour menu et
+  indemnisation ; content/docs/deployer/images.sh (construire, charger dans
+  minikube profil ddd-demystified). À faire en VIII.6 : épingler les images
+  de base par empreinte, avec mise à jour par robot
 - [ ] **VIII.2 Kubernetes** : un espace de noms, les manifestes avec Kustomize,
   la configuration et les secrets ; **Traefik** comme ingress, son
   middleware ForwardAuth délégant à oauth2-proxy (idée de l'utilisateur,

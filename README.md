@@ -135,6 +135,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VII.7.1 | `content/docs/securiser/menu/masque/demo.sh` | le menu de chaque profil, et ce que les services répondent aux gestes qu'il ne montre pas | Go, curl, jq, Docker |
 | VII.7.2 | `content/docs/securiser/menu/service/demo.sh` | le service du menu : sa table, le menu de chaque profil, les jetons refusés, le navigateur | Go, curl, jq, Docker |
 | VII.7.3 | `content/docs/securiser/menu/juste/demo.sh` | l'historique du menu, une entrée sans route repérée par le test, un rôle retiré | Go, curl, jq, Docker |
+| VIII.1.1 | `content/docs/deployer/images/contenu/demo.sh` | l'image naïve et l'image du livre : taille, contenu, vulnérabilités (Trivy) | Podman, jq, réseau |
+| VIII.1.2 | `content/docs/deployer/images/services/demo.sh` | les sept images, la configuration par l'environnement, le chargement dans minikube | Podman, Go, jq, minikube |
+| VIII.1.3 | `content/docs/deployer/images/reproductible/demo.sh` | deux constructions sans et avec horodatage, les images de base, le piège du cache de modules | Podman, Go, réseau |
 
 ## Licence
 

@@ -1,0 +1,7 @@
+# L'image naïve du chapitre VIII.1.1 : l'image de Go, les sources, et le
+# binaire compilé dedans. Elle fonctionne ; tout le reste est en trop.
+FROM docker.io/library/golang:1.27
+WORKDIR /src
+COPY . .
+RUN go build -o /usr/local/bin/contrats-api ./cmd/api
+CMD ["contrats-api"]

@@ -1,0 +1,52 @@
+== Les images du système
+  image                                  taille    utilisateur      port
+  localhost/ddd/contrats-api:1.0.0       31,4 Mo   nonroot:nonroot  8080/tcp 
+  localhost/ddd/contrats-worker:1.0.0    30,5 Mo   nonroot:nonroot  8081/tcp 
+  localhost/ddd/sinistres-api:1.0.0      29,0 Mo   nonroot:nonroot  8080/tcp 
+  localhost/ddd/sinistres-worker:1.0.0   32,2 Mo   nonroot:nonroot  8081/tcp 
+  localhost/ddd/indemnisation:1.0.0      15,4 Mo   nonroot:nonroot  8090/tcp 
+  localhost/ddd/espace-assure:1.0.0      22,8 Mo   nonroot:nonroot  8080/tcp 
+  localhost/ddd/menu:1.0.0               16,5 Mo   nonroot:nonroot  8080/tcp 
+
+== Ce que le binaire de contrats-api dit de lui-même (go version -m)
+  path github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/cmd/api
+  mod github.com/laurentpoirierfr/ddd-demystified/exemples/contrats
+  build -trimpath=true
+  build CGO_ENABLED=0
+  build GOARCH=amd64
+  build GOOS=linux
+  go go1.27.5, 68 dépendances, chacune avec sa version et son empreinte
+
+== La configuration vient de l'environnement
+  sans rien :
+    postgres.url: ""  # défaut
+    postgres.auto_migrate: false  # défaut
+    telemetry.enabled: false  # défaut
+    api: invalid configuration:
+    postgres.url: required
+  avec POSTGRES_URL et TELEMETRY_ENABLED :
+    postgres.url: "postgres://contrats:xxxxx@postgres:5432/contrats"  # env POSTGRES_URL
+    telemetry.enabled: true  # env TELEMETRY_ENABLED
+  variables d'environnement inscrites dans les images :
+    contrats-api      SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+    contrats-api      LOG_FORMAT=json
+    contrats-worker   SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+    contrats-worker   LOG_FORMAT=json
+    sinistres-api     SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+    sinistres-api     LOG_FORMAT=json
+    sinistres-worker  SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+    sinistres-worker  LOG_FORMAT=json
+    indemnisation     SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+    indemnisation     INDEMNISATION_HTTP=:8090
+    espace-assure     SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+    espace-assure     LOG_FORMAT=json
+    menu              SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+
+== Dans le cluster minikube (ddd-demystified)
+  localhost/ddd/contrats-api:1.0.0
+  localhost/ddd/contrats-worker:1.0.0
+  localhost/ddd/espace-assure:1.0.0
+  localhost/ddd/indemnisation:1.0.0
+  localhost/ddd/menu:1.0.0
+  localhost/ddd/sinistres-api:1.0.0
+  localhost/ddd/sinistres-worker:1.0.0

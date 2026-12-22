@@ -52,5 +52,6 @@ reprend celui de la précédente.
   - **VII.3** [Autoriser selon le domaine](securiser/autoriser/)
   - **VII.4** [Traçabilité et audit](securiser/tracer/)
   - **VII.5** [Les données personnelles](securiser/donnees/)
+  - **VII.6** [Les échanges entre services](securiser/echanges/)
 - **[Partie VIII — Déployer](deployer/)**
 - **[Annexes](annexes/)**

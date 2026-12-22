@@ -81,7 +81,13 @@ func Consumer(conn *nats.Conn, h ReponseHandler, log *slog.Logger, wl watermill.
 			case <-time.After(2 * time.Second):
 			}
 		}
-		subConn, err := Connect(strings.Join(conn.Servers(), ","), conn.Opts.Name+"-"+ConsommateurReponses)
+		// Les adresses d'origine, et non conn.Servers() : elles gardent le
+		// compte et le mot de passe (chapitre VII.6).
+		urls := conn.Opts.Url
+		if len(conn.Opts.Servers) > 0 {
+			urls = strings.Join(conn.Opts.Servers, ",")
+		}
+		subConn, err := Connect(urls, conn.Opts.Name+"-"+ConsommateurReponses)
 		if err != nil {
 			return err
 		}

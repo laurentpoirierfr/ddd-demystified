@@ -120,6 +120,17 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	} else {
 		log.Warn("coffre disabled: personal data published in clear")
 	}
+	// La signature (chapitre VII.6) : les consommateurs savent que
+	// l'événement vient de Contrats, et qu'il n'a pas changé.
+	if cfg.Signature.Cle != "" {
+		s, err := messaging.NouveauSignataire(cfg.Signature.Cle)
+		if err != nil {
+			return err
+		}
+		options = append(options, messaging.AvecSignature(s))
+	} else {
+		log.Warn("signature disabled: events published unsigned")
+	}
 	uow := postgres.NewUnitOfWork(pool, func(tx pgx.Tx) app.Outbox { return messaging.NewOutbox(tx, wmLogger, options...) }).AvecAudit()
 	contrats := app.NewContratService(uow, time.Now)
 	if cfg.Autorisation.Enabled {

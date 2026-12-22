@@ -44,6 +44,7 @@ type Config struct {
 	Saga         SagaConfig         `mapstructure:"saga" doc:"Saga d'indemnisation (worker seulement)"`
 	Autorisation AutorisationConfig `mapstructure:"autorisation" doc:"Qui peut faire quoi sur les dossiers (API seulement, chapitre VII.3)"`
 	Coffre       CoffreConfig       `mapstructure:"coffre" doc:"Le coffre des clés des données personnelles (chapitre VII.5)"`
+	Signature    SignatureConfig    `mapstructure:"signature" doc:"La vérification des événements de Contrats (worker seulement, chapitre VII.6)"`
 	Log          LogConfig          `mapstructure:"log" doc:"Journal"`
 	Telemetry    TelemetryConfig    `mapstructure:"telemetry" doc:"Traces OpenTelemetry, envoyées au collecteur"`
 	Shutdown     ShutdownConfig     `mapstructure:"shutdown" doc:"Arrêt"`
@@ -54,6 +55,12 @@ type Config struct {
 // démonstrations des parties IV à VII.4.
 type CoffreConfig struct {
 	URL string `mapstructure:"url" secret:"true" doc:"URL du coffre ; vide : pas de scellement des données personnelles"`
+}
+
+// SignatureConfig : sans clé, les événements de Contrats sont acceptés sans
+// signature, comme dans les démonstrations des parties IV à VII.5.
+type SignatureConfig struct {
+	Contrats []string `mapstructure:"contrats" doc:"Clés publiques Ed25519 de Contrats, en base64 (plusieurs pendant un changement de clé) ; vide : pas de vérification"`
 }
 
 type ServiceConfig struct {

@@ -129,6 +129,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VII.5.1 | `content/docs/securiser/donnees/ou/demo.sh` | l'inventaire des données de Mme Martin, lieu par lieu | Go, curl, jq, Python 3, Docker |
 | VII.5.2 | `content/docs/securiser/donnees/chiffrer/demo.sh` | le même inventaire avec le coffre ; ce que lisent les services, ce que livre une sauvegarde | Go, curl, jq, Python 3, Docker |
 | VII.5.3 | `content/docs/securiser/donnees/effacer/demo.sh` | l'oubli de Mme Martin : la clé détruite, le journal intact, le métier lisible | Go, curl, jq, Python 3, Docker |
+| VII.6.1 | `content/docs/securiser/echanges/qui/demo.sh` | quatre attaques depuis le réseau des services : API sans sidecar, faux contrat, écoute, faux virement | Go, curl, jq, Python 3, Docker |
+| VII.6.2 | `content/docs/securiser/echanges/bus/demo.sh` | un compte par service sur NATS : écoute et virement refusés | Go, curl, jq, Python 3, Docker |
+| VII.6.3 | `content/docs/securiser/echanges/signer/demo.sh` | des faits signés : le faux contrat et la copie modifiée partent en DLQ | Go, curl, jq, Python 3, Docker |
 
 ## Licence
 

@@ -1,0 +1,16 @@
+== 3. Écouter les commandes pour Indemnisation, sans compte
+  dossier S-000001 de Mme Martin : réglé
+  nats: error: nats: Authorization Violation
+
+== 4. Demander soi-même un virement, sans compte
+  nats: error: nats: Authorization Violation
+  règlements de S-999999 dans Indemnisation : aucun
+
+== 4 bis. Le même, avec le compte d'Indemnisation (volé, ou Indemnisation compromis)
+  nats: error: nats: permissions violation: Permissions Violation for Publish to "indemnisation.regler"
+  règlements de S-999999 dans Indemnisation : aucun
+
+== Les comptes, vus par le serveur
+      1   indemnisation : indemnisation
+      1   sinistres : sinistres-worker
+      1   sinistres : sinistres-worker-reglements

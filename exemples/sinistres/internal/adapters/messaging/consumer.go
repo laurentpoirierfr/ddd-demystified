@@ -49,6 +49,9 @@ type ConsumerConfig struct {
 	Backoff []time.Duration
 	// Topics : les topics lus ; par défaut, le journal des contrats.
 	Topics []string
+	// Verifieur : s'il est donné, un événement de Contrats sans signature
+	// valide part en DLQ sans être appliqué (chapitre VII.6).
+	Verifieur *Verifieur
 }
 
 // DeliveryCountKey est la métadonnée qui porte le numéro de livraison d'un
@@ -66,7 +69,7 @@ var (
 // topologie du broker, puis fait tourner le Router Watermill jusqu'à
 // l'annulation du contexte.
 func Consumer(b Broker, h EventHandler, log *slog.Logger, wl watermill.LoggerAdapter, cfg ConsumerConfig) (runner.Component, error) {
-	return consumer(b, handle(h, log, cfg.MaxDeliveries), log, wl, cfg)
+	return consumer(b, handle(h, log, cfg.MaxDeliveries, cfg.Verifieur), log, wl, cfg)
 }
 
 // ProjectionConsumer fait d'une projection un consommateur du journal des
@@ -150,11 +153,23 @@ func traceProcessing(next message.HandlerFunc) message.HandlerFunc {
 }
 
 // handle traduit un message en appel du cas d'usage, et classe les échecs.
-func handle(h EventHandler, log *slog.Logger, maxDeliveries int) message.NoPublishHandlerFunc {
+func handle(h EventHandler, log *slog.Logger, maxDeliveries int, v *Verifieur) message.NoPublishHandlerFunc {
 	return func(msg *message.Message) error {
 		ctx := msg.Context()
 		deliveries, _ := strconv.Atoi(msg.Metadata.Get(DeliveryCountKey))
+		// Valider à l'entrée (chapitre VII.6) : d'abord qui l'a écrit, et
+		// qu'il n'a pas changé ; puis que ses attributs et ses données disent
+		// la même chose. Un message refusé ne se réessaie pas.
+		if v != nil {
+			if err := v.Verifier(msg); err != nil {
+				log.WarnContext(ctx, "event rejected", "type", msg.Metadata.Get(HeaderType), "message_id", msg.UUID, "err", err)
+				return fmt.Errorf("%w: %w: %w", errDeadLetter, errPermanent, err)
+			}
+		}
 		fait, err := Decode(msg)
+		if err == nil && msg.Metadata.Get(HeaderSubject) != fait.Contrat() {
+			err = fmt.Errorf("le sujet %q ne désigne pas le contrat des données %q", msg.Metadata.Get(HeaderSubject), fait.Contrat())
+		}
 		if errors.Is(err, ErrIgnore) {
 			log.InfoContext(ctx, "event ignored", "type", msg.Metadata.Get(HeaderType), "message_id", msg.UUID)
 			return nil // acquitté : Sinistres n'en a pas l'usage

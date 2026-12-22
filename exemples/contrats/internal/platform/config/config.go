@@ -43,6 +43,7 @@ type Config struct {
 	Consumer     ConsumerConfig     `mapstructure:"consumer" doc:"Consommation des événements (worker seulement)"`
 	Autorisation AutorisationConfig `mapstructure:"autorisation" doc:"Qui peut faire quoi sur les contrats (API seulement, chapitre VII.3)"`
 	Coffre       CoffreConfig       `mapstructure:"coffre" doc:"Le coffre des clés des données personnelles (API seulement, chapitre VII.5)"`
+	Signature    SignatureConfig    `mapstructure:"signature" doc:"La signature des événements publiés (API seulement, chapitre VII.6)"`
 	Log          LogConfig          `mapstructure:"log" doc:"Journal"`
 	Telemetry    TelemetryConfig    `mapstructure:"telemetry" doc:"Traces OpenTelemetry, envoyées au collecteur"`
 	Shutdown     ShutdownConfig     `mapstructure:"shutdown" doc:"Arrêt"`
@@ -59,6 +60,12 @@ type AutorisationConfig struct {
 // les événements, comme dans les démonstrations des parties IV à VII.4.
 type CoffreConfig struct {
 	URL string `mapstructure:"url" secret:"true" doc:"URL du coffre ; vide : pas de scellement des données personnelles"`
+}
+
+// SignatureConfig : sans clé, les événements partent sans signature, comme
+// dans les démonstrations des parties IV à VII.5.
+type SignatureConfig struct {
+	Cle string `mapstructure:"cle" secret:"true" doc:"Clé privée Ed25519 (sa graine, en base64), créée par la commande cles ; vide : pas de signature"`
 }
 
 type ServiceConfig struct {

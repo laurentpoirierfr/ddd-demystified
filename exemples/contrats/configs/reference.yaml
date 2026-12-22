@@ -80,6 +80,13 @@ coffre:
   # secret : jamais affiché en clair
   url: ""
 
+# La signature des événements publiés (API seulement, chapitre VII.6)
+signature:
+  # Clé privée Ed25519 (sa graine, en base64), créée par la commande cles ; vide : pas de signature
+  # env : SIGNATURE_CLE
+  # secret : jamais affiché en clair
+  cle: ""
+
 # Journal
 log:
   # Niveau : debug, info, warn ou error

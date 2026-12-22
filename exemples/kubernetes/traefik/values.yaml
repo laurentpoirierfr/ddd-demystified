@@ -1,0 +1,18 @@
+# Traefik, l'entrée du cluster (chapitre VIII.2.3), installé par son chart
+# Helm officiel :
+#
+#   helm upgrade --install traefik oci://ghcr.io/traefik/helm/traefik \
+#     --version 43.3.1 -n traefik --create-namespace -f traefik/values.yaml
+#
+# Le service écoute sur le port 18200, celui que le poste ouvre par
+# « kubectl port-forward » : les adresses http://*.localhost:18200 sont les
+# mêmes pour le navigateur et pour les pods (voir coredns.yaml).
+service:
+  spec:
+    type: ClusterIP
+ports:
+  web:
+    exposedPort: 18200
+  websecure:
+    expose:
+      default: false

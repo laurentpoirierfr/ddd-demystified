@@ -1,0 +1,5 @@
+# Le menu (chapitre VII.7) : sans sidecar, il lit le jeton lui-même.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - menu.yaml

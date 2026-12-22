@@ -56,4 +56,5 @@ reprend celui de la précédente.
   - **VII.7** [Le menu selon l'utilisateur](securiser/menu/)
 - **[Partie VIII — Déployer](deployer/)**
   - **VIII.1** [Les images](deployer/images/)
+  - **VIII.2** [Kubernetes](deployer/kubernetes/)
 - **[Annexes](annexes/)**

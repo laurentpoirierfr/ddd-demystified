@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: contrats-worker
+  labels:
+    app.kubernetes.io/name: contrats-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: contrats-worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: contrats-worker
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        # L'image dit « nonroot » : un nom, que le kubelet ne peut pas
+        # vérifier sans lire /etc/passwd. L'UID numérique de distroless, si.
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: localhost/ddd/contrats-worker
+          envFrom:
+            - configMapRef: {name: contrats}
+            - secretRef: {name: contrats}
+          ports:
+            - {name: sonde, containerPort: 8081}
+          readinessProbe:
+            httpGet: {path: /health/ready, port: sonde}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health/live, port: sonde}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 256Mi}

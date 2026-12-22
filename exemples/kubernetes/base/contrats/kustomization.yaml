@@ -1,0 +1,19 @@
+# Contrats : l'API, derrière son sidecar oauth2-proxy (chapitre VII.2), et
+# le worker qui relaie l'outbox vers Redpanda.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - api.yaml
+  - worker.yaml
+# La configuration sans secret. Le nom reçoit un suffixe tiré du contenu
+# (contrats-7h2k…) : changer une valeur change le nom, donc les pods, qui
+# redémarrent avec la nouvelle (chapitre VIII.2.2).
+configMapGenerator:
+  - name: contrats
+    literals:
+      - MESSAGING_REDPANDA_BROKERS=redpanda:9092
+      - LOG_FORMAT=json
+      # L'API et le worker appliquent les migrations au démarrage ;
+      # golang-migrate prend un verrou dans la base, l'un attend l'autre.
+      # Le chapitre VIII.7 sépare la migration du démarrage.
+      - POSTGRES_AUTO_MIGRATE=true

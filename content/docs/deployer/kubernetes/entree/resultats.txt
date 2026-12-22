@@ -1,0 +1,23 @@
+== Une adresse, deux chemins
+  sur le poste : keycloak.localhost → ::1 (la boucle locale), où port-forward ouvre Traefik
+  dans un pod  : keycloak.localhost → 10.111.88.34, le service de Traefik (10.111.88.34)
+  émetteur vu du poste : http://keycloak.localhost:18200/realms/assurance
+  émetteur vu d'un pod : http://keycloak.localhost:18200/realms/assurance
+
+== Les routes de Traefik
+  api.localhost/v1/contrats → contrats-api, après verifier-jeton
+  espace.localhost → espace-assure
+  keycloak.localhost → keycloak
+  un autre nom : 404
+
+== L'API des partenaires, derrière ForwardAuth
+  sans jeton                          : 401 Unauthorized
+  jeton de l'intranet, pas pour Contrats : 403 Forbidden
+  M. Lefebvre souscrit H-1042         : 201
+  M. Lefebvre liste les contrats      : 200, H-1042
+
+== Mme Martin, dans son espace
+  page de connexion : keycloak.localhost:18200
+  de retour sur     : espace.localhost:18200/contrats
+  menu              : Accueil · Mes contrats · Que faire après un sinistre · Nos garanties
+  contrats          : H-1042 | 12 rue des Lilas, Lyon | 2026-01-01

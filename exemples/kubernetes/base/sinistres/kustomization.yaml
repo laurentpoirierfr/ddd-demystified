@@ -1,0 +1,18 @@
+# Sinistres : l'API derrière son sidecar, et le worker qui mène la saga
+# d'indemnisation (Redpanda pour les événements de Contrats, NATS pour
+# Indemnisation).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - api.yaml
+  - worker.yaml
+configMapGenerator:
+  - name: sinistres
+    literals:
+      - MESSAGING_REDPANDA_BROKERS=redpanda:9092
+      - MESSAGING_NATS_URL=nats://nats:4222
+      - LOG_FORMAT=json
+      # L'API et le worker appliquent les migrations au démarrage ;
+      # golang-migrate prend un verrou dans la base, l'un attend l'autre.
+      # Le chapitre VIII.7 sépare la migration du démarrage.
+      - POSTGRES_AUTO_MIGRATE=true

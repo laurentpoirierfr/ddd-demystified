@@ -1,0 +1,6 @@
+# L'entrée des partenaires (chapitre VIII.2.3) : un oauth2-proxy central,
+# que Traefik consulte avant de laisser passer un appel (ForwardAuth).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - passerelle.yaml

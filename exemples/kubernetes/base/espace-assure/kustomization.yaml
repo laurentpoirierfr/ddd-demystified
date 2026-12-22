@@ -1,0 +1,23 @@
+# Le BFF de l'espace assuré (chapitre VI.1) : l'application React et la
+# table de routage vers les services, par leur nom dans le cluster. Les
+# appels vers Contrats et Sinistres passent par leurs sidecars (le port 80
+# de leur service).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - espace-assure.yaml
+configMapGenerator:
+  - name: espace-assure
+    literals:
+      - SERVICE_NAME=espace-assure
+      - ROUTES_CONTRATS_PREFIX=/api/contrats
+      - ROUTES_CONTRATS_TARGET=http://contrats-api/v1/contrats
+      - ROUTES_CONTRATS_METHODS=GET
+      - ROUTES_SINISTRES_PREFIX=/api/sinistres
+      - ROUTES_SINISTRES_TARGET=http://sinistres-api/v1/sinistres
+      - ROUTES_MENU_PREFIX=/api/menu
+      - ROUTES_MENU_TARGET=http://menu/v1/menu
+      - ROUTES_MENU_METHODS=GET
+      - ROUTES_MENU_ANONYMOUS=true
+      - AUTH_ENABLED=true
+      - AUTH_CLIENT_ID=espace-assure

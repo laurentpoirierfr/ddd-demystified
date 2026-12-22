@@ -138,6 +138,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VIII.1.1 | `content/docs/deployer/images/contenu/demo.sh` | l'image naïve et l'image du livre : taille, contenu, vulnérabilités (Trivy) | Podman, jq, réseau |
 | VIII.1.2 | `content/docs/deployer/images/services/demo.sh` | les sept images, la configuration par l'environnement, le chargement dans minikube | Podman, Go, jq, minikube |
 | VIII.1.3 | `content/docs/deployer/images/reproductible/demo.sh` | deux constructions sans et avec horodatage, les images de base, le piège du cache de modules | Podman, Go, réseau |
+| VIII.2.1 | `content/docs/deployer/kubernetes/manifestes/demo.sh` | les déploiements, le sidecar dans le pod, un pod supprimé, PostgreSQL arrêté, l'utilisateur par son nom | Podman, Go, kubectl, helm, minikube, jq |
+| VIII.2.2 | `content/docs/deployer/kubernetes/configuration/demo.sh` | ce que produit Kustomize, des noms tirés du contenu, les secrets hors du dépôt | Podman, Go, kubectl, helm, minikube, jq |
+| VIII.2.3 | `content/docs/deployer/kubernetes/entree/demo.sh` | une adresse pour Keycloak, les routes de Traefik, ForwardAuth, le parcours de Mme Martin | Podman, Go, kubectl, helm, minikube, jq, réseau |
 
 ## Licence
 

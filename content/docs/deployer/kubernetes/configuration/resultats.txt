@@ -1,0 +1,33 @@
+== Ce que Kustomize produit pour minikube
+  ConfigMap   7
+  Deployment  12
+  Ingress     2
+  Middleware  1
+  Namespace   1
+  Secret      10
+  Service     10
+  noms générés, tirés du contenu :
+    ConfigMap  contrats-4tg8c88md9
+    ConfigMap  environnement-mhk29gd5gt
+    ConfigMap  postgres-init-42b25bbhd6
+    Secret     contrats-6ff4g89mm7
+    Secret     contrats-sidecar-hm7th22d24
+    Secret     postgres-ktcf62kbfh
+
+== Les secrets ne sont pas dans le dépôt
+  overlays/minikube/secrets : 10 fichiers .env, 0 suivi(s) par git
+  clés du Secret contrats : COFFRE_URL, POSTGRES_URL, SIGNATURE_CLE
+
+== Un Secret est encodé, pas chiffré
+  postgres-ktcf62kbfh, POSTGRES_PASSWORD : 44 caractères en base64
+  décodé par quiconque peut lire les Secret : 32 caractères en clair
+
+== La configuration change
+  LOG_LEVEL=debug pour Contrats : ConfigMap contrats-4tg8c88md9 → contrats-ffgg2b7h6m
+  pods de contrats-api : remplacés
+  pods de sinistres-api : inchangés
+  le journal de l'API : {"level":"DEBUG","msg":"Adding middleware to handler"}
+  configuration d'origine remise : ConfigMap contrats-4tg8c88md9
+
+== Entrer dans le conteneur
+  exec: "sh": executable file not found in $PATH

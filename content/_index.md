@@ -146,9 +146,10 @@ devient un lien quand il est publié.
   l'inventaire d'une personne, contexte par contexte ; minimiser, puis
   sceller chaque donnée avec une clé par contrat ; l'effacement face à un
   journal d'événements qui ne se réécrit pas (crypto-shredding).
-- **VII.6** Les échanges entre services : l'identité des services, l'identité
-  de l'utilisateur propagée dans les appels et les événements, des messages
-  validés à l'entrée de chaque contexte.
+- **VII.6** [Les échanges entre services](docs/securiser/echanges/) :
+  quatre attaques depuis le réseau des services ; un compte par service
+  sur NATS, des droits par sujet ; des faits signés par Contrats et
+  validés à l'entrée de Sinistres.
 - **VII.7** Le menu selon l'utilisateur : un service qui compose le menu de
   l'application selon le profil, l'anonyme compris, seul à lire le jeton
   d'authentification ; un menu masqué ne protège rien.

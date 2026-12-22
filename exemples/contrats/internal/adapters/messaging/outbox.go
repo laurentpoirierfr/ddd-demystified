@@ -35,9 +35,10 @@ var queueSchema = sql.PostgreSQLQueueSchema{}
 // Outbox écrit les événements dans la table de l'outbox, avec la transaction
 // des données. Le forwarder les relaie ensuite vers Redpanda.
 type Outbox struct {
-	pub      message.Publisher
-	now      func() time.Time
-	scelleur Scelleur
+	pub        message.Publisher
+	now        func() time.Time
+	scelleur   Scelleur
+	signataire *Signataire
 }
 
 // Scelleur chiffre une donnée personnelle avec la clé de son sujet : le
@@ -53,6 +54,9 @@ type Option func(*Outbox)
 // courriel de l'assuré, l'adresse du bien) avec la clé du contrat, avant de
 // les publier dans un journal qui ne s'efface pas (chapitre VII.5).
 func AvecCoffre(s Scelleur) Option { return func(o *Outbox) { o.scelleur = s } }
+
+// AvecSignature signe chaque événement avant de le publier (chapitre VII.6).
+func AvecSignature(s *Signataire) Option { return func(o *Outbox) { o.signataire = s } }
 
 // NewOutbox crée l'outbox d'une transaction : à brancher sur
 // postgres.NewUnitOfWork.
@@ -97,6 +101,9 @@ func (o Outbox) add(ctx context.Context, e contrat.Evenement) error {
 	topic, msg, err := Encode(e, id, o.now())
 	if err != nil {
 		return err
+	}
+	if o.signataire != nil {
+		o.signataire.Signer(msg)
 	}
 	ctx, span := tracer.Start(ctx, topic+" send", trace.WithSpanKind(trace.SpanKindProducer), trace.WithAttributes(
 		attribute.String("messaging.operation.type", "send"),

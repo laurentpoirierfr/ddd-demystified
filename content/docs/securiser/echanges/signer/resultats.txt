@@ -1,0 +1,27 @@
+== Un vrai événement de Contrats, signé
+  ce_signature : ed25519:90ca5a24:EXi6C7EvZGMt8qfJ…
+  ce_subject : H-1042
+  ce_type : contrat.souscrit.v1
+
+== 2. Publier un contrat dans le journal contrats
+  publié dans contrats : contrat.souscrit.v1 de H-6666, au nom de M. Durand
+  couverture H-6666 dans Sinistres : 404
+  M. Durand déclare un incendie sur H-6666 : 404
+
+== 5. Copier un vrai événement, et le modifier
+  republié : la souscription signée de H-1042, devenue H-7777 au nom de M. Durand
+  couverture H-7777 dans Sinistres : 404
+
+== La DLQ des couvertures : ce que Sinistres a refusé
+  H-6666 : événement non signé
+  H-7777 : signature fausse : le message a été modifié, ou ne vient pas de cette clé
+
+== Le bilan des attaques de VII.6.1
+  1. appeler l'API sans son sidecar
+  PUT direct sur contrats-api, en-têtes de Mme Garnier : 200, toujours (le réseau : chapitre VIII.4)
+  3. écouter les commandes pour Indemnisation
+  dossier S-000001 de Mme Martin : réglé
+  nats: error: nats: Authorization Violation
+  4. demander soi-même un virement
+  nats: error: nats: Authorization Violation
+  règlements de S-999999 dans Indemnisation : aucun

@@ -98,6 +98,12 @@ coffre:
   # secret : jamais affiché en clair
   url: ""
 
+# La vérification des événements de Contrats (worker seulement, chapitre VII.6)
+signature:
+  # Clés publiques Ed25519 de Contrats, en base64 (plusieurs pendant un changement de clé) ; vide : pas de vérification
+  # env : SIGNATURE_CONTRATS
+  contrats: []
+
 # Journal
 log:
   # Niveau : debug, info, warn ou error

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 395" width="900" height="395" role="img" aria-labelledby="titre">
+  <title id="titre">Les échanges entre services et les quatre attaques : l'appel direct à l'API sans son sidecar, un faux événement dans le topic contrats, l'écoute des commandes pour Indemnisation, une fausse demande de virement</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}
+    .s{font-size:12px;fill:#4b5563}
+    .box{fill:#fff;stroke:#374151;stroke-width:1.2}
+    .acc{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    .bus{fill:#fef3c7;stroke:#b45309;stroke-width:1.2}
+    .att{fill:#fde2d3;stroke:#c2410c;stroke-width:1.2}
+    .l{fill:none;stroke:#374151;stroke-width:1.4}
+    .la{fill:none;stroke:#c2410c;stroke-width:1.6;stroke-dasharray:5 3}
+    .num{fill:#c2410c;stroke:none}
+    .nt{fill:#fff;font-size:12px;font-weight:700}
+    .fl{fill:#374151}.fa{fill:#c2410c}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}
+      .box{fill:#1f2937;stroke:#9ca3af}.acc{fill:#0c4a6e;stroke:#7dd3fc}
+      .bus{fill:#78350f;stroke:#fbbf24}.att{fill:#7c2d12;stroke:#fb923c}
+      .l{stroke:#d1d5db}.fl{fill:#d1d5db}.la{stroke:#fb923c}.fa{fill:#fb923c}.num{fill:#fb923c}.nt{fill:#111827}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fl"/></marker>
+    <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fa"/></marker>
+  </defs>
+
+  <!-- Ligne du haut : HTTP -->
+  <rect x="20" y="40" width="130" height="50" rx="6" class="box"/>
+  <text x="85" y="62" text-anchor="middle" class="b">BFF, banc</text>
+  <text x="85" y="79" text-anchor="middle" class="s">avec un jeton</text>
+  <rect x="200" y="40" width="150" height="50" rx="6" class="box"/>
+  <text x="275" y="62" text-anchor="middle" class="b">sidecar</text>
+  <text x="275" y="79" text-anchor="middle" class="s">vérifie le jeton</text>
+  <rect x="400" y="40" width="160" height="50" rx="6" class="acc"/>
+  <text x="480" y="62" text-anchor="middle" class="b">Contrats</text>
+  <text x="480" y="79" text-anchor="middle" class="s">croit X-Forwarded-*</text>
+  <path d="M150,65 L196,65" class="l" marker-end="url(#f)"/>
+  <path d="M350,65 L396,65" class="l" marker-end="url(#f)"/>
+
+  <!-- Bus -->
+  <rect x="400" y="160" width="160" height="50" rx="6" class="bus"/>
+  <text x="480" y="182" text-anchor="middle" class="b">Redpanda</text>
+  <text x="480" y="199" text-anchor="middle" class="s">topic contrats</text>
+  <path d="M480,90 L480,156" class="l" marker-end="url(#f)"/>
+  <text x="490" y="128" class="s">les faits</text>
+
+  <rect x="640" y="160" width="160" height="50" rx="6" class="acc"/>
+  <text x="720" y="182" text-anchor="middle" class="b">Sinistres</text>
+  <text x="720" y="199" text-anchor="middle" class="s">les couvertures</text>
+  <path d="M560,185 L636,185" class="l" marker-end="url(#f)"/>
+
+  <rect x="640" y="270" width="160" height="50" rx="6" class="bus"/>
+  <text x="720" y="292" text-anchor="middle" class="b">NATS</text>
+  <text x="720" y="309" text-anchor="middle" class="s">indemnisation.regler</text>
+  <path d="M720,210 L720,266" class="l" marker-end="url(#f)"/>
+  <text x="730" y="245" class="s">les commandes</text>
+
+  <rect x="400" y="270" width="160" height="50" rx="6" class="box"/>
+  <text x="480" y="292" text-anchor="middle" class="b">Indemnisation</text>
+  <text x="480" y="309" text-anchor="middle" class="s">paie</text>
+  <path d="M640,295 L564,295" class="l" marker-end="url(#f)"/>
+
+  <!-- Attaquant -->
+  <rect x="20" y="200" width="200" height="70" rx="6" class="att"/>
+  <text x="120" y="225" text-anchor="middle" class="b">sur le réseau des services</text>
+  <text x="120" y="244" text-anchor="middle" class="s">un poste, un conteneur,</text>
+  <text x="120" y="260" text-anchor="middle" class="s">un service compromis</text>
+
+  <path d="M150,200 C230,140 330,110 410,92" class="la" marker-end="url(#a)"/>
+  <circle cx="300" cy="125" r="10" class="num"/><text x="300" y="129" text-anchor="middle" class="nt">1</text>
+  <path d="M220,215 L396,190" class="la" marker-end="url(#a)"/>
+  <circle cx="310" cy="202" r="10" class="num"/><text x="310" y="206" text-anchor="middle" class="nt">2</text>
+  <path d="M220,250 C400,250 560,250 640,280" class="la" marker-end="url(#a)"/>
+  <circle cx="600" cy="252" r="10" class="num"/><text x="600" y="256" text-anchor="middle" class="nt">3</text>
+  <path d="M190,270 C300,330 560,345 680,322" class="la" marker-end="url(#a)"/>
+  <circle cx="440" cy="340" r="10" class="num"/><text x="440" y="344" text-anchor="middle" class="nt">4</text>
+
+  <text x="20" y="380" class="s">1 appeler l'API sans son sidecar · 2 publier un faux contrat · 3 écouter les demandes de règlement · 4 demander un virement</text>
+</svg>

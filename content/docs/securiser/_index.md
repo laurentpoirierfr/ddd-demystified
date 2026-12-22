@@ -27,6 +27,9 @@ services.
    données d'une assurée, puis une clé par contrat dans un coffre, qui
    scelle ses données dans les événements et dans Sinistres, et les efface
    toutes en étant oubliée.
+6. **VII.6** [Les échanges entre services](echanges/) : un compte par
+   service sur NATS, des événements signés par Contrats et validés à
+   l'entrée de Sinistres ; l'appel direct à l'API, laissé au déploiement.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

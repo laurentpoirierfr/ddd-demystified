@@ -70,6 +70,28 @@ AUTORISATION=${AUTORISATION:-false}
 # contrat, gardée dans la base coffre (chapitre VII.5). Sans lui, elles
 # restent en clair, comme dans les démonstrations des chapitres précédents.
 COFFRE=${COFFRE:-false}
+# NATS_COMPTES=true : NATS n'accepte que les comptes de Sinistres et
+# d'Indemnisation, chacun limité à ses sujets (chapitre VII.6,
+# nats-comptes.conf). Sans lui, NATS est ouvert, comme dans les chapitres
+# précédents.
+NATS_COMPTES=${NATS_COMPTES:-false}
+# SIGNATURE=true : Contrats signe ses événements, et Sinistres n'applique
+# que ceux dont la signature est bonne (chapitre VII.6). La paire de clés
+# est créée au démarrage, par la commande cles de Contrats.
+SIGNATURE=${SIGNATURE:-false}
+SIGNATURE_CLE_DEMO=
+SIGNATURE_PUBLIQUE_DEMO=
+NATS_MDP_SINISTRES=demo-sinistres
+NATS_MDP_INDEMNISATION=demo-indemnisation
+# nats_url COMPTE : l'adresse de NATS pour ce service.
+nats_url() {
+  if [ "$NATS_COMPTES" = true ]; then
+    local mdp="NATS_MDP_${1^^}"
+    echo "nats://$1:${!mdp}@127.0.0.1:$NATS_PORT"
+  else
+    echo "nats://127.0.0.1:$NATS_PORT"
+  fi
+}
 COFFRE_URL_DEMO="postgres://postgres:demo@127.0.0.1:$PG_PORT/coffre?sslmode=disable"
 
 # lancer NOM BINAIRE ADRESSE BASE : démarre un binaire, configuré par
@@ -77,9 +99,10 @@ COFFRE_URL_DEMO="postgres://postgres:demo@127.0.0.1:$PG_PORT/coffre?sslmode=disa
 lancer() {
   (cd "$BIN" && exec env HTTP_ADDRESS="$3" SERVICE_NAME="$1" AUTORISATION_ENABLED="$AUTORISATION" \
     POSTGRES_URL="postgres://postgres:demo@127.0.0.1:$PG_PORT/$4?sslmode=disable" POSTGRES_AUTO_MIGRATE=true \
-    MESSAGING_REDPANDA_BROKERS="127.0.0.1:$RP_PORT" MESSAGING_NATS_URL="nats://127.0.0.1:$NATS_PORT" \
+    MESSAGING_REDPANDA_BROKERS="127.0.0.1:$RP_PORT" MESSAGING_NATS_URL="$(nats_url sinistres)" \
     SAGA_ECHEANCIER_INTERVAL=1s LOG_FORMAT=json TELEMETRY_ENABLED=false SHUTDOWN_TIMEOUT=2s \
     COFFRE_URL="$([ "$COFFRE" = true ] && echo "$COFFRE_URL_DEMO")" \
+    SIGNATURE_CLE="$SIGNATURE_CLE_DEMO" SIGNATURE_CONTRATS="$SIGNATURE_PUBLIQUE_DEMO" \
     "$BIN/$2" >"$BIN/$1.log" 2>&1) &
   PIDS[$1]=$!
 }
@@ -98,12 +121,26 @@ demarrer() {
     fi
   done
   docker rm -f "$PG" "$RP" "$NATS" >/dev/null 2>&1
-  docker run -d --name "$NATS" -p "$NATS_PORT:4222" -p "$NATS_MONITOR:8222" docker.io/library/nats:2.12-alpine -js -m 8222 >/dev/null
+  if [ "$NATS_COMPTES" = true ]; then
+    docker run -d --name "$NATS" -p "$NATS_PORT:4222" -p "$NATS_MONITOR:8222" \
+      -e NATS_MDP_SINISTRES="$NATS_MDP_SINISTRES" -e NATS_MDP_INDEMNISATION="$NATS_MDP_INDEMNISATION" \
+      -v "$RACINE/content/docs/backend/integration/nats-comptes.conf:/etc/nats/comptes.conf:ro,z" \
+      docker.io/library/nats:2.12-alpine -c /etc/nats/comptes.conf >/dev/null
+  else
+    docker run -d --name "$NATS" -p "$NATS_PORT:4222" -p "$NATS_MONITOR:8222" docker.io/library/nats:2.12-alpine -js -m 8222 >/dev/null
+  fi
   docker run -d --name "$PG" -e POSTGRES_PASSWORD=demo -p "$PG_PORT:5432" docker.io/library/postgres:18 >/dev/null
   # Un seul port, le même dans le conteneur et sur l'hôte : l'adresse annoncée
   # aux clients vaut pour les services comme pour rpk.
   docker run -d --name "$RP" -p "$RP_PORT:$RP_PORT" docker.io/redpandadata/redpanda:v25.2.4 redpanda start \
     --mode=dev-container --smp=1 --kafka-addr="0.0.0.0:$RP_PORT" --advertise-kafka-addr="127.0.0.1:$RP_PORT" >/dev/null
+  if [ "$SIGNATURE" = true ]; then
+    (cd "$RACINE/exemples/contrats" && go build -o "$BIN/cles" ./cmd/cles) || exit 1
+    local paire
+    paire=$("$BIN/cles")
+    SIGNATURE_CLE_DEMO=$(sed -n 's/^SIGNATURE_CLE=//p' <<<"$paire")
+    SIGNATURE_PUBLIQUE_DEMO=$(sed -n 's/^SIGNATURE_CONTRATS=//p' <<<"$paire")
+  fi
   (cd "$RACINE/exemples/contrats" && go build -o "$BIN/contrats-api" ./cmd/api) &&
   (cd "$RACINE/exemples/sinistres" && go build -o "$BIN/sinistres-api" ./cmd/api && go build -o "$BIN/sinistres-worker" ./cmd/worker) || exit 1
   for _ in $(seq 100); do docker exec "$PG" pg_isready -U postgres -q 2>/dev/null && break; sleep 0.2; done
@@ -121,7 +158,7 @@ demarrer() {
 # demarrer_indemnisation : lance le simulateur d'Indemnisation (chapitre V.5).
 demarrer_indemnisation() {
   [ -x "$BIN/indemnisation" ] || (cd "$RACINE/exemples/indemnisation" && go build -o "$BIN/indemnisation" .) || exit 1
-  (cd "$BIN" && exec env INDEMNISATION_HTTP=127.0.0.1:18144 INDEMNISATION_NATS_URL="nats://127.0.0.1:$NATS_PORT" \
+  (cd "$BIN" && exec env INDEMNISATION_HTTP=127.0.0.1:18144 INDEMNISATION_NATS_URL="$(nats_url indemnisation)" \
     INDEMNISATION_POSTGRES_URL="postgres://postgres:demo@127.0.0.1:$PG_PORT/indemnisation?sslmode=disable" \
     INDEMNISATION_COMPTES_CLOS="${COMPTE_CLOS// /}" "$BIN/indemnisation" >>"$BIN/indemnisation.log" 2>&1) &
   PIDS[indemnisation]=$!
@@ -357,4 +394,13 @@ oubli() {
   [ -x "$BIN/oubli" ] || (cd "$RACINE/exemples/contrats" && go build -o "$BIN/oubli" ./cmd/oubli) || exit 1
   POSTGRES_URL="postgres://postgres:demo@127.0.0.1:$PG_PORT/contrats?sslmode=disable" COFFRE_URL="$COFFRE_URL_DEMO" \
     "$BIN/oubli" -contrat "$1"
+}
+
+# nats_box ARG… : la commande nats (nats-box), sur le NATS du système
+# (chapitre VII.6). NATS_IDENTITE=utilisateur:mot-de-passe pour s'y
+# présenter ; sans elle, anonyme.
+NATS_BOX=docker.io/natsio/nats-box:0.18.1
+nats_box() {
+  local url="nats://${NATS_IDENTITE:+$NATS_IDENTITE@}127.0.0.1:$NATS_PORT"
+  docker run --rm --network host "$NATS_BOX" nats -s "$url" "$@"
 }

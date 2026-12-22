@@ -1,0 +1,15 @@
+== 1. Appeler l'API Contrats sans son sidecar
+  PUT direct sur contrats-api, en-têtes de Mme Garnier : 200
+  audit :   3  10:53:55  garnier   modifier-plafond      H-1042   permis       incendie : 250 000,00 €  (v2)
+
+== 2. Publier un contrat dans le journal contrats
+  publié dans contrats : contrat.souscrit.v1 de H-6666, au nom de M. Durand
+  couverture H-6666 dans Sinistres : 200, incendie plafonné à 900000 €
+  M. Durand déclare un incendie sur H-6666 : 201, dossier S-000001
+
+== 3. Écouter les commandes pour Indemnisation
+  dossier S-000002 de Mme Martin : réglé
+  lu : S-000002/R1, 2000 € sur FR7630006000011234567890189
+
+== 4. Demander soi-même un virement
+  règlements de S-999999 dans Indemnisation : effectue 50000 € sur FR86 1111 2222 3333 4444 5555 666

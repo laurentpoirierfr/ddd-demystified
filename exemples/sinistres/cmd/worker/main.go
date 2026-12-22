@@ -119,8 +119,19 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 		return err
 	}
 	defer broker.Close()
+	// Valider à l'entrée (chapitre VII.6) : seuls les événements signés par
+	// Contrats sont appliqués.
+	var verifieur *messaging.Verifieur
+	if len(cfg.Signature.Contrats) > 0 {
+		if verifieur, err = messaging.NouveauVerifieur(cfg.Signature.Contrats); err != nil {
+			return err
+		}
+	} else {
+		log.Warn("signature check disabled: unsigned events from Contrats accepted")
+	}
 	consumer, err := messaging.Consumer(broker, couvertures, log, wmLogger,
 		messaging.ConsumerConfig{
+			Verifieur:     verifieur,
 			Name:          app.ConsommateurCouvertures,
 			MaxDeliveries: cfg.Consumer.MaxDeliveries,
 			AckWait:       cfg.Consumer.AckWait,

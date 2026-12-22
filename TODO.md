@@ -168,7 +168,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   minimisation, chiffrement des champs sensibles, pseudonymisation des
   projections et des traces, l'effacement face aux événements
   (crypto-shredding)
-- [ ] **VII.6 Les échanges entre services** : l'identité des services,
+- [x] **VII.6 Les échanges entre services** : l'identité des services,
   l'identité de l'utilisateur propagée dans les appels et les événements,
   des messages validés à l'entrée de chaque contexte
 - [ ] **Idée à étudier (demande de l'utilisateur, à placer en temps
@@ -224,7 +224,12 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   sidecar au maillage » : **Istio** (mTLS, identités SPIFFE,
   RequestAuthentication, AuthorizationPolicy) comparé à oauth2-proxy
   devant le même service, au regard du registre des menaces (idée de
-  l'utilisateur, 2026-12-21)
+  l'utilisateur, 2026-12-21). Promesse faite au lecteur (VII.6) : l'API
+  n'écoute que son sidecar (même pod, boucle locale, politique réseau),
+  pour que l'appel direct avec de faux en-têtes X-Forwarded-* échoue ;
+  Redpanda avec SASL et des ACL par service, comme NATS au chapitre VII.6 ;
+  NATS avec un compte par contexte (exports et imports de sujets) au lieu
+  de $JS.API.> ouvert, et TLS entre les services et les bus
 - [ ] **VIII.5 L'observabilité** : traces OpenTelemetry d'un sinistre, de
   l'écran à l'indemnisation, sans donnée personnelle
 - [ ] **VIII.6 La livraison continue** : intégration continue, analyse des

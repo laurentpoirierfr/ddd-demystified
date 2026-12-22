@@ -1,0 +1,19 @@
+== Ce que contient chaque image
+                              naïve                du livre
+  taille                      1663,7 Mo            31,4 Mo
+  utilisateur                 root                 nonroot:nonroot
+  paquets Debian installés    208                  6
+  un shell                    /bin/sh              aucun
+  un gestionnaire de paquets  apt-get              aucun
+  le compilateur Go           go1.27.5             aucun
+  les sources                 78 fichiers .go      aucune
+  fichiers de configuration   5                    aucun
+
+== Les vulnérabilités connues (Trivy, base du jour)
+  localhost/ddd/contrats-api:naif
+    paquets debian : 1797 vulnérabilité(s)
+      dont CRITICAL 2, HIGH 149, LOW 963, MEDIUM 664, UNKNOWN 19
+    binaires Go : 11, 0 vulnérabilité(s)
+  localhost/ddd/contrats-api:1.0.0
+    paquets debian : 0 vulnérabilité(s)
+    binaires Go : 1, 0 vulnérabilité(s)

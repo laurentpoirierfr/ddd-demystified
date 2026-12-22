@@ -1,0 +1,6 @@
+# Seuls les sources entrent dans le contexte de construction.
+.git
+bin/
+*.log
+.env
+Dockerfile

@@ -157,7 +157,9 @@ devient un lien quand il est publié.
 
 ### Partie VIII — Déployer
 
-- **VIII.1** Les images : une image par service, petite et reproductible.
+- **VIII.1** [Les images](docs/deployer/images/) : ce qu'il y a dans une
+  image, de l'image naïve à l'image distroless ; une image par service,
+  sans configuration ; des images reproductibles, et un cache qui ment.
 - **VIII.2** Kubernetes : un espace de noms, les manifestes avec Kustomize, la
   configuration et les secrets.
 - **VIII.3** Les dépendances dans le cluster : PostgreSQL, Redpanda, NATS, Keycloak, une

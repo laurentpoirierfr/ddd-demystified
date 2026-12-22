@@ -9,5 +9,9 @@ weight: 8
 L'application dans Kubernetes : images, manifestes, dépendances, sécurité du
 cluster, observabilité, livraison continue, et l'évolution du domaine.
 
-*Les chapitres de cette partie sont en cours de rédaction : voir la table des
+1. **VIII.1** [Les images](images/) : l'image naïve et l'image en deux
+   étapes ; les sept images du système, sans configuration, chargées dans
+   minikube ; des images reproductibles.
+
+*Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

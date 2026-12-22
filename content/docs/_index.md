@@ -55,4 +55,5 @@ reprend celui de la précédente.
   - **VII.6** [Les échanges entre services](securiser/echanges/)
   - **VII.7** [Le menu selon l'utilisateur](securiser/menu/)
 - **[Partie VIII — Déployer](deployer/)**
+  - **VIII.1** [Les images](deployer/images/)
 - **[Annexes](annexes/)**

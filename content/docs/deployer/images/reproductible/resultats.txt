@@ -1,0 +1,18 @@
+== Deux constructions du menu, à partir de rien
+  sans horodatage fixé, n° 1 : image 64587867fd42, binaire a542bd89cd4f, créée le 2026-12-22 11:06
+  sans horodatage fixé, n° 2 : image a2adb9bb242f, binaire a542bd89cd4f, créée le 2026-12-22 11:07
+  horodatage du dernier commit, n° 1 : image ccb7d60d6acd, binaire a542bd89cd4f, créée le 2026-12-22 10:38
+  horodatage du dernier commit, n° 2 : image ccb7d60d6acd, binaire a542bd89cd4f, créée le 2026-12-22 10:38
+
+== Les images de base, derrière leurs étiquettes
+  docker.io/library/golang:1.27 → sha256:187ee4553ae5…
+  gcr.io/distroless/static-debian13:nonroot → sha256:89e00a7e78df…
+  golang:1.27 contient aujourd'hui Go 1.27.5
+
+== Le piège du cache de modules, rejoué
+  construction : ok
+  le nettoyage efface les fichiers du module, pas son dossier : 0 fichier(s), 3 dossier(s)
+  construction : main.go:6:2: no required module provides package github.com/google/uuid; to add it:
+  go mod verify : github.com/google/uuid v1.6.0: dir has been modified (github.com/google/uuid@v1.6.0)
+  après go clean -modcache (module téléchargé à nouveau) : main.go:6:2: no required module provides package github.com/google/uuid; to add it:
+  après go clean -cache aussi : ok

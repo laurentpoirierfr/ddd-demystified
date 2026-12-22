@@ -163,8 +163,9 @@ devient un lien quand il est publié.
 - **VIII.2** [Kubernetes](docs/deployer/kubernetes/) : les manifestes, les sondes et le
   sidecar dans le pod ; Kustomize, la configuration et les secrets ; Traefik,
   une seule adresse pour Keycloak, l'API des partenaires derrière ForwardAuth.
-- **VIII.3** Les dépendances dans le cluster : PostgreSQL, Redpanda, NATS, Keycloak, une
-  base par contexte.
+- **VIII.3** [Les dépendances dans le cluster](docs/deployer/dependances/) : des volumes
+  persistants, deux comptes PostgreSQL par contexte, le coffre à part et ses
+  sauvegardes qui expirent, les sessions du BFF partagées dans Valkey.
 - **VIII.4** Sécuriser le cluster : politiques réseau entre contextes, Pod
   Security, comptes de service, secrets chiffrés.
 - **VIII.5** L'observabilité : traces OpenTelemetry d'un sinistre, de l'écran

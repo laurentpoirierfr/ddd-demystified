@@ -1,0 +1,22 @@
+== Les volumes des dépendances
+  donnees-coffre-0       1Gi   Bound
+  donnees-nats-0         1Gi   Bound
+  donnees-postgres-0     2Gi   Bound
+  donnees-redpanda-0     2Gi   Bound
+  sauvegardes-coffre     1Gi   Bound
+
+== M. Lefebvre souscrit H-1042
+  souscription : 201
+  contrats (Contrats, PostgreSQL)    : H-1042
+  couverture de H-1042 (Sinistres)   : oui
+  événements dans Redpanda           : 1
+  clés du coffre                     : 1
+  jeton de Mme Martin (Keycloak)     : délivré
+
+== Tous les pods des dépendances arrêtés
+  recréés                            : 6
+  contrats (Contrats, PostgreSQL)    : H-1042
+  couverture de H-1042 (Sinistres)   : oui
+  événements dans Redpanda           : 1
+  clés du coffre                     : 1
+  jeton de Mme Martin (Keycloak)     : délivré

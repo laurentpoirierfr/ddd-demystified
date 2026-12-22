@@ -58,16 +58,23 @@ appel() {
 # pret_en NOM : attend que le déploiement soit prêt.
 pret_en() { "${KA[@]}" rollout status "deployment/$1" --timeout=300s >/dev/null; }
 
-# remettre_a_zero : vide les données (PostgreSQL, Redpanda et NATS n'ont
-# pas de disque durable, chapitre VIII.3) en arrêtant tous les pods sauf
-# Keycloak, puis redéploie.
+# remettre_a_zero : un système neuf. L'espace de noms est supprimé avec ses
+# volumes (les données des dépendances, chapitre VIII.3), puis redéployé.
 remettre_a_zero() {
-  local d
-  for d in $("${KA[@]}" get deployments -o name | grep -v keycloak); do
-    "${KA[@]}" scale "$d" --replicas=0 >/dev/null
-  done
-  "${KA[@]}" wait --for=delete pod -l 'app.kubernetes.io/name notin (keycloak)' --timeout=120s >/dev/null 2>&1
+  "${K[@]}" delete namespace assurance --wait=true --timeout=300s >/dev/null 2>&1
   "$MANIFESTES/deployer.sh" "$CONTEXTE" >/dev/null
+}
+
+# en_tant_que INSTANCE COMPTE CLÉ_MDP BASE : psql dans le pod de l'instance
+# (postgres ou coffre), connecté avec ce compte ; le SQL arrive sur l'entrée.
+# Le mot de passe est lu dans les secrets de la variante minikube.
+en_tant_que() {
+  local fichier=postgres-comptes
+  [ "$1" = coffre ] && fichier=coffre-comptes
+  local mdp
+  mdp=$(sed -n "s/^$3=//p" "$MANIFESTES/overlays/minikube/secrets/$fichier.env")
+  "${KA[@]}" exec -i "$1-0" -- psql --quiet --no-psqlrc -v ON_ERROR_STOP=0 -At \
+    "postgres://$2:$mdp@127.0.0.1:5432/$4?sslmode=disable" 2>&1
 }
 
 # navigateur SCRIPT : lance un script Puppeteer (Chromium), sur le réseau du
@@ -82,3 +89,7 @@ navigateur() {
     --volume "$dossier:/usr/src/app/demo:ro,Z" --volume "$SORTIE:/sortie:Z" \
     "$NAVIGATEUR" node "demo/$(basename "$1")"
 }
+
+# ligne LIBELLÉ VALEUR : « libellé : valeur », le libellé sur 34 caractères
+# (et non 34 octets, comme printf, qui décale les libellés accentués).
+ligne() { printf '  %s%*s : %s\n' "$1" $((34 - ${#1})) "" "$2"; }

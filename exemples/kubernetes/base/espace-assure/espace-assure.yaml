@@ -5,10 +5,9 @@ metadata:
   labels:
     app.kubernetes.io/name: espace-assure
 spec:
-  # Une seule copie : la session de l'assuré est gardée en mémoire par le
-  # BFF (chapitre VII.2). Deux copies se la partageraient mal ; le chapitre
-  # VIII.3 la range dans un magasin partagé.
-  replicas: 1
+  # Deux copies : les sessions sont dans Valkey (AUTH_STORE_URL, chapitre
+  # VIII.3), et une connexion commencée sur l'une se termine sur l'autre.
+  replicas: 2
   selector:
     matchLabels:
       app.kubernetes.io/name: espace-assure

@@ -18,7 +18,6 @@ import (
 	"net/url"
 	"path"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc"
@@ -42,7 +41,10 @@ type Options struct {
 	// Anonymous : les préfixes ouverts sans session, en lecture (le menu,
 	// chapitre VII.7). Avec une session, le jeton est joint comme ailleurs.
 	Anonymous []string
-	Log       *slog.Logger
+	// Store : où garder les sessions ; en mémoire si nil (une seule copie
+	// du BFF).
+	Store Store
+	Log   *slog.Logger
 }
 
 // TypeReauth est le type (RFC 9457) du refus d'un geste sensible faute
@@ -59,27 +61,30 @@ type Auth struct {
 	origin     string // https://espace : seule origine admise pour écrire
 	cookie     string
 
-	mu       sync.Mutex
-	sessions map[string]*session
-	pending  map[string]pendingLogin
+	store sealed
 }
 
+// session : ce que le BFF garde d'une personne connectée, dans le magasin.
 type session struct {
-	token    *oauth2.Token
-	idToken  string
-	name     string
-	authTime time.Time // quand la personne a saisi son mot de passe (auth_time)
-	expires  time.Time
+	Token    *oauth2.Token `json:"token"`
+	IDToken  string        `json:"id_token"`
+	Name     string        `json:"name"`
+	AuthTime time.Time     `json:"auth_time"` // quand la personne a saisi son mot de passe
+	Expires  time.Time     `json:"expires"`
 }
 
 // pendingLogin : une connexion commencée, en attente du retour du
 // fournisseur d'identité.
 type pendingLogin struct {
-	verifier, nonce, back string
-	renew                 bool      // une confirmation d'identité : max_age=0
-	started               time.Time // quand la connexion a commencé
-	expires               time.Time
+	Verifier string    `json:"verifier"`
+	Nonce    string    `json:"nonce"`
+	Back     string    `json:"back"`
+	Renew    bool      `json:"renew"`   // une confirmation d'identité : max_age=0
+	Started  time.Time `json:"started"` // quand la connexion a commencé
 }
+
+// pendingTTL : le temps laissé pour revenir du fournisseur d'identité.
+const pendingTTL = 10 * time.Minute
 
 // New découvre le fournisseur d'identité (son document
 // .well-known/openid-configuration) et prépare la connexion.
@@ -106,8 +111,10 @@ func New(ctx context.Context, o Options) (*Auth, error) {
 		endSession: meta.EndSession,
 		origin:     redirect.Scheme + "://" + redirect.Host,
 		cookie:     "espace_session",
-		sessions:   map[string]*session{},
-		pending:    map[string]pendingLogin{},
+		store:      sealed{store: o.Store},
+	}
+	if a.store.store == nil {
+		a.store.store = NewMemoryStore()
 	}
 	if o.CookieSecure {
 		// Le préfixe __Host- impose Secure, Path=/ et aucun Domain : le
@@ -135,11 +142,11 @@ func (a *Auth) login(w http.ResponseWriter, r *http.Request) {
 	state, nonce := random(), random()
 	verifier := oauth2.GenerateVerifier()
 	renew := r.URL.Query().Has("renouveler")
-	now := time.Now()
-	a.mu.Lock()
-	a.purge()
-	a.pending[state] = pendingLogin{verifier: verifier, nonce: nonce, back: back, renew: renew, started: now, expires: now.Add(10 * time.Minute)}
-	a.mu.Unlock()
+	p := pendingLogin{Verifier: verifier, Nonce: nonce, Back: back, Renew: renew, Started: time.Now()}
+	if err := a.store.put(r.Context(), "connexion", state, p, pendingTTL); err != nil {
+		a.unavailable(w, r, err)
+		return
+	}
 	opts := []oauth2.AuthCodeOption{oidc.Nonce(nonce), oauth2.S256ChallengeOption(verifier)}
 	if renew {
 		// max_age=0 : le fournisseur doit redemander le mot de passe, même
@@ -153,11 +160,13 @@ func (a *Auth) login(w http.ResponseWriter, r *http.Request) {
 // d'identité et ouvre la session.
 func (a *Auth) callback(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	a.mu.Lock()
-	p, ok := a.pending[q.Get("state")]
-	delete(a.pending, q.Get("state"))
-	a.mu.Unlock()
-	if !ok || time.Now().After(p.expires) {
+	var p pendingLogin
+	ok, err := a.store.get(r.Context(), "connexion", q.Get("state"), true, &p)
+	if err != nil {
+		a.unavailable(w, r, err)
+		return
+	}
+	if !ok {
 		problem(w, http.StatusBadRequest, "login expired or unknown, please sign in again")
 		return
 	}
@@ -166,7 +175,7 @@ func (a *Auth) callback(w http.ResponseWriter, r *http.Request) {
 		problem(w, http.StatusUnauthorized, "login refused")
 		return
 	}
-	token, err := a.oauth.Exchange(r.Context(), q.Get("code"), oauth2.VerifierOption(p.verifier))
+	token, err := a.oauth.Exchange(r.Context(), q.Get("code"), oauth2.VerifierOption(p.Verifier))
 	if err != nil {
 		a.o.Log.WarnContext(r.Context(), "code exchange failed", "err", err)
 		problem(w, http.StatusUnauthorized, "login failed")
@@ -174,7 +183,7 @@ func (a *Auth) callback(w http.ResponseWriter, r *http.Request) {
 	}
 	rawID, _ := token.Extra("id_token").(string)
 	idToken, err := a.verifier.Verify(r.Context(), rawID)
-	if err != nil || idToken.Nonce != p.nonce {
+	if err != nil || idToken.Nonce != p.Nonce {
 		a.o.Log.WarnContext(r.Context(), "id token rejected", "err", err)
 		problem(w, http.StatusUnauthorized, "login failed")
 		return
@@ -192,22 +201,24 @@ func (a *Auth) callback(w http.ResponseWriter, r *http.Request) {
 	// Une confirmation d'identité vaut seulement si le mot de passe a été
 	// saisi pendant cette connexion : le BFF ne croit pas le fournisseur sur
 	// parole, il lit auth_time (à la seconde près).
-	if p.renew && authTime.Before(p.started.Truncate(time.Second)) {
+	if p.Renew && authTime.Before(p.Started.Truncate(time.Second)) {
 		a.o.Log.WarnContext(r.Context(), "reauthentication not performed", "auth_time", authTime)
 		problem(w, http.StatusUnauthorized, "reauthentication failed")
 		return
 	}
 	a.drop(r) // une nouvelle session, jamais l'ancienne réutilisée
 	id := random()
-	a.mu.Lock()
-	a.sessions[id] = &session{token: token, idToken: rawID, name: claims.Name, authTime: authTime, expires: time.Now().Add(a.o.SessionTTL)}
-	a.mu.Unlock()
+	s := session{Token: token, IDToken: rawID, Name: claims.Name, AuthTime: authTime, Expires: time.Now().Add(a.o.SessionTTL)}
+	if err := a.store.put(r.Context(), "session", id, s, a.o.SessionTTL); err != nil {
+		a.unavailable(w, r, err)
+		return
+	}
 	a.o.Log.InfoContext(r.Context(), "signed in", "subject", idToken.Subject)
 	http.SetCookie(w, &http.Cookie{
 		Name: a.cookie, Value: id, Path: "/", MaxAge: int(a.o.SessionTTL.Seconds()),
 		HttpOnly: true, Secure: a.o.CookieSecure, SameSite: http.SameSiteLaxMode,
 	})
-	http.Redirect(w, r, p.back, http.StatusFound)
+	http.Redirect(w, r, p.Back, http.StatusFound)
 }
 
 // logout ferme la session, et rend l'adresse où finir la déconnexion chez le
@@ -218,15 +229,11 @@ func (a *Auth) logout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	next := "/"
-	if c, err := r.Cookie(a.cookie); err == nil {
-		a.mu.Lock()
-		if s, ok := a.sessions[c.Value]; ok && a.endSession != "" {
-			v := url.Values{"id_token_hint": {s.idToken}, "post_logout_redirect_uri": {a.origin + "/"}}
-			next = a.endSession + "?" + v.Encode()
-		}
-		delete(a.sessions, c.Value)
-		a.mu.Unlock()
+	if s, _ := a.session(r); s != nil && a.endSession != "" {
+		v := url.Values{"id_token_hint": {s.IDToken}, "post_logout_redirect_uri": {a.origin + "/"}}
+		next = a.endSession + "?" + v.Encode()
 	}
+	a.drop(r)
 	http.SetCookie(w, &http.Cookie{Name: a.cookie, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, Secure: a.o.CookieSecure, SameSite: http.SameSiteLaxMode})
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]string{"redirection": next})
@@ -236,8 +243,13 @@ func (a *Auth) logout(w http.ResponseWriter, r *http.Request) {
 func (a *Auth) me(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
-	if s := a.session(r); s != nil {
-		_ = json.NewEncoder(w).Encode(map[string]any{"connecte": true, "nom": s.name})
+	s, err := a.session(r)
+	if err != nil {
+		a.unavailable(w, r, err)
+		return
+	}
+	if s != nil {
+		_ = json.NewEncoder(w).Encode(map[string]any{"connecte": true, "nom": s.Name})
 		return
 	}
 	_ = json.NewEncoder(w).Encode(map[string]any{"connecte": false})
@@ -252,7 +264,11 @@ func (a *Auth) Protect(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		s := a.session(r)
+		s, err := a.session(r)
+		if err != nil {
+			a.unavailable(w, r, err)
+			return
+		}
 		if s == nil && a.anonymous(r) {
 			next.ServeHTTP(w, r) // sans jeton : le backend sert l'anonyme
 			return
@@ -265,11 +281,11 @@ func (a *Auth) Protect(next http.Handler) http.Handler {
 			problem(w, http.StatusForbidden, "cross-site request refused")
 			return
 		}
-		if a.sensitive(r) && time.Since(s.authTime) > a.o.Recent {
+		if a.sensitive(r) && time.Since(s.AuthTime) > a.o.Recent {
 			problemType(w, http.StatusUnauthorized, TypeReauth, "recent sign-in required for this operation")
 			return
 		}
-		token, err := a.fresh(r.Context(), s)
+		token, err := a.fresh(r, s)
 		if err != nil {
 			a.o.Log.InfoContext(r.Context(), "session ended: token refresh failed", "err", err)
 			a.drop(r)
@@ -281,19 +297,20 @@ func (a *Auth) Protect(next http.Handler) http.Handler {
 }
 
 // fresh rend un jeton d'accès valide, renouvelé par le jeton de
-// rafraîchissement s'il a expiré.
-func (a *Auth) fresh(ctx context.Context, s *session) (string, error) {
-	a.mu.Lock()
-	current := s.token
-	a.mu.Unlock()
-	t, err := a.oauth.TokenSource(ctx, current).Token()
+// rafraîchissement s'il a expiré ; la session renouvelée retourne au
+// magasin, pour toutes les copies du BFF.
+func (a *Auth) fresh(r *http.Request, s *session) (string, error) {
+	t, err := a.oauth.TokenSource(r.Context(), s.Token).Token()
 	if err != nil {
 		return "", err
 	}
-	if t.AccessToken != current.AccessToken {
-		a.mu.Lock()
-		s.token = t
-		a.mu.Unlock()
+	if t.AccessToken != s.Token.AccessToken {
+		s.Token = t
+		if c, err := r.Cookie(a.cookie); err == nil {
+			if err := a.store.put(r.Context(), "session", c.Value, s, time.Until(s.Expires)); err != nil {
+				a.o.Log.WarnContext(r.Context(), "session store: refreshed token not saved", "err", err)
+			}
+		}
 	}
 	return t.AccessToken, nil
 }
@@ -330,27 +347,38 @@ type roundTripper func(*http.Request) (*http.Response, error)
 
 func (f roundTripper) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
-func (a *Auth) session(r *http.Request) *session {
+// session : la session du cookie, nil s'il n'y en a pas ; une erreur si le
+// magasin ne répond pas.
+func (a *Auth) session(r *http.Request) (*session, error) {
 	c, err := r.Cookie(a.cookie)
 	if err != nil {
-		return nil
+		return nil, nil
 	}
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	s, ok := a.sessions[c.Value]
-	if !ok || time.Now().After(s.expires) {
-		delete(a.sessions, c.Value)
-		return nil
+	var s session
+	ok, err := a.store.get(r.Context(), "session", c.Value, false, &s)
+	if err != nil || !ok {
+		return nil, err
 	}
-	return s
+	if time.Now().After(s.Expires) {
+		a.drop(r)
+		return nil, nil
+	}
+	return &s, nil
 }
 
 func (a *Auth) drop(r *http.Request) {
 	if c, err := r.Cookie(a.cookie); err == nil {
-		a.mu.Lock()
-		delete(a.sessions, c.Value)
-		a.mu.Unlock()
+		if err := a.store.drop(r.Context(), "session", c.Value); err != nil {
+			a.o.Log.WarnContext(r.Context(), "session store: session not dropped", "err", err)
+		}
 	}
+}
+
+// unavailable : le magasin des sessions ne répond pas. Le détail va au
+// journal, pas à l'écran.
+func (a *Auth) unavailable(w http.ResponseWriter, r *http.Request, err error) {
+	a.o.Log.ErrorContext(r.Context(), "session store unavailable", "err", err)
+	problem(w, http.StatusServiceUnavailable, "service temporarily unavailable")
 }
 
 // sameOrigin : la requête vient d'une page du BFF. Un navigateur envoie
@@ -358,17 +386,6 @@ func (a *Auth) drop(r *http.Request) {
 // page d'un autre site ne peut pas le falsifier.
 func (a *Auth) sameOrigin(r *http.Request) bool {
 	return r.Header.Get("Origin") == a.origin
-}
-
-// purge retire les connexions commencées et jamais revenues ; appelée sous
-// verrou.
-func (a *Auth) purge() {
-	now := time.Now()
-	for k, p := range a.pending {
-		if now.After(p.expires) {
-			delete(a.pending, k)
-		}
-	}
 }
 
 // sensitive : la requête est l'un des gestes de Options.Sensitive.

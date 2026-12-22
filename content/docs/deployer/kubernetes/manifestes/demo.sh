@@ -34,7 +34,9 @@ echo "  pods de l'API : $("${KA[@]}" get pods -l app.kubernetes.io/name=contrats
 
 echo
 echo "== PostgreSQL s'arrête"
-"${KA[@]}" scale deployment postgres --replicas=0 >/dev/null
+# Un Deployment ici ; un StatefulSet depuis le chapitre VIII.3.
+pg=$("${KA[@]}" get deployments,statefulsets -o name | grep '/postgres$')
+"${KA[@]}" scale "$pg" --replicas=0 >/dev/null
 "${KA[@]}" wait --for=delete pod -l app.kubernetes.io/name=postgres --timeout=60s >/dev/null
 for _ in $(seq 60); do
   [ "$("${KA[@]}" get endpointslices -l kubernetes.io/service-name=contrats-api -o json |
@@ -44,8 +46,8 @@ done
 echo "  contrats-api, pods : $("${KA[@]}" get pods -l app.kubernetes.io/name=contrats-api --no-headers | awk '{print $2 " " $3}' | sort | uniq -c | awk '{printf "%s × %s %s ", $1, $2, $3}')"
 echo "  adresses prêtes derrière le service : $("${KA[@]}" get endpointslices -l kubernetes.io/service-name=contrats-api -o json | jq '[.items[].endpoints[]? | select(.conditions.ready)] | length')"
 echo "  redémarrages de l'API : $("${KA[@]}" get pods -l app.kubernetes.io/name=contrats-api -o json | jq '[.items[].status.containerStatuses[] | select(.name == "api") | .restartCount] | add')"
-"${KA[@]}" scale deployment postgres --replicas=1 >/dev/null
-pret_en postgres
+"${KA[@]}" scale "$pg" --replicas=1 >/dev/null
+"${KA[@]}" rollout status "$pg" --timeout=300s >/dev/null
 for _ in $(seq 120); do
   [ "$("${KA[@]}" get endpointslices -l kubernetes.io/service-name=contrats-api -o json |
     jq '[.items[].endpoints[]? | select(.conditions.ready)] | length')" = 2 ] && break

@@ -85,11 +85,24 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	// La connexion (chapitre VII.2) : sans elle, les API sont ouvertes à tous.
 	var protect func(http.Handler) http.Handler
 	if cfg.Auth.Enabled {
+		// Les sessions : en mémoire, ou dans Valkey pour plusieurs copies du
+		// BFF (chapitre VIII.3), qui doit répondre pour que le BFF soit prêt.
+		var store auth.Store
+		if cfg.Auth.StoreURL != "" {
+			v, err := auth.NewValkeyStore(cfg.Auth.StoreURL)
+			if err != nil {
+				return err
+			}
+			defer v.Close()
+			h.Add("sessions", v.Ping)
+			store = v
+			log.Info("sessions", "store", "valkey")
+		}
 		a, err := auth.New(ctx, auth.Options{
 			Issuer: cfg.Auth.Issuer, ClientID: cfg.Auth.ClientID, ClientSecret: cfg.Auth.ClientSecret,
 			RedirectURL: cfg.Auth.RedirectURL, Scopes: cfg.Auth.Scopes, CookieSecure: cfg.Auth.CookieSecure,
 			SessionTTL: cfg.Auth.SessionTTL, Sensitive: cfg.Auth.Sensitive, Recent: cfg.Auth.Recent,
-			Anonymous: anonymousPrefixes(cfg), Log: log,
+			Anonymous: anonymousPrefixes(cfg), Store: store, Log: log,
 		})
 		if err != nil {
 			return err

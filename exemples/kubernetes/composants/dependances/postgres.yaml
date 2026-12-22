@@ -1,13 +1,14 @@
+# PostgreSQL : les bases des contextes, sur un volume persistant. Un
+# StatefulSet garde le même volume au pod, d'un redémarrage à l'autre.
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: postgres
   labels:
     app.kubernetes.io/name: postgres
 spec:
+  serviceName: postgres
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: postgres
@@ -23,6 +24,8 @@ spec:
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef: {name: postgres, key: POSTGRES_PASSWORD}
+          envFrom:
+            - secretRef: {name: postgres-comptes}
           ports:
             - {name: postgres, containerPort: 5432}
           readinessProbe:
@@ -37,10 +40,14 @@ spec:
             limits: {memory: 1Gi}
       volumes:
         - name: init
-          configMap: {name: postgres-init}
-        # Sans disque durable : les données disparaissent avec le pod.
-        - name: donnees
-          emptyDir: {}
+          configMap: {name: postgres-init, defaultMode: 0555}
+  volumeClaimTemplates:
+    - metadata:
+        name: donnees
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 2Gi}
 ---
 apiVersion: v1
 kind: Service

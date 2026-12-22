@@ -141,6 +141,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VIII.2.1 | `content/docs/deployer/kubernetes/manifestes/demo.sh` | les déploiements, le sidecar dans le pod, un pod supprimé, PostgreSQL arrêté, l'utilisateur par son nom | Podman, Go, kubectl, helm, minikube, jq |
 | VIII.2.2 | `content/docs/deployer/kubernetes/configuration/demo.sh` | ce que produit Kustomize, des noms tirés du contenu, les secrets hors du dépôt | Podman, Go, kubectl, helm, minikube, jq |
 | VIII.2.3 | `content/docs/deployer/kubernetes/entree/demo.sh` | une adresse pour Keycloak, les routes de Traefik, ForwardAuth, le parcours de Mme Martin | Podman, Go, kubectl, helm, minikube, jq, réseau |
+| VIII.3.1 | `content/docs/deployer/dependances/durables/demo.sh` | les volumes, un contrat souscrit, tous les pods des dépendances recréés | Podman, Go, kubectl, helm, minikube, jq |
+| VIII.3.2 | `content/docs/deployer/dependances/comptes/demo.sh` | ce que le compte de chaque service peut et ne peut pas faire, les sauvegardes du coffre qui expirent | Podman, Go, kubectl, helm, minikube, jq |
+| VIII.3.3 | `content/docs/deployer/dependances/sessions/demo.sh` | deux copies du BFF, une copie supprimée en pleine session, ce que Valkey garde | Podman, Go, kubectl, helm, minikube, jq, réseau |
 
 ## Licence
 

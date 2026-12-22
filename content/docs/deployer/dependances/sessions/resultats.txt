@@ -1,0 +1,20 @@
+== Deux copies du BFF
+  pods : 2
+  Mme Martin connectée : {"connecte":true,"nom":"Claire Martin"}
+  lectures de /api/moi, par copie : 11 et 11 appels
+
+== La copie qui a ouvert la session disparaît
+  supprimé : la copie qui a reçu le retour de Keycloak
+  Mme Martin : {"connecte":true,"nom":"Claire Martin"}
+  ses contrats : H-1042
+
+== Ce que Valkey garde
+  clés : 1
+  la clé : session:ced43515… (64 caractères hexadécimaux après « session: »)
+  l'identifiant du cookie dans la clé : non
+  la valeur : 3521 octets, un jeton JWT lisible : non
+  durée de vie restante : 7 h
+
+== Valkey redémarre
+  Mme Martin : {"connecte":false}
+  après une nouvelle connexion : {"connecte":true,"nom":"Claire Martin"}

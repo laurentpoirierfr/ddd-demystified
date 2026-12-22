@@ -24,6 +24,14 @@ configMapGenerator:
       - ../../../securite/keycloak/assurance-realm.json
 secretGenerator:
   - {name: postgres, envs: [secrets/postgres.env]}
+  - {name: postgres-comptes, envs: [secrets/postgres-comptes.env]}
+  - {name: coffre, envs: [secrets/coffre.env]}
+  - {name: coffre-comptes, envs: [secrets/coffre-comptes.env]}
+  - {name: coffre-sauvegarde, envs: [secrets/coffre-sauvegarde.env]}
+  - {name: contrats-proprietaire, envs: [secrets/contrats-proprietaire.env]}
+  - {name: sinistres-proprietaire, envs: [secrets/sinistres-proprietaire.env]}
+  - {name: menu-proprietaire, envs: [secrets/menu-proprietaire.env]}
+  - {name: valkey, envs: [secrets/valkey.env]}
   - {name: keycloak, envs: [secrets/keycloak.env]}
   - {name: contrats, envs: [secrets/contrats.env]}
   - {name: contrats-sidecar, envs: [secrets/contrats-sidecar.env]}

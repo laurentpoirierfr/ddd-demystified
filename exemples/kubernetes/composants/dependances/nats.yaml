@@ -1,13 +1,12 @@
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: nats
   labels:
     app.kubernetes.io/name: nats
 spec:
+  serviceName: nats
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: nats
@@ -19,18 +18,27 @@ spec:
       containers:
         - name: nats
           image: docker.io/library/nats:2.12-alpine
-          # JetStream, sans les comptes du chapitre VII.6 : NATS est ouvert à
-          # tout le cluster. Le chapitre VIII.4 le ferme.
-          args: [-js, -m, "8222"]
+          # JetStream, ses flux sur le volume (-sd). Sans les comptes du
+          # chapitre VII.6 : le chapitre VIII.4 ferme NATS.
+          args: [-js, -sd, /data, -m, "8222"]
           ports:
             - {name: client, containerPort: 4222}
             - {name: suivi, containerPort: 8222}
           readinessProbe:
             httpGet: {path: /healthz, port: suivi}
             periodSeconds: 5
+          volumeMounts:
+            - {name: donnees, mountPath: /data}
           resources:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {memory: 256Mi}
+  volumeClaimTemplates:
+    - metadata:
+        name: donnees
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 1Gi}
 ---
 apiVersion: v1
 kind: Service

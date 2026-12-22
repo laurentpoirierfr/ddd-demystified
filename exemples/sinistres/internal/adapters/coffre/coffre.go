@@ -41,7 +41,10 @@ const schema = `CREATE TABLE IF NOT EXISTS cles (
 // Coffre scelle et ouvre des valeurs, avec une clé AES-256 par sujet.
 type Coffre struct{ pool *pgxpool.Pool }
 
-// Ouvrir se connecte au coffre, et crée sa table au besoin.
+// Ouvrir se connecte au coffre, et crée sa table si elle manque. Quand
+// elle existe, le coffre ne demande rien de plus que ses droits sur les
+// clés : dans le cluster, la table est créée par le propriétaire de la
+// base, et le compte d'un service ne peut rien créer (chapitre VIII.3).
 func Ouvrir(ctx context.Context, url string) (*Coffre, error) {
 	pool, err := pgxpool.New(ctx, url)
 	if err != nil {
@@ -49,6 +52,10 @@ func Ouvrir(ctx context.Context, url string) (*Coffre, error) {
 	}
 	// Deux services qui démarrent ensemble : un verrou sérialise la création.
 	err = pgx.BeginTxFunc(ctx, pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
+		var existe bool
+		if err := tx.QueryRow(ctx, "SELECT to_regclass('cles') IS NOT NULL").Scan(&existe); err != nil || existe {
+			return err
+		}
 		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(7531)"); err != nil {
 			return err
 		}

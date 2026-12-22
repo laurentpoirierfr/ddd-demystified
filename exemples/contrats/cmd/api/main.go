@@ -46,7 +46,7 @@ const outboxPollInterval = 200 * time.Millisecond
 // run assemble et lance le binaire ; les tests l'appellent avec leurs propres
 // arguments.
 func run(ctx context.Context, args []string, out io.Writer) error {
-	opts, printConfig, err := configOptions(args)
+	opts, printConfig, migrateOnly, err := configOptions(args)
 	if err != nil {
 		return err
 	}
@@ -61,6 +61,17 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	}
 	log := logger.New(out, cfg.Log.Format, cfg.Log.SlogLevel(), cfg.Service.Name, version.Version)
 	log.Info("configuration", "http", cfg.HTTP.Address, "postgres", cfg.Postgres.Redacted())
+	// -migrate : les migrations seules, par le compte propriétaire du schéma
+	// (le conteneur d'initialisation du pod, chapitre VIII.3) ; le service
+	// démarre ensuite avec un compte qui n'a que les droits sur les données.
+	if migrateOnly {
+		v, err := postgres.Migrate(cfg.Postgres.URL)
+		if err != nil {
+			return err
+		}
+		log.Info("database migrated", "schema_version", v)
+		return nil
+	}
 
 	// La télémétrie d'abord : les connexions créées ensuite (PostgreSQL)
 	// utilisent son fournisseur de traces.
@@ -177,15 +188,17 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 
 // configOptions lit les options de la ligne de commande : le fichier désigné
 // par -config ou CONFIG_FILE (obligatoire alors), sinon configs/api.yaml s'il
-// existe ; -print-config affiche la configuration effective, sans démarrer.
-func configOptions(args []string) (config.Options, bool, error) {
+// existe ; -print-config affiche la configuration effective, sans démarrer ;
+// -migrate applique les migrations, sans démarrer.
+func configOptions(args []string) (opts config.Options, printConfig, migrateOnly bool, err error) {
 	fs := flag.NewFlagSet("api", flag.ContinueOnError)
 	file := fs.String("config", os.Getenv("CONFIG_FILE"), "YAML configuration file")
-	printConfig := fs.Bool("print-config", false, "print the effective configuration and the source of each value, then exit")
+	printFlag := fs.Bool("print-config", false, "print the effective configuration and the source of each value, then exit")
+	migrateFlag := fs.Bool("migrate", false, "apply the database migrations, then exit")
 	if err := fs.Parse(args); err != nil {
-		return config.Options{}, false, err
+		return config.Options{}, false, false, err
 	}
-	opts := config.Options{
+	opts = config.Options{
 		File:         *file,
 		FileRequired: *file != "",
 		Defaults:     config.APIDefaults,
@@ -193,5 +206,5 @@ func configOptions(args []string) (config.Options, bool, error) {
 	if opts.File == "" {
 		opts.File = "configs/api.yaml"
 	}
-	return opts, *printConfig, nil
+	return opts, *printFlag, *migrateFlag, nil
 }

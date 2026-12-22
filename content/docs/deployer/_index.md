@@ -15,6 +15,9 @@ cluster, observabilité, livraison continue, et l'évolution du domaine.
 2. **VIII.2** [Kubernetes](kubernetes/) : les manifestes, les sondes et le
    sidecar dans le pod ; Kustomize, la configuration et les secrets ;
    Traefik, une seule adresse pour Keycloak, ForwardAuth.
+3. **VIII.3** [Les dépendances dans le cluster](dependances/) : des
+   volumes persistants ; un propriétaire et un service par contexte, le
+   coffre à part ; les sessions du BFF dans Valkey.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

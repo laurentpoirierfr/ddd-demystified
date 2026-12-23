@@ -40,4 +40,19 @@ for d in statefulset/postgres statefulset/coffre statefulset/redpanda statefulse
   "${K[@]}" -n assurance rollout status "$d" --timeout=300s >/dev/null
 done
 "${K[@]}" -n assurance wait --for=condition=complete job/redpanda-comptes --timeout=300s >/dev/null
+
+# Le compte des sauvegardes (chapitre VIII.8) est créé par comptes.sh, au
+# premier démarrage de PostgreSQL ; une base créée avant ce chapitre le
+# reçoit ici. Sans effet s'il existe déjà.
+"${K[@]}" -n assurance exec -i statefulset/postgres -c postgres -- sh -eu >/dev/null <<'SH'
+if [ -z "$(psql -U postgres -Atc "SELECT 1 FROM pg_roles WHERE rolname = 'sauvegarde'")" ]; then
+  psql -U postgres -q -v ON_ERROR_STOP=1 -v mdp="$MDP_SAUVEGARDE" <<'SQL'
+CREATE ROLE sauvegarde LOGIN REPLICATION PASSWORD :'mdp';
+SQL
+fi
+grep -q '^host replication sauvegarde' "$PGDATA/pg_hba.conf" || {
+  echo "host replication sauvegarde all scram-sha-256" >>"$PGDATA/pg_hba.conf"
+  psql -U postgres -Atc 'SELECT pg_reload_conf()'
+}
+SH
 echo "déployé : $("${K[@]}" -n assurance get deployments,statefulsets --no-headers | wc -l) déploiements prêts"

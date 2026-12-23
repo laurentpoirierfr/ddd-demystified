@@ -196,8 +196,10 @@ devient un lien quand il est publié.
   garantie dommages électriques et la vétusté ; une v2 des événements, le
   lecteur d'abord ; une migration qui ajoute, la pause avant l'arrêt, ce
   qui interrompt le service.
-- **VIII.8** La reprise après sinistre : restaurer PostgreSQL à un instant
-  donné, et mesurer la perte et la durée d'interruption.
+- **VIII.8** [La reprise après sinistre](docs/deployer/reprise/) :
+  l'archivage des journaux de PostgreSQL et la restauration à un instant ;
+  la perte mesurée quand le disque disparaît, les consommateurs à
+  replacer ; le coffre restauré à part, les oublis rejoués.
 - **VIII.9** Tenir la charge : un test de charge, la mise à l'échelle
   automatique, la limitation de débit.
 - **VIII.10** Du sidecar au maillage : Istio, mTLS et identités de service,

@@ -147,6 +147,8 @@ spec:
             matchLabels: {app.kubernetes.io/name: menu}
         - podSelector:
             matchLabels: {app.kubernetes.io/name: keycloak}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: sauvegarde-postgres}
       ports:
         - {protocol: TCP, port: 5432}
 ---

@@ -35,6 +35,10 @@ ecrire postgres-comptes \
   "MDP_SINISTRES=$(aleatoire)" "MDP_SINISTRES_SERVICE=$(aleatoire)" \
   "MDP_MENU=$(aleatoire)" "MDP_MENU_SERVICE=$(aleatoire)" \
   "MDP_INDEMNISATION=$(aleatoire)" "MDP_KEYCLOAK=$(aleatoire)"
+# Le compte des sauvegardes de base (chapitre VIII.8) : il ne fait que
+# répliquer.
+completer postgres-comptes MDP_SAUVEGARDE "$(aleatoire)"
+ecrire postgres-sauvegarde "PGPASSWORD=$(lire postgres-comptes MDP_SAUVEGARDE)"
 ecrire coffre "POSTGRES_PASSWORD=$(aleatoire)"
 ecrire coffre-comptes \
   "MDP_COFFRE=$(aleatoire)" "MDP_COFFRE_CONTRATS=$(aleatoire)" "MDP_COFFRE_SINISTRES=$(aleatoire)" \

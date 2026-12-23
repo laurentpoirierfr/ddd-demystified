@@ -156,6 +156,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VIII.7.1 | `content/docs/deployer/evolution/garantie/demo.sh` | la garantie dommages électriques refusée par la 1.0.0, puis Sinistres et Contrats en 1.1.0 : souscription, déclaration, expertise avec vétusté | Podman, Go, kubectl, minikube, jq, curl |
 | VIII.7.2 | `content/docs/deployer/evolution/versions/demo.sh` | le mauvais ordre : l'événement v2 refusé par Sinistres 1.0.0, rangé dans la DLQ, rejoué | Podman, Go, kubectl, minikube, jq, curl |
 | VIII.7.3 | `content/docs/deployer/evolution/migration/demo.sh` | le déploiement sous charge, la pause avant l'arrêt, le retour arrière, un renommage, un ancien pod qui réécrit | Podman, Go, kubectl, minikube, jq, curl |
+| VIII.8.1 | `content/docs/deployer/reprise/erreur/demo.sh` | un DELETE sans la bonne condition, réparé par une restauration à un instant, à côté de l'instance qui tourne | Podman, kubectl, minikube, jq, curl |
+| VIII.8.2 | `content/docs/deployer/reprise/perte/demo.sh` | le disque perdu pendant des souscriptions : la perte mesurée, ce que le journal et Sinistres en savent | Podman, kubectl, minikube, jq, curl |
+| VIII.8.3 | `content/docs/deployer/reprise/coffre/demo.sh` | le coffre restauré depuis sa sauvegarde de la nuit : la clé oubliée revient, la clé récente manque, les oublis rejoués | Podman, kubectl, minikube, jq, curl |
 
 ## Licence
 

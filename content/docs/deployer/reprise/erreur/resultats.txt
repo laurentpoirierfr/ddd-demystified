@@ -1,0 +1,24 @@
+== La nuit : une sauvegarde de base
+  sauvegarde de base : 20261223T122136Z, 9356 Kio
+  journaux gardés depuis : 000000010000000000000004
+  journaux archivés                  : 23 segments, échecs : 0
+
+== Le matin : une correction à la main, sans la bonne condition
+  garanties dommages électriques     : 14, sur 31 contrats
+  DELETE, sans le numéro du contrat  : 14 lignes
+  garanties dommages électriques     : 0
+  souscrire H-28503261, ensuite      : 201, avec la garantie
+
+== Restaurer à côté, à l'instant d'avant
+  sauvegarde de base : 20261223T122136Z
+  recovery stopping before commit of transaction 2575, time 2026-12-23 12:21:43.122765+00
+  redo done at 0/14012C98 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.05 s
+  last completed transaction was at log time 2026-12-23 12:21:38.535047+00
+  durée de la restauration           : 3 s
+  dans l'instance restaurée          : 14
+  H-28503261, dans cette instance    : absent
+
+== Reprendre les lignes perdues, et seulement elles
+  garanties dommages électriques     : 15
+  H-28503261                         : 3 garanties, gardées
+  lu par l'API                       : 200, incendie, catastrophe-naturelle, dommages-electriques

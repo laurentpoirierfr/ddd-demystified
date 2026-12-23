@@ -41,7 +41,7 @@ type ListeSortie struct {
 
 // SinistreEntree désigne un sinistre.
 type SinistreEntree struct {
-	Numero string `path:"numero" pattern:"^S-[0-9]{6}$" doc:"Numéro du sinistre" example:"S-000001"`
+	Numero string `path:"numero" pattern:"^S-[0-9]{6,10}$" doc:"Numéro du sinistre" example:"S-000001"`
 }
 
 // DeclarerEntree est la déclaration de l'assuré.

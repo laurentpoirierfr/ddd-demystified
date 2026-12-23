@@ -13,8 +13,9 @@
 RACINE=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
 # La version du système : 1.0.0 jusqu'au chapitre VIII.6, 1.1.0 depuis
 # VIII.7 (la garantie dommages électriques et la vétusté), 1.2.0 depuis
-# VIII.9 (le journal d'audit de Sinistres scellé par lots).
-VERSION=${VERSION:-1.2.0}
+# VIII.9 (le journal d'audit de Sinistres scellé par lots), 1.2.1 depuis
+# VIII.10 (les numéros de sinistre au-delà du millionième).
+VERSION=${VERSION:-1.2.1}
 REGISTRE=localhost/ddd
 
 # IMAGES : nom → module et arguments de construction.

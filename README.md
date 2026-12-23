@@ -162,6 +162,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VIII.9.1 | `content/docs/deployer/charge/mesure/demo.sh` | la tempête de déclarations, palier par palier, contre Sinistres 1.1.0 : le plateau du débit et le verrou de la chaîne d'audit | Podman, kubectl, minikube, k6, jq, curl |
 | VIII.9.2 | `content/docs/deployer/charge/echelle/demo.sh` | la chaîne scellée par lots, l'autoscaler, le BFF qui tombe, les connexions épuisées, PgBouncer | Podman, kubectl, minikube, k6, jq, curl |
 | VIII.9.3 | `content/docs/deployer/charge/limites/demo.sh` | la limite par session, le plafond d'appels en cours au-delà de la capacité, le budget de perturbation | Podman, kubectl, minikube, k6, jq, curl |
+| VIII.10.1 | `content/docs/deployer/maillage/chiffrer/demo.sh` | le parcours de Mme Martin écouté sur le nœud, hors du maillage puis dans le maillage ambient ; les identités | Podman, kubectl, minikube, Helm, Istio, tcpdump, curl |
+| VIII.10.2 | `content/docs/deployer/maillage/identites/demo.sh` | l'imposteur hors du maillage, dans le maillage sans politique, puis avec les politiques par identité ; un sinistre jusqu'au règlement | Podman, kubectl, minikube, Helm, Istio, curl, jq |
+| VIII.10.3 | `content/docs/deployer/maillage/jetons/demo.sh` | le jeton vérifié par un waypoint et par oauth2-proxy, les mêmes appels par les deux chemins ; la mémoire de chacun | Podman, kubectl, minikube, Helm, Istio, curl, jq |
 
 ## Licence
 

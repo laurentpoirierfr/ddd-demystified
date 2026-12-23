@@ -1,0 +1,251 @@
+# Les flux du chapitre VIII.4, par identité (chapitre VIII.10). Dans le
+# maillage, toutes les connexions arrivent sur le port 15008 : les
+# politiques réseau ne distinguent plus le port 8080 du port 4180. Ces
+# politiques le font, après ztunnel, sur le port d'origine, et nomment
+# l'appelant par son compte de service, prouvé par son certificat.
+#
+# Rien n'est permis par défaut : une politique ALLOW sans règle, pour tout
+# l'espace de noms.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: rien
+  namespace: assurance
+spec: {}
+---
+# Comme la politique réseau vers-espace-assure.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: espace-assure, namespace: assurance}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: espace-assure}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [cluster.local/ns/traefik/sa/traefik]
+    to:
+    - operation:
+        ports: ['8080']
+---
+# Comme la politique réseau vers-keycloak.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: keycloak, namespace: assurance}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: keycloak}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [cluster.local/ns/traefik/sa/traefik]
+    to:
+    - operation:
+        ports: ['8080']
+---
+# Comme la politique réseau vers-passerelle.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: passerelle, namespace: assurance}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: passerelle}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [cluster.local/ns/traefik/sa/traefik]
+    to:
+    - operation:
+        ports: ['4180']
+---
+# Comme la politique réseau vers-contrats-api.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: contrats-api, namespace: assurance}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: contrats-api}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [cluster.local/ns/assurance/sa/espace-assure, cluster.local/ns/traefik/sa/traefik]
+    to:
+    - operation:
+        ports: ['4180']
+---
+# Comme la politique réseau vers-sinistres-api.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: sinistres-api, namespace: assurance}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: sinistres-api}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [cluster.local/ns/assurance/sa/espace-assure]
+    to:
+    - operation:
+        ports: ['4180']
+---
+# Comme la politique réseau vers-menu.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: menu, namespace: assurance}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: menu}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [cluster.local/ns/assurance/sa/espace-assure]
+    to:
+    - operation:
+        ports: ['8080']
+---
+# Comme la politique réseau vers-valkey.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: valkey, namespace: assurance}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: valkey}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [cluster.local/ns/assurance/sa/espace-assure]
+    to:
+    - operation:
+        ports: ['6379']
+---
+# Comme la politique réseau vers-postgres.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: postgres, namespace: assurance}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: postgres}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [cluster.local/ns/assurance/sa/contrats-api, cluster.local/ns/assurance/sa/contrats-worker,
+          cluster.local/ns/assurance/sa/sinistres-api, cluster.local/ns/assurance/sa/sinistres-worker,
+          cluster.local/ns/assurance/sa/indemnisation, cluster.local/ns/assurance/sa/menu, cluster.local/ns/assurance/sa/keycloak,
+          cluster.local/ns/assurance/sa/sauvegarde-postgres, cluster.local/ns/assurance/sa/pgbouncer]
+    to:
+    - operation:
+        ports: ['5432']
+---
+# Comme la politique réseau vers-pgbouncer.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: pgbouncer, namespace: assurance}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: pgbouncer}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [cluster.local/ns/assurance/sa/sinistres-api]
+    to:
+    - operation:
+        ports: ['6432']
+---
+# Comme la politique réseau vers-coffre.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: coffre, namespace: assurance}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: coffre}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [cluster.local/ns/assurance/sa/contrats-api, cluster.local/ns/assurance/sa/contrats-worker,
+          cluster.local/ns/assurance/sa/sinistres-api, cluster.local/ns/assurance/sa/sinistres-worker,
+          cluster.local/ns/assurance/sa/sauvegarde-coffre]
+    to:
+    - operation:
+        ports: ['5432']
+---
+# Comme la politique réseau vers-redpanda.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: redpanda, namespace: assurance}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: redpanda}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [cluster.local/ns/assurance/sa/contrats-api, cluster.local/ns/assurance/sa/contrats-worker,
+          cluster.local/ns/assurance/sa/sinistres-api, cluster.local/ns/assurance/sa/sinistres-worker]
+    to:
+    - operation:
+        ports: ['9092']
+  - from:
+    - source:
+        principals: [cluster.local/ns/assurance/sa/redpanda-comptes, cluster.local/ns/assurance/sa/redpanda]
+    to:
+    - operation:
+        ports: ['9092', '9644', '33145']
+---
+# Comme la politique réseau vers-nats.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: nats, namespace: assurance}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: nats}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [cluster.local/ns/assurance/sa/sinistres-api, cluster.local/ns/assurance/sa/sinistres-worker,
+          cluster.local/ns/assurance/sa/indemnisation]
+    to:
+    - operation:
+        ports: ['4222']
+---
+# Comme la politique réseau vers-collecteur.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: collecteur, namespace: assurance}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: collecteur}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        namespaces: [assurance]
+    to:
+    - operation:
+        ports: ['4318']
+---
+# Comme la politique réseau vers-jaeger.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: jaeger, namespace: assurance}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: jaeger}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: [cluster.local/ns/assurance/sa/collecteur]
+    to:
+    - operation:
+        ports: ['4317']

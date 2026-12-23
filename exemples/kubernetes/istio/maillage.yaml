@@ -1,0 +1,58 @@
+# Le maillage du chapitre VIII.10, en mode ambient. Les espaces de noms
+# assurance et traefik y entrent par une étiquette
+# (istio.io/dataplane-mode=ambient, posée par maillage.sh) : ztunnel, un par
+# nœud, prend alors chaque connexion de leurs pods, et la chiffre en mTLS
+# avec le certificat de leur compte de service.
+
+# Seul le mTLS est accepté : un pod hors du maillage ne joint plus aucun
+# pod de l'espace de noms, même en clair.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: mtls-strict
+  namespace: assurance
+spec:
+  mtls:
+    mode: STRICT
+---
+# Les politiques réseau (chapitre VIII.4) voient désormais deux ports
+# nouveaux : 15008, où ztunnel reçoit les connexions chiffrées (HBONE), et
+# l'adresse 169.254.7.127, d'où ztunnel relaie les sondes du kubelet. Le
+# port 15008 porte tous les flux : la précision par port passe des
+# politiques réseau aux politiques d'autorisation, plus bas.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: maillage
+  namespace: assurance
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: traefik}
+      ports:
+        - {protocol: TCP, port: 15008}
+    - from:
+        - ipBlock: {cidr: 169.254.7.127/32}
+---
+# La sortie vers Traefik (keycloak.localhost, VIII.2.3) passe elle aussi par
+# le port 15008 : Traefik est dans le maillage.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: maillage-sorties
+  namespace: assurance
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: traefik}
+          podSelector:
+            matchLabels: {app.kubernetes.io/name: traefik}
+      ports:
+        - {protocol: TCP, port: 15008}

@@ -18,6 +18,7 @@ spec:
       labels:
         app.kubernetes.io/name: passerelle
     spec:
+      serviceAccountName: passerelle
       securityContext:
         runAsNonRoot: true
         # L'image dit « nonroot » : un nom, que le kubelet ne peut pas
@@ -81,3 +82,12 @@ spec:
       - X-Auth-Request-User
       - X-Auth-Request-Email
       - X-Auth-Request-Groups
+---
+# Son propre compte de service (chapitre VIII.10) : sans jeton de l'API de
+# Kubernetes, comme le compte par défaut, mais une identité à lui, que le
+# maillage prouve à chaque connexion.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: passerelle
+automountServiceAccountToken: false

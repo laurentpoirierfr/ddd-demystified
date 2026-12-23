@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410" width="900" height="410" role="img" aria-labelledby="titre">
+  <title id="titre">Deux façons de protéger l'appel du BFF à l'API Sinistres. À gauche, le sidecar du livre : oauth2-proxy, dans le pod de l'API, vérifie le jeton et pose les en-têtes X-Forwarded ; entre les pods, la connexion est en clair, et la politique réseau choisit l'appelant par son étiquette. À droite, le maillage ambient d'Istio : ztunnel, un par nœud, chiffre chaque connexion en mTLS sur le port 15008 avec le certificat du compte de service, et applique les politiques par identité ; un waypoint, facultatif, vérifie le jeton et décide par route et par claim. Istiod signe les certificats et distribue la configuration.</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}.s{font-size:12px;fill:#4b5563}.t{font-size:15px;font-weight:700}
+    .pod{fill:#fff;stroke:#9ca3af;stroke-width:1.2}
+    .side{fill:#fef3c7;stroke:#b45309;stroke-width:1.2}
+    .mesh{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    .noeud{fill:none;stroke:#9ca3af;stroke-dasharray:5 4}
+    .l{fill:none;stroke:#374151;stroke-width:1.3}
+    .clair{fill:none;stroke:#b91c1c;stroke-width:1.6;stroke-dasharray:6 4}
+    .tls{fill:none;stroke:#0369a1;stroke-width:3}
+    .r{fill:#b91c1c}.bl{fill:#0369a1}.fl{fill:#374151}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}
+      .pod{fill:#1f2937;stroke:#6b7280}.side{fill:#78350f;stroke:#fbbf24}
+      .mesh{fill:#0c4a6e;stroke:#7dd3fc}.noeud{stroke:#6b7280}
+      .l{stroke:#d1d5db}.fl{fill:#d1d5db}
+      .clair{stroke:#f87171}.tls{stroke:#7dd3fc}.r{fill:#f87171}.bl{fill:#7dd3fc}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fl"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="bl"/></marker>
+  </defs>
+
+  <!-- gauche : le sidecar -->
+  <text x="20" y="28" class="t">Le sidecar du livre</text>
+  <text x="20" y="48" class="s">oauth2-proxy dans chaque pod d'API</text>
+
+  <rect x="20" y="80" width="120" height="70" rx="6" class="pod"/>
+  <text x="80" y="110" text-anchor="middle" class="b">BFF</text>
+  <text x="80" y="128" text-anchor="middle" class="s">espace assuré</text>
+
+  <rect x="230" y="70" width="190" height="150" rx="8" class="pod"/>
+  <text x="325" y="90" text-anchor="middle" class="s">pod de l'API Sinistres</text>
+  <rect x="245" y="100" width="160" height="48" rx="6" class="side"/>
+  <text x="325" y="120" text-anchor="middle" class="b">oauth2-proxy :4180</text>
+  <text x="325" y="138" text-anchor="middle" class="s">vérifie le jeton</text>
+  <rect x="245" y="160" width="160" height="48" rx="6" class="pod"/>
+  <text x="325" y="180" text-anchor="middle" class="b">API :8080</text>
+  <text x="325" y="198" text-anchor="middle" class="s">lit X-Forwarded-*</text>
+  <path d="M325,148 V158" class="l" marker-end="url(#f)"/>
+
+  <path d="M140,124 H243" class="clair" marker-end="url(#f)"/>
+  <text x="190" y="115" text-anchor="middle" class="s r">en clair</text>
+  <text x="20" y="255" class="s">Qui appelle ? la politique réseau lit</text>
+  <text x="20" y="272" class="s">l'étiquette du pod appelant.</text>
+  <text x="20" y="296" class="s">Le jeton, le courriel, le contrat :</text>
+  <text x="20" y="313" class="s">lisibles sur le nœud.</text>
+
+  <!-- droite : le maillage -->
+  <text x="470" y="28" class="t">Le maillage ambient d'Istio</text>
+  <text x="470" y="48" class="s">rien dans les pods ; ztunnel sur le nœud</text>
+
+  <rect x="460" y="62" width="420" height="270" rx="10" class="noeud"/>
+  <text x="870" y="80" text-anchor="end" class="s">le nœud</text>
+
+  <rect x="480" y="90" width="110" height="60" rx="6" class="pod"/>
+  <text x="535" y="117" text-anchor="middle" class="b">BFF</text>
+  <text x="535" y="135" text-anchor="middle" class="s">sa/espace-assure</text>
+
+  <rect x="740" y="90" width="120" height="60" rx="6" class="pod"/>
+  <text x="800" y="117" text-anchor="middle" class="b">API Sinistres</text>
+  <text x="800" y="135" text-anchor="middle" class="s">sa/sinistres-api</text>
+
+  <rect x="480" y="250" width="380" height="50" rx="6" class="mesh"/>
+  <text x="670" y="272" text-anchor="middle" class="b">ztunnel</text>
+  <text x="670" y="290" text-anchor="middle" class="s">mTLS sur le port 15008, politiques par identité (L4)</text>
+
+  <rect x="615" y="165" width="110" height="60" rx="6" class="mesh"/>
+  <text x="670" y="190" text-anchor="middle" class="b">waypoint</text>
+  <text x="670" y="208" text-anchor="middle" class="s">jeton, routes (L7)</text>
+
+  <path d="M535,150 V248" class="tls" marker-end="url(#g)"/>
+  <path d="M800,248 V152" class="tls" marker-end="url(#g)"/>
+  <path d="M670,250 V227" class="l" stroke-dasharray="3 3" marker-end="url(#f)"/>
+  <text x="545" y="205" class="s bl">chiffré</text>
+  <text x="735" y="240" class="s">facultatif</text>
+
+  <text x="470" y="360" class="s">Qui appelle ? le certificat du compte de service,</text>
+  <text x="470" y="377" class="s">signé par istiod, renouvelé chaque jour.</text>
+  <text x="470" y="401" class="s">Sur le nœud : des octets chiffrés.</text>
+</svg>

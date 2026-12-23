@@ -83,6 +83,23 @@ func get(t *testing.T, h http.Handler, path string) (int, map[string]any) {
 	return w.Code, body
 }
 
+// Le numéro de sinistre a au moins six chiffres, et davantage passé le
+// millionième dossier (S-%06d) : la tempête du chapitre VIII.9 l'a dépassé,
+// et les dossiers suivants se déclaraient sans pouvoir être relus.
+func TestNumeroDeSinistre(t *testing.T) {
+	h := serveur(t)
+	for _, c := range []struct {
+		numero string
+		code   int
+	}{
+		{"S-000001", 404}, {"S-1000000", 404}, {"S-12345", 422}, {"S-12345678901", 422}, {"X-000001", 422},
+	} {
+		if code, b := get(t, h, "/v1/sinistres/"+c.numero); code != c.code {
+			t.Errorf("%s : %d, attendu %d (%v)", c.numero, code, c.code, b)
+		}
+	}
+}
+
 func TestLire(t *testing.T) {
 	code, b := get(t, serveur(t), "/v1/couvertures/H-1042")
 	if code != 200 || b["fin"] != "2026-12-31" || len(b["changements"].([]any)) != 3 {

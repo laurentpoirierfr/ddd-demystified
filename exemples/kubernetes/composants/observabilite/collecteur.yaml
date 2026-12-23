@@ -12,6 +12,7 @@ spec:
       labels:
         app.kubernetes.io/name: collecteur
     spec:
+      serviceAccountName: collecteur
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -47,3 +48,10 @@ spec:
     app.kubernetes.io/name: collecteur
   ports:
     - {name: otlp-http, port: 4318, targetPort: otlp-http}
+---
+# Son propre compte de service (chapitre VIII.10), sans jeton.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: collecteur
+automountServiceAccountToken: false

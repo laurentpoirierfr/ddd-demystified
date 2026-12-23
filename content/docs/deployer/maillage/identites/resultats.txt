@@ -1,0 +1,34 @@
+== Hors du maillage : les politiques réseau du chapitre VIII.4
+  un pod avec l'étiquette du menu :
+    H-1042 par le port 8080          : pas de réponse
+  un pod avec l'étiquette de l'API Contrats :
+    le coffre                        : répond
+    Redpanda                         : répond
+
+== Dans le maillage, sans politique d'autorisation
+  un pod avec l'étiquette du menu :
+    H-1042 par le port 8080          : 200, "nom":"Claire Martin"
+  un pod avec l'étiquette de l'API Contrats :
+    le coffre                        : répond
+    Redpanda                         : répond
+
+== Avec les politiques d'autorisation par identité
+  politiques d'autorisation          : 15
+  un pod avec l'étiquette du menu :
+    H-1042 par le port 8080          : pas de réponse
+  un pod avec l'étiquette de l'API Contrats :
+    le coffre                        : pas de réponse
+    Redpanda                         : pas de réponse
+  ce que ztunnel a refusé, et à qui :
+    spiffe://cluster.local/ns/assurance/sa/default → coffre:5432
+    spiffe://cluster.local/ns/assurance/sa/default → contrats-api:8080
+    spiffe://cluster.local/ns/assurance/sa/default → redpanda:9092
+  le même pod, sous le compte de service de l'API Contrats :
+    le coffre                        : répond
+    Redpanda                         : répond
+    H-1042 par le port 8080          : pas de réponse
+
+== Les services, eux, passent : un sinistre jusqu'au règlement
+  déclaré par Mme Martin             : S-1285307
+  expertisé                          : reglement_demande, indemnité 3150 €
+  après Indemnisation, par NATS      : regle

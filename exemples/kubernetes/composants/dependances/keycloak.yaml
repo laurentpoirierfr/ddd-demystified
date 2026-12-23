@@ -16,6 +16,7 @@ spec:
       labels:
         app.kubernetes.io/name: keycloak
     spec:
+      serviceAccountName: keycloak
       # L'utilisateur keycloak de l'image, par son UID.
       securityContext:
         runAsNonRoot: true
@@ -71,3 +72,10 @@ spec:
     app.kubernetes.io/name: keycloak
   ports:
     - {name: http, port: 80, targetPort: http}
+---
+# Son propre compte de service (chapitre VIII.10), sans jeton.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: keycloak
+automountServiceAccountToken: false

@@ -1,0 +1,125 @@
+# Le jeton vérifié par le maillage (chapitre VIII.10.3), à côté du sidecar
+# oauth2-proxy, pour comparer : un waypoint (Envoy, géré par Istio) devant
+# l'API Sinistres, joint par un second Service, sinistres-maillage, qui
+# mène au port 8080 de l'API, sans passer par oauth2-proxy.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: waypoint
+  namespace: assurance
+  labels:
+    istio.io/waypoint-for: service
+spec:
+  gatewayClassName: istio-waypoint
+  listeners:
+    - name: mesh
+      port: 15008
+      protocol: HBONE
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sinistres-maillage
+  namespace: assurance
+  labels:
+    istio.io/use-waypoint: waypoint
+spec:
+  selector:
+    app.kubernetes.io/name: sinistres-api
+  ports:
+    - {name: http, port: 80, targetPort: 8080}
+---
+# Le jeton : signé par Keycloak, émis pour Sinistres. Ses claims deviennent
+# les en-têtes que l'API attend d'oauth2-proxy (chapitre VII.2.3).
+apiVersion: security.istio.io/v1
+kind: RequestAuthentication
+metadata:
+  name: sinistres-maillage
+  namespace: assurance
+spec:
+  targetRefs:
+    - {kind: Service, group: "", name: sinistres-maillage}
+  jwtRules:
+    - issuer: http://keycloak.localhost:18200/realms/assurance
+      jwksUri: http://keycloak.localhost:18200/realms/assurance/protocol/openid-connect/certs
+      audiences: [sinistres]
+      outputClaimToHeaders:
+        - {header: X-Forwarded-User, claim: sub}
+        - {header: X-Forwarded-Preferred-Username, claim: preferred_username}
+        - {header: X-Forwarded-Email, claim: email}
+        - {header: X-Forwarded-Groups, claim: groups}
+---
+# Un jeton valide est exigé, et seul le BFF appelle.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: sinistres-maillage
+  namespace: assurance
+spec:
+  targetRefs:
+    - {kind: Service, group: "", name: sinistres-maillage}
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: [cluster.local/ns/assurance/sa/espace-assure]
+            requestPrincipals: ["*"]
+---
+# Une règle sur une route et un claim : seul un expert poste une expertise.
+# Le waypoint lit le tableau groups du jeton ; le domaine ne voit jamais
+# l'appel refusé.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: sinistres-maillage-expertise
+  namespace: assurance
+spec:
+  targetRefs:
+    - {kind: Service, group: "", name: sinistres-maillage}
+  action: DENY
+  rules:
+    - to:
+        - operation:
+            methods: [POST]
+            paths: ["/v1/sinistres/{*}/expertise"]
+      when:
+        - key: request.auth.claims[groups]
+          notValues: [expert]
+---
+# Les pods de l'API Sinistres acceptent le port 8080 du seul waypoint.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: sinistres-api-par-waypoint
+  namespace: assurance
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: sinistres-api}
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: [cluster.local/ns/assurance/sa/waypoint]
+      to:
+        - operation:
+            ports: ["8080"]
+---
+# Le waypoint reçoit sa configuration d'istiod : une sortie de plus, que la
+# politique réseau par défaut (chapitre VIII.4) refuse.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: waypoint-vers-istiod
+  namespace: assurance
+spec:
+  podSelector:
+    matchLabels: {gateway.networking.k8s.io/gateway-name: waypoint}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: istio-system}
+          podSelector:
+            matchLabels: {app: istiod}
+      ports:
+        - {protocol: TCP, port: 15012}

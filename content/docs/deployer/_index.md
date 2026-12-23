@@ -32,6 +32,8 @@ cluster, observabilité, livraison continue, et l'évolution du domaine.
    PostgreSQL à un instant, mesurer la perte, restaurer le coffre.
 9. **VIII.9** [Tenir la charge](charge/) : mesurer, monter en charge,
    refuser plutôt que tomber.
+10. **VIII.10** [Du sidecar au maillage](maillage/) : Istio ambient, le
+    fil chiffré, une identité plutôt qu'une étiquette, le jeton au waypoint.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

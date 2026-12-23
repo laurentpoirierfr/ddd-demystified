@@ -1,0 +1,19 @@
+  un sinistre de Mme Martin          : S-000002
+  un sinistre d'un autre assuré      : S-000001
+
+== Les mêmes appels, par le sidecar et par le waypoint
+  sans jeton                         : sidecar 401  | waypoint 403 RBAC: access denied
+  de faux en-têtes, sans jeton       : sidecar 401  | waypoint 403 RBAC: access denied
+  un jeton falsifié                  : sidecar 403 Forbidden | waypoint 401 Jwt verification fails
+  Mme Martin, son sinistre           : sidecar 200 regle | waypoint 404 sinistre S-000002 : introuvable
+  Mme Lefebvre, gestionnaire         : sidecar 200 regle | waypoint 404 sinistre S-000001 : introuvable
+  Mme Martin, faux groupe en plus    : sidecar 404 sinistre S-000001 : introuvable | waypoint 404 sinistre S-000001 : introuvable
+  Mme Martin expertise son sinistre  : sidecar 403 l'assuré n'expertise pas son propre dossier | waypoint 403 RBAC: access denied
+  les claims du jeton de Mme Martin  : {"sub":"8d27ef4d-106d-4abf-b4ab-295a22884901","email":"martin@example.com","groups":["assure"]}
+
+== Ce que coûte chacun, au repos (metrics-server)
+  oauth2-proxy, dans chaque pod      : 30 Mio, 6 conteneur(s)
+  ztunnel, un par nœud               : 17 Mio, 1 conteneur(s)
+  le waypoint                        : 27 Mio, 1 conteneur(s)
+  istiod, le plan de contrôle        : 54 Mio, 1 conteneur(s)
+  le plugin CNI, un par nœud         : 28 Mio, 1 conteneur(s)

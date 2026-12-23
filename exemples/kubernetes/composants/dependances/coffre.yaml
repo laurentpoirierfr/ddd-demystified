@@ -100,6 +100,7 @@ spec:
           labels:
             app.kubernetes.io/name: sauvegarde-coffre
         spec:
+          serviceAccountName: sauvegarde-coffre
           restartPolicy: OnFailure
           securityContext:
             runAsNonRoot: true
@@ -134,3 +135,12 @@ spec:
           volumes:
             - name: sauvegardes
               persistentVolumeClaim: {claimName: sauvegardes-coffre}
+---
+# Son propre compte de service (chapitre VIII.10) : sans jeton de l'API de
+# Kubernetes, comme le compte par défaut, mais une identité à lui, que le
+# maillage prouve à chaque connexion.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sauvegarde-coffre
+automountServiceAccountToken: false

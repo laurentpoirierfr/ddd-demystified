@@ -64,4 +64,5 @@ reprend celui de la précédente.
   - **VIII.7** [Faire évoluer le domaine](deployer/evolution/)
   - **VIII.8** [La reprise après sinistre](deployer/reprise/)
   - **VIII.9** [Tenir la charge](deployer/charge/)
+  - **VIII.10** [Du sidecar au maillage](deployer/maillage/)
 - **[Annexes](annexes/)**

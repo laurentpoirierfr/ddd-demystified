@@ -19,6 +19,7 @@ spec:
       labels:
         app.kubernetes.io/name: pgbouncer
     spec:
+      serviceAccountName: pgbouncer
       securityContext:
         runAsNonRoot: true
         runAsUser: 70
@@ -65,3 +66,10 @@ spec:
     app.kubernetes.io/name: pgbouncer
   ports:
     - {name: pgbouncer, port: 6432, targetPort: pgbouncer}
+---
+# Son propre compte de service (chapitre VIII.10), sans jeton.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pgbouncer
+automountServiceAccountToken: false

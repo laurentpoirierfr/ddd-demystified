@@ -343,11 +343,18 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   (policy-controller ou Kyverno), la promotion d'un environnement à
   l'autre
 ### Annexes
-- [ ] **VIII.10 Du sidecar au maillage** : Istio (mTLS, identités SPIFFE,
-  RequestAuthentication, AuthorizationPolicy) comparé à oauth2-proxy devant
-  le même service, au regard du registre des menaces (idée de
-  l'utilisateur, 2026-12-21) ; répond aux deux limites de VIII.4 : une
-  étiquette n'est pas une identité, les échanges en clair entre pods
+- [x] **VIII.10 Du sidecar au maillage** : Istio 1.32.2 en mode ambient
+  (charts de l'archive GitHub vérifiée, capture DNS coupée pour
+  *.localhost, seccomp des waypoints), un compte de service par service,
+  le fil écouté par tcpdump avant et après, le piège du port 15008 (8080
+  rouvert), 15 AuthorizationPolicy par identité tirées de la matrice de
+  VIII.4, l'identité empruntée par le compte de service, un waypoint avec
+  RequestAuthentication à côté d'oauth2-proxy (rôles en tableau perdus),
+  la mémoire comparée. Sinistres 1.2.1 : numéros au-delà de S-999999.
+  Le reste du livre tourne hors du maillage. Fait le 2026-12-23. Reste
+  possible : lier compte de service et Deployment par une politique
+  d'admission, mTLS vers PostgreSQL et Redpanda sans maillage, le
+  maillage sur plusieurs nœuds
 
 - [ ] **A Glossaire DDD** : les termes du DDD et de la sécurité, en français
   et en anglais

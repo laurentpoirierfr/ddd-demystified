@@ -633,7 +633,7 @@ paths:
             description: Numéro du sinistre
             examples:
               - S-000001
-            pattern: ^S-[0-9]{6}$
+            pattern: ^S-[0-9]{6,10}$
             type: string
       responses:
         "200":
@@ -663,7 +663,7 @@ paths:
             description: Numéro du sinistre
             examples:
               - S-000001
-            pattern: ^S-[0-9]{6}$
+            pattern: ^S-[0-9]{6,10}$
             type: string
       requestBody:
         content:
@@ -700,7 +700,7 @@ paths:
             description: Numéro du sinistre
             examples:
               - S-000001
-            pattern: ^S-[0-9]{6}$
+            pattern: ^S-[0-9]{6,10}$
             type: string
       requestBody:
         content:
@@ -737,7 +737,7 @@ paths:
             description: Numéro du sinistre
             examples:
               - S-000001
-            pattern: ^S-[0-9]{6}$
+            pattern: ^S-[0-9]{6,10}$
             type: string
       requestBody:
         content:

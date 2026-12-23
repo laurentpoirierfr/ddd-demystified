@@ -14,6 +14,7 @@ spec:
       labels:
         app.kubernetes.io/name: contrats-worker
     spec:
+      serviceAccountName: contrats-worker
       securityContext:
         runAsNonRoot: true
         # L'image dit « nonroot » : un nom, que le kubelet ne peut pas
@@ -70,3 +71,12 @@ spec:
       volumes:
         - name: droits
           configMap: {name: contrats-droits}
+---
+# Son propre compte de service (chapitre VIII.10) : sans jeton de l'API de
+# Kubernetes, comme le compte par défaut, mais une identité à lui, que le
+# maillage prouve à chaque connexion.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: contrats-worker
+automountServiceAccountToken: false

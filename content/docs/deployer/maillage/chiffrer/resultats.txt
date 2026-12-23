@@ -1,0 +1,32 @@
+== Hors du maillage
+  conteneurs d'un pod de Contrats    : migrer droits oauth2-proxy api
+  lire le contrat H-28695931         : 200
+  déclarer un sinistre               : 201
+  sur le fil, entre les pods :
+  le jeton de Mme Martin             : 2 fois, « Bearer eyJhbGciOiJS »
+  son courriel                       : 3 fois
+  le numéro du contrat               : 4 fois
+  paquets vers le port 15008         : 0
+
+== Dans le maillage ambient
+  conteneurs d'un pod de Contrats    : migrer droits oauth2-proxy api
+  lire le contrat H-28695931         : 200
+  déclarer un sinistre               : 201
+  sur le fil, entre les pods :
+  le jeton de Mme Martin             : 0 fois
+  son courriel                       : 0 fois
+  le numéro du contrat               : 0 fois
+  paquets vers le port 15008         : 11880
+
+== Ce qui tourne en plus, dans istio-system
+  istio-cni-node                     : 1 pod(s)
+  istiod                             : 1 pod(s)
+  ztunnel                            : 1 pod(s)
+
+== Les identités : un certificat par compte de service
+  identités dans le maillage         : 14
+  espace-assure                      : spiffe://cluster.local/ns/assurance/sa/espace-assure
+  contrats-api                       : spiffe://cluster.local/ns/assurance/sa/contrats-api
+  sinistres-api                      : spiffe://cluster.local/ns/assurance/sa/sinistres-api
+  traefik                            : spiffe://cluster.local/ns/traefik/sa/traefik
+  durée de vie d'un certificat       : 24 heures

@@ -15,6 +15,7 @@ spec:
       labels:
         app.kubernetes.io/name: redpanda
     spec:
+      serviceAccountName: redpanda
       securityContext:
         runAsNonRoot: true
         runAsUser: 101
@@ -76,6 +77,7 @@ spec:
       labels:
         app.kubernetes.io/name: redpanda-comptes
     spec:
+      serviceAccountName: redpanda-comptes
       restartPolicy: OnFailure
       securityContext:
         runAsNonRoot: true
@@ -129,3 +131,17 @@ spec:
   ports:
     - {name: kafka, port: 9092, targetPort: kafka}
     - {name: admin, port: 9644, targetPort: admin}
+---
+# Son propre compte de service (chapitre VIII.10), sans jeton.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: redpanda
+automountServiceAccountToken: false
+---
+# Son propre compte de service (chapitre VIII.10), sans jeton.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: redpanda-comptes
+automountServiceAccountToken: false

@@ -120,6 +120,7 @@ spec:
           labels:
             app.kubernetes.io/name: sauvegarde-postgres
         spec:
+          serviceAccountName: sauvegarde-postgres
           restartPolicy: OnFailure
           securityContext:
             runAsNonRoot: true
@@ -164,3 +165,10 @@ spec:
           volumes:
             - name: archives
               persistentVolumeClaim: {claimName: archives-postgres}
+---
+# Son propre compte de service (chapitre VIII.10), sans jeton.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sauvegarde-postgres
+automountServiceAccountToken: false

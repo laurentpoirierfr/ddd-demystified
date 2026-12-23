@@ -203,8 +203,9 @@ devient un lien quand il est publié.
 - **VIII.9** [Tenir la charge](docs/deployer/charge/) : la tempête,
   des déclarations par milliers ; la chaîne d'audit scellée par lots,
   l'autoscaler, PgBouncer, et les limites à l'entrée.
-- **VIII.10** Du sidecar au maillage : Istio, mTLS et identités de service,
-  comparé à oauth2-proxy.
+- **VIII.10** [Du sidecar au maillage](docs/deployer/maillage/) : Istio
+  ambient, le fil chiffré, une identité plutôt qu'une étiquette, le jeton
+  au waypoint comparé à oauth2-proxy.
 - **VIII.11** Déployer depuis git : Argo CD, les secrets hors du dépôt,
   l'admission des seules images signées.
 

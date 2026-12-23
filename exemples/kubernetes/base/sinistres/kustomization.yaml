@@ -6,6 +6,7 @@ kind: Kustomization
 resources:
   - api.yaml
   - worker.yaml
+  - hpa.yaml
 configMapGenerator:
   - name: sinistres
     literals:

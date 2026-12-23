@@ -30,6 +30,8 @@ cluster, observabilité, livraison continue, et l'évolution du domaine.
    interruption.
 8. **VIII.8** [La reprise après sinistre](reprise/) : restaurer
    PostgreSQL à un instant, mesurer la perte, restaurer le coffre.
+9. **VIII.9** [Tenir la charge](charge/) : mesurer, monter en charge,
+   refuser plutôt que tomber.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

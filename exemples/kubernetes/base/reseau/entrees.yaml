@@ -149,8 +149,26 @@ spec:
             matchLabels: {app.kubernetes.io/name: keycloak}
         - podSelector:
             matchLabels: {app.kubernetes.io/name: sauvegarde-postgres}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: pgbouncer}
       ports:
         - {protocol: TCP, port: 5432}
+---
+# PgBouncer (chapitre VIII.9) : la seule API Sinistres.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vers-pgbouncer
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: pgbouncer}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: sinistres-api}
+      ports:
+        - {protocol: TCP, port: 6432}
 ---
 # Le coffre : Contrats, Sinistres et la sauvegarde.
 apiVersion: networking.k8s.io/v1

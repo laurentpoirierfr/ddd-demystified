@@ -10,6 +10,43 @@ import (
 	"time"
 )
 
+const auditEnAttente = `-- name: AuditEnAttente :many
+SELECT id, le, acteur_id, acteur, roles, geste, objet, decision, motif, quoi, version FROM audit_attente ORDER BY id LIMIT $1
+`
+
+// Les entrées à sceller, dans l'ordre d'arrivée.
+func (q *Queries) AuditEnAttente(ctx context.Context, limit int32) ([]AuditAttente, error) {
+	rows, err := q.db.Query(ctx, auditEnAttente, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []AuditAttente{}
+	for rows.Next() {
+		var i AuditAttente
+		if err := rows.Scan(
+			&i.ID,
+			&i.Le,
+			&i.ActeurID,
+			&i.Acteur,
+			&i.Roles,
+			&i.Geste,
+			&i.Objet,
+			&i.Decision,
+			&i.Motif,
+			&i.Quoi,
+			&i.Version,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const avancerTeteAudit = `-- name: AvancerTeteAudit :exec
 UPDATE audit_tete SET seq = $1, empreinte = $2
 `
@@ -101,6 +138,50 @@ func (q *Queries) LireAudit(ctx context.Context) ([]Audit, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const mettreEnAttenteAudit = `-- name: MettreEnAttenteAudit :exec
+INSERT INTO audit_attente (le, acteur_id, acteur, roles, geste, objet, decision, motif, quoi, version)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+`
+
+type MettreEnAttenteAuditParams struct {
+	Le       time.Time
+	ActeurID string
+	Acteur   string
+	Roles    []string
+	Geste    string
+	Objet    string
+	Decision string
+	Motif    string
+	Quoi     string
+	Version  int32
+}
+
+// L'entrée du geste, dans sa transaction ; scellée plus tard, par lots.
+func (q *Queries) MettreEnAttenteAudit(ctx context.Context, arg MettreEnAttenteAuditParams) error {
+	_, err := q.db.Exec(ctx, mettreEnAttenteAudit,
+		arg.Le,
+		arg.ActeurID,
+		arg.Acteur,
+		arg.Roles,
+		arg.Geste,
+		arg.Objet,
+		arg.Decision,
+		arg.Motif,
+		arg.Quoi,
+		arg.Version,
+	)
+	return err
+}
+
+const retirerAttenteAudit = `-- name: RetirerAttenteAudit :exec
+DELETE FROM audit_attente WHERE id = ANY($1::bigint[])
+`
+
+func (q *Queries) RetirerAttenteAudit(ctx context.Context, ids []int64) error {
+	_, err := q.db.Exec(ctx, retirerAttenteAudit, ids)
+	return err
 }
 
 const teteAudit = `-- name: TeteAudit :one

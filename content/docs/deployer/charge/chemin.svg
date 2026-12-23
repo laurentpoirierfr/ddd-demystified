@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-labelledby="titre">
+  <title id="titre">Le chemin d'une déclaration de sinistre pendant la tempête, et les goulots dans l'ordre où la mesure les a trouvés. La charge (k6) passe par Traefik, où deux limites refusent vite ce qui dépasse : par session, et un plafond d'appels en cours pour tous. Puis le BFF, avec son autoscaler (2 à 6 pods) et 256 Mio ; il était tombé faute de mémoire. Puis l'API Sinistres, avec son autoscaler (2 à 8 pods). Puis PgBouncer, qui met les connexions en commun : sans lui, PostgreSQL refusait des connexions. Enfin PostgreSQL, où la chaîne d'audit, verrouillée à chaque geste, limitait tout le système ; le worker la scelle maintenant par lots. Le dernier goulot est la machine elle-même.</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}
+    .s{font-size:12px;fill:#4b5563}
+    .box{fill:#fff;stroke:#9ca3af;stroke-width:1.2}
+    .fix{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    .bad{fill:#fee2e2;stroke:#b91c1c;stroke-width:1.2}
+    .n{fill:#b91c1c}
+    .nt{fill:#fff;font-size:12px;font-weight:700}
+    .l{fill:none;stroke:#374151;stroke-width:1.3}
+    .fl{fill:#374151}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}
+      .box{fill:#1f2937;stroke:#6b7280}.fix{fill:#0c4a6e;stroke:#7dd3fc}
+      .bad{fill:#7f1d1d;stroke:#f87171}.n{fill:#f87171}.nt{fill:#111827}
+      .l{stroke:#d1d5db}.fl{fill:#d1d5db}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fl"/></marker>
+  </defs>
+
+  <!-- le chemin -->
+  <rect x="20" y="40" width="110" height="70" rx="6" class="box"/>
+  <text x="75" y="70" text-anchor="middle" class="b">k6</text>
+  <text x="75" y="88" text-anchor="middle" class="s">la tempête</text>
+
+  <rect x="160" y="40" width="130" height="70" rx="6" class="box"/>
+  <text x="225" y="70" text-anchor="middle" class="b">Traefik</text>
+  <text x="225" y="88" text-anchor="middle" class="s">l'entrée</text>
+
+  <rect x="320" y="40" width="130" height="70" rx="6" class="box"/>
+  <text x="385" y="70" text-anchor="middle" class="b">BFF</text>
+  <text x="385" y="88" text-anchor="middle" class="s">espace assuré</text>
+
+  <rect x="480" y="40" width="130" height="70" rx="6" class="box"/>
+  <text x="545" y="70" text-anchor="middle" class="b">API Sinistres</text>
+  <text x="545" y="88" text-anchor="middle" class="s">derrière son sidecar</text>
+
+  <rect x="640" y="40" width="110" height="70" rx="6" class="box"/>
+  <text x="695" y="70" text-anchor="middle" class="b">PgBouncer</text>
+  <text x="695" y="88" text-anchor="middle" class="s">2 pods</text>
+
+  <rect x="780" y="40" width="100" height="70" rx="6" class="box"/>
+  <text x="830" y="70" text-anchor="middle" class="b">PostgreSQL</text>
+  <text x="830" y="88" text-anchor="middle" class="s">100 connexions</text>
+
+  <path d="M130,75 H158" class="l" marker-end="url(#f)"/>
+  <path d="M290,75 H318" class="l" marker-end="url(#f)"/>
+  <path d="M450,75 H478" class="l" marker-end="url(#f)"/>
+  <path d="M610,75 H638" class="l" marker-end="url(#f)"/>
+  <path d="M750,75 H778" class="l" marker-end="url(#f)"/>
+
+  <!-- ce qui a cédé -->
+  <text x="20" y="150" class="b">Ce qui a cédé, dans l'ordre</text>
+
+  <rect x="780" y="165" width="100" height="62" rx="6" class="bad"/>
+  <circle cx="780" cy="165" r="11" class="n"/><text x="780" y="169" text-anchor="middle" class="nt">1</text>
+  <text x="830" y="190" text-anchor="middle" class="s">la chaîne</text>
+  <text x="830" y="206" text-anchor="middle" class="s">d'audit</text>
+
+  <rect x="320" y="165" width="130" height="62" rx="6" class="bad"/>
+  <circle cx="320" cy="165" r="11" class="n"/><text x="320" y="169" text-anchor="middle" class="nt">2</text>
+  <text x="385" y="190" text-anchor="middle" class="s">la mémoire,</text>
+  <text x="385" y="206" text-anchor="middle" class="s">OOMKilled</text>
+
+  <rect x="640" y="165" width="110" height="62" rx="6" class="bad"/>
+  <circle cx="640" cy="165" r="11" class="n"/><text x="640" y="169" text-anchor="middle" class="nt">3</text>
+  <text x="695" y="190" text-anchor="middle" class="s">« too many</text>
+  <text x="695" y="206" text-anchor="middle" class="s">clients »</text>
+
+  <!-- les réponses -->
+  <text x="20" y="262" class="b">La réponse</text>
+
+  <rect x="160" y="277" width="130" height="62" rx="6" class="fix"/>
+  <text x="225" y="302" text-anchor="middle" class="s">429 par session,</text>
+  <text x="225" y="318" text-anchor="middle" class="s">plafond pour tous</text>
+
+  <rect x="320" y="277" width="130" height="62" rx="6" class="fix"/>
+  <text x="385" y="302" text-anchor="middle" class="s">autoscaler 2 à 6,</text>
+  <text x="385" y="318" text-anchor="middle" class="s">256 Mio</text>
+
+  <rect x="480" y="277" width="130" height="62" rx="6" class="fix"/>
+  <text x="545" y="302" text-anchor="middle" class="s">autoscaler 2 à 8,</text>
+  <text x="545" y="318" text-anchor="middle" class="s">demande de 200m</text>
+
+  <rect x="640" y="277" width="110" height="62" rx="6" class="fix"/>
+  <text x="695" y="302" text-anchor="middle" class="s">mode</text>
+  <text x="695" y="318" text-anchor="middle" class="s">transaction</text>
+
+  <rect x="780" y="277" width="100" height="62" rx="6" class="fix"/>
+  <text x="830" y="302" text-anchor="middle" class="s">scellée</text>
+  <text x="830" y="318" text-anchor="middle" class="s">par lots</text>
+
+  <text x="20" y="190" class="s">4. et enfin la machine :</text>
+  <text x="20" y="206" class="s">16 cœurs pour tout</text>
+</svg>

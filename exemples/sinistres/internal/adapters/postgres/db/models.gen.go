@@ -26,6 +26,20 @@ type Audit struct {
 	Empreinte  []byte
 }
 
+type AuditAttente struct {
+	ID       int64
+	Le       time.Time
+	ActeurID string
+	Acteur   string
+	Roles    []string
+	Geste    string
+	Objet    string
+	Decision string
+	Motif    string
+	Quoi     string
+	Version  int32
+}
+
 type AuditTete struct {
 	Seule     bool
 	Seq       int64

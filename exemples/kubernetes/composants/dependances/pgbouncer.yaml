@@ -1,0 +1,67 @@
+# PgBouncer, devant PostgreSQL (chapitre VIII.9). L'autoscaler multiplie
+# les pods de l'API Sinistres ; chacun ouvre jusqu'à dix connexions, et
+# PostgreSQL n'en accepte que cent : sous la tempête, « too many clients ».
+# Deux pods de PgBouncer, vingt connexions chacun vers PostgreSQL, quel que
+# soit le nombre de pods de l'API.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pgbouncer
+  labels:
+    app.kubernetes.io/name: pgbouncer
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pgbouncer
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pgbouncer
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: pgbouncer
+          image: docker.io/edoburu/pgbouncer:v1.26.2-p0
+          # Sans le script d'entrée de l'image, qui écrirait sa propre
+          # configuration à partir de variables d'environnement.
+          command: [/usr/bin/pgbouncer, /etc/pgbouncer/pgbouncer.ini]
+          ports:
+            - {name: pgbouncer, containerPort: 6432}
+          readinessProbe:
+            tcpSocket: {port: pgbouncer}
+            periodSeconds: 5
+          lifecycle:
+            preStop:
+              sleep: {seconds: 5}
+          volumeMounts:
+            - {name: config, mountPath: /etc/pgbouncer}
+            - {name: comptes, mountPath: /etc/pgbouncer-comptes}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: {cpu: 100m, memory: 32Mi}
+            limits: {memory: 128Mi}
+      volumes:
+        - name: config
+          configMap: {name: pgbouncer}
+        - name: comptes
+          secret: {secretName: pgbouncer-comptes}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pgbouncer
+spec:
+  selector:
+    app.kubernetes.io/name: pgbouncer
+  ports:
+    - {name: pgbouncer, port: 6432, targetPort: pgbouncer}

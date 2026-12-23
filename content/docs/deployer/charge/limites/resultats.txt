@@ -1,0 +1,22 @@
+== Un client qui insiste : une seule session, 100 déclarations par seconde
+  demandé 100/s, obtenu 100/s, abandonnées 0
+  durée p50 1 ms, p95 64 ms, p99 65 ms
+  codes : 201 × 220, 429 × 1781
+
+== La tempête : 200 assurés, 2400 déclarations par seconde, sans plafond
+  demandé 2400/s, obtenu 636/s, abandonnées 49978
+  durée p50 984 ms, p95 3597 ms, p99 10000 ms
+  codes : 0 × 357, 201 × 21666
+
+== La même, avec le plafond d'appels en cours
+  plafond                            : 100 appels en cours
+  demandé 2400/s, obtenu 2361/s, abandonnées 1001
+  durée p50 62 ms, p95 115 ms, p99 142 ms
+  codes : 201 × 42307, 429 × 28688
+
+== Vider le nœud : l'éviction des pods de l'API Sinistres, un à un
+  budget                             : au plus 1 pod absent à la fois
+  premier pod                        : accordée
+  second pod, aussitôt               : refusée : Cannot evict pod as it would violate the pod's disruption budget
+  second pod, remplaçant prêt        : accordée
+  pods prêts                         : 2

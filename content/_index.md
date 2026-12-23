@@ -200,8 +200,9 @@ devient un lien quand il est publié.
   l'archivage des journaux de PostgreSQL et la restauration à un instant ;
   la perte mesurée quand le disque disparaît, les consommateurs à
   replacer ; le coffre restauré à part, les oublis rejoués.
-- **VIII.9** Tenir la charge : un test de charge, la mise à l'échelle
-  automatique, la limitation de débit.
+- **VIII.9** [Tenir la charge](docs/deployer/charge/) : la tempête,
+  des déclarations par milliers ; la chaîne d'audit scellée par lots,
+  l'autoscaler, PgBouncer, et les limites à l'entrée.
 - **VIII.10** Du sidecar au maillage : Istio, mTLS et identités de service,
   comparé à oauth2-proxy.
 - **VIII.11** Déployer depuis git : Argo CD, les secrets hors du dépôt,

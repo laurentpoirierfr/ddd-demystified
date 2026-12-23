@@ -1,0 +1,50 @@
+# Les budgets de perturbation (chapitre VIII.9) : pendant une opération
+# volontaire (vider un nœud pour le mettre à jour, réduire le cluster),
+# Kubernetes n'arrête pas plus d'un pod à la fois de chacun de ces services.
+# L'éviction suivante attend que le remplaçant soit prêt. Une panne, elle,
+# ne demande pas la permission : le budget ne protège que des gestes
+# planifiés.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: contrats-api
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: contrats-api}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: sinistres-api
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: sinistres-api}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: espace-assure
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: espace-assure}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: passerelle
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: passerelle}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: menu
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: menu}

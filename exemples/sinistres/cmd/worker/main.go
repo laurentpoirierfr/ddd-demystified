@@ -19,6 +19,7 @@ import (
 
 	"github.com/ThreeDotsLabs/watermill"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/coffre"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/sinistres/internal/adapters/commandes"
@@ -200,6 +201,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	return runner.Run(ctx, log,
 		runner.HTTPServer(srv, cfg.Shutdown.Timeout, h.ShuttingDown),
 		consumer, journal, tableau, delais, forwarder, reponses, echeancier(sinistres, cfg.Saga.EcheancierInterval, log),
+		scelleur(pool, log),
 	)
 }
 
@@ -216,6 +218,31 @@ func echeancier(s *app.SinistreService, every time.Duration, log *slog.Logger) r
 				log.WarnContext(ctx, "echeancier", "err", err)
 			} else if n > 0 {
 				log.InfoContext(ctx, "echeances", "traitees", n)
+			}
+			select {
+			case <-ctx.Done():
+				return nil
+			case <-t.C:
+			}
+		}
+	}}
+}
+
+// scelleur enchaîne au journal d'audit, toutes les 250 ms, les entrées
+// mises en attente par les gestes (chapitre VIII.9) : un verrou de la tête
+// par lot, et non par geste. Un lot plein est suivi d'un autre sans
+// attendre.
+func scelleur(pool *pgxpool.Pool, log *slog.Logger) runner.Component {
+	return runner.Component{Name: "scelleur", Run: func(ctx context.Context) error {
+		t := time.NewTicker(250 * time.Millisecond)
+		defer t.Stop()
+		for {
+			n, err := postgres.ScellerAudit(ctx, pool, 1000)
+			if err != nil && ctx.Err() == nil {
+				log.WarnContext(ctx, "scelleur", "err", err)
+			}
+			if n == 1000 {
+				continue
 			}
 			select {
 			case <-ctx.Done():

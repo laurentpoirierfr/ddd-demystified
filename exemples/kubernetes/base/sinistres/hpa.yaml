@@ -1,0 +1,29 @@
+# La mise à l'échelle automatique de l'API Sinistres (chapitre VIII.9) :
+# entre 2 et 8 pods, pour tenir l'usage du processeur autour de 70 % de ce
+# que chaque pod demande (resources.requests). Les mesures viennent de
+# metrics-server. Le Deployment ne fixe plus replicas : chaque
+# déploiement le remettrait à sa valeur, contre l'avis de l'autoscaler.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: sinistres-api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: sinistres-api
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 70}
+  behavior:
+    # Monter vite, descendre lentement : une tempête revient par vagues.
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - {type: Percent, value: 100, periodSeconds: 15}
+    scaleDown:
+      stabilizationWindowSeconds: 120

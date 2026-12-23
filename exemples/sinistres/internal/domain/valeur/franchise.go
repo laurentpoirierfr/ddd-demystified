@@ -51,6 +51,12 @@ func (f Franchise) String() string {
 	return fmt.Sprintf("%d %% des dommages, entre %s et %s", f.pourcent, f.min, f.max)
 }
 
+// ApresVetuste retire des dommages la vétusté des biens, p % : un appareil
+// de six ans ne vaut plus le prix du neuf (chapitre VIII.7).
+func ApresVetuste(dommages Montant, p int64) Montant {
+	return dommages.AuDela(dommages.Pourcent(p))
+}
+
 // Indemnite applique la franchise puis le plafond : la règle des
 // conditions générales, écrite avec les objets-valeurs.
 func Indemnite(dommages Montant, f Franchise, plafond Montant) Montant {

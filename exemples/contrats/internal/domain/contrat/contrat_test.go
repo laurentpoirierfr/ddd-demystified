@@ -13,9 +13,9 @@ var t0 = time.Date(2026, 1, 1, 9, 0, 0, 0, time.UTC)
 func garanties() []Garantie {
 	f := valeur.FranchiseFixe(valeur.Euros(300))
 	return []Garantie{
-		{Incendie, f, valeur.Euros(140000)},
-		{DegatDesEaux, f, valeur.Euros(2000)},
-		{CatastropheNaturelle, valeur.FranchiseFixe(valeur.Euros(380)), valeur.Euros(140000)},
+		{Incendie, f, valeur.Euros(140000), 0},
+		{DegatDesEaux, f, valeur.Euros(2000), 0},
+		{CatastropheNaturelle, valeur.FranchiseFixe(valeur.Euros(380)), valeur.Euros(140000), 0},
 	}
 }
 
@@ -46,9 +46,32 @@ func TestSouscrireAppliqueLesRegles(t *testing.T) {
 	}
 }
 
+// TestDommagesElectriques : la garantie ajoutée au chapitre VIII.7 étend
+// l'incendie, et sa vétusté reste bornée.
+func TestDommagesElectriques(t *testing.T) {
+	c := souscrire(t)
+	de := Garantie{DommagesElectriques, valeur.FranchiseFixe(valeur.Euros(150)), valeur.Euros(5000), 30}
+	if err := c.AjouterGarantie(de, t0); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.RetirerGarantie(Incendie, t0); !errors.Is(err, ErrIncendieRequis) {
+		t.Errorf("retirer l'incendie : %v", err)
+	}
+	trop := de
+	trop.Nature, trop.Vetuste = Vol, VetusteMax+1
+	if err := c.AjouterGarantie(trop, t0); !errors.Is(err, ErrVetusteHorsBornes) {
+		t.Errorf("vétusté : %v", err)
+	}
+	_, err := Souscrire("H-1043", Assure{"Mme Martin", "martin@example.com"}, Bien{"Lyon", valeur.Euros(300000)}, t0,
+		[]Garantie{de, garanties()[2]}, t0)
+	if !errors.Is(err, ErrIncendieRequis) {
+		t.Errorf("sans incendie : %v", err)
+	}
+}
+
 func TestUnRefusNeModifieRienEtNeProduitRien(t *testing.T) {
 	c := souscrire(t)
-	if evs := c.RetirerEvenements(); len(evs) != 1 || evs[0].Type() != "contrat.souscrit.v1" {
+	if evs := c.RetirerEvenements(); len(evs) != 1 || evs[0].Type() != "contrat.souscrit.v2" {
 		t.Fatalf("événements : %v", evs)
 	}
 	err := c.ChangerBien(Bien{"Bordeaux", valeur.Euros(100000)}, t0)
@@ -65,7 +88,7 @@ func TestChaqueCommandeProduitSonEvenement(t *testing.T) {
 	c.RetirerEvenements()
 	f := valeur.FranchiseFixe(valeur.Euros(300))
 	for _, err := range []error{
-		c.AjouterGarantie(Garantie{Vol, f, valeur.Euros(8000)}, t0),
+		c.AjouterGarantie(Garantie{Vol, f, valeur.Euros(8000), 0}, t0),
 		c.ModifierPlafond(Incendie, valeur.Euros(200000), t0),
 		c.ChangerBien(Bien{"Bordeaux", valeur.Euros(320000)}, t0),
 		c.RetirerGarantie(Vol, t0),
@@ -79,7 +102,7 @@ func TestChaqueCommandeProduitSonEvenement(t *testing.T) {
 	for _, e := range c.RetirerEvenements() {
 		types = append(types, e.Type())
 	}
-	want := []string{"contrat.garantie-ajoutee.v1", "contrat.plafond-modifie.v1", "contrat.bien-change.v1",
+	want := []string{"contrat.garantie-ajoutee.v2", "contrat.plafond-modifie.v1", "contrat.bien-change.v1",
 		"contrat.garantie-retiree.v1", "contrat.resilie.v1"}
 	if len(types) != len(want) {
 		t.Fatalf("types : %v", types)

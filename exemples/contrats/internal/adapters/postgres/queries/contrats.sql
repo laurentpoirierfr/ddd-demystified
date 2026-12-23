@@ -27,8 +27,8 @@ DELETE FROM garanties WHERE numero = @numero;
 
 -- name: AjouterGaranties :copyfrom
 INSERT INTO garanties (numero, rang, nature, franchise_fixe, franchise_pourcent,
-                       franchise_min, franchise_max, plafond)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+                       franchise_min, franchise_max, plafond, vetuste_pourcent)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);
 
 -- name: EnregistrerContrat :execrows
 -- Verrou optimiste : n'écrit que si la version n'a pas bougé depuis la

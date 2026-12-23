@@ -302,8 +302,16 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   empreinte, dépendances d'Indemnisation mises à jour, syft et cosign
   (registre local, clé locale, fraudes refusées), renovate.json. Fait le
   2026-12-22. GitOps renvoyé à VIII.11
-- [ ] **VIII.7 Faire évoluer le domaine** : une nouvelle garantie, versionner
-  les événements, migrer sans interruption
+- [x] **VIII.7 Faire évoluer le domaine** : garantie dommages-electriques
+  (domaine, API, BFF, écran), vétusté de la garantie (migration 000004
+  additive, contrat.souscrit.v2 et contrat.garantie-ajoutee.v2, Sinistres
+  lit v1 et v2), version 1.1.0 du système, preStop sleep sur les API, le
+  BFF et le menu. Démontré dans le cluster : bon et mauvais ordre, rejeu de
+  la DLQ, déploiement sous charge, retour arrière bloqué par le schéma,
+  renommage destructif, ancien pod qui efface la vétusté. Fait le
+  2026-12-23. Reste possible : la migration en Job avant le déploiement
+  (aujourd'hui dans l'init de chaque pod), la saisie de la vétusté ouverte
+  par un réglage, un outil de rejeu de DLQ
 
 - [ ] **VIII.8 La reprise après sinistre** (idée 7, 2026-12-22) : un
   exercice de restauration réel ; PostgreSQL remis à un instant donné par

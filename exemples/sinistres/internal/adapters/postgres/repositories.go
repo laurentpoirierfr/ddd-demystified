@@ -34,6 +34,10 @@ type garantieDoc struct {
 	MinCentimes  int64  `json:"min_centimes,omitempty"`
 	MaxCentimes  int64  `json:"max_centimes,omitempty"`
 	Plafond      int64  `json:"plafond_centimes"`
+	// Vetuste : ajoutée au chapitre VIII.7. Un document écrit avant reste
+	// lisible (zéro) ; un pod de l'ancienne version qui réécrirait un
+	// document la perdrait, d'où l'ordre de déploiement du chapitre.
+	Vetuste int64 `json:"vetuste_pourcent,omitempty"`
 }
 
 type changementDoc struct {
@@ -46,7 +50,7 @@ const formatJour = "2006-01-02"
 func versGarantieDoc(g couverture.Garantie) garantieDoc {
 	fixe, pc, mn, mx := g.Franchise.Parametres()
 	return garantieDoc{Nature: string(g.Nature), FixeCentimes: fixe.EnCentimes(), Pourcent: pc,
-		MinCentimes: mn.EnCentimes(), MaxCentimes: mx.EnCentimes(), Plafond: g.Plafond.EnCentimes()}
+		MinCentimes: mn.EnCentimes(), MaxCentimes: mx.EnCentimes(), Plafond: g.Plafond.EnCentimes(), Vetuste: g.Vetuste}
 }
 
 func depuisGarantieDoc(g garantieDoc) (couverture.Garantie, error) {
@@ -58,7 +62,7 @@ func depuisGarantieDoc(g garantieDoc) (couverture.Garantie, error) {
 			return couverture.Garantie{}, err
 		}
 	}
-	return couverture.Garantie{Nature: couverture.Nature(g.Nature), Franchise: f, Plafond: centimes(g.Plafond)}, nil
+	return couverture.Garantie{Nature: couverture.Nature(g.Nature), Franchise: f, Plafond: centimes(g.Plafond), Vetuste: g.Vetuste}, nil
 }
 
 func versDocument(ctx context.Context, p donnees, e couverture.Etat) ([]byte, error) {

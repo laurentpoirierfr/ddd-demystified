@@ -163,12 +163,17 @@ func (s *Sinistre) EnregistrerExpertise(dommages valeur.Montant, maintenant time
 		return s.refuser("expertise")
 	}
 	s.dommages = dommages
-	s.indemnite = valeur.Indemnite(dommages, s.garantie.Franchise, s.garantie.Plafond)
+	retenus := valeur.ApresVetuste(dommages, s.garantie.Vetuste)
+	s.indemnite = valeur.Indemnite(retenus, s.garantie.Franchise, s.garantie.Plafond)
 	if s.indemnite.EstNul() {
 		s.etat = SansIndemnite
 	}
-	s.tracer(maintenant, EvtExpertise, "expertise : dommages %s, franchise %s, plafond %s → indemnité %s",
-		dommages, s.garantie.Franchise.Sur(dommages), s.garantie.Plafond, s.indemnite)
+	vetuste := ""
+	if s.garantie.Vetuste > 0 {
+		vetuste = fmt.Sprintf(", vétusté %d %% → %s", s.garantie.Vetuste, retenus)
+	}
+	s.tracer(maintenant, EvtExpertise, "expertise : dommages %s%s, franchise %s, plafond %s → indemnité %s",
+		dommages, vetuste, s.garantie.Franchise.Sur(retenus), s.garantie.Plafond, s.indemnite)
 	if s.etat == EnExpertise {
 		s.demanderReglement(maintenant)
 	}

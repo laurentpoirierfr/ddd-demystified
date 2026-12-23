@@ -11,7 +11,9 @@
 # --output type=image,rewrite-timestamp=true (BuildKit).
 
 RACINE=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
-VERSION=${VERSION:-1.0.0}
+# La version du système : 1.0.0 jusqu'au chapitre VIII.6, 1.1.0 depuis
+# VIII.7 (la garantie dommages électriques et la vétusté).
+VERSION=${VERSION:-1.1.0}
 REGISTRE=localhost/ddd
 
 # IMAGES : nom → module et arguments de construction.

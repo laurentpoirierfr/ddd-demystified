@@ -43,6 +43,7 @@ const garanties = [
   { nom: 'Vol', quoi: 'Le vol et le vandalisme, après effraction.' },
   { nom: 'Bris de glace', quoi: 'Les vitres, baies vitrées et vérandas.' },
   { nom: 'Catastrophe naturelle', quoi: "Inondation, sécheresse, tempête : après l'arrêté qui la reconnaît." },
+  { nom: 'Dommages électriques', quoi: "Les appareils abîmés par une surtension ou la foudre, avec la garantie incendie." },
 ]
 
 export function GarantiesPage() {

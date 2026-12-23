@@ -49,7 +49,7 @@ type DeclarerEntree struct {
 	Cle  string `header:"Idempotency-Key" pattern:"^[A-Za-z0-9_-]{8,64}$" doc:"Clé choisie par le client : la même déclaration rejouée avec la même clé rend le même dossier"`
 	Body struct {
 		Contrat     string `json:"contrat" pattern:"^[HA]-[0-9]{4,10}$" example:"H-1042"`
-		Nature      string `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle"`
+		Nature      string `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle,dommages-electriques"`
 		Survenu     string `json:"survenu_le" format:"date" example:"2026-03-14"`
 		Description string `json:"description,omitempty" maxLength:"2000"`
 		IBAN        string `json:"iban" doc:"Le compte où verser l'indemnité" example:"FR76 3000 6000 0112 3456 7890 189"`
@@ -84,7 +84,7 @@ type CoordonneesEntree struct {
 type SinistreCorps struct {
 	Numero     string            `json:"numero" example:"S-000001"`
 	Contrat    string            `json:"contrat"`
-	Nature     string            `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle"`
+	Nature     string            `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle,dommages-electriques"`
 	Survenu    string            `json:"survenu_le" format:"date"`
 	Etat       string            `json:"etat" enum:"en_expertise,reglement_demande,coordonnees_a_rectifier,regle,sans_indemnite,refuse,annulation_demandee,a_recouvrer"`
 	Motif      string            `json:"motif,omitempty"`

@@ -9,7 +9,7 @@ weight: 3
 
 Les cinq vulnérabilités de l'image d'Indemnisation (page
 [VIII.6.1](../chaine/)) ne venaient pas d'une erreur. Indemnisation avait
-été écrit au chapitre V.6, et personne n'avait relu ses dépendances
+été écrit au chapitre V.5, et personne n'avait relu ses dépendances
 depuis ; Contrats et Sinistres, modifiés plus souvent, avaient suivi.
 Une dépendance ne se met pas à jour toute seule, et personne n'y pense
 quand tout marche.

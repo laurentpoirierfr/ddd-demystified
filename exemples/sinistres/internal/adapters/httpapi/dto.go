@@ -14,7 +14,7 @@ type ContratEntree struct {
 // VerifierEntree pose la question : ce dommage, ce jour-là, est-il couvert ?
 type VerifierEntree struct {
 	ContratEntree
-	Nature string `query:"nature" required:"true" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle"`
+	Nature string `query:"nature" required:"true" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle,dommages-electriques"`
 	Date   string `query:"date" required:"true" format:"date" doc:"Jour du sinistre" example:"2026-03-10"`
 }
 
@@ -24,6 +24,7 @@ type GarantieCorps struct {
 	PlafondCentimes   int64  `json:"plafond_centimes"`
 	FranchiseFixe     int64  `json:"franchise_fixe_centimes,omitempty"`
 	FranchisePourcent int64  `json:"franchise_pourcent,omitempty"`
+	VetustePourcent   int64  `json:"vetuste_pourcent,omitempty"`
 }
 
 // ChangementCorps est un changement du contrat.
@@ -62,7 +63,7 @@ const formatJour = "2006-01-02"
 
 func versGarantie(g couverture.Garantie) GarantieCorps {
 	fixe, pc, _, _ := g.Franchise.Parametres()
-	return GarantieCorps{Nature: string(g.Nature), PlafondCentimes: g.Plafond.EnCentimes(), FranchiseFixe: fixe.EnCentimes(), FranchisePourcent: pc}
+	return GarantieCorps{Nature: string(g.Nature), PlafondCentimes: g.Plafond.EnCentimes(), FranchiseFixe: fixe.EnCentimes(), FranchisePourcent: pc, VetustePourcent: g.Vetuste}
 }
 
 func versCorps(c *couverture.Couverture) CouvertureCorps {

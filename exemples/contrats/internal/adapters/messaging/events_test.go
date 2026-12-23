@@ -32,7 +32,7 @@ func TestEncodeDecode(t *testing.T) {
 		t.Fatalf("%s %v %v", topic, msg, err)
 	}
 	for k, v := range map[string]string{
-		HeaderSpecVersion: "1.0", HeaderID: "msg-1", HeaderType: "contrat.souscrit.v1", HeaderSource: Source,
+		HeaderSpecVersion: "1.0", HeaderID: "msg-1", HeaderType: "contrat.souscrit.v2", HeaderSource: Source,
 		HeaderSubject: "H-1042", HeaderTime: "2026-11-21T12:00:00Z", HeaderContentType: "application/json",
 	} {
 		if got := msg.Metadata.Get(k); got != v {
@@ -54,6 +54,29 @@ func TestEncodeDecode(t *testing.T) {
 	}
 	if string(msg.Payload) != `{"contrat":"H-1042","nature":"degat-des-eaux","ancien_centimes":200000,"nouveau_centimes":500000,"le":"2026-11-21T12:00:00Z"}` {
 		t.Errorf("données publiques : %s", msg.Payload)
+	}
+}
+
+// TestV1EtV2 : la v2 porte la vétusté ; une v1 du journal se lit encore,
+// sans vétusté (chapitre VIII.7).
+func TestV1EtV2(t *testing.T) {
+	g := contrat.Garantie{Nature: contrat.DommagesElectriques, Franchise: valeur.FranchiseFixe(valeur.Euros(150)),
+		Plafond: valeur.Euros(5000), Vetuste: 30}
+	_, msg, err := Encode(contrat.GarantieAjoutee{Contrat: "H-1042", Garantie: g, Le: t0}, "msg-3", t0)
+	if err != nil || msg.Metadata.Get(HeaderType) != "contrat.garantie-ajoutee.v2" {
+		t.Fatalf("%v %v", msg, err)
+	}
+	if want := `{"contrat":"H-1042","garantie":{"nature":"dommages-electriques","franchise":{"fixe_centimes":15000},"plafond_centimes":500000,"vetuste_pourcent":30},"le":"2026-11-21T12:00:00Z"}`; string(msg.Payload) != want {
+		t.Errorf("données v2 : %s", msg.Payload)
+	}
+	if back, err := Decode(msg); err != nil || back.(contrat.GarantieAjoutee).Garantie != g {
+		t.Errorf("v2 relue : %+v %v", back, err)
+	}
+	v1 := message.NewMessage("msg-4", []byte(`{"contrat":"H-1042","garantie":{"nature":"vol","franchise":{"fixe_centimes":30000},"plafond_centimes":800000},"le":"2026-11-21T12:00:00Z"}`))
+	v1.Metadata.Set(HeaderType, "contrat.garantie-ajoutee.v1")
+	back, err := Decode(v1)
+	if err != nil || back.(contrat.GarantieAjoutee).Garantie.Vetuste != 0 || back.(contrat.GarantieAjoutee).Garantie.Nature != contrat.Vol {
+		t.Errorf("v1 relue : %+v %v", back, err)
 	}
 }
 

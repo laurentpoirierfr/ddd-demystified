@@ -63,8 +63,12 @@ type ContratResilie struct {
 	Le      time.Time
 }
 
-func (ContratSouscrit) Type() string { return "contrat.souscrit.v1" }
-func (GarantieAjoutee) Type() string { return "contrat.garantie-ajoutee.v1" }
+// v2 (chapitre VIII.7) : la garantie porte sa vétusté. Un lecteur de la v1
+// qui l'ignorerait rembourserait au prix du neuf : le champ est nouveau,
+// mais l'ignorer change le sens. D'où une nouvelle version, et non un champ
+// de plus dans la v1.
+func (ContratSouscrit) Type() string { return "contrat.souscrit.v2" }
+func (GarantieAjoutee) Type() string { return "contrat.garantie-ajoutee.v2" }
 func (GarantieRetiree) Type() string { return "contrat.garantie-retiree.v1" }
 func (PlafondModifie) Type() string  { return "contrat.plafond-modifie.v1" }
 func (BienChange) Type() string      { return "contrat.bien-change.v1" }

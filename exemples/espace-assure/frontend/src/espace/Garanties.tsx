@@ -14,6 +14,7 @@ export function Garanties({ garanties }: { garanties: Garantie[] }) {
             <strong>{nature(g.nature)}</strong>
             <span>Franchise : {franchise(g.franchise)}</span>
             <span>Plafond : {euros(g.plafond_centimes)}</span>
+            {g.vetuste_pourcent ? <span>Vétusté : {g.vetuste_pourcent} %</span> : null}
           </div>
         ))}
       </div>

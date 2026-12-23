@@ -19,11 +19,13 @@ import (
 type Nature string
 
 // Garantie est ce que Sinistres retient d'une garantie : de quoi calculer
-// une indemnité.
+// une indemnité. Vetuste, en pour cent, est arrivée avec la v2 des
+// événements de Contrats (chapitre VIII.7) ; zéro pour les garanties v1.
 type Garantie struct {
 	Nature    Nature
 	Franchise valeur.Franchise
 	Plafond   valeur.Montant
+	Vetuste   int64
 }
 
 // Changement est une trace : ce qui a changé dans le contrat, et quand.

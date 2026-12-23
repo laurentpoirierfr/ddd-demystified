@@ -37,6 +37,7 @@ func (r iteratorForAjouterGaranties) Values() ([]interface{}, error) {
 		r.rows[0].FranchiseMin,
 		r.rows[0].FranchiseMax,
 		r.rows[0].Plafond,
+		r.rows[0].VetustePourcent,
 	}, nil
 }
 
@@ -45,5 +46,5 @@ func (r iteratorForAjouterGaranties) Err() error {
 }
 
 func (q *Queries) AjouterGaranties(ctx context.Context, arg []AjouterGarantiesParams) (int64, error) {
-	return q.db.CopyFrom(ctx, []string{"garanties"}, []string{"numero", "rang", "nature", "franchise_fixe", "franchise_pourcent", "franchise_min", "franchise_max", "plafond"}, &iteratorForAjouterGaranties{rows: arg})
+	return q.db.CopyFrom(ctx, []string{"garanties"}, []string{"numero", "rang", "nature", "franchise_fixe", "franchise_pourcent", "franchise_min", "franchise_max", "plafond", "vetuste_pourcent"}, &iteratorForAjouterGaranties{rows: arg})
 }

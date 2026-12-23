@@ -13,7 +13,7 @@ func jour(m time.Month, j int) time.Time { return time.Date(2026, m, j, 0, 0, 0,
 func ouverte() *Couverture {
 	f := valeur.FranchiseFixe(valeur.Euros(300))
 	return Ouvrir(ContratOuvert{Numero: "H-1042", Courriel: "martin@example.com", Adresse: "Lyon", Effet: jour(1, 1),
-		Garanties: []Garantie{{"incendie", f, valeur.Euros(140000)}, {"degat-des-eaux", f, valeur.Euros(2000)}}, Le: jour(1, 1)})
+		Garanties: []Garantie{{"incendie", f, valeur.Euros(140000), 0}, {"degat-des-eaux", f, valeur.Euros(2000), 0}}, Le: jour(1, 1)})
 }
 
 func TestCouvre(t *testing.T) {

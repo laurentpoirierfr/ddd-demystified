@@ -25,6 +25,9 @@ cluster, observabilité, livraison continue, et l'évolution du domaine.
 6. **VIII.6** [La livraison continue](livraison/) : la chaîne
    d'intégration, govulncheck et Trivy ; les images épinglées, la
    nomenclature et la signature ; Renovate.
+7. **VIII.7** [Faire évoluer le domaine](evolution/) : une nouvelle
+   garantie, une v2 des événements dans le bon ordre, une migration sans
+   interruption.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

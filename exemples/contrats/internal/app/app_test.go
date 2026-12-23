@@ -32,7 +32,7 @@ func TestSouscrire(t *testing.T) {
 	}
 	// L'événement est dans l'outbox, enregistré avec le contrat.
 	evs := store.Evenements()
-	if len(evs) != 1 || evs[0].Type() != "contrat.souscrit.v1" || evs[0].Concerne() != "H-1042" {
+	if len(evs) != 1 || evs[0].Type() != "contrat.souscrit.v2" || evs[0].Concerne() != "H-1042" {
 		t.Errorf("outbox : %+v", evs)
 	}
 	if _, err := s.Souscrire(context.Background(), souscription("H-1042")); !errors.Is(err, app.ErrDejaExistant) {

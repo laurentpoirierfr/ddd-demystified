@@ -1,0 +1,38 @@
+== Déployer la 1.1.0 sous charge
+  avant                              : Contrats 1.0.0, schéma 3
+  200                                : 6782
+  après                              : Contrats 1.1.0, schéma 4, en 18 s
+
+== L'arrêt d'un pod, avec une pause puis sans
+  avec une pause de 5 s : redémarrer les pods
+  200                                : 6773
+  sans pause : redémarrer les pods
+  000                                : 8
+  200                                : 2384
+  502                                : 24
+  remettre la pause : les pods sans pause s'arrêtent
+  000                                : 8
+  200                                : 2130
+  502                                : 20
+
+== Revenir à la 1.0.0
+  200                                : 23437
+  pod de la 1.0.0                    : Error
+    migrations: no migration found for version 4: read down for version 4 migrations: file does not exist
+  pods de la 1.1.0, prêts            : 2
+  après rollout undo                 : Contrats 1.1.0, schéma 4
+
+== Une migration qui renomme une colonne, sous charge
+  200                                : 1480
+  500                                : 1864
+    lister les garanties : ERROR: column "plafond" does not exist (SQLSTATE 42703)
+
+== Un pod de la 1.0.0, au milieu du déploiement
+  souscrire H-21046148, en 1.1.0     : 201, vétusté 30 %
+  Sinistres connaît le contrat       : oui
+  plafond incendie, en 1.0.0         : 200
+  vétusté, dans Contrats             : 0 %
+  vétusté, dans Sinistres            : 30 %
+  souscrire avec vétusté, en 1.0.0   : 422
+    body.garanties[2].nature : valeur hors de la liste "incendie, degat-des-eaux, vol, bris-de-glace, catastrophe-naturelle"
+    body.garanties[2].vetuste_pourcent : unexpected property

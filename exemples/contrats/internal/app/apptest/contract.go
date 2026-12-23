@@ -25,7 +25,7 @@ func Garanties() []contrat.Garantie {
 	p, _ := valeur.FranchiseProportionnelle(10, valeur.Euros(380), valeur.Euros(1500))
 	return []contrat.Garantie{
 		{Nature: contrat.Incendie, Franchise: f, Plafond: valeur.Euros(140000)},
-		{Nature: contrat.DegatDesEaux, Franchise: f, Plafond: valeur.Euros(2000)},
+		{Nature: contrat.DegatDesEaux, Franchise: f, Plafond: valeur.Euros(2000), Vetuste: 20},
 		{Nature: contrat.CatastropheNaturelle, Franchise: p, Plafond: valeur.Euros(140000)},
 	}
 }

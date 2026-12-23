@@ -48,6 +48,15 @@ spec:
           livenessProbe:
             httpGet: {path: /health/live, port: http}
             periodSeconds: 10
+          # Avant l'arrêt, une pause : le retrait du pod des points d'accès
+          # (Endpoints, puis Traefik) se propage pendant que le pod reçoit
+          # SIGTERM. Sans elle, l'API ferme son port alors que Traefik lui
+          # envoie encore des appels : des 502 à chaque déploiement
+          # (chapitre VIII.7). L'image distroless n'a pas de commande sleep :
+          # l'action sleep est celle du kubelet.
+          lifecycle:
+            preStop:
+              sleep: {seconds: 5}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

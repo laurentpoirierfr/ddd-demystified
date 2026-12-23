@@ -1,0 +1,27 @@
+== Avant : la version 1.0.0 partout
+  versions                           : Contrats 1.0.0, Sinistres 1.0.0, schéma de Contrats 3
+  souscrire, avec la garantie        : 422
+    body.garanties[2].nature : valeur hors de la liste "incendie, degat-des-eaux, vol, bris-de-glace, catastrophe-naturelle"
+    body.garanties[2].vetuste_pourcent : unexpected property
+  souscrire, sans elle               : 201 (H-18959206)
+  Sinistres connaît le contrat       : oui
+  déclarer des dommages électriques  : 422
+    body.nature : valeur hors de la liste "incendie, degat-des-eaux, vol, bris-de-glace, catastrophe-naturelle"
+
+== Sinistres d'abord
+  versions                           : Contrats 1.0.0, Sinistres 1.1.0, schéma de Contrats 3
+  déclarer, sur ce même contrat      : 201, refuse : dommages-electriques : garantie non souscrite
+
+== Puis Contrats
+  versions                           : Contrats 1.1.0, Sinistres 1.1.0, schéma de Contrats 4
+  souscrire, avec la garantie        : 201 (H-18984313)
+    dommages-electriques : franchise 150 €, plafond 5000 €, vétusté 30 %
+  Sinistres connaît le contrat       : oui
+  vétusté, gardée par Sinistres      : 30 %
+  déclarer des dommages électriques  : 201, en_expertise
+  expertise : 1 200 € de dommages    : 200, indemnité 690 €
+    expertise : dommages 1 200,00 €, vétusté 30 % → 840,00 €, franchise 150,00 €, plafond 5 000,00 € → indemnité 690,00 €
+
+== Le journal des contrats
+  H-18959206 (Contrats 1.0.0)        : contrat.souscrit.v1
+  H-18984313 (Contrats 1.1.0)        : contrat.souscrit.v2

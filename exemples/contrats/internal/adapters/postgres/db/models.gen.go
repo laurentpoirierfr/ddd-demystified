@@ -64,6 +64,7 @@ type Garantie struct {
 	FranchiseMin      int64
 	FranchiseMax      int64
 	Plafond           int64
+	VetustePourcent   int32
 }
 
 type ProcessedMessage struct {

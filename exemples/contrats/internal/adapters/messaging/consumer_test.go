@@ -120,7 +120,7 @@ func TestConsumerEndToEnd(t *testing.T) {
 		waitFor(t, "deux courriers", func() bool { return len(courriers(t, e, c.Numero())) == 2 })
 		ns := courriers(t, e, c.Numero())
 		sortes := map[string]bool{ns[0].Sorte: true, ns[1].Sorte: true}
-		if !sortes["contrat.souscrit.v1"] || !sortes["contrat.resilie.v1"] || ns[1].Destinataire != "martin@example.com" {
+		if !sortes["contrat.souscrit.v2"] || !sortes["contrat.resilie.v1"] || ns[1].Destinataire != "martin@example.com" {
 			t.Errorf("%+v", ns)
 		}
 	})

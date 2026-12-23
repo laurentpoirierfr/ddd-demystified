@@ -153,6 +153,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VIII.6.1 | `content/docs/deployer/livraison/chaine/demo.sh` | govulncheck avec le Go du poste puis celui de go.work, les sept images analysées (govulncheck en mode binaire, Trivy) | Podman, Go, govulncheck, jq |
 | VIII.6.2 | `content/docs/deployer/livraison/origine/demo.sh` | un registre local, la nomenclature (syft), la signature et l'attestation (cosign), deux fraudes refusées | Podman, jq, curl |
 | VIII.6.3 | `content/docs/deployer/livraison/mises-a-jour/demo.sh` | Renovate en mode recherche : ce qu'il surveille et ce qu'il proposerait | Podman, jq |
+| VIII.7.1 | `content/docs/deployer/evolution/garantie/demo.sh` | la garantie dommages électriques refusée par la 1.0.0, puis Sinistres et Contrats en 1.1.0 : souscription, déclaration, expertise avec vétusté | Podman, Go, kubectl, minikube, jq, curl |
+| VIII.7.2 | `content/docs/deployer/evolution/versions/demo.sh` | le mauvais ordre : l'événement v2 refusé par Sinistres 1.0.0, rangé dans la DLQ, rejoué | Podman, Go, kubectl, minikube, jq, curl |
+| VIII.7.3 | `content/docs/deployer/evolution/migration/demo.sh` | le déploiement sous charge, la pause avant l'arrêt, le retour arrière, un renommage, un ancien pod qui réécrit | Podman, Go, kubectl, minikube, jq, curl |
 
 ## Licence
 

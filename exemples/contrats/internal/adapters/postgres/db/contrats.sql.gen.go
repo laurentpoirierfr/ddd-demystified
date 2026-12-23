@@ -21,6 +21,7 @@ type AjouterGarantiesParams struct {
 	FranchiseMin      int64
 	FranchiseMax      int64
 	Plafond           int64
+	VetustePourcent   int32
 }
 
 const creerContrat = `-- name: CreerContrat :execrows
@@ -190,7 +191,7 @@ func (q *Queries) ListerContrats(ctx context.Context, arg ListerContratsParams) 
 }
 
 const listerGaranties = `-- name: ListerGaranties :many
-SELECT numero, rang, nature, franchise_fixe, franchise_pourcent, franchise_min, franchise_max, plafond FROM garanties
+SELECT numero, rang, nature, franchise_fixe, franchise_pourcent, franchise_min, franchise_max, plafond, vetuste_pourcent FROM garanties
 WHERE numero = ANY ($1::text[])
 ORDER BY numero, rang
 `
@@ -214,6 +215,7 @@ func (q *Queries) ListerGaranties(ctx context.Context, numeros []string) ([]Gara
 			&i.FranchiseMin,
 			&i.FranchiseMax,
 			&i.Plafond,
+			&i.VetustePourcent,
 		); err != nil {
 			return nil, err
 		}

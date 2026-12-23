@@ -53,7 +53,7 @@ func TestTracePropagation(t *testing.T) {
 			switch {
 			case s.Name() == "contrats send" && s.SpanKind() == trace.SpanKindProducer:
 				send = s
-			case s.Name() == "contrat.souscrit.v1 process" && s.SpanKind() == trace.SpanKindConsumer:
+			case s.Name() == "contrat.souscrit.v2 process" && s.SpanKind() == trace.SpanKindConsumer:
 				process = s
 			}
 		}

@@ -39,10 +39,13 @@ const (
 	Vol                  Nature = "vol"
 	BrisDeGlace          Nature = "bris-de-glace"
 	CatastropheNaturelle Nature = "catastrophe-naturelle"
+	// DommagesElectriques : les appareils abîmés par une surtension ou la
+	// foudre. Ajoutée au chapitre VIII.7 ; elle étend la garantie incendie.
+	DommagesElectriques Nature = "dommages-electriques"
 )
 
 // Natures connues, dans l'ordre d'affichage.
-var Natures = []Nature{Incendie, DegatDesEaux, Vol, BrisDeGlace, CatastropheNaturelle}
+var Natures = []Nature{Incendie, DegatDesEaux, Vol, BrisDeGlace, CatastropheNaturelle, DommagesElectriques}
 
 // Valide dit si la nature existe.
 func (n Nature) Valide() bool {
@@ -55,11 +58,19 @@ func (n Nature) Valide() bool {
 }
 
 // Garantie est une entité locale à l'agrégat, identifiée par sa nature.
+// Vetuste est la part de la valeur perdue avec l'âge des biens, en pour
+// cent, retirée des dommages avant la franchise : un téléviseur de six ans
+// n'est pas remboursé au prix du neuf (chapitre VIII.7). Zéro : rien n'est
+// retiré.
 type Garantie struct {
 	Nature    Nature
 	Franchise valeur.Franchise
 	Plafond   valeur.Montant
+	Vetuste   int64
 }
+
+// VetusteMax borne la vétusté d'une garantie, en pour cent.
+const VetusteMax = 80
 
 // Bien est le logement assuré : un objet-valeur.
 type Bien struct {
@@ -85,6 +96,8 @@ var (
 	ErrCatNatObligatoire = regle("catnat-obligatoire", "la garantie catastrophe naturelle accompagne toute garantie de dommages aux biens")
 	ErrPlafondSuperieur  = regle("plafond-superieur", "le plafond dépasse la valeur déclarée du bien")
 	ErrContratResilie    = regle("contrat-resilie", "contrat résilié : il ne se modifie plus")
+	ErrIncendieRequis    = regle("incendie-requis", "la garantie dommages électriques étend une garantie incendie")
+	ErrVetusteHorsBornes = regle("vetuste-hors-bornes", "la vétusté va de 0 à 80 %")
 	ErrFinAvantEffet     = regle("fin-avant-effet", "la résiliation précède la date d'effet")
 )
 
@@ -213,8 +226,14 @@ func (c *Contrat) verifier() error {
 		if g.Plafond.EnCentimes() > c.bien.Valeur.EnCentimes() {
 			return avec(ErrPlafondSuperieur, "%s, %s pour un bien de %s", g.Nature, g.Plafond, c.bien.Valeur)
 		}
+		if g.Vetuste < 0 || g.Vetuste > VetusteMax {
+			return avec(ErrVetusteHorsBornes, "%s, %d %%", g.Nature, g.Vetuste)
+		}
 	}
-	dommages := vues[Incendie] || vues[DegatDesEaux] || vues[Vol] || vues[BrisDeGlace]
+	if vues[DommagesElectriques] && !vues[Incendie] {
+		return ErrIncendieRequis
+	}
+	dommages := vues[Incendie] || vues[DegatDesEaux] || vues[Vol] || vues[BrisDeGlace] || vues[DommagesElectriques]
 	if dommages && !vues[CatastropheNaturelle] {
 		return ErrCatNatObligatoire
 	}

@@ -51,6 +51,7 @@ func (r contratRepository) ecrireGaranties(ctx context.Context, e contrat.Etat) 
 			Numero: string(e.Numero), Rang: int32(i), Nature: string(g.Nature),
 			FranchiseFixe: fixe.EnCentimes(), FranchisePourcent: int32(pc),
 			FranchiseMin: mn.EnCentimes(), FranchiseMax: mx.EnCentimes(), Plafond: g.Plafond.EnCentimes(),
+			VetustePourcent: int32(g.Vetuste),
 		}
 	}
 	if _, err := r.q.AjouterGaranties(ctx, lignes); err != nil {
@@ -108,7 +109,7 @@ func (r contratRepository) avecGaranties(ctx context.Context, lignes []db.Contra
 			return nil, err
 		}
 		parContrat[g.Numero] = append(parContrat[g.Numero], contrat.Garantie{
-			Nature: contrat.Nature(g.Nature), Franchise: f, Plafond: centimes(g.Plafond),
+			Nature: contrat.Nature(g.Nature), Franchise: f, Plafond: centimes(g.Plafond), Vetuste: int64(g.VetustePourcent),
 		})
 	}
 	res := make([]*contrat.Contrat, len(lignes))

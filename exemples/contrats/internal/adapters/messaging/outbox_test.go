@@ -186,7 +186,7 @@ func TestOutboxToBroker(t *testing.T) {
 		if len(msgs) != 2 {
 			t.Fatalf("%d messages", len(msgs))
 		}
-		for i, typ := range []string{"contrat.souscrit.v1", "contrat.resilie.v1"} {
+		for i, typ := range []string{"contrat.souscrit.v2", "contrat.resilie.v1"} {
 			m := msgs[i]
 			if m.Metadata.Get(messaging.HeaderType) != typ || m.UUID == "" || m.UUID != m.Metadata.Get(messaging.HeaderID) {
 				t.Errorf("%d : uuid %q, metadata %v", i, m.UUID, m.Metadata)

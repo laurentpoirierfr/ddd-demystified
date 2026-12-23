@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-labelledby="titre">
+  <title id="titre">L'ordre de déploiement d'un changement du domaine, en trois temps. Premier temps : Sinistres, le lecteur, passe en 1.1.0 ; il lit les événements v1 et v2 et accepte la nouvelle nature, alors que Contrats publie encore la v1. Deuxième temps : Contrats passe en 1.1.0 ; chaque nouveau pod applique d'abord la migration 4, qui ne fait qu'ajouter une colonne, pendant que les pods 1.0.0 servent encore ; puis Contrats publie la v2. Troisième temps, plus tard : on retire ce qui ne sert plus, quand plus aucun pod de l'ancienne version ne tourne ; le lecteur de la v1 reste tant que le journal contient des v1. Dans le mauvais ordre, Contrats d'abord, la v2 arrive chez un Sinistres qui ne la connaît pas : refusée, rangée dans la DLQ.</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}
+    .s{font-size:12px;fill:#4b5563}
+    .h{font-size:13px;font-weight:600;fill:#374151}
+    .lane{fill:#f9fafb;stroke:#e5e7eb}
+    .old{fill:#fff;stroke:#9ca3af;stroke-width:1.2}
+    .new{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    .mig{fill:#dcfce7;stroke:#15803d;stroke-width:1.2}
+    .later{fill:#fef3c7;stroke:#b45309;stroke-width:1.2;stroke-dasharray:5 3}
+    .bad{fill:#fee2e2;stroke:#b91c1c;stroke-width:1.2}
+    .l{fill:none;stroke:#374151;stroke-width:1.3}
+    .fl{fill:#374151}
+    .grid{stroke:#d1d5db;stroke-dasharray:3 4}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}.h{fill:#d1d5db}
+      .lane{fill:#111827;stroke:#374151}.old{fill:#1f2937;stroke:#6b7280}
+      .new{fill:#0c4a6e;stroke:#7dd3fc}.mig{fill:#14532d;stroke:#4ade80}
+      .later{fill:#78350f;stroke:#fbbf24}.bad{fill:#7f1d1d;stroke:#f87171}
+      .l{stroke:#d1d5db}.fl{fill:#d1d5db}.grid{stroke:#4b5563}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fl"/></marker>
+  </defs>
+
+  <text x="250" y="30" text-anchor="middle" class="h">1. Le lecteur d'abord</text>
+  <text x="500" y="30" text-anchor="middle" class="h">2. Puis le producteur</text>
+  <text x="760" y="30" text-anchor="middle" class="h">3. Plus tard</text>
+  <line x1="375" y1="42" x2="375" y2="330" class="grid"/>
+  <line x1="630" y1="42" x2="630" y2="330" class="grid"/>
+
+  <rect x="20" y="50" width="860" height="80" rx="4" class="lane"/>
+  <text x="32" y="86" class="b">Sinistres</text>
+  <text x="32" y="104" class="s">lecteur</text>
+  <rect x="135" y="62" width="230" height="56" rx="6" class="new"/>
+  <text x="250" y="85" text-anchor="middle" class="b">1.1.0</text>
+  <text x="250" y="104" text-anchor="middle" class="s">lit v1 et v2, déclare la nouvelle nature</text>
+  <rect x="640" y="62" width="230" height="56" rx="6" class="later"/>
+  <text x="755" y="85" text-anchor="middle" class="b">garde le lecteur v1</text>
+  <text x="755" y="104" text-anchor="middle" class="s">tant que le journal contient des v1</text>
+
+  <rect x="20" y="140" width="860" height="80" rx="4" class="lane"/>
+  <text x="32" y="176" class="b">Contrats</text>
+  <text x="32" y="194" class="s">producteur</text>
+  <rect x="135" y="152" width="230" height="56" rx="6" class="old"/>
+  <text x="250" y="175" text-anchor="middle" class="b">1.0.0</text>
+  <text x="250" y="194" text-anchor="middle" class="s">publie la v1</text>
+  <rect x="385" y="152" width="235" height="56" rx="6" class="new"/>
+  <text x="502" y="175" text-anchor="middle" class="b">1.1.0, pod après pod</text>
+  <text x="502" y="194" text-anchor="middle" class="s">publie la v2, vétusté comprise</text>
+  <rect x="640" y="152" width="230" height="56" rx="6" class="later"/>
+  <text x="755" y="175" text-anchor="middle" class="b">plus aucun pod 1.0.0</text>
+  <text x="755" y="194" text-anchor="middle" class="s">l'usage de la colonne peut s'ouvrir</text>
+
+  <rect x="20" y="230" width="860" height="80" rx="4" class="lane"/>
+  <text x="32" y="266" class="b">Schéma</text>
+  <text x="32" y="284" class="s">de Contrats</text>
+  <rect x="135" y="242" width="230" height="56" rx="6" class="old"/>
+  <text x="250" y="265" text-anchor="middle" class="b">version 3</text>
+  <text x="250" y="284" text-anchor="middle" class="s">sans vétusté</text>
+  <rect x="385" y="242" width="235" height="56" rx="6" class="mig"/>
+  <text x="502" y="265" text-anchor="middle" class="b">version 4, avant chaque pod</text>
+  <text x="502" y="284" text-anchor="middle" class="s">ajoute une colonne, valeur par défaut</text>
+  <rect x="640" y="242" width="230" height="56" rx="6" class="later"/>
+  <text x="755" y="265" text-anchor="middle" class="b">retirer, renommer</text>
+  <text x="755" y="284" text-anchor="middle" class="s">dans une version suivante</text>
+  <path d="M502,242 L502,212" class="l" marker-end="url(#f)"/>
+
+  <rect x="135" y="355" width="485" height="60" rx="6" class="bad"/>
+  <text x="377" y="378" text-anchor="middle" class="b">Dans le mauvais ordre : Contrats d'abord</text>
+  <text x="377" y="398" text-anchor="middle" class="s">la v2 arrive chez Sinistres 1.0.0 : refusée, rangée dans la DLQ, à rejouer</text>
+  <text x="20" y="448" class="s">Pointillés : ce qui vient après le déploiement, quand plus rien ne dépend de l'ancienne forme.</text>
+</svg>

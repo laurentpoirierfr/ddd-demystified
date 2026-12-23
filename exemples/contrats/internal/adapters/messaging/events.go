@@ -68,6 +68,13 @@ type garantieV1 struct {
 	PlafondCentimes int64       `json:"plafond_centimes"`
 }
 
+// garantieV2 : la v1 et la vétusté (chapitre VIII.7). Le champ embarqué
+// garde les noms JSON de la v1 au même niveau.
+type garantieV2 struct {
+	garantieV1
+	VetustePourcent int64 `json:"vetuste_pourcent"`
+}
+
 type bienV1 struct {
 	Adresse        string `json:"adresse"`
 	ValeurCentimes int64  `json:"valeur_centimes"`
@@ -78,18 +85,22 @@ type assureV1 struct {
 	Courriel string `json:"courriel"`
 }
 
-type contratSouscritV1 struct {
+// Les v2 de contrat.souscrit et contrat.garantie-ajoutee : la forme de la
+// v1, avec des garanties v2. Les v1 se lisent encore, dans ces structures
+// (la vétusté reste à zéro) : le journal en contient, et un consommateur
+// qui le relit depuis le début doit pouvoir les lire.
+type contratSouscritV2 struct {
 	Contrat   string       `json:"contrat"`
 	Assure    assureV1     `json:"assure"`
 	Bien      bienV1       `json:"bien"`
 	Effet     string       `json:"effet"`
-	Garanties []garantieV1 `json:"garanties"`
+	Garanties []garantieV2 `json:"garanties"`
 	Le        time.Time    `json:"le"`
 }
 
-type garantieAjouteeV1 struct {
+type garantieAjouteeV2 struct {
 	Contrat  string     `json:"contrat"`
-	Garantie garantieV1 `json:"garantie"`
+	Garantie garantieV2 `json:"garantie"`
 	Le       time.Time  `json:"le"`
 }
 
@@ -123,10 +134,11 @@ type contratResilieV1 struct {
 
 const formatJour = "2006-01-02"
 
-func versGarantie(g contrat.Garantie) garantieV1 {
+func versGarantie(g contrat.Garantie) garantieV2 {
 	fixe, pc, mn, mx := g.Franchise.Parametres()
-	return garantieV1{Nature: string(g.Nature), PlafondCentimes: g.Plafond.EnCentimes(), Franchise: franchiseV1{
-		FixeCentimes: fixe.EnCentimes(), Pourcent: pc, MinCentimes: mn.EnCentimes(), MaxCentimes: mx.EnCentimes()}}
+	return garantieV2{garantieV1: garantieV1{Nature: string(g.Nature), PlafondCentimes: g.Plafond.EnCentimes(), Franchise: franchiseV1{
+		FixeCentimes: fixe.EnCentimes(), Pourcent: pc, MinCentimes: mn.EnCentimes(), MaxCentimes: mx.EnCentimes()}},
+		VetustePourcent: g.Vetuste}
 }
 
 func versBien(b contrat.Bien) bienV1 {
@@ -140,14 +152,14 @@ func Encode(e contrat.Evenement, id string, now time.Time) (string, *message.Mes
 	var data any
 	switch ev := e.(type) {
 	case contrat.ContratSouscrit:
-		gs := make([]garantieV1, len(ev.Garanties))
+		gs := make([]garantieV2, len(ev.Garanties))
 		for i, g := range ev.Garanties {
 			gs[i] = versGarantie(g)
 		}
-		data = contratSouscritV1{Contrat: string(ev.Contrat), Assure: assureV1(ev.Assure), Bien: versBien(ev.Bien),
+		data = contratSouscritV2{Contrat: string(ev.Contrat), Assure: assureV1(ev.Assure), Bien: versBien(ev.Bien),
 			Effet: ev.Effet.Format(formatJour), Garanties: gs, Le: ev.Le}
 	case contrat.GarantieAjoutee:
-		data = garantieAjouteeV1{Contrat: string(ev.Contrat), Garantie: versGarantie(ev.Garantie), Le: ev.Le}
+		data = garantieAjouteeV2{Contrat: string(ev.Contrat), Garantie: versGarantie(ev.Garantie), Le: ev.Le}
 	case contrat.GarantieRetiree:
 		data = garantieRetireeV1{Contrat: string(ev.Contrat), Nature: string(ev.Nature), Le: ev.Le}
 	case contrat.PlafondModifie:
@@ -194,7 +206,8 @@ func (l *lecteur) jour(s string) time.Time {
 	return t
 }
 
-func (l *lecteur) garantie(g garantieV1) contrat.Garantie {
+// garantie lit une garantie v2 ; une garantie v1 est une v2 sans vétusté.
+func (l *lecteur) garantie(g garantieV2) contrat.Garantie {
 	var f valeur.Franchise
 	if g.Franchise.Pourcent == 0 {
 		f = valeur.FranchiseFixe(l.montant(g.Franchise.FixeCentimes))
@@ -205,7 +218,8 @@ func (l *lecteur) garantie(g garantieV1) contrat.Garantie {
 			l.err = err
 		}
 	}
-	return contrat.Garantie{Nature: contrat.Nature(g.Nature), Franchise: f, Plafond: l.montant(g.PlafondCentimes)}
+	return contrat.Garantie{Nature: contrat.Nature(g.Nature), Franchise: f, Plafond: l.montant(g.PlafondCentimes),
+		Vetuste: g.VetustePourcent}
 }
 
 func (l *lecteur) bien(b bienV1) contrat.Bien {
@@ -226,9 +240,11 @@ func Decode(msg *message.Message) (contrat.Evenement, error) {
 		l lecteur
 		e contrat.Evenement
 	)
+	// Les v1 se lisent dans les structures v2 : leurs champs sont les mêmes,
+	// la vétusté en moins, qui reste à zéro.
 	switch t {
-	case contrat.ContratSouscrit{}.Type():
-		var d contratSouscritV1
+	case "contrat.souscrit.v1", contrat.ContratSouscrit{}.Type():
+		var d contratSouscritV2
 		if err := lire(&d); err != nil {
 			return nil, err
 		}
@@ -238,8 +254,8 @@ func Decode(msg *message.Message) (contrat.Evenement, error) {
 		}
 		e = contrat.ContratSouscrit{Contrat: contrat.Numero(d.Contrat), Assure: contrat.Assure(d.Assure),
 			Bien: l.bien(d.Bien), Effet: l.jour(d.Effet), Garanties: gs, Le: d.Le}
-	case contrat.GarantieAjoutee{}.Type():
-		var d garantieAjouteeV1
+	case "contrat.garantie-ajoutee.v1", contrat.GarantieAjoutee{}.Type():
+		var d garantieAjouteeV2
 		if err := lire(&d); err != nil {
 			return nil, err
 		}

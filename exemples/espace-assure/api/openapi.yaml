@@ -48,6 +48,7 @@ components:
             - vol
             - bris-de-glace
             - catastrophe-naturelle
+            - dommages-electriques
           type: string
         survenu_le:
           examples:
@@ -162,6 +163,9 @@ components:
         plafond_centimes:
           format: int64
           type: integer
+        vetuste_pourcent:
+          format: int64
+          type: integer
       required:
         - nature
         - franchise
@@ -208,6 +212,7 @@ components:
             - vol
             - bris-de-glace
             - catastrophe-naturelle
+            - dommages-electriques
           type: string
         numero:
           examples:

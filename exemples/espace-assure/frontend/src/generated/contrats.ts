@@ -19,7 +19,7 @@ export interface paths {
         put?: never;
         /**
          * Souscrire un contrat
-         * @description Publie contrat.souscrit.v1.
+         * @description Publie contrat.souscrit.v2.
          */
         post: operations["souscrire"];
         delete?: never;
@@ -76,7 +76,7 @@ export interface paths {
         put?: never;
         /**
          * Ajouter une garantie
-         * @description Publie contrat.garantie-ajoutee.v1.
+         * @description Publie contrat.garantie-ajoutee.v2.
          */
         post: operations["ajouter-garantie"];
         delete?: never;
@@ -284,13 +284,18 @@ export interface components {
             readonly $schema?: string;
             franchise: components["schemas"]["FranchiseCorps"];
             /** @enum {string} */
-            nature: "incendie" | "degat-des-eaux" | "vol" | "bris-de-glace" | "catastrophe-naturelle";
+            nature: "incendie" | "degat-des-eaux" | "vol" | "bris-de-glace" | "catastrophe-naturelle" | "dommages-electriques";
             /**
              * Format: int64
              * @description Plafond d'indemnisation, en centimes
              * @example 14000000
              */
             plafond_centimes: number;
+            /**
+             * Format: int64
+             * @description Vétusté : part retirée des dommages pour l'âge des biens, en pour cent
+             */
+            vetuste_pourcent?: number;
         };
         ModifierPlafondEntreeBody: {
             /**
@@ -557,7 +562,7 @@ export interface operations {
             path: {
                 /** @description Numéro du contrat */
                 numero: string;
-                nature: "incendie" | "degat-des-eaux" | "vol" | "bris-de-glace" | "catastrophe-naturelle";
+                nature: "incendie" | "degat-des-eaux" | "vol" | "bris-de-glace" | "catastrophe-naturelle" | "dommages-electriques";
             };
             cookie?: never;
         };
@@ -594,7 +599,7 @@ export interface operations {
             path: {
                 /** @description Numéro du contrat */
                 numero: string;
-                nature: "incendie" | "degat-des-eaux" | "vol" | "bris-de-glace" | "catastrophe-naturelle";
+                nature: "incendie" | "degat-des-eaux" | "vol" | "bris-de-glace" | "catastrophe-naturelle" | "dommages-electriques";
             };
             cookie?: never;
         };

@@ -27,14 +27,14 @@ func (h handlers) register(api huma.API) {
 	op := func(id, method, path, resume, desc string) huma.Operation {
 		return huma.Operation{OperationID: id, Method: method, Path: path, Summary: resume, Description: desc, Tags: []string{"contrats"}}
 	}
-	souscrire := op("souscrire", http.MethodPost, "/v1/contrats", "Souscrire un contrat", "Publie contrat.souscrit.v1.")
+	souscrire := op("souscrire", http.MethodPost, "/v1/contrats", "Souscrire un contrat", "Publie contrat.souscrit.v2.")
 	souscrire.DefaultStatus = http.StatusCreated
 	huma.Register(api, souscrire, h.souscrire)
 	huma.Register(api, op("lire-contrat", http.MethodGet, "/v1/contrats/{numero}", "Lire un contrat", ""), h.lire)
 	huma.Register(api, op("lister-contrats", http.MethodGet, "/v1/contrats", "Lister les contrats",
 		"Par numéro croissant, paginés par curseur."), h.lister)
 	huma.Register(api, op("ajouter-garantie", http.MethodPost, "/v1/contrats/{numero}/garanties",
-		"Ajouter une garantie", "Publie contrat.garantie-ajoutee.v1."), h.ajouterGarantie)
+		"Ajouter une garantie", "Publie contrat.garantie-ajoutee.v2."), h.ajouterGarantie)
 	huma.Register(api, op("retirer-garantie", http.MethodDelete, "/v1/contrats/{numero}/garanties/{nature}",
 		"Retirer une garantie", "Publie contrat.garantie-retiree.v1."), h.retirerGarantie)
 	huma.Register(api, op("modifier-plafond", http.MethodPut, "/v1/contrats/{numero}/garanties/{nature}/plafond",
@@ -66,7 +66,7 @@ func garantie(g GarantieCorps) (contrat.Garantie, error) {
 			return contrat.Garantie{}, &contrat.ErreurValidation{Champs: []contrat.ErreurChamp{{Champ: "franchise", Message: err.Error()}}}
 		}
 	}
-	return contrat.Garantie{Nature: contrat.Nature(g.Nature), Franchise: f, Plafond: montant(g.PlafondCentimes)}, nil
+	return contrat.Garantie{Nature: contrat.Nature(g.Nature), Franchise: f, Plafond: montant(g.PlafondCentimes), Vetuste: g.VetustePourcent}, nil
 }
 
 func jour(champ, s string) (time.Time, error) {

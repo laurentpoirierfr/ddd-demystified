@@ -20,9 +20,10 @@ type FranchiseCorps struct {
 
 // GarantieCorps est une garantie, en entrée comme en sortie.
 type GarantieCorps struct {
-	Nature          string         `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle"`
+	Nature          string         `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle,dommages-electriques"`
 	Franchise       FranchiseCorps `json:"franchise"`
 	PlafondCentimes int64          `json:"plafond_centimes" minimum:"0" doc:"Plafond d'indemnisation, en centimes" example:"14000000"`
+	VetustePourcent int64          `json:"vetuste_pourcent,omitempty" minimum:"0" maximum:"80" doc:"Vétusté : part retirée des dommages pour l'âge des biens, en pour cent"`
 }
 
 // BienCorps est le logement assuré.
@@ -44,7 +45,7 @@ type SouscrireEntree struct {
 		Assure    AssureCorps     `json:"assure"`
 		Bien      BienCorps       `json:"bien"`
 		Effet     string          `json:"effet" format:"date" doc:"Date d'effet" example:"2026-01-01"`
-		Garanties []GarantieCorps `json:"garanties" minItems:"1" maxItems:"5"`
+		Garanties []GarantieCorps `json:"garanties" minItems:"1" maxItems:"6"`
 	}
 }
 
@@ -78,14 +79,14 @@ type AjouterGarantieEntree struct {
 type RetirerGarantieEntree struct {
 	NumeroEntree
 	Condition
-	Nature string `path:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle"`
+	Nature string `path:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle,dommages-electriques"`
 }
 
 // ModifierPlafondEntree change le plafond d'une garantie.
 type ModifierPlafondEntree struct {
 	NumeroEntree
 	Condition
-	Nature string `path:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle"`
+	Nature string `path:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle,dommages-electriques"`
 	Body   struct {
 		PlafondCentimes int64 `json:"plafond_centimes" minimum:"0" example:"500000"`
 	}
@@ -162,7 +163,7 @@ func versCorps(c *contrat.Contrat) ContratCorps {
 	}
 	for i, g := range e.Garanties {
 		fixe, pc, mn, mx := g.Franchise.Parametres()
-		b.Garanties[i] = GarantieCorps{Nature: string(g.Nature), PlafondCentimes: g.Plafond.EnCentimes(),
+		b.Garanties[i] = GarantieCorps{Nature: string(g.Nature), PlafondCentimes: g.Plafond.EnCentimes(), VetustePourcent: g.Vetuste,
 			Franchise: FranchiseCorps{FixeCentimes: fixe.EnCentimes(), Pourcent: pc, MinCentimes: mn.EnCentimes(), MaxCentimes: mx.EnCentimes()}}
 	}
 	return b

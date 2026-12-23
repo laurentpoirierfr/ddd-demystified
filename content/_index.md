@@ -192,8 +192,10 @@ devient un lien quand il est publié.
 - **VIII.6** [La livraison continue](docs/deployer/livraison/) : une chaîne
   qui teste et cherche les vulnérabilités à chaque poussée ; des images
   épinglées, décrites et signées ; Renovate pour les mises à jour.
-- **VIII.7** Faire évoluer le domaine : une nouvelle garantie, versionner les
-  événements, migrer sans interruption.
+- **VIII.7** [Faire évoluer le domaine](docs/deployer/evolution/) : la
+  garantie dommages électriques et la vétusté ; une v2 des événements, le
+  lecteur d'abord ; une migration qui ajoute, la pause avant l'arrêt, ce
+  qui interrompt le service.
 - **VIII.8** La reprise après sinistre : restaurer PostgreSQL à un instant
   donné, et mesurer la perte et la durée d'interruption.
 - **VIII.9** Tenir la charge : un test de charge, la mise à l'échelle

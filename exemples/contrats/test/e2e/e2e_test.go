@@ -233,7 +233,7 @@ func TestVieDUnContrat(t *testing.T) {
 
 			// Le worker a reçu les deux événements, et écrit à l'assuré.
 			sortes := attendreCourriers(t, dbURL, "H-1042", 2)
-			if sortes != "contrat.resilie.v1,contrat.souscrit.v1" {
+			if sortes != "contrat.resilie.v1,contrat.souscrit.v2" {
 				t.Errorf("courriers : %s", sortes)
 			}
 			if !strings.Contains(worker.out.String(), `"msg":"event handled"`) {

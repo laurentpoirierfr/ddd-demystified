@@ -58,6 +58,11 @@ spec:
           readinessProbe:
             httpGet: {path: /healthz, port: http}
             periodSeconds: 5
+          # La même pause que devant les API (contrats/api.yaml) : le BFF
+          # l'appelle par son Service, dont le retrait se propage aussi.
+          lifecycle:
+            preStop:
+              sleep: {seconds: 5}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

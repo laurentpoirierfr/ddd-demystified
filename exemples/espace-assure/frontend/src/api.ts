@@ -99,6 +99,7 @@ const natures: Record<Nature, string> = {
   vol: 'Vol',
   'bris-de-glace': 'Bris de glace',
   'catastrophe-naturelle': 'Catastrophe naturelle',
+  'dommages-electriques': 'Dommages électriques',
 }
 // Une garantie vient de Contrats, dont la nature n'est pas typée : un code
 // inconnu s'affiche tel quel.

@@ -85,7 +85,7 @@ export interface components {
             /** @example FR76 3000 6000 0112 3456 7890 189 */
             iban: string;
             /** @enum {string} */
-            nature: "incendie" | "degat-des-eaux" | "vol" | "bris-de-glace" | "catastrophe-naturelle";
+            nature: "incendie" | "degat-des-eaux" | "vol" | "bris-de-glace" | "catastrophe-naturelle" | "dommages-electriques";
             /**
              * Format: date
              * @example 2026-03-14
@@ -163,6 +163,8 @@ export interface components {
             nature: string;
             /** Format: int64 */
             plafond_centimes: number;
+            /** Format: int64 */
+            vetuste_pourcent?: number;
         };
         RectifierEntreeBody: {
             /** @example FR76 3000 6000 0112 3456 7890 189 */
@@ -181,7 +183,7 @@ export interface components {
             /** @description Pourquoi le dossier est refusé, dans les mots de Sinistres */
             motif?: string;
             /** @enum {string} */
-            nature: "incendie" | "degat-des-eaux" | "vol" | "bris-de-glace" | "catastrophe-naturelle";
+            nature: "incendie" | "degat-des-eaux" | "vol" | "bris-de-glace" | "catastrophe-naturelle" | "dommages-electriques";
             /** @example S-000001 */
             numero: string;
             /** Format: date */

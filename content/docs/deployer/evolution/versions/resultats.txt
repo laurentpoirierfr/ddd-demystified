@@ -1,0 +1,16 @@
+== Contrats d'abord
+  versions                           : Contrats 1.1.0, Sinistres 1.0.0
+  souscrire H-19284252               : 201, vétusté de 30 % sur les dommages électriques
+  événement publié                   : contrat.souscrit.v2
+  Sinistres connaît le contrat       : non
+  dans dlq.couvertures               : contrat.souscrit.v2
+  raison                             : version inconnue "v2" de contrat.souscrit (attendue v1)
+
+== Puis Sinistres
+  versions                           : Contrats 1.1.0, Sinistres 1.1.0
+  Sinistres connaît le contrat       : non
+  messages rejoués depuis la DLQ     : 1
+  Sinistres connaît le contrat       : oui
+  vétusté, gardée par Sinistres      : 30 %
+  le même événement, dans le journal : contrat.souscrit.v2 contrat.souscrit.v2
+  courriers envoyés par Contrats     : 1

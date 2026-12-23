@@ -30,6 +30,32 @@ func TestDecode(t *testing.T) {
 	}
 }
 
+// La v2 de contrat.garantie-ajoutee porte la vétusté ; la v1 se lit encore,
+// sans vétusté ; une v3 est refusée (chapitre VIII.7).
+func TestDecodeV2(t *testing.T) {
+	ctx := context.Background()
+	garantie := func(v map[string]any) map[string]any {
+		g := map[string]any{"nature": "dommages-electriques", "franchise": fixe300, "plafond_centimes": 500000}
+		for k, x := range v {
+			g[k] = x
+		}
+		return map[string]any{"contrat": "H-1042", "garantie": g, "le": "2026-03-01T09:00:00Z"}
+	}
+	_, msg := evenement(ctx, "contrat.garantie-ajoutee.v2", "H-1042", garantie(map[string]any{"vetuste_pourcent": 30}))
+	f, err := messaging.Decode(msg)
+	if g, ok := f.(couverture.GarantieAjoutee); err != nil || !ok || g.Garantie.Vetuste != 30 || g.Garantie.Nature != "dommages-electriques" {
+		t.Errorf("v2 : %+v %v", f, err)
+	}
+	_, msg = evenement(ctx, "contrat.garantie-ajoutee.v1", "H-1042", garantie(nil))
+	if f, err := messaging.Decode(msg); err != nil || f.(couverture.GarantieAjoutee).Garantie.Vetuste != 0 {
+		t.Errorf("v1 : %+v %v", f, err)
+	}
+	_, msg = evenement(ctx, "contrat.garantie-ajoutee.v3", "H-1042", garantie(nil))
+	if _, err := messaging.Decode(msg); err == nil || !strings.Contains(err.Error(), "connues : v1, v2") {
+		t.Errorf("v3 : %v", err)
+	}
+}
+
 // Un événement inconnu est ignoré ; une version inconnue d'un événement
 // connu est refusée.
 func TestDecodeInconnus(t *testing.T) {

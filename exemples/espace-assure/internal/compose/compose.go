@@ -145,6 +145,9 @@ type Garantie struct {
 	Nature    string    `json:"nature"`
 	Franchise Franchise `json:"franchise"`
 	Plafond   int64     `json:"plafond_centimes"`
+	// Vetuste : la part retirée des dommages pour l'âge des biens, en pour
+	// cent (chapitre VIII.7). Absente : aucune.
+	Vetuste int64 `json:"vetuste_pourcent,omitempty"`
 }
 
 // Contrat est le contrat vu par son assuré.
@@ -161,7 +164,7 @@ type Contrat struct {
 // Sinistre est un dossier vu par son assuré : où il en est, et depuis quand.
 type Sinistre struct {
 	Numero    string    `json:"numero" example:"S-000001"`
-	Nature    string    `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle"`
+	Nature    string    `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle,dommages-electriques"`
 	Survenu   string    `json:"survenu_le" format:"date"`
 	Etat      string    `json:"etat" enum:"en_expertise,reglement_demande,coordonnees_a_rectifier,regle,sans_indemnite,refuse,annulation_demandee,a_recouvrer"`
 	Motif     string    `json:"motif,omitempty" doc:"Pourquoi le dossier est refusé, dans les mots de Sinistres"`
@@ -235,7 +238,7 @@ func versSinistre(s sinistre) Sinistre {
 // Declaration est ce que l'assuré saisit ; le contrat vient du chemin. Un
 // champ de plus (un autre contrat, glissé dans la saisie) est refusé.
 type Declaration struct {
-	Nature      string `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle"`
+	Nature      string `json:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle,dommages-electriques"`
 	Survenu     string `json:"survenu_le" format:"date" example:"2026-03-14"`
 	Description string `json:"description,omitempty" maxLength:"2000"`
 	IBAN        string `json:"iban" example:"FR76 3000 6000 0112 3456 7890 189"`

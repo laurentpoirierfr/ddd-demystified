@@ -208,12 +208,19 @@ components:
             - vol
             - bris-de-glace
             - catastrophe-naturelle
+            - dommages-electriques
           type: string
         plafond_centimes:
           description: Plafond d'indemnisation, en centimes
           examples:
             - 14000000
           format: int64
+          minimum: 0
+          type: integer
+        vetuste_pourcent:
+          description: "Vétusté : part retirée des dommages pour l'âge des biens, en pour cent"
+          format: int64
+          maximum: 80
           minimum: 0
           type: integer
       required:
@@ -309,7 +316,7 @@ components:
         garanties:
           items:
             $ref: "#/components/schemas/GarantieCorps"
-          maxItems: 5
+          maxItems: 6
           minItems: 1
           type:
             - array
@@ -381,7 +388,7 @@ paths:
       tags:
         - contrats
     post:
-      description: Publie contrat.souscrit.v1.
+      description: Publie contrat.souscrit.v2.
       operationId: souscrire
       requestBody:
         content:
@@ -500,7 +507,7 @@ paths:
         - contrats
   /v1/contrats/{numero}/garanties:
     post:
-      description: Publie contrat.garantie-ajoutee.v1.
+      description: Publie contrat.garantie-ajoutee.v2.
       operationId: ajouter-garantie
       parameters:
         - description: Numéro du contrat
@@ -581,6 +588,7 @@ paths:
               - vol
               - bris-de-glace
               - catastrophe-naturelle
+              - dommages-electriques
             type: string
       responses:
         "200":
@@ -636,6 +644,7 @@ paths:
               - vol
               - bris-de-glace
               - catastrophe-naturelle
+              - dommages-electriques
             type: string
       requestBody:
         content:

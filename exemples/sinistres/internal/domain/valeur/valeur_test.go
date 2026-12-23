@@ -65,3 +65,16 @@ func TestIBAN(t *testing.T) {
 		t.Error(got)
 	}
 }
+
+// La vétusté se retire des dommages avant la franchise (chapitre VIII.7).
+func TestApresVetuste(t *testing.T) {
+	if got := ApresVetuste(Euros(1200), 30); got != Euros(840) {
+		t.Errorf("1 200 € moins 30 %% : %s", got)
+	}
+	if got := ApresVetuste(Euros(1200), 0); got != Euros(1200) {
+		t.Errorf("sans vétusté : %s", got)
+	}
+	if got := Indemnite(ApresVetuste(Euros(1200), 30), FranchiseFixe(Euros(150)), Euros(5000)); got != Euros(690) {
+		t.Errorf("indemnité : %s", got)
+	}
+}

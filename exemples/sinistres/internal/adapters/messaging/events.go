@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -35,14 +36,17 @@ const (
 
 // Les événements que publie Contrats, et que Sinistres traduit. Le nom
 // (souscrit, plafond-modifie…) et la version (v1) forment le type,
-// contrat.<nom>.v<n> ; tous sont dans le topic contrats.
-var connus = map[string]string{
-	"souscrit":         "v1",
-	"garantie-ajoutee": "v1",
-	"garantie-retiree": "v1",
-	"plafond-modifie":  "v1",
-	"bien-change":      "v1",
-	"resilie":          "v1",
+// contrat.<nom>.v<n> ; tous sont dans le topic contrats. Sinistres lit
+// toutes les versions qu'il connaît : la v2 de souscrit et de
+// garantie-ajoutee porte la vétusté (chapitre VIII.7), et la v1 reste dans
+// le journal, qu'un nouveau consommateur relit depuis le début.
+var connus = map[string][]string{
+	"souscrit":         {"v1", "v2"},
+	"garantie-ajoutee": {"v1", "v2"},
+	"garantie-retiree": {"v1"},
+	"plafond-modifie":  {"v1"},
+	"bien-change":      {"v1"},
+	"resilie":          {"v1"},
 }
 
 // TopicContrats est le journal des événements de Contrats.
@@ -73,24 +77,33 @@ type garantieV1 struct {
 	PlafondCentimes int64       `json:"plafond_centimes"`
 }
 
+// garantieV2 : la v1 et la vétusté. Une garantie v1 se lit dans cette
+// structure, la vétusté à zéro : ce que la v1 voulait dire.
+type garantieV2 struct {
+	garantieV1
+	VetustePourcent int64 `json:"vetuste_pourcent"`
+}
+
 type bienV1 struct {
 	Adresse string `json:"adresse"`
 }
 
-type contratSouscritV1 struct {
+// contratSouscrit et garantieAjoutee lisent la v1 comme la v2 : la v2 ne
+// fait qu'ajouter la vétusté aux garanties.
+type contratSouscrit struct {
 	Contrat string `json:"contrat"`
 	Assure  struct {
 		Courriel string `json:"courriel"`
 	} `json:"assure"`
 	Bien      bienV1       `json:"bien"`
 	Effet     string       `json:"effet"`
-	Garanties []garantieV1 `json:"garanties"`
+	Garanties []garantieV2 `json:"garanties"`
 	Le        time.Time    `json:"le"`
 }
 
-type garantieAjouteeV1 struct {
+type garantieAjoutee struct {
 	Contrat  string     `json:"contrat"`
-	Garantie garantieV1 `json:"garantie"`
+	Garantie garantieV2 `json:"garantie"`
 	Le       time.Time  `json:"le"`
 }
 
@@ -138,7 +151,7 @@ func (l *lecteur) jour(s string) time.Time {
 	return t
 }
 
-func (l *lecteur) garantie(g garantieV1) couverture.Garantie {
+func (l *lecteur) garantie(g garantieV2) couverture.Garantie {
 	f := valeur.FranchiseFixe(l.montant(g.Franchise.FixeCentimes))
 	if g.Franchise.Pourcent != 0 {
 		var err error
@@ -147,7 +160,8 @@ func (l *lecteur) garantie(g garantieV1) couverture.Garantie {
 			l.err = err
 		}
 	}
-	return couverture.Garantie{Nature: couverture.Nature(g.Nature), Franchise: f, Plafond: l.montant(g.PlafondCentimes)}
+	return couverture.Garantie{Nature: couverture.Nature(g.Nature), Franchise: f, Plafond: l.montant(g.PlafondCentimes),
+		Vetuste: g.VetustePourcent}
 }
 
 // Decode traduit un message de Contrats en fait du domaine Sinistres.
@@ -163,12 +177,12 @@ func Decode(msg *message.Message) (couverture.Fait, error) {
 		return nil, fmt.Errorf("%w : type %q", ErrIgnore, t)
 	}
 	nom, version := reste[:i], reste[i+1:]
-	attendue, connu := connus[nom]
+	versions, connu := connus[nom]
 	if !connu {
 		return nil, fmt.Errorf("%w : type %q", ErrIgnore, t)
 	}
-	if version != attendue {
-		return nil, fmt.Errorf("version inconnue %q de contrat.%s (attendue %s)", version, nom, attendue)
+	if !slices.Contains(versions, version) {
+		return nil, fmt.Errorf("version inconnue %q de contrat.%s (connues : %s)", version, nom, strings.Join(versions, ", "))
 	}
 	lire := func(d any) error {
 		if err := json.Unmarshal(msg.Payload, d); err != nil {
@@ -182,7 +196,7 @@ func Decode(msg *message.Message) (couverture.Fait, error) {
 	)
 	switch nom {
 	case "souscrit":
-		var d contratSouscritV1
+		var d contratSouscrit
 		if err := lire(&d); err != nil {
 			return nil, err
 		}
@@ -193,7 +207,7 @@ func Decode(msg *message.Message) (couverture.Fait, error) {
 		f = couverture.ContratOuvert{Numero: d.Contrat, Courriel: d.Assure.Courriel, Adresse: d.Bien.Adresse,
 			Effet: l.jour(d.Effet), Garanties: gs, Le: d.Le}
 	case "garantie-ajoutee":
-		var d garantieAjouteeV1
+		var d garantieAjoutee
 		if err := lire(&d); err != nil {
 			return nil, err
 		}

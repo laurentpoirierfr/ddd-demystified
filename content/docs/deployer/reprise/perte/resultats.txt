@@ -1,0 +1,21 @@
+== La nuit : une sauvegarde de base
+  sauvegarde de base : 20261223T122600Z, 11636 Kio
+  journaux gardés depuis : 000000010000000000000004
+
+== Le jour : des souscriptions, sans arrêt
+  souscriptions confirmées (201)     : 4539, en 150 s
+  dernier journal archivé            : 34 s avant la perte
+
+== Le disque est perdu : restaurer tout ce que les archives contiennent
+  sauvegarde de base : 20261223T122600Z
+  redo done at 0/1D8DC068 system usage: CPU: user: 0.08 s, system: 0.01 s, elapsed: 0.16 s
+  last completed transaction was at log time 2026-12-23 12:28:01.295982+00
+  durée de la restauration           : 2 s
+  confirmées et restaurées           : 3458
+  confirmées et perdues              : 1081
+  perdues depuis                     : 34 s avant la perte
+
+== Ce que le reste du système en sait
+  perdues, dans le journal contrats  : 1081
+  perdues, connues de Sinistres      : 1081, dans l'instance perdue
+  perdues, dans Sinistres restauré   : 0

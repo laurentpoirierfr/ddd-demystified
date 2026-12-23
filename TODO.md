@@ -313,10 +313,18 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   (aujourd'hui dans l'init de chaque pod), la saisie de la vétusté ouverte
   par un réglage, un outil de rejeu de DLQ
 
-- [ ] **VIII.8 La reprise après sinistre** (idée 7, 2026-12-22) : un
-  exercice de restauration réel ; PostgreSQL remis à un instant donné par
-  ses journaux (PITR), l'opérateur CloudNativePG, les objectifs de perte
-  et de durée d'interruption mesurés, le coffre restauré à part
+- [x] **VIII.8 La reprise après sinistre** (idée 7, 2026-12-22) :
+  archivage des WAL (archive_timeout 60 s) dans un volume à part, CronJob
+  pg_basebackup par un compte de réplication, restaurer.sh (pod à côté,
+  instant donné ou dernier, ARCHIVES_AVANT). Démontré : DELETE réparé par
+  restauration à côté, perte du disque mesurée (RPO 34 s, 1081
+  souscriptions perdues, toutes dans le journal), coffre restauré (clé
+  oubliée revenue, clé récente perdue, oublis rejoués). Fait le
+  2026-12-23. Reste possible : CloudNativePG (cité, pas déployé), la
+  bascule des services vers l'instance restaurée, le replacement des
+  consommateurs démontré (rpk group seek), l'archivage continu du coffre,
+  un événement assure-oublie publié par la commande oubli (registre des
+  oublis qui survit aux restaurations)
 - [ ] **VIII.9 Tenir la charge** (idée 8) : un test de charge (k6) sur la
   déclaration de sinistre, l'autoscaling (HPA), PgBouncer, la limitation
   de débit à l'entrée (Traefik), PodDisruptionBudget

@@ -29,6 +29,7 @@ secretGenerator:
   - {name: coffre, envs: [secrets/coffre.env]}
   - {name: coffre-comptes, envs: [secrets/coffre-comptes.env]}
   - {name: coffre-sauvegarde, envs: [secrets/coffre-sauvegarde.env]}
+  - {name: postgres-sauvegarde, envs: [secrets/postgres-sauvegarde.env]}
   - {name: contrats-proprietaire, envs: [secrets/contrats-proprietaire.env]}
   - {name: sinistres-proprietaire, envs: [secrets/sinistres-proprietaire.env]}
   - {name: menu-proprietaire, envs: [secrets/menu-proprietaire.env]}

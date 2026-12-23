@@ -31,6 +31,15 @@ contexte sinistres "$MDP_SINISTRES" "$MDP_SINISTRES_SERVICE" "SELECT, INSERT, UP
 # migrations (chapitre VII.7).
 contexte menu "$MDP_MENU" "$MDP_MENU_SERVICE" "SELECT"
 
+# Les sauvegardes de base (chapitre VIII.8) : un compte qui ne peut que
+# répliquer, c'est-à-dire copier les fichiers de l'instance, sans lire une
+# table par une requête. pg_hba.conf ne laisse passer la réplication que
+# pour lui, avec son mot de passe.
+sql <<SQL
+CREATE ROLE sauvegarde LOGIN REPLICATION PASSWORD '$MDP_SAUVEGARDE';
+SQL
+echo "host replication sauvegarde all scram-sha-256" >>"$PGDATA/pg_hba.conf"
+
 # Indemnisation (le simulateur d'un service extérieur) et Keycloak gèrent
 # leur schéma eux-mêmes : un seul compte, propriétaire de sa base.
 for b in indemnisation keycloak; do

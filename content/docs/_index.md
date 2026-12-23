@@ -62,4 +62,5 @@ reprend celui de la précédente.
   - **VIII.5** [L'observabilité](deployer/observabilite/)
   - **VIII.6** [La livraison continue](deployer/livraison/)
   - **VIII.7** [Faire évoluer le domaine](deployer/evolution/)
+  - **VIII.8** [La reprise après sinistre](deployer/reprise/)
 - **[Annexes](annexes/)**

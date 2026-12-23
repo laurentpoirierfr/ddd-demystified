@@ -28,6 +28,8 @@ cluster, observabilité, livraison continue, et l'évolution du domaine.
 7. **VIII.7** [Faire évoluer le domaine](evolution/) : une nouvelle
    garantie, une v2 des événements dans le bon ordre, une migration sans
    interruption.
+8. **VIII.8** [La reprise après sinistre](reprise/) : restaurer
+   PostgreSQL à un instant, mesurer la perte, restaurer le coffre.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

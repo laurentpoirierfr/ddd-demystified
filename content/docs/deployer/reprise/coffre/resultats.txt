@@ -1,0 +1,26 @@
+== Avant la nuit : le contrat de Mme Martin
+  souscrire H-28986646               : 201 ; clé dans le coffre : oui
+  lu par Sinistres                   : 200, courriel « martin@example.com »
+
+== La nuit : la sauvegarde du coffre
+  sauvegarde : coffre-20261223T122947Z.dump
+
+== Le jour : Mme Martin demande l'oubli, un autre contrat est souscrit
+  oubli de H-28986646                : clé dans le coffre : non
+  lu par Sinistres                   : 200, courriel «  »
+  souscrire H-28990518               : 201 ; clé dans le coffre : oui
+  lu par Sinistres                   : 200, courriel « martin@example.com »
+
+== Le coffre est perdu : restaurer la sauvegarde de la nuit
+  sauvegarde                         : coffre-20261223T122947Z.dump
+  clé de H-28986646                  : oui
+  lu par Sinistres                   : 200, courriel « martin@example.com »
+  clé de H-28990518                  : non
+  lu par Sinistres                   : 200, courriel «  »
+
+== Rejouer les oublis
+  contrats oubliés, selon Contrats   : 1
+  clés oubliées à nouveau            : 1
+  lu par Sinistres, H-28986646       : 200, courriel «  »
+  lu par Sinistres, H-28990518       : 200, courriel «  »
+  lu par Contrats, H-28990518        : 200, courriel « martin@example.com »

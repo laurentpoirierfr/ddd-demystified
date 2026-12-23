@@ -30,3 +30,20 @@ spec:
       http:
         paths:
           - {path: /v1/contrats, pathType: Prefix, backend: {service: {name: contrats-api, port: {name: http}}}}
+---
+# Les API de l'espace assuré, derrière les limites à l'entrée (chapitre
+# VIII.9) : la limite par session, puis le plafond pour tous. Le reste de
+# l'espace (l'application, la connexion) n'est pas limité ici.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: espace-api
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: assurance-limite-par-session@kubernetescrd,assurance-plafond-en-cours@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: espace.localhost
+      http:
+        paths:
+          - {path: /api/espace, pathType: Prefix, backend: {service: {name: espace-assure, port: {name: http}}}}

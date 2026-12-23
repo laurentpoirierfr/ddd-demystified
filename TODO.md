@@ -325,9 +325,18 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   consommateurs démontré (rpk group seek), l'archivage continu du coffre,
   un événement assure-oublie publié par la commande oubli (registre des
   oublis qui survit aux restaurations)
-- [ ] **VIII.9 Tenir la charge** (idée 8) : un test de charge (k6) sur la
-  déclaration de sinistre, l'autoscaling (HPA), PgBouncer, la limitation
-  de débit à l'entrée (Traefik), PodDisruptionBudget
+- [x] **VIII.9 Tenir la charge** (idée 8) : k6 2.4.0 dans le cluster
+  (modèle ouvert, 200 sessions réelles par le BFF), goulot trouvé dans la
+  chaîne d'audit de Sinistres (TeteAudit FOR UPDATE), corrigé en 1.2.0 par
+  le scellement par lots (migration 000006 audit_attente, scelleur du
+  worker, TestAuditParLots) ; HPA Sinistres et BFF (demandes de
+  processeur revues, BFF 256 Mio après OOMKilled), PgBouncer 1.26.2 en
+  mode transaction pour l'API Sinistres, limites Traefik (rateLimit par
+  session, inFlightReq 100), PodDisruptionBudget des services à 2 pods,
+  metrics-server activé dans le profil. Fait le 2026-12-23. Reste
+  possible : PgBouncer pour Contrats, l'autoscaler des nœuds, la
+  reprise du 429 par l'écran (Retry-After, délai croissant), le compteur
+  du tableau de bord (ligne disputée dans le worker)
 - [ ] **VIII.11 Déployer depuis git** (renvoyé de VIII.6) : Argo CD, les
   secrets hors du dépôt (Sealed Secrets ou External Secrets), un registre
   dans le cluster et l'admission des seules images signées

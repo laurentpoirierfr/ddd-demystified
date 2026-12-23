@@ -40,6 +40,7 @@ secretGenerator:
   - {name: contrats, envs: [secrets/contrats.env]}
   - {name: contrats-sidecar, envs: [secrets/contrats-sidecar.env]}
   - {name: sinistres, envs: [secrets/sinistres.env]}
+  - {name: pgbouncer-comptes, files: [userlist.txt=secrets/pgbouncer-comptes.txt]}
   - {name: sinistres-sidecar, envs: [secrets/sinistres-sidecar.env]}
   - {name: indemnisation, envs: [secrets/indemnisation.env]}
   - {name: menu, envs: [secrets/menu.env]}

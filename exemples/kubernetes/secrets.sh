@@ -81,5 +81,13 @@ completer contrats MESSAGING_REDPANDA_USER contrats
 completer contrats MESSAGING_REDPANDA_PASSWORD "$(lire redpanda-comptes MDP_CONTRATS)"
 completer sinistres MESSAGING_REDPANDA_USER sinistres
 completer sinistres MESSAGING_REDPANDA_PASSWORD "$(lire redpanda-comptes MDP_SINISTRES)"
+# PgBouncer (chapitre VIII.9) : l'API Sinistres s'y connecte avec son
+# compte de service ; PgBouncer le présente à PostgreSQL avec le même mot
+# de passe, qu'il lit dans sa liste de comptes.
+completer sinistres POSTGRES_URL_POOLEUR "$(url pgbouncer sinistres_service "$(lire postgres-comptes MDP_SINISTRES_SERVICE)" sinistres | sed 's/:5432/:6432/')"
+if [ ! -f "$D/pgbouncer-comptes.txt" ]; then
+  printf '"sinistres_service" "%s"\n' "$(lire postgres-comptes MDP_SINISTRES_SERVICE)" >"$D/pgbouncer-comptes.txt"
+  echo "créé : pgbouncer-comptes.txt"
+fi
 completer sinistres MESSAGING_NATS_URL "nats://sinistres:$(lire nats-comptes NATS_MDP_SINISTRES)@nats:4222"
 completer indemnisation INDEMNISATION_NATS_URL "nats://indemnisation:$(lire nats-comptes NATS_MDP_INDEMNISATION)@nats:4222"

@@ -1,0 +1,69 @@
+== Le journal d'audit scellé par lots, 2 pods d'API, 2 pods de BFF
+  Sinistres                          : 1.2.0, schéma 6
+  20 LWLock:WALWrite commit
+  2 Lock:transactionid AjouterAuCompteur
+  1 IO:WalSync commit
+  entrées en attente de scellement   : 203
+  demandé 800/s, obtenu 665/s, abandonnées 1769
+  durée p50 9 ms, p95 1425 ms, p99 1858 ms
+  codes : 0 × 114, 201 × 22118
+  en attente, après la tempête       : 0
+
+  à 1600 par seconde
+  demandé 1600/s, obtenu 1065/s, abandonnées 15037
+  durée p50 576 ms, p95 1797 ms, p99 2400 ms
+  codes : 201 × 32964
+
+== L'autoscaler pour Sinistres ; le BFF et la base comme avant
+  BFF, redémarrages avant            : 0 (aucun)
+  à 0 s                              : Sinistres 2 pods (4 %), BFF 2 pods, fixe, connexions 19 sur 100
+  à 15 s                             : Sinistres 2 pods ( %), BFF 2 pods, fixe, connexions 37 sur 100
+  à 30 s                             : Sinistres 2 pods ( %), BFF 2 pods, fixe, connexions 37 sur 100
+  à 45 s                             : Sinistres 2 pods ( %), BFF 2 pods, fixe, connexions 37 sur 100
+  à 60 s                             : Sinistres 2 pods ( %), BFF 2 pods, fixe, connexions 37 sur 100
+  à 75 s                             : Sinistres 2 pods ( %), BFF 2 pods, fixe, connexions 37 sur 100
+  à 90 s                             : Sinistres 2 pods ( %), BFF 2 pods, fixe, connexions 37 sur 100
+  à 105 s                            : Sinistres 2 pods ( %), BFF 2 pods, fixe, connexions 37 sur 100
+  à 120 s                            : Sinistres 4 pods (1047 %), BFF 2 pods, fixe, connexions 57 sur 100
+  demandé 1600/s, obtenu 1361/s, abandonnées 15103
+  durée p50 32 ms, p95 873 ms, p99 1763 ms
+  codes : 0 × 195, 201 × 170745, 500 × 7, 502 × 2796, 503 × 3165, 504 × 1
+  BFF, redémarrages après            : 3 (OOMKilled)
+  refus de PostgreSQL                : 0 « too many clients »
+
+== Un autoscaler pour le BFF aussi, 256 Mio ; la base comme avant
+  BFF, redémarrages avant            : 0 (aucun)
+  à 0 s                              : Sinistres 2 pods (0 %), BFF 2 pods (1 %), connexions 20 sur 100
+  à 15 s                             : Sinistres 2 pods (0 %), BFF 2 pods (1 %), connexions 39 sur 100
+  à 30 s                             : Sinistres 2 pods (0 %), BFF 2 pods (1 %), connexions 39 sur 100
+  à 45 s                             : Sinistres 2 pods (0 %), BFF 2 pods (1 %), connexions 39 sur 100
+  à 60 s                             : Sinistres 4 pods (521 %), BFF 4 pods (280 %), connexions 50 sur 100
+  à 75 s                             : Sinistres 8 pods (521 %), BFF 6 pods (280 %), connexions 62 sur 100
+  à 90 s                             : Sinistres 8 pods (521 %), BFF 6 pods (280 %), connexions 93 sur 100
+  à 105 s                            : Sinistres 8 pods (521 %), BFF 6 pods (280 %), connexions 98 sur 100
+  à 120 s                            : Sinistres 8 pods (867 %), BFF 6 pods (404 %), connexions 99 sur 100
+  demandé 1600/s, obtenu 1333/s, abandonnées 24377
+  durée p50 234 ms, p95 1147 ms, p99 3439 ms
+  codes : 0 × 566, 201 × 166790, 502 × 235, 504 × 29
+  BFF, redémarrages après            : 0 (aucun)
+  refus de PostgreSQL                : 226 « too many clients »
+
+== Et PgBouncer devant PostgreSQL
+  BFF, redémarrages avant            : 0 (aucun)
+  à 0 s                              : Sinistres 2 pods (0 %), BFF 2 pods (1 %), connexions 19 sur 100
+  à 15 s                             : Sinistres 2 pods (0 %), BFF 2 pods (3 %), connexions 54 sur 100
+  à 30 s                             : Sinistres 2 pods (0 %), BFF 2 pods (3 %), connexions 54 sur 100
+  à 45 s                             : Sinistres 2 pods (0 %), BFF 2 pods (3 %), connexions 54 sur 100
+  à 60 s                             : Sinistres 2 pods (0 %), BFF 2 pods (3 %), connexions 54 sur 100
+  à 75 s                             : Sinistres 4 pods (746 %), BFF 4 pods (424 %), connexions 61 sur 100
+  à 90 s                             : Sinistres 8 pods (746 %), BFF 6 pods (424 %), connexions 67 sur 100
+  à 105 s                            : Sinistres 8 pods (746 %), BFF 6 pods (424 %), connexions 74 sur 100
+  à 120 s                            : Sinistres 8 pods (746 %), BFF 6 pods (424 %), connexions 74 sur 100
+  demandé 1600/s, obtenu 1162/s, abandonnées 42191
+  durée p50 638 ms, p95 1615 ms, p99 3373 ms
+  codes : 0 × 311, 201 × 149475, 502 × 5, 504 × 11
+  BFF, redémarrages après            : 0 (aucun)
+  refus de PostgreSQL                : 0 « too many clients »
+
+== Après la tempête
+  4 minutes plus tard                : Sinistres 2 pods, BFF 2 pods

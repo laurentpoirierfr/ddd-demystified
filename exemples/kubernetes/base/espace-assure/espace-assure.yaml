@@ -7,7 +7,7 @@ metadata:
 spec:
   # Deux copies : les sessions sont dans Valkey (AUTH_STORE_URL, chapitre
   # VIII.3), et une connexion commencée sur l'une se termine sur l'autre.
-  replicas: 2
+  # Pas de replicas : l'autoscaler les fixe (hpa.yaml, chapitre VIII.9).
   selector:
     matchLabels:
       app.kubernetes.io/name: espace-assure
@@ -62,9 +62,13 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
+          # Le BFF tient une requête en mémoire le temps de l'appel à
+          # Sinistres : sous la tempête, des centaines à la fois. 128 Mio
+          # ne suffisaient pas (chapitre VIII.9 : le BFF tué faute de
+          # mémoire, des 502 et des 503).
           resources:
-            requests: {cpu: 20m, memory: 32Mi}
-            limits: {memory: 128Mi}
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {memory: 256Mi}
 ---
 apiVersion: v1
 kind: Service

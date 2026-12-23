@@ -1,0 +1,42 @@
+== Le système
+  Sinistres                          : 1.1.0, 2 pods d'API
+  la tempête                         : des déclarations, 30 s par palier
+
+== 50 déclarations par seconde
+  demandé 50/s, obtenu 50/s, abandonnées 0
+  durée p50 13 ms, p95 20 ms, p99 21 ms
+  codes : 201 × 1500
+
+== 100 déclarations par seconde
+  demandé 100/s, obtenu 100/s, abandonnées 0
+  durée p50 8 ms, p95 19 ms, p99 59 ms
+  codes : 201 × 3001
+
+== 200 déclarations par seconde
+  demandé 200/s, obtenu 190/s, abandonnées 285
+  durée p50 23 ms, p95 1765 ms, p99 2306 ms
+  codes : 201 × 5716
+
+== 400 déclarations par seconde
+  demandé 400/s, obtenu 212/s, abandonnées 3627
+  durée p50 1142 ms, p95 10000 ms, p99 10001 ms
+  codes : 0 × 1001, 201 × 7367, 504 × 6
+
+== 800 déclarations par seconde
+  demandé 800/s, obtenu 362/s, abandonnées 9629
+  durée p50 1816 ms, p95 10000 ms, p99 10001 ms
+  codes : 0 × 949, 201 × 13407, 504 × 15
+
+== À 800 par seconde : ce que font les connexions de Sinistres
+  15 Lock:tuple TeteAudit
+  3 Lock:transactionid TeteAudit
+  1 Client:ClientRead DossierDuTableau
+  postgres-0                         : 813m de processeur
+  sinistres-api                      : 493m de processeur
+  sinistres-api                      : 528m de processeur
+
+== Deux fois plus de pods d'API
+  Sinistres                          : 4 pods d'API
+  demandé 800/s, obtenu 264/s, abandonnées 15048
+  durée p50 1956 ms, p95 9512 ms, p99 10001 ms
+  codes : 0 × 190, 201 × 8761, 504 × 2

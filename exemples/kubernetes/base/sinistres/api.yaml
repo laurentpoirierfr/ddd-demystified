@@ -5,7 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: sinistres-api
 spec:
-  replicas: 2
+  # Pas de replicas : l'autoscaler les fixe (hpa.yaml, chapitre VIII.9).
   selector:
     matchLabels:
       app.kubernetes.io/name: sinistres-api
@@ -89,6 +89,13 @@ spec:
           envFrom:
             - configMapRef: {name: sinistres}
             - secretRef: {name: sinistres}
+          # La base par PgBouncer (chapitre VIII.9) : les pods de l'API se
+          # multiplient sous la charge, pas les connexions à PostgreSQL. Le
+          # worker et les migrations (verrou de session) restent en direct.
+          env:
+            - name: POSTGRES_URL
+              valueFrom:
+                secretKeyRef: {name: sinistres, key: POSTGRES_URL_POOLEUR}
           ports:
             - {name: api, containerPort: 8080}
           # Prêt : la base et Redpanda répondent. Vivant : le processus
@@ -110,8 +117,12 @@ spec:
             preStop:
               sleep: {seconds: 5}
           securityContext: *durci
+          # La demande de processeur (chapitre VIII.9) : sous la tempête, un
+          # pod en a consommé de 500m à 700m. L'autoscaler compte en
+          # pourcentage de cette demande : à 50m, il voyait chaque pod à
+          # plus de 2 000 %, et montait au maximum au premier palier.
           resources:
-            requests: {cpu: 50m, memory: 64Mi}
+            requests: {cpu: 200m, memory: 64Mi}
             limits: {memory: 256Mi}
       volumes:
         - name: droits

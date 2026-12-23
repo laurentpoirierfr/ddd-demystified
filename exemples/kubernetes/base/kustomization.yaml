@@ -17,18 +17,19 @@ resources:
   - menu
   - entree
   - reseau
+  - disponibilite
 images:
   - name: localhost/ddd/contrats-api
-    newTag: 1.1.0
+    newTag: 1.2.0
   - name: localhost/ddd/contrats-worker
-    newTag: 1.1.0
+    newTag: 1.2.0
   - name: localhost/ddd/sinistres-api
-    newTag: 1.1.0
+    newTag: 1.2.0
   - name: localhost/ddd/sinistres-worker
-    newTag: 1.1.0
+    newTag: 1.2.0
   - name: localhost/ddd/indemnisation
-    newTag: 1.1.0
+    newTag: 1.2.0
   - name: localhost/ddd/espace-assure
-    newTag: 1.1.0
+    newTag: 1.2.0
   - name: localhost/ddd/menu
-    newTag: 1.1.0
+    newTag: 1.2.0

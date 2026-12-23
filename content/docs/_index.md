@@ -63,4 +63,5 @@ reprend celui de la précédente.
   - **VIII.6** [La livraison continue](deployer/livraison/)
   - **VIII.7** [Faire évoluer le domaine](deployer/evolution/)
   - **VIII.8** [La reprise après sinistre](deployer/reprise/)
+  - **VIII.9** [Tenir la charge](deployer/charge/)
 - **[Annexes](annexes/)**

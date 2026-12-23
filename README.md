@@ -159,6 +159,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VIII.8.1 | `content/docs/deployer/reprise/erreur/demo.sh` | un DELETE sans la bonne condition, réparé par une restauration à un instant, à côté de l'instance qui tourne | Podman, kubectl, minikube, jq, curl |
 | VIII.8.2 | `content/docs/deployer/reprise/perte/demo.sh` | le disque perdu pendant des souscriptions : la perte mesurée, ce que le journal et Sinistres en savent | Podman, kubectl, minikube, jq, curl |
 | VIII.8.3 | `content/docs/deployer/reprise/coffre/demo.sh` | le coffre restauré depuis sa sauvegarde de la nuit : la clé oubliée revient, la clé récente manque, les oublis rejoués | Podman, kubectl, minikube, jq, curl |
+| VIII.9.1 | `content/docs/deployer/charge/mesure/demo.sh` | la tempête de déclarations, palier par palier, contre Sinistres 1.1.0 : le plateau du débit et le verrou de la chaîne d'audit | Podman, kubectl, minikube, k6, jq, curl |
+| VIII.9.2 | `content/docs/deployer/charge/echelle/demo.sh` | la chaîne scellée par lots, l'autoscaler, le BFF qui tombe, les connexions épuisées, PgBouncer | Podman, kubectl, minikube, k6, jq, curl |
+| VIII.9.3 | `content/docs/deployer/charge/limites/demo.sh` | la limite par session, le plafond d'appels en cours au-delà de la capacité, le budget de perturbation | Podman, kubectl, minikube, k6, jq, curl |
 
 ## Licence
 

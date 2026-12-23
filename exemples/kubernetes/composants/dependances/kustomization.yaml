@@ -11,6 +11,7 @@ resources:
   - nats.yaml
   - valkey.yaml
   - keycloak.yaml
+  - pgbouncer.yaml
 configMapGenerator:
   - name: postgres-init
     files:
@@ -21,3 +22,6 @@ configMapGenerator:
   - name: nats
     files:
       - nats.conf
+  - name: pgbouncer
+    files:
+      - pgbouncer.ini

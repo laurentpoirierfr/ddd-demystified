@@ -1,0 +1,31 @@
+# Les limites à l'entrée (chapitre VIII.9). Refuser vite coûte moins que
+# servir lentement : un 429 rendu en une milliseconde dit au client de
+# revenir ; une file d'attente qui grossit fait attendre tout le monde,
+# puis expirer.
+#
+# Par session : un client ne déclare pas des dizaines de sinistres par
+# seconde. La clé est l'en-tête Cookie, donc la session de l'espace assuré ;
+# au-delà, 429.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: limite-par-session
+spec:
+  rateLimit:
+    average: 10
+    period: 1s
+    burst: 20
+    sourceCriterion:
+      requestHeaderName: Cookie
+---
+# Pour tous : au plus tant d'appels en cours à la fois vers les API de
+# l'espace assuré. C'est la capacité mesurée, convertie en appels
+# simultanés (débit × durée d'un appel), avec une marge. Au-delà, 429 :
+# le système garde son débit et ses durées, au lieu de s'écrouler.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: plafond-en-cours
+spec:
+  inFlightReq:
+    amount: 100

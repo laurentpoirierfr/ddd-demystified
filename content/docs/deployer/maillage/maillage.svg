@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 496" width="900" height="496" role="img" aria-labelledby="titre">
+  <title id="titre">Le système dans le maillage ambient. En haut, dans istio-system : istiod signe un certificat par compte de service, valable 24 heures, et distribue les politiques ; le plugin CNI détourne le trafic des pods vers ztunnel ; ztunnel, un par nœud, chiffre chaque connexion en mTLS sur le port 15008 et applique les politiques par identité. En dessous, chaque service sous son compte de service : Traefik appelle la passerelle, Keycloak et le BFF ; le BFF appelle l'API Contrats, le menu, l'API Sinistres et Valkey ; les API appellent PostgreSQL, PgBouncer, Redpanda, NATS et le coffre. Chaque flèche est une règle d'autorisation qui nomme l'appelant ; tout le reste est refusé, comme l'imposteur sous le compte default, qui veut joindre le coffre.</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}.s{font-size:11.5px;fill:#4b5563}.t{font-size:12px;font-weight:700;fill:#4b5563}
+    .zone{fill:none;stroke:#9ca3af;stroke-dasharray:5 4}
+    .ctl{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    .svc{fill:#fff;stroke:#9ca3af;stroke-width:1.2}
+    .dep{fill:#f3f4f6;stroke:#9ca3af;stroke-width:1.2}
+    .bad{fill:#fee2e2;stroke:#b91c1c;stroke-width:1.2}
+    .ok{fill:none;stroke:#0369a1;stroke-width:1.4}
+    .ko{fill:none;stroke:#b91c1c;stroke-width:1.6;stroke-dasharray:5 3}
+    .cert{fill:none;stroke:#6b7280;stroke-width:1.1;stroke-dasharray:2 3}
+    .bl{fill:#0369a1}.r{fill:#b91c1c}.g{fill:#6b7280}
+    .x{stroke:#b91c1c;stroke-width:2.5}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s,.t{fill:#9ca3af}
+      .zone{stroke:#6b7280}.ctl{fill:#0c4a6e;stroke:#7dd3fc}
+      .svc{fill:#1f2937;stroke:#6b7280}.dep{fill:#111827;stroke:#6b7280}
+      .bad{fill:#7f1d1d;stroke:#f87171}
+      .ok{stroke:#7dd3fc}.ko{stroke:#f87171}.cert{stroke:#9ca3af}
+      .bl{fill:#7dd3fc}.r{fill:#f87171}.g{fill:#9ca3af}.x{stroke:#f87171}
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="bl"/></marker>
+    <marker id="c" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="g"/></marker>
+  </defs>
+
+  <!-- istio-system -->
+  <rect x="20" y="20" width="860" height="80" rx="10" class="zone"/>
+  <text x="34" y="36" class="t">istio-system</text>
+  <rect x="40" y="44" width="230" height="44" rx="6" class="ctl"/>
+  <text x="155" y="62" text-anchor="middle" class="b">istiod</text>
+  <text x="155" y="78" text-anchor="middle" class="s">certificats (24 h), politiques</text>
+  <rect x="290" y="44" width="170" height="44" rx="6" class="ctl"/>
+  <text x="375" y="62" text-anchor="middle" class="b">plugin CNI</text>
+  <text x="375" y="78" text-anchor="middle" class="s">détourne le trafic des pods</text>
+  <rect x="480" y="44" width="380" height="44" rx="6" class="ctl"/>
+  <text x="670" y="62" text-anchor="middle" class="b">ztunnel, un par nœud</text>
+  <text x="670" y="78" text-anchor="middle" class="s">chaque flèche passe par lui : mTLS sur 15008</text>
+
+  <!-- traefik -->
+  <rect x="380" y="114" width="160" height="44" rx="6" class="svc"/>
+  <text x="460" y="132" text-anchor="middle" class="b">Traefik</text>
+  <text x="460" y="148" text-anchor="middle" class="s">ns/traefik/sa/traefik</text>
+
+  <!-- espace de noms assurance -->
+  <rect x="20" y="168" width="860" height="282" rx="10" class="zone"/>
+  <text x="34" y="444" class="t">assurance : refus par défaut, 15 politiques</text>
+  <rect x="40" y="194" width="140" height="44" rx="6" class="svc"/>
+  <text x="110" y="212" text-anchor="middle" class="b">passerelle</text>
+  <text x="110" y="228" text-anchor="middle" class="s">sa/passerelle</text>
+  <rect x="210" y="194" width="140" height="44" rx="6" class="svc"/>
+  <text x="280" y="212" text-anchor="middle" class="b">Keycloak</text>
+  <text x="280" y="228" text-anchor="middle" class="s">sa/keycloak</text>
+  <rect x="470" y="194" width="160" height="44" rx="6" class="svc"/>
+  <text x="550" y="212" text-anchor="middle" class="b">BFF</text>
+  <text x="550" y="228" text-anchor="middle" class="s">sa/espace-assure</text>
+  <rect x="680" y="194" width="120" height="44" rx="6" class="dep"/>
+  <text x="740" y="212" text-anchor="middle" class="b">Valkey</text>
+  <text x="740" y="228" text-anchor="middle" class="s">les sessions</text>
+  <rect x="40" y="288" width="140" height="44" rx="6" class="svc"/>
+  <text x="110" y="306" text-anchor="middle" class="b">API Contrats</text>
+  <text x="110" y="322" text-anchor="middle" class="s">sa/contrats-api</text>
+  <rect x="210" y="288" width="140" height="44" rx="6" class="svc"/>
+  <text x="280" y="306" text-anchor="middle" class="b">menu</text>
+  <text x="280" y="322" text-anchor="middle" class="s">sa/menu</text>
+  <rect x="380" y="288" width="140" height="44" rx="6" class="svc"/>
+  <text x="450" y="306" text-anchor="middle" class="b">API Sinistres</text>
+  <text x="450" y="322" text-anchor="middle" class="s">sa/sinistres-api</text>
+  <rect x="550" y="288" width="140" height="44" rx="6" class="svc"/>
+  <text x="620" y="306" text-anchor="middle" class="b">Indemnisation</text>
+  <text x="620" y="322" text-anchor="middle" class="s">sa/indemnisation</text>
+  <rect x="730" y="288" width="135" height="44" rx="6" class="bad"/>
+  <text x="797.5" y="306" text-anchor="middle" class="b">imposteur</text>
+  <text x="797.5" y="322" text-anchor="middle" class="s">sa/default</text>
+  <rect x="40" y="384" width="140" height="44" rx="6" class="dep"/>
+  <text x="110" y="402" text-anchor="middle" class="b">PostgreSQL</text>
+  <text x="110" y="418" text-anchor="middle" class="s">:5432</text>
+  <rect x="210" y="384" width="140" height="44" rx="6" class="dep"/>
+  <text x="280" y="402" text-anchor="middle" class="b">PgBouncer</text>
+  <text x="280" y="418" text-anchor="middle" class="s">:6432</text>
+  <rect x="380" y="384" width="140" height="44" rx="6" class="dep"/>
+  <text x="450" y="402" text-anchor="middle" class="b">Redpanda</text>
+  <text x="450" y="418" text-anchor="middle" class="s">:9092</text>
+  <rect x="550" y="384" width="140" height="44" rx="6" class="dep"/>
+  <text x="620" y="402" text-anchor="middle" class="b">NATS</text>
+  <text x="620" y="418" text-anchor="middle" class="s">:4222</text>
+  <rect x="730" y="384" width="135" height="44" rx="6" class="dep"/>
+  <text x="797.5" y="402" text-anchor="middle" class="b">coffre</text>
+  <text x="797.5" y="418" text-anchor="middle" class="s">:5432</text>
+
+  <!-- les flux permis -->
+  <path d="M410,158 L130,192" class="ok" marker-end="url(#a)"/>
+  <path d="M440,158 L290,192" class="ok" marker-end="url(#a)"/>
+  <path d="M480,158 L530,192" class="ok" marker-end="url(#a)"/>
+  <path d="M630,216 H678" class="ok" marker-end="url(#a)"/>
+  <path d="M490,238 L140,286" class="ok" marker-end="url(#a)"/>
+  <path d="M510,238 L300,286" class="ok" marker-end="url(#a)"/>
+  <path d="M540,238 L465,286" class="ok" marker-end="url(#a)"/>
+  <path d="M100,332 V382" class="ok" marker-end="url(#a)"/>
+  <path d="M160,332 L420,382" class="ok" marker-end="url(#a)"/>
+  <path d="M175,326 C400,366 620,366 750,382" class="ok" marker-end="url(#a)"/>
+  <path d="M270,332 L140,382" class="ok" marker-end="url(#a)"/>
+  <path d="M410,332 L300,382" class="ok" marker-end="url(#a)"/>
+  <path d="M450,332 V382" class="ok" marker-end="url(#a)"/>
+  <path d="M490,332 L590,382" class="ok" marker-end="url(#a)"/>
+  <path d="M515,328 C620,352 700,366 770,382" class="ok" marker-end="url(#a)"/>
+  <path d="M620,332 V382" class="ok" marker-end="url(#a)"/>
+  <path d="M210,406 H182" class="ok" marker-end="url(#a)"/>
+
+  <!-- l'imposteur -->
+  <path d="M830,332 V378" class="ko"/>
+  <path d="M822,347 l16,16 M838,347 l-16,16" class="x"/>
+  <text x="844" y="366" class="s r">refusé</text>
+
+  <!-- légende -->
+  <path d="M40,468 H80" class="ok" marker-end="url(#a)"/>
+  <text x="88" y="472" class="s">une règle ALLOW : l'appelant nommé par son compte de service, sur un port</text>
+  <path d="M560,468 H600" class="ko"/>
+  <text x="608" y="472" class="s">tout le reste : refusé</text>
+  <text x="40" y="490" class="s">Non dessinés : les workers, Keycloak et la sauvegarde vers PostgreSQL, Traefik vers l'API Contrats, l'observabilité.</text>
+</svg>

@@ -96,6 +96,12 @@ spec:
         ports: ['5432']
 ```
 
+Le système entier, vu par le maillage : chaque service sous son compte de
+service, chaque flèche une règle qui le nomme, et ztunnel sur le chemin de
+toutes.
+
+![Le système dans le maillage : istiod, le plugin CNI et ztunnel dans istio-system ; dans assurance, chaque service sous son compte de service, les flux permis par identité, et l'imposteur sous sa/default refusé devant le coffre](../maillage.svg)
+
 ```text
 == Avec les politiques d'autorisation par identité
   politiques d'autorisation          : 15

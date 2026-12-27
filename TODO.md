@@ -451,7 +451,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [x] **B Glossaire de l'assurance** : le vocabulaire métier du fil rouge
 - [x] **C Aide-mémoire** : la légende de l'Event Storming, les motifs
   tactiques, les relations de la carte des contextes
-- [ ] **D Personnaliser la mire de connexion Keycloak** : un thème de
+- [x] **D Personnaliser la mire de connexion Keycloak** : un thème de
   connexion au style de l'espace assuré (clair et sombre, en français),
   mis en œuvre sur le realm `assurance` du chapitre VII.2 : structure d'un
   thème (`theme.properties`, CSS, messages), montage dans le conteneur,
@@ -467,3 +467,6 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   partie V (échéancier, appel de cotisation, prélèvement, suspension,
   attestation), listés à part dans l'annexe B.3, sans casser les
   démonstrations II.5.1 et II.5.3
+- [ ] Annexe D : construire une image Keycloak dérivée avec le thème
+  `assurance`, et la déployer dans le cluster de la partie VIII (realm qui
+  choisit le thème dans son import)

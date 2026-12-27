@@ -1,0 +1,33 @@
+== Le thème dans le conteneur
+  ./login/messages/messages_fr.properties
+  ./login/resources/css/assurance.css
+  ./login/resources/img/maison.svg
+  ./login/theme.properties
+  thèmes de connexion connus : assurance, keycloak, keycloak.v2
+
+== Avant : le realm assurance tel qu'importé
+  loginTheme (aucun : keycloak.v2, le défaut) ; langues (non activées)
+  onglet    : Sign in to Assurance habitation
+  bandeau   : Assurance habitation
+  titre     : Sign in to your account
+  champs    : Username or email ; Password
+  bouton    : Sign In
+  feuilles  : common/keycloak/vendor/patternfly-v5/patternfly.min.css, common/keycloak/vendor/patternfly-v5/patternfly-addons.css, login/keycloak.v2/css/styles.css
+  sombre    : fond rgba(0, 0, 0, 0), classe pf-v5-theme-dark true
+  refus     : Invalid username or password.
+
+== Le realm choisit le thème, et le français
+  PUT /admin/realms/assurance → 204
+  loginTheme assurance ; langues fr, par défaut fr
+
+== Après
+  onglet    : Connexion à l'espace assuré
+  bandeau   : Espace assuré
+  titre     : Se connecter
+  champs    : Identifiant ; Mot de passe
+  bouton    : Se connecter
+  feuilles  : common/keycloak/vendor/patternfly-v5/patternfly.min.css, common/keycloak/vendor/patternfly-v5/patternfly-addons.css, login/assurance/css/styles.css, login/assurance/css/assurance.css
+  sombre    : fond rgb(17, 24, 39), classe pf-v5-theme-dark true
+  refus     : Identifiant ou mot de passe incorrect.
+  sélecteurs: 14 dans assurance.css ; sans élément sur la page : aucun
+  clair     : fond rgb(243, 244, 246), classe pf-v5-theme-dark false

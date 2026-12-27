@@ -1,0 +1,134 @@
+/* La mire de connexion de l'espace assuré (annexe D).
+ *
+ * Chargée après la feuille de keycloak.v2, elle ne fait que surcharger :
+ * les couleurs, la police et les cadres de l'espace assuré
+ * (exemples/espace-assure/frontend/src/index.css), qui reprennent ceux des
+ * schémas du livre. Elle ne vise que des variables et des classes stables
+ * de PatternFly 5 et de Keycloak, jamais la structure des gabarits.
+ */
+
+:root {
+  --texte: #1f2937;
+  --doux: #4b5563;
+  --fond: #f3f4f6;
+  --cadre: #fff;
+  --trait: #374151;
+  --sep: #d1d5db;
+  --acc: #e0f2fe;
+  --acc-t: #0369a1;
+  --ko-t: #c2410c;
+
+  /* Keycloak : pas d'image de fond, et le liseré du cadre à l'accent. */
+  --keycloak-bg-logo-url: none;
+  --keycloak-card-top-color: var(--acc-t);
+
+  /* PatternFly : la police du système, comme l'espace assuré. */
+  --pf-v5-global--FontFamily--text: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pf-v5-global--FontFamily--heading: var(--pf-v5-global--FontFamily--text);
+}
+
+/* keycloak.v2 pose cette classe quand le système est en mode sombre. */
+.pf-v5-theme-dark {
+  --texte: #e5e7eb;
+  --doux: #9ca3af;
+  --fond: #111827;
+  --cadre: #1f2937;
+  --trait: #9ca3af;
+  --sep: #4b5563;
+  --acc: #0c4a6e;
+  --acc-t: #7dd3fc;
+  --ko-t: #fb923c;
+}
+
+.login-pf body {
+  background: var(--fond);
+  color: var(--texte);
+}
+
+/* Le bandeau : un cadre d'accent, comme l'en-tête de l'espace assuré. */
+#kc-header {
+  --pf-v5-c-login__header--c-brand--MarginBottom: 0;
+  background: var(--acc);
+  border: 1.5px solid var(--acc-t);
+  border-radius: 6px;
+  padding: 0.8rem 1.3rem;
+  margin-bottom: 1rem;
+}
+/* keycloak.v2 impose ici la couleur claire avec !important, par une
+   variable de PatternFly : on redéfinit la variable sur ce seul élément,
+   plutôt que de surenchérir. */
+#kc-header-wrapper {
+  --pf-v5-global--Color--light-100: var(--texte);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+/* L'icône de l'espace : une maison qui abrite un bouclier (img/maison.svg),
+   posée devant le nom par la feuille, sans toucher au gabarit. L'image a
+   ses propres couleurs claires et sombres. */
+#kc-header-wrapper::before {
+  content: "";
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  background: url("../img/maison.svg") center / contain no-repeat;
+}
+
+/* Le cadre : fond blanc (gris en sombre), trait fin, coins à peine arrondis. */
+.pf-v5-c-login__main {
+  background: var(--cadre);
+  border: 1.2px solid var(--trait);
+  border-radius: 6px;
+  box-shadow: none;
+}
+.pf-v5-c-login__main-header {
+  border-top: 0;
+}
+#kc-page-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--texte);
+}
+
+/* Les libellés et les champs. */
+.pf-v5-c-form__label-text {
+  color: var(--texte);
+  font-weight: 600;
+}
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BorderRadius: 6px;
+  --pf-v5-c-form-control--BackgroundColor: var(--cadre);
+  --pf-v5-c-form-control--Color: var(--texte);
+  --pf-v5-c-form-control--after--BorderColor: var(--sep);
+  --pf-v5-c-form-control--hover--after--BorderColor: var(--acc-t);
+  --pf-v5-c-form-control--focus--after--BorderColor: var(--acc-t);
+}
+
+/* Le bouton principal, aux couleurs de l'accent. */
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--BorderRadius: 6px;
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--acc-t);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--acc-t);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--acc-t);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--acc-t);
+  --pf-v5-c-button--m-primary--Color: var(--cadre);
+  --pf-v5-c-button--m-primary--hover--Color: var(--cadre);
+  font-weight: 600;
+}
+
+/* Le bouton qui montre le mot de passe, sur le fond du cadre. */
+.pf-v5-c-button.pf-m-control {
+  --pf-v5-c-button--m-control--BackgroundColor: var(--cadre);
+  --pf-v5-c-button--m-control--Color: var(--doux);
+}
+
+/* Le refus, sous le champ : l'orange des schémas. */
+.pf-v5-c-helper-text__item-text.pf-m-error {
+  color: var(--ko-t);
+}

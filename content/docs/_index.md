@@ -78,3 +78,4 @@ reprend celui de la précédente.
   - **A** [Glossaire DDD](annexes/glossaire-ddd/)
   - **B** [Glossaire de l'assurance](annexes/glossaire-assurance/)
   - **C** [Aide-mémoire](annexes/aide-memoire/)
+  - **D** [Personnaliser la mire de connexion Keycloak](annexes/mire-keycloak/)

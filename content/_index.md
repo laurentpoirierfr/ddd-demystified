@@ -34,7 +34,7 @@ démonstrations.
 
 ## Table des matières
 
-Huit parties et trois annexes, dans l'ordre de la démarche ; chaque chapitre
+Huit parties et quatre annexes, dans l'ordre de la démarche ; chaque chapitre
 devient un lien quand il est publié.
 
 ### Partie I — Comprendre
@@ -227,6 +227,8 @@ devient un lien quand il est publié.
 - **B** [Glossaire de l'assurance](docs/annexes/glossaire-assurance/) : le vocabulaire métier du fil rouge.
 - **C** [Aide-mémoire](docs/annexes/aide-memoire/) : la légende de l'Event Storming, les motifs tactiques,
   les relations de la carte des contextes.
+- **D** [Personnaliser la mire de connexion Keycloak](docs/annexes/mire-keycloak/) :
+  un thème aux couleurs de l'espace assuré, en clair et en sombre, en français.
 
 ## Licence
 

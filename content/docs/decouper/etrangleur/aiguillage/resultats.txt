@@ -1,0 +1,19 @@
+== go run . aiguiller historique/export.csv
+Propriétaires : 9 dans l'ancien système, 0 dans le contexte Contrats
+Lire H-1042 : servi par ancien, H-1042 habitation, en vigueur, 412,00 € par an
+Reprise, contrat par contrat :
+  repris   A-5520
+  repris   H-0311
+  reste    H-0312 : invariant : résilié sans date de résiliation
+  repris   H-0777
+  reste    H-0999 : traduction : date d'effet "20240230" invalide
+  repris   H-1042
+  reste    H-1200 : invariant : prime annuelle nulle
+  reste    H-1300 : traduction : garantie inconnue "XXX"
+  repris   H-2087
+Propriétaires : 4 dans l'ancien système, 5 dans le contexte Contrats
+Lire H-1042 : servi par nouveau, H-1042 habitation, en vigueur, 412,00 € par an
+Le même contrat qu'avant la reprise : oui
+Avenant H-1042 à 430,00 € : accepté par nouveau
+  dans l'ancien système : H-1042 MT_PRIME=000043000
+Avenant H-0312 à 280,00 € : refusé, invariant : résilié sans date de résiliation

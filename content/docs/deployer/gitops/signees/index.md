@@ -12,8 +12,10 @@ chose : ce que contient une image. `localhost/ddd/menu:1.2.1` est un nom,
 et un nom se réutilise. Une image reconstruite, ou poussée par quelqu'un
 d'autre sous le même tag, change ce qui tourne sans changer une ligne du
 dépôt. Depuis le chapitre VIII.1, le livre construit des images
-reproductibles ; il reste à le garantir au moment où le cluster les
-exécute. Deux mesures s'ajoutent :
+reproductibles ; le chapitre [VIII.6.2](../../livraison/origine/) les a
+signées et vérifiées à la main, en laissant de côté la vérification à
+l'admission, faute de registre dans le cluster. Cette page la fait. Deux
+mesures s'ajoutent :
 
 - **désigner chaque image par son digest**, l'empreinte SHA-256 de son
   manifeste : une autre image a un autre digest, et le dépôt change avec
@@ -32,8 +34,8 @@ comme il sied à une démonstration. Le nœud le joint par le nom du service,
 que containerd apprend par un fichier de son dossier `certs.d`
 ([`registre.sh`](https://github.com/laurentpoirierfr/ddd-demystified/blob/main/exemples/kubernetes/gitops/registre.sh)).
 
-- **cosign** (version 3.1.7), sur le poste, signe une image avec une paire
-  de clés créée une fois ; la clé privée et son mot de passe ne quittent
+- **cosign** (version 3.1.7, celle du chapitre VIII.6.2), sur le poste,
+  signe une image avec une paire de clés créée une fois ; la clé privée et son mot de passe ne quittent
   pas le poste.
 - **Kyverno** (version 1.20.0), dans le cluster, vérifie la signature de
   chaque image au moment où un pod, ou l'objet qui le crée, est soumis à

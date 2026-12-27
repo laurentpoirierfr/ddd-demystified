@@ -136,7 +136,8 @@ aucun registre, minikube les reçoit par archive (chapitre VIII.1).
 L'admission des seules images signées appartient au registre et à la
 chaîne de l'entreprise, et elle se règle avec eux : quelle identité
 signe, quels espaces de noms sont contrôlés, que faire d'une image
-d'éditeur non signée.
+d'éditeur non signée. Le chapitre [VIII.11.3](../../gitops/signees/) la
+met en place dans le cluster du livre, avec un registre et Kyverno.
 
 La démonstration est dans [`demo.sh`](demo.sh), et sa sortie dans
 [`resultats.txt`](resultats.txt). Le registre et les clés sont détruits

@@ -77,8 +77,9 @@ devient un lien quand il est publié.
   Team Topologies, un contexte par équipe.
 - **III.5** [La couche anticorruption](docs/decouper/anticorruption/) :
   intégrer le système de gestion historique sans en adopter le modèle.
-- **III.6** Remplacer l'existant pas à pas : le figuier étrangleur, la
-  bascule contrat par contrat, le retour arrière.
+- **III.6** [Remplacer l'existant pas à pas](docs/decouper/etrangleur/) :
+  le figuier étrangleur, un propriétaire par contrat, la double écriture
+  évitée, le retour arrière.
 
 ### Partie IV — Modéliser en Go
 

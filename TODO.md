@@ -145,11 +145,28 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [x] **V.7 Tester le domaine et le service** : des tests en
   *given-when-then*, Testcontainers, de bout en bout
 
-- [ ] **V.8 Les avenants dans le service** (idée 1, 2026-12-22) : porter
-  dans Contrats le modèle du chapitre IV.6 (date d'effet et date de saisie,
-  avenant rétroactif, bitemporalité) ; « quelles garanties couvraient
-  H-1042 le jour du sinistre ? » demandé par Sinistres ; résiliation,
-  suspension ; les événements d'avenant et leur effet sur les couvertures
+- [x] **V.8 Les avenants dans le service** (idée 1, 2026-12-22) : historique
+  bitemporel des garanties dans l'agrégat Contrat (Version, Amender,
+  Couverture ; un avenant est un changement, les versions postérieures sans
+  objet gardées), table versions_garanties avec contrainte d'exclusion
+  (btree_gist, migration 000005), suspension et remise en vigueur, route
+  GET couverture et champ effet du plafond, événements
+  contrat.avenant-retroactif.v1, contrat.suspendu.v1,
+  contrat.remis-en-vigueur.v1 ; Sinistres les ignore encore (montré). V.2.1
+  mis à jour (trace, ListerVersions). Fait le 2026-12-27. Reste possible :
+  Sinistres apprend les trois faits et revoit les dossiers réglés depuis
+  l'effet d'un avenant rétroactif ; avenants à effet futur (à l'échéance) ;
+  résiliation bitemporelle ; images du cluster non reconstruites (la
+  migration 000005 n'y est pas encore passée)
+- [ ] **Rafraîchir les démonstrations de la partie V** (constaté le
+  2026-12-27) : le code a évolué depuis leur écriture (VII : accès, audit,
+  coffre ; VIII.7 : événements v2 ; V.8 : routes et tests), et plusieurs
+  sorties ne correspondent plus : V.1.1 (couches), V.1.2 (cas d'usage), V.2.2
+  (migrations et requêtes listées), V.3.1 (commandes, v1 → v2), V.4.3
+  (idempotence, message), V.7.2 et V.7.3 (nombre de tests), VII.1.1 et
+  VII.1.2 (le registre a grandi, et le test cherche ../menu/api/openapi.yaml
+  hors de son dossier). Les pages restent
+  cohérentes avec leurs resultats.txt, mais une relance diffère
 - [ ] **V.9 Le tarif dans le service** (idée 2) : porter les règles du
   chapitre IV.5 ; grilles de tarifs versionnées et datées, la prime
   expliquée après coup (quelle grille, quelles règles, quels facteurs),

@@ -43,6 +43,12 @@ func (h handlers) register(api huma.API) {
 		"Déclarer un déménagement", "Publie contrat.bien-change.v1."), h.changerBien)
 	huma.Register(api, op("resilier", http.MethodPost, "/v1/contrats/{numero}/resiliation",
 		"Résilier le contrat", "Publie contrat.resilie.v1. Un contrat résilié refuse toute commande (409)."), h.resilier)
+	huma.Register(api, op("suspendre", http.MethodPost, "/v1/contrats/{numero}/suspension",
+		"Suspendre le contrat", "Faute de prime payée. Publie contrat.suspendu.v1."), h.suspendre)
+	huma.Register(api, op("remettre-en-vigueur", http.MethodPost, "/v1/contrats/{numero}/remise-en-vigueur",
+		"Remettre le contrat en vigueur", "Publie contrat.remis-en-vigueur.v1."), h.remettreEnVigueur)
+	huma.Register(api, op("lire-couverture", http.MethodGet, "/v1/contrats/{numero}/couverture",
+		"Lire la couverture à une date", "Les garanties qui s'appliquaient le jour donné, telles qu'on les connaissait à l'instant donné."), h.couverture)
 }
 
 func etag(c *contrat.Contrat) string { return `"` + strconv.Itoa(c.Version()) + `"` }
@@ -160,8 +166,78 @@ func (h handlers) retirerGarantie(ctx context.Context, in *RetirerGarantieEntree
 }
 
 func (h handlers) modifierPlafond(ctx context.Context, in *ModifierPlafondEntree) (*ContratSortie, error) {
+	effet, err := effetFacultatif(in.Body.Effet)
+	if err != nil {
+		return nil, h.probleme(ctx, err, "body")
+	}
 	return h.modifier(ctx, in.NumeroEntree, in.Condition,
-		app.ModifierPlafond(contrat.Nature(in.Nature), montant(in.Body.PlafondCentimes)))
+		app.ModifierPlafondAu(contrat.Nature(in.Nature), montant(in.Body.PlafondCentimes), effet))
+}
+
+// effetFacultatif lit une date d'effet ; absente, la date nulle : le jour
+// de la saisie.
+func effetFacultatif(s string) (time.Time, error) {
+	if s == "" {
+		return time.Time{}, nil
+	}
+	return jour("effet", s)
+}
+
+func (h handlers) suspendre(ctx context.Context, in *SuspendreEntree) (*ContratSortie, error) {
+	effet, err := effetFacultatif(in.Body.Effet)
+	if err != nil {
+		return nil, h.probleme(ctx, err, "body")
+	}
+	return h.modifier(ctx, in.NumeroEntree, in.Condition, app.Suspendre(effet, in.Body.Motif))
+}
+
+func (h handlers) remettreEnVigueur(ctx context.Context, in *RemettreEnVigueurEntree) (*ContratSortie, error) {
+	effet, err := effetFacultatif(in.Body.Effet)
+	if err != nil {
+		return nil, h.probleme(ctx, err, "body")
+	}
+	return h.modifier(ctx, in.NumeroEntree, in.Condition, app.RemettreEnVigueur(effet))
+}
+
+func (h handlers) couverture(ctx context.Context, in *CouvertureEntree) (*CouvertureSortie, error) {
+	j, err := jour("jour", in.Jour)
+	if err != nil {
+		return nil, h.probleme(ctx, err, "query")
+	}
+	var connuLe time.Time
+	if in.ConnuLe != "" {
+		if connuLe, err = time.Parse(time.RFC3339, in.ConnuLe); err != nil {
+			return nil, h.probleme(ctx, &contrat.ErreurValidation{Champs: []contrat.ErreurChamp{
+				{Champ: "connu_le", Message: "instant RFC 3339 attendu"}}}, "query")
+		}
+	}
+	v, connuLe, err := h.contrats.Couverture(ctx, contrat.Numero(in.Numero), j, connuLe)
+	corps := &CouvertureCorps{Jour: j.Format(formatJour), ConnuLe: connuLe, Garanties: []GarantieCorps{}}
+	switch {
+	case errors.Is(err, contrat.ErrHorsPeriode), errors.Is(err, contrat.ErrPasEncore):
+		corps.Raison = raisonSansVersion(err)
+		return &CouvertureSortie{Body: corps}, nil
+	case err != nil:
+		return nil, h.probleme(ctx, err, "query")
+	}
+	corps.Couvert, corps.Du = !v.Suspendu, v.Du.Format(formatJour)
+	if v.Suspendu {
+		corps.Raison = "contrat suspendu"
+	}
+	if !v.Au.IsZero() {
+		corps.Au = v.Au.Format(formatJour)
+	}
+	saisie := v.SaisieLe.UTC()
+	corps.SaisieLe = &saisie
+	corps.Garanties = garantiesCorps(v.Garanties)
+	return &CouvertureSortie{Body: corps}, nil
+}
+
+func raisonSansVersion(err error) string {
+	if errors.Is(err, contrat.ErrHorsPeriode) {
+		return contrat.ErrHorsPeriode.Error()
+	}
+	return contrat.ErrPasEncore.Error()
 }
 
 func (h handlers) changerBien(ctx context.Context, in *ChangerBienEntree) (*ContratSortie, error) {

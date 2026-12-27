@@ -73,6 +73,17 @@ type ProcessedMessage struct {
 	ProcessedAt time.Time
 }
 
+type VersionGaranties struct {
+	ID          int64
+	Numero      string
+	Du          pgtype.Date
+	Au          pgtype.Date
+	Garanties   []byte
+	Suspendu    bool
+	SaisieLe    time.Time
+	RemplaceeLe pgtype.Timestamptz
+}
+
 type WatermillOutbox struct {
 	Offset    int32
 	Uuid      string

@@ -88,6 +88,9 @@ components:
             - en-cours
             - resilie
           type: string
+        suspendu:
+          description: "Présent et vrai pendant une suspension : le contrat ne couvre rien"
+          type: boolean
         version:
           description: Incrémentée à chaque changement ; aussi dans l'en-tête ETag
           format: int64
@@ -102,6 +105,51 @@ components:
         - version
         - souscrit_le
         - modifie_le
+      type: object
+    CouvertureCorps:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/CouvertureCorps.json
+          format: uri
+          readOnly: true
+          type: string
+        au:
+          description: "Lendemain de son dernier jour ; absent : sans fin"
+          format: date
+          type: string
+        connu_le:
+          format: date-time
+          type: string
+        couvert:
+          type: boolean
+        du:
+          description: Premier jour de la version qui s'appliquait
+          format: date
+          type: string
+        garanties:
+          items:
+            $ref: "#/components/schemas/GarantieCorps"
+          type:
+            - array
+            - "null"
+        jour:
+          format: date
+          type: string
+        raison:
+          description: Pourquoi le contrat ne couvrait pas
+          type: string
+        saisie_le:
+          description: Quand cette version a été saisie
+          format: date-time
+          type: string
+      required:
+        - jour
+        - connu_le
+        - couvert
+        - garanties
       type: object
     ErrorDetail:
       additionalProperties: false
@@ -238,6 +286,12 @@ components:
           format: uri
           readOnly: true
           type: string
+        effet:
+          description: "Date d'effet ; absente : le jour de la saisie ; antérieure : avenant rétroactif"
+          examples:
+            - "2026-03-01"
+          format: date
+          type: string
         plafond_centimes:
           examples:
             - 500000
@@ -268,6 +322,23 @@ components:
           type: string
       required:
         - contrats
+      type: object
+    RemettreEnVigueurEntreeBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/RemettreEnVigueurEntreeBody.json
+          format: uri
+          readOnly: true
+          type: string
+        effet:
+          description: "Premier jour de nouveau couvert ; absente : le jour de la saisie"
+          examples:
+            - "2026-05-20"
+          format: date
+          type: string
       type: object
     ResilierEntreeBody:
       additionalProperties: false
@@ -333,6 +404,31 @@ components:
         - bien
         - effet
         - garanties
+      type: object
+    SuspendreEntreeBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/SuspendreEntreeBody.json
+          format: uri
+          readOnly: true
+          type: string
+        effet:
+          description: "Premier jour sans couverture ; absente : le jour de la saisie"
+          examples:
+            - "2026-05-01"
+          format: date
+          type: string
+        motif:
+          examples:
+            - Prime impayée
+          maxLength: 500
+          minLength: 1
+          type: string
+      required:
+        - motif
       type: object
 info:
   description: Souscrire, consulter et faire évoluer les contrats d'assurance habitation. Chaque route de modification est une commande du métier ; chacune publie un événement (contrat.*.v1).
@@ -505,6 +601,58 @@ paths:
       summary: Déclarer un déménagement
       tags:
         - contrats
+  /v1/contrats/{numero}/couverture:
+    get:
+      description: Les garanties qui s'appliquaient le jour donné, telles qu'on les connaissait à l'instant donné.
+      operationId: lire-couverture
+      parameters:
+        - description: Numéro du contrat
+          in: path
+          name: numero
+          required: true
+          schema:
+            description: Numéro du contrat
+            examples:
+              - H-1042
+            pattern: ^[HA]-[0-9]{4,10}$
+            type: string
+        - description: Le jour du sinistre
+          explode: false
+          in: query
+          name: jour
+          required: true
+          schema:
+            description: Le jour du sinistre
+            examples:
+              - "2026-03-10"
+            format: date
+            type: string
+        - description: "Ce qu'on savait à cet instant ; absent : maintenant"
+          explode: false
+          in: query
+          name: connu_le
+          schema:
+            description: "Ce qu'on savait à cet instant ; absent : maintenant"
+            examples:
+              - "2026-03-20T12:00:00Z"
+            format: date-time
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouvertureCorps"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Lire la couverture à une date
+      tags:
+        - contrats
   /v1/contrats/{numero}/garanties:
     post:
       description: Publie contrat.garantie-ajoutee.v2.
@@ -673,6 +821,56 @@ paths:
       summary: Modifier le plafond d'une garantie
       tags:
         - contrats
+  /v1/contrats/{numero}/remise-en-vigueur:
+    post:
+      description: Publie contrat.remis-en-vigueur.v1.
+      operationId: remettre-en-vigueur
+      parameters:
+        - description: Numéro du contrat
+          in: path
+          name: numero
+          required: true
+          schema:
+            description: Numéro du contrat
+            examples:
+              - H-1042
+            pattern: ^[HA]-[0-9]{4,10}$
+            type: string
+        - description: ETag lu avant la demande ; 412 si le contrat a changé depuis
+          in: header
+          name: If-Match
+          schema:
+            description: ETag lu avant la demande ; 412 si le contrat a changé depuis
+            examples:
+              - "\"3\""
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemettreEnVigueurEntreeBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContratCorps"
+          description: OK
+          headers:
+            ETag:
+              schema:
+                description: Version du contrat, à renvoyer en If-Match
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Remettre le contrat en vigueur
+      tags:
+        - contrats
   /v1/contrats/{numero}/resiliation:
     post:
       description: Publie contrat.resilie.v1. Un contrat résilié refuse toute commande (409).
@@ -721,5 +919,55 @@ paths:
                 $ref: "#/components/schemas/ErrorModel"
           description: Error
       summary: Résilier le contrat
+      tags:
+        - contrats
+  /v1/contrats/{numero}/suspension:
+    post:
+      description: Faute de prime payée. Publie contrat.suspendu.v1.
+      operationId: suspendre
+      parameters:
+        - description: Numéro du contrat
+          in: path
+          name: numero
+          required: true
+          schema:
+            description: Numéro du contrat
+            examples:
+              - H-1042
+            pattern: ^[HA]-[0-9]{4,10}$
+            type: string
+        - description: ETag lu avant la demande ; 412 si le contrat a changé depuis
+          in: header
+          name: If-Match
+          schema:
+            description: ETag lu avant la demande ; 412 si le contrat a changé depuis
+            examples:
+              - "\"3\""
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuspendreEntreeBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContratCorps"
+          description: OK
+          headers:
+            ETag:
+              schema:
+                description: Version du contrat, à renvoyer en If-Match
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Suspendre le contrat
       tags:
         - contrats

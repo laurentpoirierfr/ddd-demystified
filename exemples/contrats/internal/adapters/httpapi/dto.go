@@ -88,8 +88,55 @@ type ModifierPlafondEntree struct {
 	Condition
 	Nature string `path:"nature" enum:"incendie,degat-des-eaux,vol,bris-de-glace,catastrophe-naturelle,dommages-electriques"`
 	Body   struct {
-		PlafondCentimes int64 `json:"plafond_centimes" minimum:"0" example:"500000"`
+		PlafondCentimes int64  `json:"plafond_centimes" minimum:"0" example:"500000"`
+		Effet           string `json:"effet,omitempty" format:"date" doc:"Date d'effet ; absente : le jour de la saisie ; antérieure : avenant rétroactif" example:"2026-03-01"`
 	}
+}
+
+// SuspendreEntree suspend le contrat, faute de prime payée (chapitre V.8).
+type SuspendreEntree struct {
+	NumeroEntree
+	Condition
+	Body struct {
+		Effet string `json:"effet,omitempty" format:"date" doc:"Premier jour sans couverture ; absente : le jour de la saisie" example:"2026-05-01"`
+		Motif string `json:"motif" minLength:"1" maxLength:"500" example:"Prime impayée"`
+	}
+}
+
+// RemettreEnVigueurEntree lève la suspension.
+type RemettreEnVigueurEntree struct {
+	NumeroEntree
+	Condition
+	Body struct {
+		Effet string `json:"effet,omitempty" format:"date" doc:"Premier jour de nouveau couvert ; absente : le jour de la saisie" example:"2026-05-20"`
+	}
+}
+
+// CouvertureEntree : quelles garanties couvraient le contrat tel jour,
+// selon ce qu'on savait à tel instant.
+type CouvertureEntree struct {
+	NumeroEntree
+	Jour    string `query:"jour" required:"true" format:"date" doc:"Le jour du sinistre" example:"2026-03-10"`
+	ConnuLe string `query:"connu_le" format:"date-time" doc:"Ce qu'on savait à cet instant ; absent : maintenant" example:"2026-03-20T12:00:00Z"`
+}
+
+// CouvertureCorps répond à « ce contrat couvrait-il ce jour-là, et avec
+// quelles garanties ? ». Couvert est faux hors de la période du contrat, ou
+// pendant une suspension.
+type CouvertureCorps struct {
+	Jour      string          `json:"jour" format:"date"`
+	ConnuLe   time.Time       `json:"connu_le"`
+	Couvert   bool            `json:"couvert"`
+	Raison    string          `json:"raison,omitempty" doc:"Pourquoi le contrat ne couvrait pas"`
+	Du        string          `json:"du,omitempty" format:"date" doc:"Premier jour de la version qui s'appliquait"`
+	Au        string          `json:"au,omitempty" format:"date" doc:"Lendemain de son dernier jour ; absent : sans fin"`
+	SaisieLe  *time.Time      `json:"saisie_le,omitempty" doc:"Quand cette version a été saisie"`
+	Garanties []GarantieCorps `json:"garanties"`
+}
+
+// CouvertureSortie est la réponse de la lecture de la couverture.
+type CouvertureSortie struct {
+	Body *CouvertureCorps
 }
 
 // ChangerBienEntree enregistre un déménagement.
@@ -118,6 +165,7 @@ type ContratCorps struct {
 	Fin        string          `json:"fin,omitempty" format:"date" doc:"Absente tant que le contrat court"`
 	Statut     string          `json:"statut" enum:"en-cours,resilie"`
 	Garanties  []GarantieCorps `json:"garanties"`
+	Suspendu   bool            `json:"suspendu,omitempty" doc:"Présent et vrai pendant une suspension : le contrat ne couvre rien"`
 	Version    int             `json:"version" doc:"Incrémentée à chaque changement ; aussi dans l'en-tête ETag"`
 	SouscritLe time.Time       `json:"souscrit_le"`
 	ModifieLe  time.Time       `json:"modifie_le"`
@@ -152,7 +200,7 @@ func versCorps(c *contrat.Contrat) ContratCorps {
 		Numero: string(e.Numero), Assure: AssureCorps{Nom: e.Assure.Nom, Courriel: e.Assure.Courriel},
 		Bien:  BienCorps{Adresse: e.Bien.Adresse, ValeurCentimes: e.Bien.Valeur.EnCentimes()},
 		Effet: e.Periode.Debut().Format(formatJour), Statut: "en-cours",
-		Garanties: make([]GarantieCorps, len(e.Garanties)), Version: e.Version,
+		Garanties: garantiesCorps(e.Garanties), Suspendu: e.Suspendu, Version: e.Version,
 		SouscritLe: e.SouscritLe, ModifieLe: e.ModifieLe,
 	}
 	if fin, close := e.Periode.Fin(); close {
@@ -161,10 +209,15 @@ func versCorps(c *contrat.Contrat) ContratCorps {
 	if e.Resilie {
 		b.Statut = "resilie"
 	}
-	for i, g := range e.Garanties {
+	return b
+}
+
+func garantiesCorps(gs []contrat.Garantie) []GarantieCorps {
+	res := make([]GarantieCorps, len(gs))
+	for i, g := range gs {
 		fixe, pc, mn, mx := g.Franchise.Parametres()
-		b.Garanties[i] = GarantieCorps{Nature: string(g.Nature), PlafondCentimes: g.Plafond.EnCentimes(), VetustePourcent: g.Vetuste,
+		res[i] = GarantieCorps{Nature: string(g.Nature), PlafondCentimes: g.Plafond.EnCentimes(), VetustePourcent: g.Vetuste,
 			Franchise: FranchiseCorps{FixeCentimes: fixe.EnCentimes(), Pourcent: pc, MinCentimes: mn.EnCentimes(), MaxCentimes: mx.EnCentimes()}}
 	}
-	return b
+	return res
 }

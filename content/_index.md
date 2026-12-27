@@ -113,8 +113,9 @@ devient un lien quand il est publié.
   autrement qu'on écrit.
 - **V.7** [Tester le domaine et le service](docs/backend/tests/) : des tests en
   *given-when-then*, Testcontainers, de bout en bout.
-- **V.8** Les avenants dans le service : dates d'effet et de saisie, les
-  garanties d'un contrat le jour du sinistre.
+- **V.8** [Les avenants dans le service](docs/backend/avenants/) : dates
+  d'effet et de saisie dans l'agrégat et en base, l'avenant rétroactif, la
+  suspension, les garanties d'un contrat le jour du sinistre.
 - **V.9** Le tarif dans le service : des grilles versionnées et datées, une
   prime qui s'explique après coup.
 - **V.10** Les tests de contrat entre contextes : un contrat d'événement

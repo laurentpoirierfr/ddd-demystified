@@ -42,10 +42,14 @@ interactive sur `/docs`), et **versionné** dans le dépôt,
 
 ```text
 == le contrat versionné : api/openapi.yaml
-lignes      : 716
-opérations  : 8
-schémas     : 19
+lignes      : 973
+opérations  : 11
+schémas     : 25
 ```
+
+Le service a grandi depuis ce chapitre : les trois opérations de plus sont
+la suspension, la remise en vigueur et la couverture à une date, ajoutées
+au chapitre [V.8](../../avenants/couverture/).
 
 Un test régénère le contrat à partir du code et le compare au fichier
 versionné ; il échoue s'ils diffèrent, et `make openapi` met le fichier à

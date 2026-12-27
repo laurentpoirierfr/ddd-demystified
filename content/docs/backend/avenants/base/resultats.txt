@@ -1,0 +1,46 @@
+== les lignes de versions_garanties, et un avenant rétroactif vu de la base
+  du           au           saisie_le    remplacee_le dde          garanties
+  01/01        —            01/01 09h    21/03 10h    200000       3
+  01/01        21/03        21/03 10h    05/04 10h    200000       3
+  21/03        —            21/03 10h    05/04 10h    200000       4
+  01/01        01/03        05/04 10h    —            200000       3
+  01/03        21/03        05/04 10h    —            500000       3
+  21/03        —            05/04 10h    —            500000       4
+  le 06/04, plafond vol 9 000 € au 25/03 : les instructions envoyées
+   1  begin
+   2  LireContrat
+   3  ListerVersions
+   4  EnregistrerContrat
+   5  SupprimerGaranties
+   6  COPY "garanties" (numero…)
+   7  RemplacerVersion
+   8  AjouterVersion
+   9  AjouterVersion
+  10  INSERT INTO "watermill_outbox" …
+  11  INSERT INTO "watermill_outbox" …
+  12  commit
+  13  begin
+  14  LireContrat
+  15  ListerVersions
+  16  commit
+--- PASS: TestLHistoriqueEnBase
+PASS
+
+== la lecture bitemporelle en SQL
+  dégât des eaux le 10/03, connu le 20/03 à midi : 200000 centimes
+  dégât des eaux le 10/03, connu le 06/04        : 500000 centimes
+--- PASS: TestLaLectureBitemporelleEnSQL
+PASS
+
+== la contrainte d'exclusion
+  du 15/03 au 16/03, saisie le 05/04 à 18 h : refusée (23P01)
+    conflicting key value violates exclusion constraint "une_version_par_jour_et_par_instant"
+    Key (numero, daterange(du, au), tstzrange(saisie_le, remplacee_le))=(H-1042, [2026-03-15,2026-03-16), ["2026-04-05 18:00:00+00",)) conflicts with existing key (numero, daterange(du, au), tstzrange(saisie_le, remplacee_le))=(H-1042, [2026-03-01,2026-03-21), ["2026-04-05 10:00:00+00",)).
+--- PASS: TestLaBaseRefuseDeuxVersionsPourUnMemeJour
+PASS
+
+== lister vingt contrats, ou les lire un par un (le test du chapitre V.2)
+  Lister(20)         :  2 requêtes
+  20 × Lire(numero)  : 40 requêtes
+--- PASS: TestListerSansNPlusUn
+PASS

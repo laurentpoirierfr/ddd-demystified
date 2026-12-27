@@ -54,7 +54,9 @@ change.
 
 ## Lire : reconstituer, et revérifier
 
-`Lire` envoie deux requêtes, la racine puis ses garanties, et rend un
+`Lire` envoie deux requêtes, la racine puis ses garanties (depuis le
+chapitre V.8, l'historique des garanties, dont la version courante donne
+celles d'aujourd'hui), et rend un
 agrégat par `contrat.Reconstituer`, qui **revérifie les invariants**. Un
 contrat dont le plafond dépasse la valeur du bien, après une correction
 maladroite en base, n'entre pas en mémoire comme s'il était valide : la
@@ -65,7 +67,8 @@ lecture échoue en le disant. Le domaine ne fait confiance qu'à lui-même.
 Le dépôt n'a pas d'`UpdatePlafond` : il enregistre l'agrégat entier.
 L'écriture tient en trois instructions : la ligne racine, par un `UPDATE`
 conditionné à la version lue ; les garanties, effacées puis réécrites
-d'un bloc par `COPY` ; et l'événement, dans l'outbox. Un traceur pgx, branché
+d'un bloc par `COPY` ; et l'événement, dans l'outbox. Depuis le chapitre
+[V.8](../../avenants/), s'y ajoute l'historique des garanties. Un traceur pgx, branché
 sur le pool dans un test, note chaque instruction d'une modification de
 plafond ([`demo.sh`](demo.sh), [`resultats.txt`](resultats.txt)) :
 
@@ -73,20 +76,25 @@ plafond ([`demo.sh`](demo.sh), [`resultats.txt`](resultats.txt)) :
 == les instructions d'une modification de plafond
    1  begin
    2  LireContrat
-   3  ListerGaranties
+   3  ListerVersions
    4  EnregistrerContrat
    5  SupprimerGaranties
    6  COPY "garanties" (numero…)
-   7  INSERT INTO "watermill_outbox" …
-   8  commit
-   9  begin
-  10  LireContrat
-  11  ListerGaranties
-  12  commit
+   7  RemplacerVersion
+   8  AjouterVersion
+   9  AjouterVersion
+  10  INSERT INTO "watermill_outbox" …
+  11  commit
+  12  begin
+  13  LireContrat
+  14  ListerVersions
+  15  commit
 ```
 
-Les lignes 1 à 8 sont **une** transaction : tout est écrit, ou rien. Les
-lignes 9 à 12 sont la relecture que fait `Modifier` pour rendre le contrat
+Les lignes 1 à 11 sont **une** transaction : tout est écrit, ou rien. Les
+lignes 7 à 9 tiennent l'historique (chapitre V.8) : même un avenant du
+jour coupe la version courante en deux, l'avant et l'après. Les
+lignes 12 à 15 sont la relecture que fait `Modifier` pour rendre le contrat
 tel qu'il est en base, avec sa nouvelle version ; c'est un choix de
 simplicité, qui coûte une transaction de lecture par commande et pourrait
 s'éviter en faisant rendre la version par `EnregistrerContrat`.
@@ -101,14 +109,15 @@ gros.
 ## Lister sans N+1
 
 Une liste de contrats ne doit pas lire les garanties contrat par contrat.
-La requête des garanties prend tous les numéros de la page à la fois :
+La requête de l'historique, qui porte les garanties depuis le chapitre
+V.8, prend tous les numéros de la page à la fois :
 
 ```sql
--- name: ListerGaranties :many
--- Les garanties de plusieurs contrats en une requête (pas de N+1).
-SELECT * FROM garanties
+-- name: ListerVersions :many
+-- L'historique de plusieurs contrats en une requête, remplacées comprises.
+SELECT * FROM versions_garanties
 WHERE numero = ANY (sqlc.arg(numeros)::text[])
-ORDER BY numero, rang;
+ORDER BY numero, saisie_le, du;
 ```
 
 Le même test compte les requêtes ([`resultats.txt`](resultats.txt)) :

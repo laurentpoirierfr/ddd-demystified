@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/app/audit"
@@ -295,11 +296,36 @@ func RetirerGarantie(n contrat.Nature) Commande {
 }
 
 // ModifierPlafond change le plafond d'une garantie, dans la délégation de
-// l'acteur.
+// l'acteur, à compter du jour de la saisie.
 func ModifierPlafond(n contrat.Nature, p valeur.Montant) Commande {
+	return ModifierPlafondAu(n, p, time.Time{})
+}
+
+// effetOu : la date d'effet demandée, ou le jour de la saisie si elle est
+// nulle.
+func effetOu(effet, m time.Time) time.Time {
+	if effet.IsZero() {
+		return m
+	}
+	return effet
+}
+
+// au écrit la date d'effet dans le journal d'audit, si elle est donnée.
+func au(effet time.Time) string {
+	if effet.IsZero() {
+		return ""
+	}
+	return ", effet au " + effet.Format(time.DateOnly)
+}
+
+// ModifierPlafondAu change le plafond à compter du jour effet (chapitre
+// V.8) : un avenant rétroactif si effet précède la saisie.
+func ModifierPlafondAu(n contrat.Nature, p valeur.Montant, effet time.Time) Commande {
 	return Commande{
-		Geste: "modifier-plafond", Quoi: fmt.Sprintf("%s : %s", n, p),
-		Faire: func(c *contrat.Contrat, m time.Time) error { return c.ModifierPlafond(n, p, m) },
+		Geste: "modifier-plafond", Quoi: fmt.Sprintf("%s : %s", n, p) + au(effet),
+		Faire: func(c *contrat.Contrat, m time.Time) error {
+			return c.Amender(effetOu(effet, m), contrat.PorterPlafond(n, p), m)
+		},
 		Regle: func(a acces.Acteur, c *contrat.Contrat) error {
 			ancien := valeur.Montant{}
 			for _, g := range c.Garanties() {
@@ -316,6 +342,38 @@ func ModifierPlafond(n contrat.Nature, p valeur.Montant) Commande {
 func ChangerBien(b contrat.Bien) Commande {
 	return Commande{Geste: "changer-de-bien", Quoi: fmt.Sprintf("%s, valeur %s", b.Adresse, b.Valeur),
 		Faire: func(c *contrat.Contrat, m time.Time) error { return c.ChangerBien(b, m) }}
+}
+
+// Suspendre suspend le contrat à compter du jour effet, faute de prime
+// payée : il ne couvre plus rien jusqu'à sa remise en vigueur.
+func Suspendre(effet time.Time, motif string) Commande {
+	return Commande{Geste: "suspendre", Quoi: strings.TrimSpace(motif) + au(effet),
+		Faire: func(c *contrat.Contrat, m time.Time) error {
+			return c.Amender(effetOu(effet, m), contrat.Suspension(motif), m)
+		}}
+}
+
+// RemettreEnVigueur lève la suspension à compter du jour effet.
+func RemettreEnVigueur(effet time.Time) Commande {
+	return Commande{Geste: "remettre-en-vigueur", Quoi: strings.TrimPrefix(au(effet), ", "),
+		Faire: func(c *contrat.Contrat, m time.Time) error {
+			return c.Amender(effetOu(effet, m), contrat.RemiseEnVigueur(), m)
+		}}
+}
+
+// Couverture rend les garanties qui s'appliquaient le jour jour, telles
+// qu'on les connaissait à l'instant connuLe (maintenant, s'il est nul), et
+// cet instant.
+func (s *ContratService) Couverture(ctx context.Context, n contrat.Numero, jour, connuLe time.Time) (contrat.Version, time.Time, error) {
+	c, err := s.Lire(ctx, n)
+	if err != nil {
+		return contrat.Version{}, connuLe, err
+	}
+	if connuLe.IsZero() {
+		connuLe = s.maintenant().UTC()
+	}
+	v, err := c.Couverture(jour, connuLe)
+	return v, connuLe, err
 }
 
 // Resilier met fin au contrat.

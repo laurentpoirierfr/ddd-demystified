@@ -30,6 +30,9 @@ second, `exemples/sinistres`, au chapitre V.4.
 - **V.7** [Tester le domaine et le service](tests/) : les règles en
   *given-when-then*, la même suite sur la mémoire et sur PostgreSQL, un
   seul test de bout en bout.
+- **V.8** [Les avenants dans le service](avenants/) : l'historique
+  bitemporel dans l'agrégat et en base, l'avenant rétroactif, la
+  suspension, et ce que Sinistres fait des faits nouveaux.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

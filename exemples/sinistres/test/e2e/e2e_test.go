@@ -102,6 +102,13 @@ func start(t *testing.T, name string, env map[string]string) *process {
 // stop envoie SIGTERM, et vérifie un arrêt propre (code 0) dans le délai.
 func (p *process) stop(t *testing.T) {
 	t.Helper()
+	// Le client HTTP du test peut garder une connexion ouverte qui n'a
+	// encore porté aucune requête : le transport en compose une d'avance,
+	// puis réutilise une connexion libérée entre-temps. Le serveur la voit
+	// « nouvelle », et Shutdown ne ferme une telle connexion qu'au bout de
+	// 5 s, le délai même de l'arrêt : l'arrêt échouerait. Le test en a fini
+	// avec ce serveur ; il ferme ses connexions inactives.
+	http.DefaultClient.CloseIdleConnections()
 	if err := p.cmd.Process.Signal(syscall.SIGTERM); err != nil {
 		t.Fatal(err)
 	}

@@ -34,8 +34,7 @@ démonstrations.
 
 ## Table des matières
 
-Huit parties et quatre annexes, dans l'ordre de la démarche ; chaque chapitre
-devient un lien quand il est publié.
+Huit parties et quatre annexes, dans l'ordre de la démarche.
 
 ### Partie I — Comprendre
 

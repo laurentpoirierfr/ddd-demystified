@@ -120,7 +120,7 @@ conformité du contrat OpenAPI versionné ([`demo.sh`](demo.sh),
 durée totale : moins de 1 s, compilation comprise
 ```
 
-Vingt-trois tests en moins d'une seconde : c'est ce qui permet de les lancer à
+Trente tests en moins d'une seconde : c'est ce qui permet de les lancer à
 chaque enregistrement de fichier. Les tests face à PostgreSQL et au
 broker, et les tests de bout en bout qui lancent les vrais binaires,
 existent aussi (`make test`, `make e2e`) ; ils prouvent les adaptateurs, pas
@@ -147,11 +147,24 @@ sur des tables ([`resultats.txt`](resultats.txt)) :
   souscrire
   lire-contrat
   changer-de-bien
+  lire-couverture
   ajouter-garantie
   retirer-garantie
   modifier-plafond
+  remettre-en-vigueur
   resilier
+  suspendre
+  etablir-devis
+  lire-devis
+  expliquer-devis
+  lister-grilles
+  corriger-grille
 ```
+
+La liste a grandi avec le service : la suspension et la remise en vigueur,
+la couverture lue par Sinistres ([chapitre V.8](../../avenants/)), le devis
+et les grilles du tarif ([chapitre V.9](../../tarif/)). Chaque ajout est
+encore un geste du métier, jamais une modification libre de champs.
 
 ## Ce qu'il faut retenir du chapitre
 

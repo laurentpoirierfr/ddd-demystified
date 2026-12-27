@@ -1,6 +1,11 @@
 == go test -v ./internal/domain/contrat ./internal/app ./internal/adapters/httpapi
+--- PASS: TestLAvenantRetroactifDansLeService
+--- PASS: TestUnChangementPasUneValeur
+--- PASS: TestLesRefusDUnAvenantDate
+--- PASS: TestLaSuspension
 --- PASS: TestSouscrireValideToutEnUneFois
 --- PASS: TestSouscrireAppliqueLesRegles
+--- PASS: TestDommagesElectriques
 --- PASS: TestUnRefusNeModifieRienEtNeProduitRien
 --- PASS: TestChaqueCommandeProduitSonEvenement
 --- PASS: TestReconstituerVerifieLesInvariants
@@ -21,9 +26,11 @@ ok   github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/app
 --- PASS: TestLister
 --- PASS: TestConflitEtErreurInterne
 --- PASS: TestOpenAPISpec
+--- PASS: TestLesAvenantsDatesParLAPI
 --- PASS: TestChaqueRouteSonEvenement
 --- PASS: TestLesRefusEnHTTP
 --- PASS: TestDialogueETag
+--- PASS: TestLeDevisParLAPI
 ok   github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/adapters/httpapi
 durée totale : moins de 1 s, compilation comprise
 
@@ -32,7 +39,15 @@ durée totale : moins de 1 s, compilation comprise
   souscrire
   lire-contrat
   changer-de-bien
+  lire-couverture
   ajouter-garantie
   retirer-garantie
   modifier-plafond
+  remettre-en-vigueur
   resilier
+  suspendre
+  etablir-devis
+  lire-devis
+  expliquer-devis
+  lister-grilles
+  corriger-grille

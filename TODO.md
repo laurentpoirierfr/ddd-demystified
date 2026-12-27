@@ -164,7 +164,8 @@ Le plan est terminé : huit parties et quatre annexes. Les suites sont sous
 - [ ] **Rafraîchir les démonstrations de la partie V** (constaté le
   2026-12-27) : le code a évolué depuis leur écriture (VII : accès, audit,
   coffre ; VIII.7 : événements v2 ; V.8 : routes et tests), et plusieurs
-  sorties ne correspondent plus : V.1.1 (couches), V.1.2 (cas d'usage), V.2.2
+  sorties ne correspondent plus : V.1.1, V.1.2 et V.1.3 (relancées et pages
+  mises à jour le 2026-12-27, version 1.0.1), V.2.2
   (migrations et requêtes listées), V.3.1 (commandes, v1 → v2), V.4.3
   (idempotence, message), V.7.2 et V.7.3 (nombre de tests), VII.1.1 et
   VII.1.2 (le registre a grandi, et le test cherche ../menu/api/openapi.yaml

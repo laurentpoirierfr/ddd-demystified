@@ -1,0 +1,18 @@
+== le changement, dans Contrats : nouveau_centimes devient plafond_centimes
+    -	NouveauCentimes int64     `json:"nouveau_centimes"`
+    +	NouveauCentimes int64     `json:"plafond_centimes"`
+  et le test de Contrats qui fige le message, mis à jour par le développeur :
+    -	if string(msg.Payload) != `{"contrat":"H-1042","nature":"degat-des-eaux","ancien_centimes":200000,"nouveau_centimes":500000,"le":"2026-11-21T12:00:00Z"}` {
+    +	if string(msg.Payload) != `{"contrat":"H-1042","nature":"degat-des-eaux","ancien_centimes":200000,"plafond_centimes":500000,"le":"2026-11-21T12:00:00Z"}` {
+
+== les tests de Contrats d'avant ce chapitre
+ok  	contrats/internal/adapters/messaging
+
+== les tests de Sinistres sur son décodeur
+ok  	sinistres/internal/adapters/messaging
+
+== ce que Sinistres lit des messages que Contrats publie désormais
+  le message :
+    {"contrat":"H-1042","nature":"degat-des-eaux","ancien_centimes":200000,"plafond_centimes":500000,"le":"2026-04-05T10:00:00Z"}
+  le fait qu'en tire Sinistres :
+    contrat.plafond-modifie.v1     couverture.PlafondChange {Numero:H-1042 Nature:degat-des-eaux Plafond:0,00 €}

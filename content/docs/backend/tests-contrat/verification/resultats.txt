@@ -1,0 +1,48 @@
+== le code tel qu'il est : chaque événement publié, confronté aux attentes
+    contrat.souscrit.v2            sinistres : 13 champs lus, 4 facultatifs, tous conformes
+    contrat.garantie-ajoutee.v2    sinistres : 9 champs lus, 4 facultatifs, tous conformes
+    contrat.garantie-retiree.v1    sinistres : 3 champs lus, 0 facultatifs, tous conformes
+    contrat.plafond-modifie.v1     sinistres : 4 champs lus, 0 facultatifs, tous conformes
+    contrat.bien-change.v1         sinistres : 3 champs lus, 0 facultatifs, tous conformes
+    contrat.resilie.v1             sinistres : 3 champs lus, 0 facultatifs, tous conformes
+    contrat.suspendu.v1            sinistres : nom inconnu, ignoré
+    contrat.remis-en-vigueur.v1    sinistres : nom inconnu, ignoré
+    contrat.avenant-retroactif.v1  sinistres : nom inconnu, ignoré
+--- PASS: TestLesAttentesDesConsommateurs
+PASS
+
+== 1. Contrats renomme nouveau_centimes en plafond_centimes
+    -	NouveauCentimes int64     `json:"nouveau_centimes"`
+    +	NouveauCentimes int64     `json:"plafond_centimes"`
+--- FAIL: TestLesAttentesDesConsommateurs
+    contrat.plafond-modifie.v1 : sinistres lit nouveau_centimes (number), absent du message
+FAIL	contrats/internal/adapters/messaging
+
+== 2. Contrats cesse de publier ancien_centimes et la valeur du bien
+    -	ValeurCentimes int64  `json:"valeur_centimes"`
+    +	ValeurCentimes int64  `json:"-"`
+    -	AncienCentimes  int64     `json:"ancien_centimes"`
+    +	AncienCentimes  int64     `json:"-"`
+ok  	contrats/internal/adapters/messaging
+
+== 3. Contrats publie contrat.souscrit en v3
+    -func (ContratSouscrit) Type() string { return "contrat.souscrit.v2" }
+    +func (ContratSouscrit) Type() string { return "contrat.souscrit.v3" }
+--- FAIL: TestLesAttentesDesConsommateurs
+    contrat.souscrit.v3 : sinistres lit souscrit en v1, v2 seulement : un v3 irait dans sa file de messages morts
+FAIL	contrats/internal/adapters/messaging
+
+== 4. Sinistres se met à lire le téléphone de l'assuré
+    +		Telephone string `json:"telephone"`
+  ses attentes régénérées, Contrats vérifie :
+--- FAIL: TestLesAttentesDesConsommateurs
+    contrat.souscrit.v2 : sinistres lit assure.telephone (string), absent du message
+FAIL	contrats/internal/adapters/messaging
+
+== 5. Contrats ajoute un événement, sans l'échantillon qui le vérifierait
+    +type ContratRenouvele struct{ Contrat Numero }
+    +func (ContratRenouvele) Type() string       { return "contrat.renouvele.v1" }
+    +func (e ContratRenouvele) Concerne() Numero { return e.Contrat }
+--- FAIL: TestLesAttentesDesConsommateurs
+    contrat.renouvele.v1 : publié par Contrats, sans échantillon dans ce test
+FAIL	contrats/internal/adapters/messaging

@@ -64,11 +64,13 @@ var ErrIgnore = errors.New("événement ignoré")
 // lit que les champs dont il a besoin, et ignore les autres (lecteur
 // tolérant).
 
+// La franchise est fixe ou proportionnelle : Contrats omet les paramètres
+// nuls, et leur absence veut dire zéro (attendu:"facultatif", chapitre V.10).
 type franchiseV1 struct {
-	FixeCentimes int64 `json:"fixe_centimes"`
-	Pourcent     int64 `json:"pourcent"`
-	MinCentimes  int64 `json:"min_centimes"`
-	MaxCentimes  int64 `json:"max_centimes"`
+	FixeCentimes int64 `json:"fixe_centimes" attendu:"facultatif"`
+	Pourcent     int64 `json:"pourcent" attendu:"facultatif"`
+	MinCentimes  int64 `json:"min_centimes" attendu:"facultatif"`
+	MaxCentimes  int64 `json:"max_centimes" attendu:"facultatif"`
 }
 
 type garantieV1 struct {

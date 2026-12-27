@@ -111,6 +111,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | V.9.1 | `content/docs/backend/tarif/regles/demo.sh` | la règle du chapitre IV.5 dans le service, la grille choisie à deux dates, le calcul ligne à ligne, les refus | Go |
 | V.9.2 | `content/docs/backend/tarif/grilles/demo.sh` | une grille corrigée par une nouvelle version, le devis refait à l'identique, les grilles immuables en base | Go, Testcontainers |
 | V.9.3 | `content/docs/backend/tarif/devis/demo.sh` | le devis sans compte par l'API, son explication, les grilles réservées aux gestionnaires | Go |
+| V.10.1 | `content/docs/backend/tests-contrat/angle-mort/demo.sh` | un renommage dans Contrats que les tests des deux côtés laissent passer, et le plafond lu à zéro | Go, copie jetable |
+| V.10.2 | `content/docs/backend/tests-contrat/attentes/demo.sh` | les attentes de Sinistres déduites de son décodeur, les champs publiés non lus, un champ lu en plus | Go, jq, copie jetable |
+| V.10.3 | `content/docs/backend/tests-contrat/verification/demo.sh` | Contrats confronte ses messages aux attentes ; cinq changements et leur verdict | Go, copie jetable |
 | VI.1.1 | `content/docs/interface/bff/passerelle/demo.sh` | six gestes devant un BFF qui relaie tout, puis devant celui de l'espace assuré | Go, curl, jq, Docker |
 | VI.1.2 | `content/docs/interface/bff/composition/demo.sh` | l'écran « mon contrat » en une requête, ses durées, puis Sinistres et Contrats arrêtés | Go, curl, jq, Docker |
 | VI.1.3 | `content/docs/interface/bff/traduire/demo.sh` | les champs écartés, les refus du métier relayés, les dépendances du BFF | Go, curl, jq, Docker |

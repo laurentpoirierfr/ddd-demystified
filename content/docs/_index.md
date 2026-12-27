@@ -44,6 +44,7 @@ reprend celui de la précédente.
   - **V.7** [Tester le domaine et le service](backend/tests/)
   - **V.8** [Les avenants dans le service](backend/avenants/)
   - **V.9** [Le tarif dans le service](backend/tarif/)
+  - **V.10** [Les tests de contrat entre contextes](backend/tests-contrat/)
 - **[Partie VI — L'interface](interface/)**
   - **VI.1** [Le BFF](interface/bff/)
   - **VI.2** [Le frontend React](interface/frontend/)

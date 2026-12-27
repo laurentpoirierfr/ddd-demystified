@@ -36,6 +36,9 @@ second, `exemples/sinistres`, au chapitre V.4.
 - **V.9** [Le tarif dans le service](tarif/) : les règles du chapitre IV.5
   portées dans Contrats, des grilles versionnées et immuables, le devis
   qui s'explique après coup, ouvert sans compte.
+- **V.10** [Les tests de contrat entre contextes](tests-contrat/) : les
+  attentes de Sinistres déduites de son décodeur, vérifiées par Contrats
+  contre ses vrais messages ; la construction casse avant la production.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

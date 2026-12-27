@@ -1,0 +1,211 @@
+{
+  "consommateur": "sinistres",
+  "producteur": "contrats",
+  "topic": "contrats",
+  "entetes": [
+    "ce_id",
+    "ce_type",
+    "ce_subject"
+  ],
+  "inconnus": "ignoré",
+  "evenements": [
+    {
+      "nom": "bien-change",
+      "versions": [
+        "v1"
+      ],
+      "champs": [
+        {
+          "chemin": "contrat",
+          "sorte": "string"
+        },
+        {
+          "chemin": "nouveau.adresse",
+          "sorte": "string"
+        },
+        {
+          "chemin": "le",
+          "sorte": "string"
+        }
+      ]
+    },
+    {
+      "nom": "garantie-ajoutee",
+      "versions": [
+        "v1",
+        "v2"
+      ],
+      "champs": [
+        {
+          "chemin": "contrat",
+          "sorte": "string"
+        },
+        {
+          "chemin": "garantie.nature",
+          "sorte": "string"
+        },
+        {
+          "chemin": "garantie.franchise.fixe_centimes",
+          "sorte": "number",
+          "facultatif": true
+        },
+        {
+          "chemin": "garantie.franchise.pourcent",
+          "sorte": "number",
+          "facultatif": true
+        },
+        {
+          "chemin": "garantie.franchise.min_centimes",
+          "sorte": "number",
+          "facultatif": true
+        },
+        {
+          "chemin": "garantie.franchise.max_centimes",
+          "sorte": "number",
+          "facultatif": true
+        },
+        {
+          "chemin": "garantie.plafond_centimes",
+          "sorte": "number"
+        },
+        {
+          "chemin": "garantie.vetuste_pourcent",
+          "sorte": "number"
+        },
+        {
+          "chemin": "le",
+          "sorte": "string"
+        }
+      ]
+    },
+    {
+      "nom": "garantie-retiree",
+      "versions": [
+        "v1"
+      ],
+      "champs": [
+        {
+          "chemin": "contrat",
+          "sorte": "string"
+        },
+        {
+          "chemin": "nature",
+          "sorte": "string"
+        },
+        {
+          "chemin": "le",
+          "sorte": "string"
+        }
+      ]
+    },
+    {
+      "nom": "plafond-modifie",
+      "versions": [
+        "v1"
+      ],
+      "champs": [
+        {
+          "chemin": "contrat",
+          "sorte": "string"
+        },
+        {
+          "chemin": "nature",
+          "sorte": "string"
+        },
+        {
+          "chemin": "nouveau_centimes",
+          "sorte": "number"
+        },
+        {
+          "chemin": "le",
+          "sorte": "string"
+        }
+      ]
+    },
+    {
+      "nom": "resilie",
+      "versions": [
+        "v1"
+      ],
+      "champs": [
+        {
+          "chemin": "contrat",
+          "sorte": "string"
+        },
+        {
+          "chemin": "fin",
+          "sorte": "string"
+        },
+        {
+          "chemin": "le",
+          "sorte": "string"
+        }
+      ]
+    },
+    {
+      "nom": "souscrit",
+      "versions": [
+        "v1",
+        "v2"
+      ],
+      "champs": [
+        {
+          "chemin": "contrat",
+          "sorte": "string"
+        },
+        {
+          "chemin": "assure.courriel",
+          "sorte": "string"
+        },
+        {
+          "chemin": "bien.adresse",
+          "sorte": "string"
+        },
+        {
+          "chemin": "effet",
+          "sorte": "string"
+        },
+        {
+          "chemin": "garanties",
+          "sorte": "array"
+        },
+        {
+          "chemin": "garanties[].nature",
+          "sorte": "string"
+        },
+        {
+          "chemin": "garanties[].franchise.fixe_centimes",
+          "sorte": "number",
+          "facultatif": true
+        },
+        {
+          "chemin": "garanties[].franchise.pourcent",
+          "sorte": "number",
+          "facultatif": true
+        },
+        {
+          "chemin": "garanties[].franchise.min_centimes",
+          "sorte": "number",
+          "facultatif": true
+        },
+        {
+          "chemin": "garanties[].franchise.max_centimes",
+          "sorte": "number",
+          "facultatif": true
+        },
+        {
+          "chemin": "garanties[].plafond_centimes",
+          "sorte": "number"
+        },
+        {
+          "chemin": "garanties[].vetuste_pourcent",
+          "sorte": "number"
+        },
+        {
+          "chemin": "le",
+          "sorte": "string"
+        }
+      ]
+    }
+  ]
+}

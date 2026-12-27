@@ -1,0 +1,35 @@
+== les attentes de Sinistres, déduites de son code
+    contrat.bien-change       v1       3 champs lus, dont 0 facultatifs
+    contrat.garantie-ajoutee  v1, v2   9 champs lus, dont 4 facultatifs
+    contrat.garantie-retiree  v1       3 champs lus, dont 0 facultatifs
+    contrat.plafond-modifie   v1       4 champs lus, dont 0 facultatifs
+    contrat.resilie           v1       3 champs lus, dont 0 facultatifs
+    contrat.souscrit          v1, v2  13 champs lus, dont 4 facultatifs
+--- PASS: TestLesAttentesSontAJour
+PASS
+
+== l'en-tête du fichier api/attentes-contrats.json
+  {"consommateur":"sinistres","producteur":"contrats","topic":"contrats","entetes":["ce_id","ce_type","ce_subject"],"inconnus":"ignoré"}
+
+== ce que Contrats publie, et ce que Sinistres en lit
+  contrat.plafond-modifie :
+    publiés et lus :  4
+    publiés, non lus : ancien_centimes
+  contrat.souscrit :
+    publiés et lus :  12
+    publiés, non lus : assure.nom bien.valeur_centimes
+
+== Sinistres veut lire le téléphone de l'assuré
+    +		Telephone string `json:"telephone"`
+  ses tests :
+--- FAIL: TestLesAttentesSontAJour
+      contrat.bien-change       v1       3 champs lus, dont 0 facultatifs
+      contrat.garantie-ajoutee  v1, v2   9 champs lus, dont 4 facultatifs
+      contrat.garantie-retiree  v1       3 champs lus, dont 0 facultatifs
+      contrat.plafond-modifie   v1       4 champs lus, dont 0 facultatifs
+      contrat.resilie           v1       3 champs lus, dont 0 facultatifs
+      contrat.souscrit          v1, v2  14 champs lus, dont 4 facultatifs
+    api/attentes-contrats.json n'est plus à jour : UPDATE_ATTENTES=1 go test -run TestLesAttentesSontAJour
+FAIL	sinistres/internal/adapters/messaging
+  le fichier régénéré (UPDATE_ATTENTES=1), et ce qui change :
+    souscrit, champ lu en plus : assure.telephone (string)

@@ -233,9 +233,21 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   l'espace assuré ; un horodatage RFC 3161 par un tiers ; la clé du sceau
   dans le coffre ou un KMS ; la purge planifiée ; les autres documents
   (avis d'échéance, mise en demeure du chapitre V.12)
-- [ ] **V.14 Les données pour l'analyse** (idée 9) : alimenter un entrepôt
-  pour les actuaires depuis les événements (ou par CDC), sans données
-  personnelles : pseudonymisation, ce que permettent les clés du coffre
+- [x] **V.14 Les données pour l'analyse** (idée 9) : module
+  exemples/entrepot (ajouté à go.work et à l'analyse de la CI) ; un
+  consommateur tolérant des journaux contrats et sinistres (souscrit,
+  garantie ajoutée et retirée, résilié, sinistre.*), idempotent (table
+  lus) ; tables contrats, garanties, sinistres sans donnée personnelle,
+  valeur du bien par tranche ; pseudonymes HMAC dérivés de la clé du
+  contrat dans le coffre, par usage ; sinistralité (contrats-années,
+  fréquence, coût moyen) avec cases de moins de k contrats masquées ;
+  pseudonymes éphémères pour un sujet oublié à la reconstruction ;
+  démonstrations sur un portefeuille tiré (graine fixe) et sur les
+  échantillons de Contrats. Fait le 2026-12-27. Reste possible : lire les
+  suspensions et avenants rétroactifs ; le masquage secondaire ; la
+  dérivation dans un KMS ; le déploiement dans le cluster (groupe de
+  consommateurs, base à part)
+
 ### Partie VI — L'interface
 
 - [x] **VI.1 Le BFF** : une passerelle par interface, composition et proxy,

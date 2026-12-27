@@ -132,8 +132,10 @@ devient un lien quand il est publié.
 - **V.13** [Les documents](docs/backend/documents/) : l'attestation, une
   vue datée du contrat ; le sceau, et ce qu'il ne prouve pas ; l'archive à
   valeur probante, reliée au journal d'audit.
-- **V.14** Les données pour l'analyse : un entrepôt pour les actuaires, sans
-  données personnelles.
+- **V.14** [Les données pour l'analyse](docs/backend/analyse/) : un
+  entrepôt pour les actuaires nourri par les événements, des pseudonymes
+  dérivés du coffre, ce qui identifie sans nom, l'oubli jusque dans
+  l'entrepôt.
 
 ### Partie VI — L'interface
 

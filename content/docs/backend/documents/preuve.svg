@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-labelledby="titre">
+  <title id="titre">D'un contrat à une preuve. Le contrat, qui change, donne une attestation datée : ce que la compagnie savait, tel jour. Imprimée, elle donne des octets, toujours les mêmes, et leur empreinte SHA-256. Le sceau de la compagnie, une signature Ed25519, prouve l'origine et l'intégrité, mais pas la date. L'archive range le document sous son empreinte, sans modification ni suppression avant la fin de sa conservation. Le journal d'audit inscrit la remise et l'empreinte dans sa chaîne, dont la tête est publiée hors de la base : il prouve la date, et ce qui n'a jamais été remis.</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}.s{font-size:12px;fill:#4b5563}.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+    .agg{fill:#dbeafe;stroke:#1d4ed8;stroke-width:1.2}
+    .doc{fill:#fef3c7;stroke:#b45309;stroke-width:1.4}
+    .ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.4}
+    .zone{fill:none;stroke:#9ca3af;stroke-width:1.2;stroke-dasharray:6 4}
+    .fl{stroke:#374151;stroke-width:1.4;fill:none}.pt{fill:#374151}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}
+      .agg{fill:#1e3a8a;stroke:#93c5fd}.doc{fill:#78350f;stroke:#fcd34d}.ok{fill:#14532d;stroke:#86efac}
+      .zone{stroke:#6b7280}.fl{stroke:#d1d5db}.pt{fill:#d1d5db}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="pt"/></marker>
+  </defs>
+
+  <rect x="20" y="40" width="150" height="70" rx="6" class="agg"/>
+  <text x="95" y="66" text-anchor="middle" class="b">contrat H-1042</text>
+  <text x="95" y="84" text-anchor="middle" class="s">change : avenants,</text>
+  <text x="95" y="100" text-anchor="middle" class="s">rétroactifs compris</text>
+  <path d="M170,75 H228" class="fl" marker-end="url(#f)"/>
+  <text x="199" y="66" text-anchor="middle" class="s">établir</text>
+
+  <rect x="230" y="40" width="160" height="70" rx="6" class="doc"/>
+  <text x="310" y="66" text-anchor="middle" class="b">attestation</text>
+  <text x="310" y="84" text-anchor="middle" class="s">pour le 15/03,</text>
+  <text x="310" y="100" text-anchor="middle" class="s">connue le 15/03 10:00</text>
+  <path d="M390,75 H448" class="fl" marker-end="url(#f)"/>
+  <text x="419" y="66" text-anchor="middle" class="s">imprimer</text>
+
+  <rect x="450" y="40" width="170" height="70" rx="6" class="doc"/>
+  <text x="535" y="66" text-anchor="middle" class="b">PDF, 1 630 octets</text>
+  <text x="535" y="84" text-anchor="middle" class="s">toujours les mêmes</text>
+  <text x="535" y="100" text-anchor="middle" class="m">sha256 2153c5cc…</text>
+  <path d="M620,75 H678" class="fl" marker-end="url(#f)"/>
+  <text x="649" y="66" text-anchor="middle" class="s">sceller</text>
+
+  <rect x="680" y="40" width="200" height="70" rx="6" class="ok"/>
+  <text x="780" y="66" text-anchor="middle" class="b">sceau Ed25519</text>
+  <text x="780" y="84" text-anchor="middle" class="s">prouve l'origine et l'intégrité,</text>
+  <text x="780" y="100" text-anchor="middle" class="s">pas la date</text>
+
+  <path d="M535,110 V170 H330 V198" class="fl" marker-end="url(#f)"/>
+  <path d="M535,170 H700 V198" class="fl" marker-end="url(#f)"/>
+  <text x="545" y="160" class="s">dans la même transaction</text>
+
+  <rect x="190" y="200" width="280" height="96" rx="6" class="doc"/>
+  <text x="330" y="224" text-anchor="middle" class="b">archive</text>
+  <text x="330" y="244" text-anchor="middle" class="s">rangée sous son empreinte, avec le sceau</text>
+  <text x="330" y="262" text-anchor="middle" class="s">ni UPDATE, ni DELETE, ni TRUNCATE</text>
+  <text x="330" y="280" text-anchor="middle" class="s">conservée jusqu'au 15/03/2031</text>
+
+  <rect x="560" y="200" width="320" height="96" rx="6" class="agg"/>
+  <text x="720" y="224" text-anchor="middle" class="b">journal d'audit (VII.4)</text>
+  <text x="720" y="244" text-anchor="middle" class="s">martin, attester H-1042, sha256 2153c5cc…</text>
+  <text x="720" y="262" text-anchor="middle" class="s">chaîné ; sa tête publiée hors de la base</text>
+  <text x="720" y="280" text-anchor="middle" class="s">prouve la date, et ce qui n'a pas été remis</text>
+
+  <rect x="20" y="316" width="860" height="74" rx="8" class="zone"/>
+  <text x="40" y="338" class="b">Ce que chaque maillon ne sait pas faire seul</text>
+  <text x="40" y="358" class="s">L'attestation refaite plus tard change ; le sceau d'une clé volée se date comme on veut ;</text>
+  <text x="40" y="376" class="s">l'archive se retouche par qui désactive ses déclencheurs ; le journal ne garde pas le document, seulement son empreinte.</text>
+</svg>

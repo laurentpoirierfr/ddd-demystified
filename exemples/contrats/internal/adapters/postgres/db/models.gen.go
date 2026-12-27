@@ -26,6 +26,18 @@ type Appel struct {
 	Version         int32
 }
 
+type Archive struct {
+	Empreinte       string
+	Genre           string
+	Objet           string
+	Contenu         []byte
+	Kid             string
+	SigneLe         time.Time
+	Signature       []byte
+	ArchiveLe       time.Time
+	ConserverJusqua pgtype.Date
+}
+
 type Audit struct {
 	Seq        int64
 	Le         time.Time

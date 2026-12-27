@@ -10,7 +10,7 @@
     --- PASS: TestContract/Inbox
     --- PASS: TestContract/Courriers
 PASS
-durée : 400 ms environ (compilation et conteneur compris)
+durée : 200 ms environ (compilation et conteneur compris)
 
 == go test -run TestContract ./internal/adapters/postgres
 --- PASS: TestContract
@@ -24,7 +24,7 @@ durée : 400 ms environ (compilation et conteneur compris)
     --- PASS: TestContract/Inbox
     --- PASS: TestContract/Courriers
 PASS
-durée : 6500 ms environ (compilation et conteneur compris)
+durée : 7200 ms environ (compilation et conteneur compris)
 
 == le reste de la suite PostgreSQL
 --- PASS: TestMigrateIdempotent

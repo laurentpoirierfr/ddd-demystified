@@ -29,15 +29,15 @@ tel quel.
 | Le domaine importe le pilote PostgreSQL pour se charger lui-même | Tester une règle demande une base ; changer de base touche au modèle |
 | Le dépôt en mémoire des tests a sa propre logique | Les tests passent, la production refuse : le verrou optimiste ou l'annulation ne se comportent pas pareil |
 
-Résultats clés des démonstrations (Go 1.27.4, module `exemples/contrats`) :
+Résultats clés des démonstrations (Go 1.27.5, module `exemples/contrats`, relancées à la fin de la partie V) :
 
 | Mesure | Résultat |
 |---|---|
-| Imports du domaine | aucune bibliothèque tierce, aucun autre paquet du service |
-| Lignes de Go, hors tests et code généré | domaine 684, cas d'usage 548, adaptateurs 1 850, plateforme 930, programmes 310 |
+| Imports du domaine | aucune bibliothèque tierce, aucun paquet hors du domaine |
+| Lignes de Go, hors tests et code généré | domaine 2 059, cas d'usage 1 431, adaptateurs 3 788, plateforme 987, programmes 610 |
 | Un domaine qui importe `pgx` | refusé par un test, avec la règle enfreinte |
-| Suite de contrat des dépôts (9 cas) | identique en mémoire (0,4 s) et sur PostgreSQL (6,5 s, conteneur compris) |
-| Domaine, cas d'usage et API, sans base ni broker | 23 tests, moins d'une seconde |
+| Suite de contrat des dépôts (9 cas) | identique en mémoire (0,2 s) et sur PostgreSQL (7,2 s, conteneur compris) |
+| Domaine, cas d'usage et API, sans base ni broker | 30 tests, moins d'une seconde |
 
 ## Plan du chapitre
 

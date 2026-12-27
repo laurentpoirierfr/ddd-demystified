@@ -109,7 +109,7 @@ Les deux passent les mêmes neuf cas ([`demo.sh`](demo.sh),
     --- PASS: TestContract/Inbox
     --- PASS: TestContract/Courriers
 PASS
-durée : 400 ms environ (compilation et conteneur compris)
+durée : 200 ms environ (compilation et conteneur compris)
 ```
 
 ```text
@@ -118,7 +118,7 @@ durée : 400 ms environ (compilation et conteneur compris)
     --- PASS: TestContract/VerrouOptimiste
 …
 PASS
-durée : 6500 ms environ (compilation et conteneur compris)
+durée : 7200 ms environ (compilation et conteneur compris)
 ```
 
 Le cas `VerrouOptimiste` est celui qui compte le plus : deux lecteurs de la

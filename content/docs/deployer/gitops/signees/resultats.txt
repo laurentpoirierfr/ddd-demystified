@@ -1,0 +1,35 @@
+== Les images du livre, poussées et signées
+  images signées                     : 7
+  le menu                            : registre.registre.svc.cluster.local:5000/ddd/menu@sha256:d59fdc347522ab5c8a7ec68e342e0e05b22f8a811002aaaac2d776a8df3e207a
+  sa signature                       : vérifiée avec la clé publique
+
+== Le dépôt désigne chaque image par son digest
+  images:
+    - name: localhost/ddd/contrats-api
+      newName: registre.registre.svc.cluster.local:5000/ddd/contrats-api
+      digest: sha256:6ea77aef2f0c7b28e089ed6b52e82e891089c072ebc3b619502e10e404314744
+  commit                             : d03fc96
+  Argo CD                            : Synced, Healthy, commit d03fc96
+  pods sur une image du registre     : 11
+  le menu                            : 200
+
+== Une image retouchée, sans signature
+  commit                             : a8d1e9a
+  Argo CD                            : Unknown, Healthy, commit a8d1e9a
+  refusé                             : Deployment/menu : images-signees failed: image non signée par la clé du livre
+  le menu dans le cluster            : la signée, 2 pods en service
+  git revert                         : b1a37c3
+  Argo CD                            : Synced, Healthy, commit b1a37c3
+
+== La bonne image, désignée par son tag
+  commit                             : bb942bd
+  Argo CD                            : Unknown, Healthy, commit bb942bd
+  refusé                             : Deployment/menu : images-signees failed: image registre.registre.svc.cluster.local:5000/ddd/menu:1.2.1 does not have a digest
+  le menu dans le cluster            : la signée, 2 pods en service
+  git revert                         : 1f5fe4f
+  Argo CD                            : Synced, Healthy, commit 1f5fe4f
+
+== Ce que la politique ne voit pas
+  le menu signé, par digest          : admis
+  le menu retouché, par digest       : Policy images-signees failed: image non signée par la clé du livre
+  le menu chargé sur le nœud         : admis

@@ -1,0 +1,46 @@
+# La variante déployée par Argo CD (chapitre VIII.11) : la même que la
+# variante minikube, mais lue dans un dépôt git, où rien n'est ignoré. Les
+# Secrets n'y sont donc plus générés depuis des fichiers du poste : ils
+# arrivent à part (page VIII.11.1), puis scellés dans le dépôt (secrets/,
+# page VIII.11.2). Ce dossier n'existe que dans le dépôt de déploiement :
+# gitops/depot.sh le crée vide, gitops/sceller.sh le remplit.
+#
+# entree.yaml et assurance-realm.json sont des liens vers la variante
+# minikube et le realm du livre ; gitops/depot.sh les recopie dans le dépôt
+# de déploiement, le realm sans les secrets de ses clients.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: assurance
+resources:
+  - ../../base
+  - entree.yaml
+  - secrets
+components:
+  - ../../composants/dependances
+  - ../../composants/observabilite
+configMapGenerator:
+  - name: environnement
+    literals:
+      - KEYCLOAK_URL=http://keycloak.localhost:18200
+      - AUTH_ISSUER=http://keycloak.localhost:18200/realms/assurance
+      - ESPACE_RETOUR=http://espace.localhost:18200/auth/retour
+      - COOKIE_SECURE=false
+  - name: keycloak-realm
+    files:
+      - assurance-realm.json
+patches:
+  # Les secrets des clients du realm, résolus par Keycloak à l'import.
+  - target: {kind: Deployment, name: keycloak}
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom/-
+        value: {secretRef: {name: keycloak-clients}}
+  # Un Job ne se modifie pas : Argo CD recrée celui des comptes de Redpanda
+  # à chaque synchronisation (il est idempotent), comme deployer.sh.
+  - target: {kind: Job, name: redpanda-comptes}
+    patch: |
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/hook: Sync
+          argocd.argoproj.io/hook-delete-policy: BeforeHookCreation

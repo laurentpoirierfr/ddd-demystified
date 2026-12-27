@@ -1,0 +1,46 @@
+# Les images du registre du cluster ne s'exécutent dans assurance que
+# désignées par leur digest et signées par la clé du livre (page VIII.11.3).
+# registre.sh remplace CLE_PUBLIQUE par la clé publique de cosign.
+apiVersion: policies.kyverno.io/v1beta1
+kind: ImageValidatingPolicy
+metadata:
+  name: images-signees
+spec:
+  validationActions: [Deny]
+  # Kyverno injoignable : le pod est refusé, et non admis sans contrôle.
+  failurePolicy: Fail
+  matchConstraints:
+    namespaceSelector:
+      matchLabels: {kubernetes.io/metadata.name: assurance}
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  matchImageReferences:
+    - glob: "registre.registre.svc.cluster.local:5000/*"
+  # Le registre de démonstration est en HTTP.
+  credentials:
+    allowInsecureRegistry: true
+  validationConfigurations:
+    # Le digest est écrit dans le dépôt, pas ajouté au passage : Argo CD
+    # verrait sinon un écart entre le dépôt et le cluster.
+    mutateDigest: false
+    verifyDigest: true
+    required: true
+  attestors:
+    - name: livre
+      cosign:
+        key:
+          data: |
+            CLE_PUBLIQUE
+        # Signatures sans journal de transparence public (publier.sh).
+        ctlog:
+          insecureIgnoreTlog: true
+          insecureIgnoreSCT: true
+  validations:
+    # Toutes les images du pod : conteneurs, conteneurs d'initialisation
+    # (les migrations) et éphémères.
+    - expression: >-
+        images.all(sorte, images[sorte].all(image, verifyImageSignatures(image, [attestors.livre]) > 0))
+      message: image non signée par la clé du livre

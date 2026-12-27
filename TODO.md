@@ -337,12 +337,20 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   possible : PgBouncer pour Contrats, l'autoscaler des nœuds, la
   reprise du 429 par l'écran (Retry-After, délai croissant), le compteur
   du tableau de bord (ligne disputée dans le worker)
-- [ ] **VIII.11 Déployer depuis git** (renvoyé de VIII.6) : Argo CD, les
-  secrets hors du dépôt (Sealed Secrets ou External Secrets), un registre
-  dans le cluster et l'admission des seules images signées
-  (policy-controller ou Kyverno), la promotion d'un environnement à
-  l'autre
-### Annexes
+- [x] **VIII.11 Déployer depuis git** : forge Gitea et registre dans le
+  cluster, Argo CD 3.6.7 (variante overlays/gitops sans secretGenerator,
+  Job des comptes Redpanda en hook, finaliseur des hooks retiré au retour
+  à deployer.sh), Sealed Secrets 0.41.2 (sceller.sh depuis le
+  secretGenerator minikube, clé perdue puis restaurée), le realm publié
+  avec des renvois ${KC_CLIENT_*} (Secret keycloak-clients), cosign 3.1.7
+  sans journal de transparence (format .sig classique, que Kyverno lit),
+  Kyverno 1.20.0 ImageValidatingPolicy (digest exigé, toutes les sortes de
+  conteneurs, refus dès la comparaison d'Argo CD). CronJobs de sauvegarde :
+  attente de leur base. Fait le 2026-12-27. Reste possible : la promotion
+  entre environnements (un dépôt ou un dossier par environnement), le
+  webhook de la forge, External Secrets avec un coffre, une règle
+  n'admettant que les registres connus, les images des dépendances signées
+
 - [x] **VIII.10 Du sidecar au maillage** : Istio 1.32.2 en mode ambient
   (charts de l'archive GitHub vérifiée, capture DNS coupée pour
   *.localhost, seccomp des waypoints), un compte de service par service,
@@ -356,6 +364,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   d'admission, mTLS vers PostgreSQL et Redpanda sans maillage, le
   maillage sur plusieurs nœuds
 
+### Annexes
 - [ ] **A Glossaire DDD** : les termes du DDD et de la sécurité, en français
   et en anglais
 - [ ] **B Glossaire de l'assurance** : le vocabulaire métier du fil rouge

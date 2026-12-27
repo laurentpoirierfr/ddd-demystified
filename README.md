@@ -165,6 +165,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VIII.10.1 | `content/docs/deployer/maillage/chiffrer/demo.sh` | le parcours de Mme Martin écouté sur le nœud, hors du maillage puis dans le maillage ambient ; les identités | Podman, kubectl, minikube, Helm, Istio, tcpdump, curl |
 | VIII.10.2 | `content/docs/deployer/maillage/identites/demo.sh` | l'imposteur hors du maillage, dans le maillage sans politique, puis avec les politiques par identité ; un sinistre jusqu'au règlement | Podman, kubectl, minikube, Helm, Istio, curl, jq |
 | VIII.10.3 | `content/docs/deployer/maillage/jetons/demo.sh` | le jeton vérifié par un waypoint et par oauth2-proxy, les mêmes appels par les deux chemins ; la mémoire de chacun | Podman, kubectl, minikube, Helm, Istio, curl, jq |
+| VIII.11.1 | `content/docs/deployer/gitops/argo/demo.sh` | Argo CD déploie depuis la forge : sans les secrets, avec les Secrets à la main, un commit, un kubectl scale défait, un mauvais commit et son revert | Podman, kubectl, minikube, Gitea, Argo CD, git, curl, jq |
+| VIII.11.2 | `content/docs/deployer/gitops/secrets/demo.sh` | les Secrets scellés dans le dépôt, le realm sans secrets, un fichier recopié refusé, la clé du contrôleur perdue puis restaurée | Podman, kubectl, minikube, Gitea, Argo CD, kubeseal, git, jq |
+| VIII.11.3 | `content/docs/deployer/gitops/signees/demo.sh` | les sept images poussées dans le registre et signées, désignées par digest ; une image non signée et une image par tag refusées par Kyverno | Podman, kubectl, minikube, Gitea, Argo CD, cosign, Kyverno, git, jq |
 
 ## Soutenir
 

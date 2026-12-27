@@ -1,0 +1,21 @@
+# Le système, déployé par Argo CD depuis le dépôt de la forge (chapitre
+# VIII.11). Argo CD applique chaque commit de main (automated), retire ce
+# qui a quitté le dépôt (prune) et défait les changements faits à la main
+# dans le cluster (selfHeal).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: assurance
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: http://gitea.forge.svc:3000/livre/deploiement.git
+    targetRevision: main
+    path: overlays/gitops
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: assurance
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [ServerSideApply=true]

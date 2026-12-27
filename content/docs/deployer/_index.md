@@ -34,6 +34,8 @@ cluster, observabilité, livraison continue, et l'évolution du domaine.
    refuser plutôt que tomber.
 10. **VIII.10** [Du sidecar au maillage](maillage/) : Istio ambient, le
     fil chiffré, une identité plutôt qu'une étiquette, le jeton au waypoint.
+11. **VIII.11** [Déployer depuis git](gitops/) : le cluster suit le dépôt,
+    des secrets dans le dépôt, des images signées.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

@@ -106,6 +106,33 @@ components:
         - souscrit_le
         - modifie_le
       type: object
+    CorrigerGrilleEntreeBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/CorrigerGrilleEntreeBody.json
+          format: uri
+          readOnly: true
+          type: string
+        depuis:
+          description: Le jour à partir duquel la grille corrigée s'applique
+          examples:
+            - "2027-01-01"
+          format: date
+          type: string
+        motif:
+          maxLength: 500
+          minLength: 1
+          type: string
+        parametres:
+          $ref: "#/components/schemas/ParametresCorps"
+      required:
+        - depuis
+        - motif
+        - parametres
+      type: object
     CouvertureCorps:
       additionalProperties: false
       properties:
@@ -150,6 +177,56 @@ components:
         - connu_le
         - couvert
         - garanties
+      type: object
+    DevisCorps:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/DevisCorps.json
+          format: uri
+          readOnly: true
+          type: string
+        calcule_le:
+          format: date-time
+          type: string
+        effet:
+          format: date
+          type: string
+        expire_le:
+          description: Fin de l'engagement de la compagnie sur ce prix
+          format: date-time
+          type: string
+        grille:
+          description: La grille qui a calculé le devis
+          examples:
+            - habitation 2027, version 1
+          type: string
+        id:
+          format: uuid
+          type: string
+        lignes:
+          items:
+            $ref: "#/components/schemas/LigneCorps"
+          type:
+            - array
+            - "null"
+        prime_centimes:
+          description: Prime annuelle, en centimes
+          format: int64
+          type: integer
+        risque:
+          $ref: "#/components/schemas/RisqueCorps"
+      required:
+        - id
+        - effet
+        - risque
+        - grille
+        - prime_centimes
+        - lignes
+        - calcule_le
+        - expire_le
       type: object
     ErrorDetail:
       additionalProperties: false
@@ -209,6 +286,58 @@ components:
             - https://example.com/errors/example
           format: uri
           type: string
+      type: object
+    EtablirDevisEntreeBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/EtablirDevisEntreeBody.json
+          format: uri
+          readOnly: true
+          type: string
+        effet:
+          description: Date d'effet souhaitée
+          examples:
+            - "2027-01-01"
+          format: date
+          type: string
+        risque:
+          $ref: "#/components/schemas/RisqueCorps"
+      required:
+        - risque
+        - effet
+      type: object
+    ExplicationCorps:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/ExplicationCorps.json
+          format: uri
+          readOnly: true
+          type: string
+        a_l_identique:
+          description: Le calcul refait est celui du devis, ligne à ligne
+          type: boolean
+        devis:
+          $ref: "#/components/schemas/DevisCorps"
+        grille_aujourdhui:
+          description: La grille qu'on choisirait aujourd'hui pour la même date d'effet
+          type: string
+        prime_aujourdhui_centimes:
+          format: int64
+          type: integer
+        refait_centimes:
+          description: La prime recalculée avec la grille du devis
+          format: int64
+          type: integer
+      required:
+        - devis
+        - refait_centimes
+        - a_l_identique
       type: object
     FranchiseCorps:
       additionalProperties: false
@@ -276,6 +405,81 @@ components:
         - franchise
         - plafond_centimes
       type: object
+    GrilleCorps:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/GrilleCorps.json
+          format: uri
+          readOnly: true
+          type: string
+        depuis:
+          format: date
+          type: string
+        motif:
+          type: string
+        parametres:
+          $ref: "#/components/schemas/ParametresCorps"
+        publiee_le:
+          format: date-time
+          type: string
+        ref:
+          examples:
+            - habitation 2027, version 2
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - ref
+        - version
+        - depuis
+        - publiee_le
+        - motif
+        - parametres
+      type: object
+    GrillesSortieBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/schemas/GrillesSortieBody.json
+          format: uri
+          readOnly: true
+          type: string
+        grilles:
+          items:
+            $ref: "#/components/schemas/GrilleCorps"
+          type:
+            - array
+            - "null"
+      required:
+        - grilles
+      type: object
+    LigneCorps:
+      additionalProperties: false
+      properties:
+        apres_centimes:
+          description: La prime après cette règle
+          format: int64
+          type: integer
+        regle:
+          description: Code stable de la règle appliquée
+          examples:
+            - zone
+          type: string
+        texte:
+          examples:
+            - "zone 2 : × 115 %"
+          type: string
+      required:
+        - regle
+        - texte
+        - apres_centimes
+      type: object
     ModifierPlafondEntreeBody:
       additionalProperties: false
       properties:
@@ -323,6 +527,55 @@ components:
       required:
         - contrats
       type: object
+    ParametresCorps:
+      additionalProperties: false
+      properties:
+        centimes_m2_appart:
+          format: int64
+          minimum: 1
+          type: integer
+        centimes_m2_maison:
+          format: int64
+          minimum: 1
+          type: integer
+        minimum_centimes:
+          format: int64
+          minimum: 1
+          type: integer
+        option_bris_centimes:
+          format: int64
+          minimum: 0
+          type: integer
+        option_vol_centimes:
+          format: int64
+          minimum: 0
+          type: integer
+        par_sinistre:
+          description: Majoration par sinistre, en %
+          format: int64
+          minimum: 0
+          type: integer
+        secondaire:
+          description: Majoration d'une résidence secondaire, en %
+          format: int64
+          minimum: 0
+          type: integer
+        zones:
+          additionalProperties:
+            format: int64
+            type: integer
+          description: Coefficient de chaque zone, en %
+          type: object
+      required:
+        - centimes_m2_maison
+        - centimes_m2_appart
+        - zones
+        - par_sinistre
+        - secondaire
+        - option_vol_centimes
+        - option_bris_centimes
+        - minimum_centimes
+      type: object
     RemettreEnVigueurEntreeBody:
       additionalProperties: false
       properties:
@@ -363,6 +616,51 @@ components:
           type: string
       required:
         - fin
+      type: object
+    RisqueCorps:
+      additionalProperties: false
+      properties:
+        inondable:
+          type: boolean
+        maison:
+          description: "Une maison ; absent : un appartement"
+          type: boolean
+        options:
+          items:
+            enum:
+              - vol
+              - bris-de-glace
+            type: string
+          type:
+            - array
+            - "null"
+        residence_principale:
+          type: boolean
+        serrure_3_points:
+          type: boolean
+        sinistres_trois_ans:
+          format: int64
+          minimum: 0
+          type: integer
+        surface:
+          description: En m²
+          examples:
+            - 92
+          format: int64
+          maximum: 2000
+          minimum: 1
+          type: integer
+        zone:
+          description: Zone tarifaire de la commune
+          examples:
+            - 2
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - surface
+        - zone
+        - residence_principale
       type: object
     SouscrireEntreeBody:
       additionalProperties: false
@@ -971,3 +1269,128 @@ paths:
       summary: Suspendre le contrat
       tags:
         - contrats
+  /v1/devis:
+    post:
+      description: Ouvert sans compte. Le devis garde la grille qui l'a calculé.
+      operationId: etablir-devis
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EtablirDevisEntreeBody"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DevisCorps"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Demander un devis
+      tags:
+        - tarif
+  /v1/devis/{id}:
+    get:
+      operationId: lire-devis
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DevisCorps"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Lire un devis
+      tags:
+        - tarif
+  /v1/devis/{id}/explication:
+    get:
+      description: Refait le calcul avec la grille du devis, et donne ce qu'en dirait la grille d'aujourd'hui.
+      operationId: expliquer-devis
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExplicationCorps"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Expliquer un devis
+      tags:
+        - tarif
+  /v1/grilles:
+    get:
+      description: Toutes les versions publiées, dans l'ordre. Réservé aux gestionnaires.
+      operationId: lister-grilles
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrillesSortieBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Lister les grilles de tarif
+      tags:
+        - tarif
+  /v1/grilles/corrections:
+    post:
+      description: Publie la version suivante ; les devis déjà établis gardent la leur. Réservé aux gestionnaires.
+      operationId: corriger-grille
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CorrigerGrilleEntreeBody"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrilleCorps"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Corriger une grille
+      tags:
+        - tarif

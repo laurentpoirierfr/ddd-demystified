@@ -70,6 +70,28 @@ operations:
     acteurs: [gestionnaire]
     menaces:
       - {stride: falsification, quoi: "remettre en vigueur rétroactivement, pour couvrir un sinistre survenu pendant la suspension", exigences: [E3, E4]}
+  # La tarification (chapitre V.9) : le devis est ouvert sans compte.
+  contrats.etablir-devis:
+    acteurs: [anonyme, assure, gestionnaire]
+    menaces:
+      - {stride: deni, quoi: "demander des devis en masse, sans compte, pour charger le service", exigences: [E1]}
+      - {stride: divulgation, quoi: "sonder les règles d'acceptation et la grille, devis après devis", exigences: [E1]}
+  contrats.lire-devis:
+    acteurs: [anonyme, assure, gestionnaire]
+    menaces:
+      - {stride: divulgation, quoi: "lire le devis d'un autre en devinant son identifiant", exigences: [E5]}
+  contrats.expliquer-devis:
+    acteurs: [anonyme, assure, gestionnaire]
+    menaces:
+      - {stride: divulgation, quoi: "lire le calcul du devis d'un autre", exigences: [E5]}
+  contrats.lister-grilles:
+    acteurs: [gestionnaire]
+    menaces:
+      - {stride: divulgation, quoi: "lire les grilles de tarif, une information commerciale", exigences: [E1, E3]}
+  contrats.corriger-grille:
+    acteurs: [gestionnaire]
+    menaces:
+      - {stride: falsification, quoi: "publier une grille corrigée en faveur d'un complice", exigences: [E3, E4]}
   contrats.lire-couverture:
     acteurs: [assure, gestionnaire]
     menaces:

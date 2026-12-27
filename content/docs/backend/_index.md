@@ -33,6 +33,9 @@ second, `exemples/sinistres`, au chapitre V.4.
 - **V.8** [Les avenants dans le service](avenants/) : l'historique
   bitemporel dans l'agrégat et en base, l'avenant rétroactif, la
   suspension, et ce que Sinistres fait des faits nouveaux.
+- **V.9** [Le tarif dans le service](tarif/) : les règles du chapitre IV.5
+  portées dans Contrats, des grilles versionnées et immuables, le devis
+  qui s'explique après coup, ouvert sans compte.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

@@ -244,7 +244,9 @@ func TestConflitEtErreurInterne(t *testing.T) {
 // make openapi le régénère.
 func TestOpenAPISpec(t *testing.T) {
 	mux := http.NewServeMux()
-	spec, err := httpapi.New(mux, nil, quiet).OpenAPI().YAML()
+	api := httpapi.New(mux, nil, quiet)
+	httpapi.EnregistrerDevis(api, nil, quiet)
+	spec, err := api.OpenAPI().YAML()
 	if err != nil {
 		t.Fatal(err)
 	}

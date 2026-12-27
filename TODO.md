@@ -165,12 +165,22 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   (migrations et requêtes listées), V.3.1 (commandes, v1 → v2), V.4.3
   (idempotence, message), V.7.2 et V.7.3 (nombre de tests), VII.1.1 et
   VII.1.2 (le registre a grandi, et le test cherche ../menu/api/openapi.yaml
-  hors de son dossier). Les pages restent
+  hors de son dossier), V.3.2 (le contrat OpenAPI a grandi des cinq routes
+  du tarif, V.9). Les pages restent
   cohérentes avec leurs resultats.txt, mais une relance diffère
-- [ ] **V.9 Le tarif dans le service** (idée 2) : porter les règles du
-  chapitre IV.5 ; grilles de tarifs versionnées et datées, la prime
-  expliquée après coup (quelle grille, quelles règles, quels facteurs),
-  le devis anonyme de l'espace assuré
+- [x] **V.9 Le tarif dans le service** (idée 2) : paquet domain/tarif
+  (Grille, Choisir à deux dates, Corriger, Calculer ligne à ligne, Risque,
+  spécification Souscriptible du chapitre IV.5, Devis, Expliquer), tables
+  grilles (déclencheur grilles_immuables) et devis (migration 000006),
+  grilles de référence publiées par l'étape des migrations, DevisService,
+  routes /v1/devis (anonyme), /v1/devis/{id}/explication, /v1/grilles et
+  /v1/grilles/corrections (gestionnaires), registre des menaces complété.
+  Fait le 2026-12-27. Reste à faire : exposer le devis à l'anonyme dans le
+  cluster (route du BFF laissée sans session par oauth2-proxy, limite par
+  adresse dans Traefik, la limite par session prenant le Cookie pour clé) ;
+  l'écran de devis de l'espace assuré ; souscrire à partir d'un devis (le
+  contrat reprend le risque et la prime) ; images du cluster non
+  reconstruites (migrations 000005 et 000006)
 - [ ] **V.10 Les tests de contrat entre contextes** (idée 3) : Contrats
   publie, Sinistres consomme ; un contrat d'événement vérifié des deux
   côtés (schéma partagé ou Pact), la construction qui casse avant la

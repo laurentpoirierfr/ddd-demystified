@@ -1,0 +1,19 @@
+== le devis par l'API
+  le 20/12/2026, sans compte :
+    POST /v1/devis, appartement 92 m² en zone 3 → 201 — habitation 2027, version 1, prime 28681 centimes, 4 lignes, expire le 2027-01-19T10:00:00Z
+    POST /v1/devis, secondaire inondable    → 409 Règle du contrat — risque non souscriptible : vol demandé sans serrure trois points ; résidence secondaire en zone inondable
+                 type : urn:contrats:regle:non-souscriptible
+    POST /v1/devis, zone 4                  → 422 Unprocessable Entity — demande invalide
+                 body.risque.zone : zone inconnue de la grille habitation 2027, version 1
+  le 05/01/2027, la correction de la grille 2027 :
+    sans compte                → 403 Forbidden — réservé aux gestionnaires
+    par un gestionnaire        → 201 — habitation 2027, version 2 publiée le 2027-01-05T14:00:00Z
+  le 10/01/2027 :
+    GET /v1/devis/{id}/explication → 200 — habitation 2027, version 1 : refaite 28681 centimes, à l'identique true ; aujourd'hui habitation 2027, version 2, 27917 centimes
+    GET /v1/devis/{autre id}       → 404 Not Found — devis introuvable
+    GET /v1/grilles, sans compte    → 403 Forbidden — réservé aux gestionnaires
+    GET /v1/grilles, gestionnaire : habitation 2026, version 1, depuis le 2026-01-01, « grille de l'année »
+    GET /v1/grilles, gestionnaire : habitation 2027, version 1, depuis le 2027-01-01, « grille de l'année »
+    GET /v1/grilles, gestionnaire : habitation 2027, version 2, depuis le 2027-01-01, « zone 3 : 135 % et non 140 % »
+--- PASS: TestLeDevisParLAPI
+PASS

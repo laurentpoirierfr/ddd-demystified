@@ -112,10 +112,17 @@ var (
 // (l'API, l'écran), quand le message peut changer.
 type ErreurRegle struct{ code, msg string }
 
-func regle(code, msg string) *ErreurRegle  { return &ErreurRegle{code, msg} }
-func (e *ErreurRegle) Error() string       { return e.msg }
-func (e *ErreurRegle) Code() string        { return e.code }
-func (e *ErreurRegle) Is(cible error) bool { return cible == ErrRegle || cible == error(e) }
+func regle(code, msg string) *ErreurRegle { return &ErreurRegle{code, msg} }
+
+// NouvelleRegle déclare une règle d'un autre paquet du domaine (le tarif,
+// chapitre V.9) : l'API la traite comme une règle du contrat.
+func NouvelleRegle(code, msg string) *ErreurRegle { return regle(code, msg) }
+
+// Enfreinte : la règle e, enfreinte, avec le détail du cas.
+func Enfreinte(e *ErreurRegle, detail string) error { return &refus{e, detail} }
+func (e *ErreurRegle) Error() string                { return e.msg }
+func (e *ErreurRegle) Code() string                 { return e.code }
+func (e *ErreurRegle) Is(cible error) bool          { return cible == ErrRegle || cible == error(e) }
 
 // refus est une règle enfreinte, avec le détail du cas : quelle garantie,
 // quels montants.

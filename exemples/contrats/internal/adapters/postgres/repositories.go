@@ -37,7 +37,10 @@ func (r contratRepository) Creer(ctx context.Context, c *contrat.Contrat) error 
 	if n == 0 {
 		return fmt.Errorf("contrat %s : %w", e.Numero, app.ErrDejaExistant)
 	}
-	return r.ecrireGaranties(ctx, e)
+	if err := r.ecrireGaranties(ctx, e); err != nil {
+		return err
+	}
+	return r.ecrireVersions(ctx, e)
 }
 
 func (r contratRepository) ecrireGaranties(ctx context.Context, e contrat.Etat) error {
@@ -91,29 +94,28 @@ func (r contratRepository) Lister(ctx context.Context, f app.Filtre) ([]*contrat
 	return r.avecGaranties(ctx, lignes)
 }
 
-// avecGaranties charge les garanties de tous les contrats en une requête,
-// et reconstitue les agrégats, invariants vérifiés.
+// avecGaranties charge l'historique de tous les contrats en une requête
+// (pas de N+1), et reconstitue les agrégats, invariants vérifiés. Les
+// garanties d'aujourd'hui sont celles de la version courante sans fin : la
+// table garanties en garde une photographie pour les requêtes, mais
+// l'historique fait foi (chapitre V.8).
 func (r contratRepository) avecGaranties(ctx context.Context, lignes []db.Contrat) ([]*contrat.Contrat, error) {
 	numeros := make([]string, len(lignes))
 	for i, l := range lignes {
 		numeros[i] = l.Numero
 	}
-	gs, err := r.q.ListerGaranties(ctx, numeros)
+	historiques, err := r.lireVersions(ctx, numeros)
 	if err != nil {
-		return nil, fmt.Errorf("lister les garanties : %w", err)
-	}
-	parContrat := make(map[string][]contrat.Garantie, len(lignes))
-	for _, g := range gs {
-		f, err := franchise(g)
-		if err != nil {
-			return nil, err
-		}
-		parContrat[g.Numero] = append(parContrat[g.Numero], contrat.Garantie{
-			Nature: contrat.Nature(g.Nature), Franchise: f, Plafond: centimes(g.Plafond), Vetuste: int64(g.VetustePourcent),
-		})
+		return nil, err
 	}
 	res := make([]*contrat.Contrat, len(lignes))
 	for i, l := range lignes {
+		var garanties []contrat.Garantie
+		for _, v := range historiques[l.Numero] {
+			if v.Courante() && v.Au.IsZero() {
+				garanties = v.Garanties
+			}
+		}
 		periode := valeur.NouvellePeriode(l.Effet.Time)
 		if l.Fin.Valid {
 			if periode, err = valeur.PeriodeDu(l.Effet.Time, l.Fin.Time); err != nil {
@@ -123,7 +125,7 @@ func (r contratRepository) avecGaranties(ctx context.Context, lignes []db.Contra
 		if res[i], err = contrat.Reconstituer(contrat.Etat{
 			Numero: contrat.Numero(l.Numero), Assure: contrat.Assure{Nom: l.AssureNom, Courriel: l.AssureCourriel},
 			Bien: contrat.Bien{Adresse: l.BienAdresse, Valeur: centimes(l.BienValeur)}, Periode: periode,
-			Garanties: parContrat[l.Numero], Resilie: l.Resilie, Version: int(l.Version),
+			Garanties: garanties, Historique: historiques[l.Numero], Resilie: l.Resilie, Version: int(l.Version),
 			SouscritLe: l.SouscritLe, ModifieLe: l.ModifieLe,
 		}); err != nil {
 			return nil, err
@@ -163,7 +165,10 @@ func (r contratRepository) Enregistrer(ctx context.Context, c *contrat.Contrat) 
 		}
 		return fmt.Errorf("contrat %s, version %d : %w", e.Numero, e.Version, app.ErrConflit)
 	}
-	return r.ecrireGaranties(ctx, e)
+	if err := r.ecrireGaranties(ctx, e); err != nil {
+		return err
+	}
+	return r.ecrireVersions(ctx, e)
 }
 
 type courrierRepository struct{ q *db.Queries }

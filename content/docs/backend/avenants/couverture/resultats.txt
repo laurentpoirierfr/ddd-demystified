@@ -1,0 +1,46 @@
+== les avenants datés par l'API de Contrats
+  le 05/04  PUT  /garanties/degat-des-eaux/plafond
+             {"plafond_centimes":500000,"effet":"2026-03-01"}
+             → 200, contrat.plafond-modifie.v1 + contrat.avenant-retroactif.v1
+  le 02/05  POST /suspension
+             {"effet":"2026-05-01","motif":"Prime impayée"}
+             → 200, contrat.suspendu.v1 + contrat.avenant-retroactif.v1
+  le 20/05  POST /remise-en-vigueur
+             {"effet":"2026-05-20"}
+             → 200, contrat.remis-en-vigueur.v1
+  le 20/05  PUT  /garanties/degat-des-eaux/plafond
+             {"plafond_centimes":600000,"effet":"2026-06-01"}
+             → 409 Règle du contrat — un avenant prend effet au plus tard le jour de sa saisie : effet le 2026-06-01, saisi le 2026-05-20
+                 type : urn:contrats:regle:effet-futur
+  la couverture, demandée le 25/05 :
+    ?jour=2026-03-10&connu_le=2026-03-20T12:00:00Z  couvert true, dégât des eaux 200000 centimes
+    ?jour=2026-03-10                                couvert true, dégât des eaux 500000 centimes
+    ?jour=2026-05-12                                couvert false (contrat suspendu), dégât des eaux 500000 centimes
+    ?jour=2026-05-25                                couvert true, dégât des eaux 500000 centimes
+    ?jour=2025-12-31                                couvert false (le contrat ne courait pas ce jour-là)
+--- PASS: TestLesAvenantsDatesParLAPI
+PASS
+
+== la suspension dans l'agrégat
+  suspendu au 01/05 (saisi le 02/05), remis en vigueur au 20/05
+    effet du  au     saisie le    remplacée le  garanties
+    01/01     —      01/01 09h    02/05 09h     degat-des-eaux 2 000,00 €
+    01/01     01/05  02/05 09h    —             degat-des-eaux 2 000,00 €
+    01/05     —      02/05 09h    20/05 15h     degat-des-eaux 2 000,00 €, SUSPENDU
+    01/05     20/05  20/05 15h    —             degat-des-eaux 2 000,00 €, SUSPENDU
+    20/05     —      20/05 15h    —             degat-des-eaux 2 000,00 €
+    le 30/04 : couvert true  degat-des-eaux 2 000,00 €
+    le 12/05 : couvert false degat-des-eaux 2 000,00 €, SUSPENDU
+    le 20/05 : couvert true  degat-des-eaux 2 000,00 €
+    remettre en vigueur une seconde fois : contrat non suspendu
+--- PASS: TestLaSuspension
+PASS
+
+== ce que Sinistres fait de ces faits, tant qu'il ne les a pas appris
+  contrat.plafond-modifie.v1     : appliqué
+  contrat.avenant-retroactif.v1  : ignoré
+  contrat.suspendu.v1            : ignoré
+  dégât des eaux le 10/03 : couvert, plafond 5 000,00 €
+  dégât des eaux le 12/05 : couvert, plafond 5 000,00 €
+--- PASS: TestCeQueSinistresFaitDesAvenantsDates
+PASS

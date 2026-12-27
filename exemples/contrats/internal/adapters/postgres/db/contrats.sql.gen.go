@@ -24,6 +24,32 @@ type AjouterGarantiesParams struct {
 	VetustePourcent   int32
 }
 
+const ajouterVersion = `-- name: AjouterVersion :exec
+INSERT INTO versions_garanties (numero, du, au, garanties, suspendu, saisie_le)
+VALUES ($1, $2, $3, $4, $5, $6)
+`
+
+type AjouterVersionParams struct {
+	Numero    string
+	Du        pgtype.Date
+	Au        pgtype.Date
+	Garanties []byte
+	Suspendu  bool
+	SaisieLe  time.Time
+}
+
+func (q *Queries) AjouterVersion(ctx context.Context, arg AjouterVersionParams) error {
+	_, err := q.db.Exec(ctx, ajouterVersion,
+		arg.Numero,
+		arg.Du,
+		arg.Au,
+		arg.Garanties,
+		arg.Suspendu,
+		arg.SaisieLe,
+	)
+	return err
+}
+
 const creerContrat = `-- name: CreerContrat :execrows
 INSERT INTO contrats (numero, assure_nom, assure_courriel, bien_adresse, bien_valeur,
                       effet, fin, resilie, version, souscrit_le, modifie_le)
@@ -190,32 +216,31 @@ func (q *Queries) ListerContrats(ctx context.Context, arg ListerContratsParams) 
 	return items, nil
 }
 
-const listerGaranties = `-- name: ListerGaranties :many
-SELECT numero, rang, nature, franchise_fixe, franchise_pourcent, franchise_min, franchise_max, plafond, vetuste_pourcent FROM garanties
+const listerVersions = `-- name: ListerVersions :many
+SELECT id, numero, du, au, garanties, suspendu, saisie_le, remplacee_le FROM versions_garanties
 WHERE numero = ANY ($1::text[])
-ORDER BY numero, rang
+ORDER BY numero, saisie_le, du
 `
 
-// Les garanties de plusieurs contrats en une requête (pas de N+1).
-func (q *Queries) ListerGaranties(ctx context.Context, numeros []string) ([]Garantie, error) {
-	rows, err := q.db.Query(ctx, listerGaranties, numeros)
+// L'historique de plusieurs contrats en une requête, remplacées comprises.
+func (q *Queries) ListerVersions(ctx context.Context, numeros []string) ([]VersionGaranties, error) {
+	rows, err := q.db.Query(ctx, listerVersions, numeros)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []Garantie{}
+	items := []VersionGaranties{}
 	for rows.Next() {
-		var i Garantie
+		var i VersionGaranties
 		if err := rows.Scan(
+			&i.ID,
 			&i.Numero,
-			&i.Rang,
-			&i.Nature,
-			&i.FranchiseFixe,
-			&i.FranchisePourcent,
-			&i.FranchiseMin,
-			&i.FranchiseMax,
-			&i.Plafond,
-			&i.VetustePourcent,
+			&i.Du,
+			&i.Au,
+			&i.Garanties,
+			&i.Suspendu,
+			&i.SaisieLe,
+			&i.RemplaceeLe,
 		); err != nil {
 			return nil, err
 		}
@@ -225,6 +250,23 @@ func (q *Queries) ListerGaranties(ctx context.Context, numeros []string) ([]Gara
 		return nil, err
 	}
 	return items, nil
+}
+
+const remplacerVersion = `-- name: RemplacerVersion :exec
+UPDATE versions_garanties SET remplacee_le = $1
+WHERE id = $2 AND remplacee_le IS NULL
+`
+
+type RemplacerVersionParams struct {
+	RemplaceeLe pgtype.Timestamptz
+	ID          int64
+}
+
+// Une version n'est jamais effacée ni modifiée : on note seulement l'instant
+// où elle cesse d'être tenue pour vraie.
+func (q *Queries) RemplacerVersion(ctx context.Context, arg RemplacerVersionParams) error {
+	_, err := q.db.Exec(ctx, remplacerVersion, arg.RemplaceeLe, arg.ID)
+	return err
 }
 
 const supprimerGaranties = `-- name: SupprimerGaranties :exec

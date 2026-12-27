@@ -1,7 +1,7 @@
 == le contrat versionné : api/openapi.yaml
-lignes      : 716
-opérations  : 8
-schémas     : 19
+lignes      : 973
+opérations  : 11
+schémas     : 25
 
 == le code et le contrat versionné concordent
 --- PASS: TestOpenAPISpec

@@ -55,10 +55,25 @@ operations:
     acteurs: [gestionnaire]
     menaces:
       - {stride: elevation, quoi: "relever un plafond au-delà de sa délégation", exigences: [E3, E4]}
+      - {stride: falsification, quoi: "relever un plafond avec effet antérieur à un sinistre déjà déclaré (chapitre V.8)", exigences: [E3, E4]}
   contrats.resilier:
     acteurs: [assure, gestionnaire]
     menaces:
       - {stride: usurpation, quoi: "résilier le contrat d'un autre", exigences: [E1, E3]}
+  # Les avenants datés (chapitre V.8) : la date d'effet ouvre le passé, et
+  # le passé contient des sinistres déjà déclarés.
+  contrats.suspendre:
+    acteurs: [gestionnaire]
+    menaces:
+      - {stride: falsification, quoi: "suspendre rétroactivement un contrat pour refuser un sinistre déjà déclaré", exigences: [E3, E4]}
+  contrats.remettre-en-vigueur:
+    acteurs: [gestionnaire]
+    menaces:
+      - {stride: falsification, quoi: "remettre en vigueur rétroactivement, pour couvrir un sinistre survenu pendant la suspension", exigences: [E3, E4]}
+  contrats.lire-couverture:
+    acteurs: [assure, gestionnaire]
+    menaces:
+      - {stride: divulgation, quoi: "lire les garanties passées du contrat d'un autre", exigences: [E1, E3]}
 
   # Sinistres (chapitres V.4 à V.6)
   sinistres.lire-couverture:

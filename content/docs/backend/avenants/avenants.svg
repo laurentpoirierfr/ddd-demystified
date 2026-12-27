@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="titre">
+  <title id="titre">L'historique bitemporel des garanties de H-1042. En abscisse, la date d'effet, du 1er janvier à mi-avril ; en ordonnée, les saisies successives. Saisie le 1er janvier : dégât des eaux 2 000 euros, sans fin, remplacée le 21 mars. Saisie le 21 mars : 2 000 euros jusqu'au 21 mars, puis 2 000 euros avec le vol, toutes deux remplacées le 5 avril. Saisie le 5 avril : 2 000 euros jusqu'au 1er mars, 5 000 euros du 1er au 21 mars, 5 000 euros avec le vol ensuite. Pour le sinistre du 10 mars, la lecture faite le 20 mars tombe sur la saisie du 1er janvier, 2 000 euros ; la lecture d'aujourd'hui sur celle du 5 avril, 5 000 euros.</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}.lab{fill:#111827}.s{font-size:12px;fill:#4b5563}
+    .cour{fill:#dbeafe;stroke:#1d4ed8;stroke-width:1.2}
+    .chg{fill:#dcfce7;stroke:#15803d;stroke-width:1.6}
+    .remp{fill:#f3f4f6;stroke:#9ca3af;stroke-width:1.2;stroke-dasharray:5 3}
+    .tr{fill:#6b7280}
+    .axe{stroke:#374151;stroke-width:1.2;fill:none}
+    .sin{stroke:#b91c1c;stroke-width:1.6;stroke-dasharray:6 4;fill:none}
+    .rouge{fill:#b91c1c}
+    .fl{fill:#374151}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}.lab{fill:#f9fafb}
+      .cour{fill:#1e3a8a;stroke:#93c5fd}.chg{fill:#14532d;stroke:#86efac}
+      .remp{fill:#1f2937;stroke:#6b7280}.tr{fill:#9ca3af}
+      .axe{stroke:#d1d5db}.fl{fill:#d1d5db}
+      .sin{stroke:#f87171}.rouge{fill:#f87171}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fl"/></marker>
+  </defs>
+
+  <!-- le sinistre du 10/03 -->
+  <text x="611" y="40" text-anchor="middle" class="b rouge">dégât des eaux du 10/03</text>
+  <path d="M611,48 V318" class="sin"/>
+
+  <!-- saisie du 01/01 -->
+  <text x="10" y="106" class="b lab">saisie le 01/01</text>
+  <text x="10" y="124" class="s">remplacée le 21/03</text>
+  <rect x="140" y="90" width="700" height="40" rx="4" class="remp"/>
+  <text x="380" y="115" text-anchor="middle" class="tr">dégât des eaux 2 000 €</text>
+  <circle cx="611" cy="110" r="5" class="rouge"/>
+  <text x="621" y="84" class="s">lu le 20/03 : 2 000 €</text>
+
+  <!-- saisie du 21/03 -->
+  <text x="10" y="186" class="b lab">saisie le 21/03</text>
+  <text x="10" y="204" class="s">remplacées le 05/04</text>
+  <rect x="140" y="170" width="547" height="40" rx="4" class="remp"/>
+  <text x="380" y="195" text-anchor="middle" class="tr">dégât des eaux 2 000 €</text>
+  <rect x="687" y="170" width="153" height="40" rx="4" class="remp"/>
+  <text x="763" y="195" text-anchor="middle" class="tr">2 000 € + vol</text>
+
+  <!-- saisie du 05/04 -->
+  <text x="10" y="266" class="b lab">saisie le 05/04</text>
+  <text x="10" y="284" class="s">courantes</text>
+  <rect x="140" y="250" width="408" height="40" rx="4" class="cour"/>
+  <text x="344" y="275" text-anchor="middle">dégât des eaux 2 000 €</text>
+  <rect x="548" y="250" width="139" height="40" rx="4" class="chg"/>
+  <text x="574" y="275" text-anchor="middle" class="b">5 000 €</text>
+  <rect x="687" y="250" width="153" height="40" rx="4" class="chg"/>
+  <text x="763" y="275" text-anchor="middle" class="b">5 000 € + vol</text>
+  <circle cx="611" cy="270" r="5" class="rouge"/>
+  <text x="621" y="244" class="s">lu aujourd'hui : 5 000 €</text>
+
+  <!-- l'axe des dates d'effet -->
+  <path d="M140,330 H870" class="axe" marker-end="url(#f)"/>
+  <path d="M140,325 V335 M548,325 V335 M687,325 V335" class="axe"/>
+  <text x="140" y="352" text-anchor="middle" class="s">01/01</text>
+  <text x="548" y="352" text-anchor="middle" class="s">01/03</text>
+  <text x="687" y="352" text-anchor="middle" class="s">21/03</text>
+  <text x="870" y="352" text-anchor="end" class="s">date d'effet →</text>
+
+  <text x="450" y="390" text-anchor="middle" class="s">En vert, ce que l'avenant du 05/04 (effet au 01/03) a changé ; en pointillés, les versions remplacées,</text>
+  <text x="450" y="408" text-anchor="middle" class="s">jamais effacées : on les lit encore à la date où on les tenait pour vraies.</text>
+</svg>

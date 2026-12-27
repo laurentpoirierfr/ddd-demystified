@@ -16,12 +16,6 @@ WHERE (sqlc.narg(courriel)::text IS NULL OR assure_courriel = sqlc.narg(courriel
 ORDER BY numero
 LIMIT sqlc.arg(limite);
 
--- name: ListerGaranties :many
--- Les garanties de plusieurs contrats en une requête (pas de N+1).
-SELECT * FROM garanties
-WHERE numero = ANY (sqlc.arg(numeros)::text[])
-ORDER BY numero, rang;
-
 -- name: SupprimerGaranties :exec
 DELETE FROM garanties WHERE numero = @numero;
 
@@ -45,3 +39,19 @@ WHERE numero = @numero AND version = @version;
 -- base de Contrats se réécrit, ses copies scellées s'effacent par la clé.
 UPDATE contrats SET assure_nom = '', assure_courriel = '', bien_adresse = ''
 WHERE numero = $1;
+
+-- name: ListerVersions :many
+-- L'historique de plusieurs contrats en une requête, remplacées comprises.
+SELECT * FROM versions_garanties
+WHERE numero = ANY (sqlc.arg(numeros)::text[])
+ORDER BY numero, saisie_le, du;
+
+-- name: RemplacerVersion :exec
+-- Une version n'est jamais effacée ni modifiée : on note seulement l'instant
+-- où elle cesse d'être tenue pour vraie.
+UPDATE versions_garanties SET remplacee_le = @remplacee_le
+WHERE id = @id AND remplacee_le IS NULL;
+
+-- name: AjouterVersion :exec
+INSERT INTO versions_garanties (numero, du, au, garanties, suspendu, saisie_le)
+VALUES (@numero, @du, @au, @garanties, @suspendu, @saisie_le);

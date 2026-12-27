@@ -132,6 +132,38 @@ type contratResilieV1 struct {
 	Le      time.Time `json:"le"`
 }
 
+// Les événements des avenants datés (chapitre V.8). La suspension et sa
+// levée portent leur date d'effet. contrat.avenant-retroactif dit ce qui
+// s'applique désormais depuis la date d'effet, version par version : un
+// lecteur peut refaire son passé sans rien demander à Contrats.
+type contratSuspenduV1 struct {
+	Contrat string    `json:"contrat"`
+	Effet   string    `json:"effet"`
+	Motif   string    `json:"motif,omitempty"`
+	Le      time.Time `json:"le"`
+}
+
+type contratRemisEnVigueurV1 struct {
+	Contrat string    `json:"contrat"`
+	Effet   string    `json:"effet"`
+	Le      time.Time `json:"le"`
+}
+
+type versionV1 struct {
+	Du        string       `json:"du"`
+	Au        string       `json:"au,omitempty"` // absent : sans fin
+	Garanties []garantieV2 `json:"garanties"`
+	Suspendu  bool         `json:"suspendu"`
+}
+
+type avenantRetroactifV1 struct {
+	Contrat  string      `json:"contrat"`
+	Effet    string      `json:"effet"`
+	Quoi     string      `json:"quoi"`
+	Versions []versionV1 `json:"versions"`
+	Le       time.Time   `json:"le"`
+}
+
 const formatJour = "2006-01-02"
 
 func versGarantie(g contrat.Garantie) garantieV2 {
@@ -169,6 +201,23 @@ func Encode(e contrat.Evenement, id string, now time.Time) (string, *message.Mes
 		data = bienChangeV1{Contrat: string(ev.Contrat), Ancien: versBien(ev.Ancien), Nouveau: versBien(ev.Nouveau), Le: ev.Le}
 	case contrat.ContratResilie:
 		data = contratResilieV1{Contrat: string(ev.Contrat), Fin: ev.Fin.Format(formatJour), Motif: ev.Motif, Le: ev.Le}
+	case contrat.ContratSuspendu:
+		data = contratSuspenduV1{Contrat: string(ev.Contrat), Effet: ev.Effet.Format(formatJour), Motif: ev.Motif, Le: ev.Le}
+	case contrat.ContratRemisEnVigueur:
+		data = contratRemisEnVigueurV1{Contrat: string(ev.Contrat), Effet: ev.Effet.Format(formatJour), Le: ev.Le}
+	case contrat.AvenantRetroactif:
+		vs := make([]versionV1, len(ev.Versions))
+		for i, v := range ev.Versions {
+			gs := make([]garantieV2, len(v.Garanties))
+			for k, g := range v.Garanties {
+				gs[k] = versGarantie(g)
+			}
+			vs[i] = versionV1{Du: v.Du.Format(formatJour), Garanties: gs, Suspendu: v.Suspendu}
+			if !v.Au.IsZero() {
+				vs[i].Au = v.Au.Format(formatJour)
+			}
+		}
+		data = avenantRetroactifV1{Contrat: string(ev.Contrat), Effet: ev.Effet.Format(formatJour), Quoi: ev.Quoi, Versions: vs, Le: ev.Le}
 	default:
 		return "", nil, fmt.Errorf("événement inconnu %T", e)
 	}
@@ -285,6 +334,35 @@ func Decode(msg *message.Message) (contrat.Evenement, error) {
 			return nil, err
 		}
 		e = contrat.ContratResilie{Contrat: contrat.Numero(d.Contrat), Fin: l.jour(d.Fin), Motif: d.Motif, Le: d.Le}
+	case contrat.ContratSuspendu{}.Type():
+		var d contratSuspenduV1
+		if err := lire(&d); err != nil {
+			return nil, err
+		}
+		e = contrat.ContratSuspendu{Contrat: contrat.Numero(d.Contrat), Effet: l.jour(d.Effet), Motif: d.Motif, Le: d.Le}
+	case contrat.ContratRemisEnVigueur{}.Type():
+		var d contratRemisEnVigueurV1
+		if err := lire(&d); err != nil {
+			return nil, err
+		}
+		e = contrat.ContratRemisEnVigueur{Contrat: contrat.Numero(d.Contrat), Effet: l.jour(d.Effet), Le: d.Le}
+	case contrat.AvenantRetroactif{}.Type():
+		var d avenantRetroactifV1
+		if err := lire(&d); err != nil {
+			return nil, err
+		}
+		vs := make([]contrat.Version, len(d.Versions))
+		for i, v := range d.Versions {
+			gs := make([]contrat.Garantie, len(v.Garanties))
+			for k, g := range v.Garanties {
+				gs[k] = l.garantie(g)
+			}
+			vs[i] = contrat.Version{Du: l.jour(v.Du), Garanties: gs, Suspendu: v.Suspendu}
+			if v.Au != "" {
+				vs[i].Au = l.jour(v.Au)
+			}
+		}
+		e = contrat.AvenantRetroactif{Contrat: contrat.Numero(d.Contrat), Effet: l.jour(d.Effet), Quoi: d.Quoi, Versions: vs, Le: d.Le}
 	default:
 		return nil, fmt.Errorf("type d'événement inconnu %q", t)
 	}

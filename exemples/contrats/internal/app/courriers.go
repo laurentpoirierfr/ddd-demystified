@@ -37,6 +37,9 @@ func (s *CourrierService) Handle(ctx context.Context, messageID string, e contra
 		if err != nil || !premier {
 			return err // déjà traité : rien à faire, et le message sera acquitté
 		}
+		if _, ok := e.(contrat.AvenantRetroactif); ok {
+			return nil // le fait de l'avenant, publié avec lui, a déjà son courrier
+		}
 		var dest string
 		if cs, ok := e.(contrat.ContratSouscrit); ok {
 			dest = cs.Assure.Courriel

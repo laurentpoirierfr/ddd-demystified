@@ -8,6 +8,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
@@ -27,6 +28,7 @@ type ContratService interface {
 	Lire(ctx context.Context, n contrat.Numero) (*contrat.Contrat, error)
 	Lister(ctx context.Context, f app.Filtre) (app.Page, error)
 	Modifier(ctx context.Context, n contrat.Numero, attendue *int, cmd app.Commande) (*contrat.Contrat, error)
+	Couverture(ctx context.Context, n contrat.Numero, jour, connuLe time.Time) (contrat.Version, time.Time, error)
 }
 
 // TypeRegle préfixe le type (RFC 9457) d'un refus par une règle du contrat :

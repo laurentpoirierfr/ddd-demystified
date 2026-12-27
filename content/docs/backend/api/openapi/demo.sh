@@ -19,7 +19,8 @@ echo "== le code et le contrat versionné concordent"
 go test -count=1 -v -run 'TestOpenAPISpec' ./internal/adapters/httpapi 2>&1 | filtre
 echo
 echo "== renommer plafond_centimes en plafond, dans la commande modifier-plafond"
-sed -i 's/PlafondCentimes int64 `json:"plafond_centimes" minimum:"0" example:"500000"`/PlafondCentimes int64 `json:"plafond" minimum:"0" example:"500000"`/' "$dto"
+sed -i -E 's/(PlafondCentimes int64 +)`json:"plafond_centimes" minimum:"0" example:"500000"`/\1`json:"plafond" minimum:"0" example:"500000"`/' "$dto"
+grep -q '`json:"plafond" minimum' "$dto" || { echo "le renommage n'a pas eu lieu" >&2; exit 1; }
 go test -count=1 -run 'TestOpenAPISpec' ./internal/adapters/httpapi 2>&1 | filtre
 echo
 echo "== ce que le contrat régénéré change"

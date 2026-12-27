@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/mail"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -99,6 +100,11 @@ var (
 	ErrIncendieRequis    = regle("incendie-requis", "la garantie dommages électriques étend une garantie incendie")
 	ErrVetusteHorsBornes = regle("vetuste-hors-bornes", "la vétusté va de 0 à 80 %")
 	ErrFinAvantEffet     = regle("fin-avant-effet", "la résiliation précède la date d'effet")
+	// Les règles des avenants datés (chapitre V.8).
+	ErrEffetFutur        = regle("effet-futur", "un avenant prend effet au plus tard le jour de sa saisie")
+	ErrEffetAvantContrat = regle("effet-avant-contrat", "un avenant ne prend pas effet avant la souscription")
+	ErrDejaSuspendu      = regle("deja-suspendu", "contrat déjà suspendu")
+	ErrPasSuspendu       = regle("pas-suspendu", "contrat non suspendu")
 )
 
 // ErreurRegle est une règle du contrat ; errors.Is la reconnaît comme
@@ -168,7 +174,9 @@ type Contrat struct {
 	assure     Assure
 	bien       Bien
 	periode    valeur.Periode
-	garanties  []Garantie
+	garanties  []Garantie // celles d'aujourd'hui, selon ce qu'on sait
+	suspendu   bool
+	historique []Version // bitemporel (chapitre V.8)
 	resilie    bool
 	version    int // version lue en base ; 0 avant le premier enregistrement
 	souscritLe time.Time
@@ -204,6 +212,7 @@ func Souscrire(n Numero, a Assure, b Bien, effet time.Time, garanties []Garantie
 	maintenant = maintenant.UTC()
 	c := &Contrat{numero: n, assure: a, bien: b, periode: valeur.NouvellePeriode(effet),
 		garanties: append([]Garantie(nil), garanties...), souscritLe: maintenant, modifieLe: maintenant}
+	c.historique = []Version{{Du: c.periode.Debut(), Garanties: slices.Clone(c.garanties), SaisieLe: maintenant}}
 	if err := c.verifier(); err != nil {
 		return nil, fmt.Errorf("contrat %s : %w", n, err)
 	}
@@ -213,18 +222,24 @@ func Souscrire(n Numero, a Assure, b Bien, effet time.Time, garanties []Garantie
 }
 
 // verifier contrôle tous les invariants de l'agrégat.
-func (c *Contrat) verifier() error {
-	if len(c.garanties) == 0 {
+func (c *Contrat) verifier() error { return verifierGaranties(c.garanties, c.bien) }
+
+// verifierGaranties contrôle les invariants d'un ensemble de garanties :
+// celles d'aujourd'hui, ou celles d'une version qu'un avenant rétroactif
+// réécrit. Le bien n'a pas d'historique : c'est sa valeur d'aujourd'hui qui
+// borne les plafonds de toutes les versions.
+func verifierGaranties(garanties []Garantie, b Bien) error {
+	if len(garanties) == 0 {
 		return ErrSansGarantie
 	}
 	vues := map[Nature]bool{}
-	for _, g := range c.garanties {
+	for _, g := range garanties {
 		if vues[g.Nature] {
 			return avec(ErrGarantieEnDouble, "%s", g.Nature)
 		}
 		vues[g.Nature] = true
-		if g.Plafond.EnCentimes() > c.bien.Valeur.EnCentimes() {
-			return avec(ErrPlafondSuperieur, "%s, %s pour un bien de %s", g.Nature, g.Plafond, c.bien.Valeur)
+		if g.Plafond.EnCentimes() > b.Valeur.EnCentimes() {
+			return avec(ErrPlafondSuperieur, "%s, %s pour un bien de %s", g.Nature, g.Plafond, b.Valeur)
 		}
 		if g.Vetuste < 0 || g.Vetuste > VetusteMax {
 			return avec(ErrVetusteHorsBornes, "%s, %d %%", g.Nature, g.Vetuste)
@@ -248,6 +263,7 @@ func (c *Contrat) modifier(maintenant time.Time, f func(*Contrat) (Evenement, er
 	}
 	copie := *c
 	copie.garanties = append([]Garantie(nil), c.garanties...)
+	copie.historique = cloner(c.historique)
 	copie.modifieLe = maintenant.UTC()
 	e, err := f(&copie)
 	if err != nil {
@@ -261,41 +277,24 @@ func (c *Contrat) modifier(maintenant time.Time, f func(*Contrat) (Evenement, er
 	return nil
 }
 
-// AjouterGarantie souscrit une garantie de plus.
+// AjouterGarantie souscrit une garantie de plus, à compter du jour de la
+// saisie. Amender fait de même à une autre date d'effet.
 func (c *Contrat) AjouterGarantie(g Garantie, maintenant time.Time) error {
 	if !g.Nature.Valide() {
 		return &ErreurValidation{[]ErreurChamp{{"nature", "nature inconnue"}}}
 	}
-	return c.modifier(maintenant, func(x *Contrat) (Evenement, error) {
-		x.garanties = append(x.garanties, g)
-		return GarantieAjoutee{Contrat: x.numero, Garantie: g, Le: x.modifieLe}, nil
-	})
+	return c.Amender(maintenant, Ajout(g), maintenant)
 }
 
-// RetirerGarantie retire une garantie.
+// RetirerGarantie retire une garantie, à compter du jour de la saisie.
 func (c *Contrat) RetirerGarantie(n Nature, maintenant time.Time) error {
-	return c.modifier(maintenant, func(x *Contrat) (Evenement, error) {
-		for i, g := range x.garanties {
-			if g.Nature == n {
-				x.garanties = append(x.garanties[:i], x.garanties[i+1:]...)
-				return GarantieRetiree{Contrat: x.numero, Nature: n, Le: x.modifieLe}, nil
-			}
-		}
-		return nil, avec(ErrGarantieAbsente, "%s", n)
-	})
+	return c.Amender(maintenant, Retrait(n), maintenant)
 }
 
-// ModifierPlafond change le plafond d'une garantie.
+// ModifierPlafond change le plafond d'une garantie, à compter du jour de la
+// saisie.
 func (c *Contrat) ModifierPlafond(n Nature, plafond valeur.Montant, maintenant time.Time) error {
-	return c.modifier(maintenant, func(x *Contrat) (Evenement, error) {
-		for i, g := range x.garanties {
-			if g.Nature == n {
-				x.garanties[i].Plafond = plafond
-				return PlafondModifie{Contrat: x.numero, Nature: n, Ancien: g.Plafond, Nouveau: plafond, Le: x.modifieLe}, nil
-			}
-		}
-		return nil, avec(ErrGarantieAbsente, "%s", n)
-	})
+	return c.Amender(maintenant, PorterPlafond(n, plafond), maintenant)
 }
 
 // ChangerBien enregistre un déménagement, ou une nouvelle valeur du bien.
@@ -349,6 +348,8 @@ type Etat struct {
 	Bien       Bien
 	Periode    valeur.Periode
 	Garanties  []Garantie
+	Suspendu   bool
+	Historique []Version
 	Resilie    bool
 	Version    int
 	SouscritLe time.Time
@@ -357,14 +358,28 @@ type Etat struct {
 
 // Etat renvoie la photographie du contrat.
 func (c *Contrat) Etat() Etat {
-	return Etat{c.numero, c.assure, c.bien, c.periode, c.Garanties(), c.resilie, c.version, c.souscritLe, c.modifieLe}
+	return Etat{c.numero, c.assure, c.bien, c.periode, c.Garanties(), c.suspendu, cloner(c.historique),
+		c.resilie, c.version, c.souscritLe, c.modifieLe}
 }
 
 // Reconstituer refait un contrat lu en base, et vérifie ses invariants.
 func Reconstituer(e Etat) (*Contrat, error) {
 	c := &Contrat{numero: e.Numero, assure: e.Assure, bien: e.Bien, periode: e.Periode,
-		garanties: append([]Garantie(nil), e.Garanties...), resilie: e.Resilie, version: e.Version,
-		souscritLe: e.SouscritLe, modifieLe: e.ModifieLe}
+		garanties: append([]Garantie(nil), e.Garanties...), suspendu: e.Suspendu, historique: cloner(e.Historique),
+		resilie: e.Resilie, version: e.Version, souscritLe: e.SouscritLe, modifieLe: e.ModifieLe}
+	if len(c.historique) == 0 {
+		// Un contrat enregistré avant l'historique : une seule version, ses
+		// garanties d'aujourd'hui depuis l'effet.
+		c.historique = []Version{{Du: c.periode.Debut(), Garanties: slices.Clone(c.garanties), Suspendu: c.suspendu, SaisieLe: c.souscritLe}}
+	}
+	// Suspendu se lit dans la version courante sans fin : un avenant prend
+	// effet au plus tard le jour de sa saisie, il n'y a pas de version à
+	// venir.
+	for _, v := range c.historique {
+		if v.Courante() && v.Au.IsZero() {
+			c.suspendu = v.Suspendu
+		}
+	}
 	if err := c.verifier(); err != nil {
 		return nil, fmt.Errorf("contrat %s en base : %w", e.Numero, err)
 	}

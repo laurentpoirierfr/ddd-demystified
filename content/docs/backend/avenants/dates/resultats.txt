@@ -1,0 +1,45 @@
+== l'avenant rétroactif de Mme Martin
+  souscrit le 01/01, vol ajouté le 21/03 ; le dégât des eaux du 10/03 est réglé le 20/03
+    le 20/03, couverture du 10/03          : degat-des-eaux 2 000,00 €
+  le 05/04, avenant saisi : plafond dégât des eaux 5 000 €, effet au 01/03
+    effet du  au     saisie le    remplacée le  garanties
+    01/01     —      01/01 09h    21/03 10h     degat-des-eaux 2 000,00 €
+    01/01     21/03  21/03 10h    05/04 10h     degat-des-eaux 2 000,00 €
+    21/03     —      21/03 10h    05/04 10h     degat-des-eaux 2 000,00 €, vol 8 000,00 €
+    01/01     01/03  05/04 10h    —             degat-des-eaux 2 000,00 €
+    01/03     21/03  05/04 10h    —             degat-des-eaux 5 000,00 €
+    21/03     —      05/04 10h    —             degat-des-eaux 5 000,00 €, vol 8 000,00 €
+    couverture le 10/03, selon ce qu'on savait le 20/03 : degat-des-eaux 2 000,00 €
+    couverture le 10/03, selon ce qu'on sait             : degat-des-eaux 5 000,00 €
+    couverture le 25/03, selon ce qu'on sait             : degat-des-eaux 5 000,00 €, vol 8 000,00 €
+    couverture le 10/02, selon ce qu'on sait             : degat-des-eaux 2 000,00 €
+  événements de l'avenant :
+    contrat.plafond-modifie.v1     degat-des-eaux : 2 000,00 € → 5 000,00 €
+    contrat.avenant-retroactif.v1  effet 01/03, 2 versions depuis :
+                                     du 01/03 au 21/03 : degat-des-eaux 5 000,00 €
+                                     du 21/03 au —     : degat-des-eaux 5 000,00 €, vol 8 000,00 €
+--- PASS: TestLAvenantRetroactifDansLeService
+PASS
+
+== un changement, pas une valeur
+  vol ajouté le 21/03, retiré le 10/04 ; le 12/04, avenant : plafond vol 9 000 €, effet au 25/03
+    effet du  au     saisie le    remplacée le  garanties
+    01/01     —      01/01 09h    21/03 10h     degat-des-eaux 2 000,00 €
+    01/01     21/03  21/03 10h    —             degat-des-eaux 2 000,00 €
+    21/03     —      21/03 10h    10/04 10h     degat-des-eaux 2 000,00 €, vol 8 000,00 €
+    21/03     10/04  10/04 10h    12/04 10h     degat-des-eaux 2 000,00 €, vol 8 000,00 €
+    10/04     —      10/04 10h    —             degat-des-eaux 2 000,00 €
+    21/03     25/03  12/04 10h    —             degat-des-eaux 2 000,00 €, vol 8 000,00 €
+    25/03     10/04  12/04 10h    —             degat-des-eaux 2 000,00 €, vol 9 000,00 €
+    couverture le 30/03 : degat-des-eaux 2 000,00 €, vol 9 000,00 €
+    couverture le 15/04 : degat-des-eaux 2 000,00 €
+--- PASS: TestUnChangementPasUneValeur
+PASS
+
+== ce que l'agrégat refuse
+    effet au 01/05, saisi le 05/04          : un avenant prend effet au plus tard le jour de sa saisie : effet le 2026-05-01, saisi le 2026-04-05 (effet-futur)
+    effet au 01/12/2025, avant le contrat   : un avenant ne prend pas effet avant la souscription : effet le 2025-12-01, contrat du 2026-01-01 (effet-avant-contrat)
+    retirer la cat. nat. au 01/02           : la garantie catastrophe naturelle accompagne toute garantie de dommages aux biens : version du 01/02/2026 (catnat-obligatoire)
+    plafond 400 000 € au 01/02              : le plafond dépasse la valeur déclarée du bien : incendie, 400 000,00 € pour un bien de 300 000,00 €, version du 01/02/2026 (plafond-superieur)
+--- PASS: TestLesRefusDUnAvenantDate
+PASS

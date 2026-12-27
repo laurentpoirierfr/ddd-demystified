@@ -56,16 +56,19 @@ utilise, avec un style clair et un style sombre.
 
 Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 
-## En cours
+## Version 1.0.0
 
-- [~] **Mise en place du livre**
+Le plan est terminé : huit parties et quatre annexes. Les suites sont sous
+« Plus tard ».
+
+- [x] **Mise en place du livre**
   - [x] Site Hugo et thème hugo-book, au format des autres livres
   - [x] Couverture SVG (`static/couverture.svg`) : le parapluie de l'assureur,
     une ligne de temps Event Storming, deux contextes reliés par un événement
   - [x] Livre PDF (modèle `pdf/` du skill), `Makefile`, workflow GitHub Pages
   - [x] Licence : contenu en CC BY-NC-ND 4.0, code en MIT
   - [x] Préface avec le plan prévu, huit parties vides
-  - [ ] Dépôt GitHub, git flow, première publication
+  - [x] Dépôt GitHub, git flow, première publication
 
 ## À faire
 

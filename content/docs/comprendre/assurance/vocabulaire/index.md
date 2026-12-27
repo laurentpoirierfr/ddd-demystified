@@ -68,7 +68,7 @@ l'intérieur desquelles chaque mot a un seul sens. Pour la souscription,
 ## Un premier glossaire
 
 Le glossaire du livre commence ici. Il servira de base au langage omniprésent
-de la [partie II](../../../explorer/), et deviendra l'annexe B.
+de la [partie II](../../../explorer/), et il est devenu l'[annexe B](../../../annexes/glossaire-assurance/).
 
 | Terme | Définition retenue |
 |---|---|

@@ -448,7 +448,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 ### Annexes
 - [x] **A Glossaire DDD** : les termes du DDD et de la sécurité, en français
   et en anglais
-- [ ] **B Glossaire de l'assurance** : le vocabulaire métier du fil rouge
+- [x] **B Glossaire de l'assurance** : le vocabulaire métier du fil rouge
 - [ ] **C Aide-mémoire** : la légende de l'Event Storming, les motifs
   tactiques, les relations de la carte des contextes
 - [ ] **D Personnaliser la mire de connexion Keycloak** : un thème de
@@ -463,3 +463,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 
 - [ ] Diapositives Marp, comme pour *Golang Demystified*
 - [ ] Exercices corrigés par partie
+- [ ] Faire entrer dans `exemples/langage/glossaire.yaml` les mots de la
+  partie V (échéancier, appel de cotisation, prélèvement, suspension,
+  attestation), listés à part dans l'annexe B.3, sans casser les
+  démonstrations II.5.1 et II.5.3

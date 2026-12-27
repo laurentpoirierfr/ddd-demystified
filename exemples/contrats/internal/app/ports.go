@@ -11,6 +11,7 @@ import (
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/app/audit"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/contrat"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/tarif"
 )
 
 // Erreurs des ports et des cas d'usage, reconnues par errors.Is.
@@ -82,6 +83,18 @@ type Repositories struct {
 	// Audit : le journal des décisions (chapitre VII.4). Nul : rien n'est
 	// inscrit (la base en mémoire des tests).
 	Audit Audit
+	// Tarifs : les grilles et les devis (chapitre V.9).
+	Tarifs TarifRepository
+}
+
+// TarifRepository range les grilles de tarif, jamais modifiées, et les
+// devis.
+type TarifRepository interface {
+	ListerGrilles(ctx context.Context, nom string) ([]tarif.Grille, error)
+	LireGrille(ctx context.Context, id int64) (tarif.Grille, error)
+	PublierGrille(ctx context.Context, g tarif.Grille) (int64, error)
+	CreerDevis(ctx context.Context, d tarif.Devis) error
+	LireDevis(ctx context.Context, id string) (tarif.Devis, error)
 }
 
 // Audit inscrit une décision au journal, dans la transaction du geste.

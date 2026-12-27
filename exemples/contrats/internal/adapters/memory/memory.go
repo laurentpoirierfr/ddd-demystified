@@ -13,6 +13,7 @@ import (
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/app"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/contrat"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/tarif"
 )
 
 type state struct {
@@ -20,6 +21,8 @@ type state struct {
 	outbox    []contrat.Evenement
 	courriers []app.Courrier
 	inbox     map[string]bool
+	grilles   []tarif.Grille
+	devis     map[string]tarif.Devis
 }
 
 func (s state) clone() state {
@@ -28,6 +31,8 @@ func (s state) clone() state {
 		outbox:    slices.Clone(s.outbox),
 		courriers: slices.Clone(s.courriers),
 		inbox:     maps.Clone(s.inbox),
+		grilles:   slices.Clone(s.grilles),
+		devis:     maps.Clone(s.devis),
 	}
 	for n, e := range s.contrats {
 		e.Garanties = slices.Clone(e.Garanties)
@@ -45,7 +50,7 @@ type Store struct {
 
 // NewStore crée une base vide.
 func NewStore() *Store {
-	return &Store{state: state{contrats: map[contrat.Numero]contrat.Etat{}, inbox: map[string]bool{}}}
+	return &Store{state: state{contrats: map[contrat.Numero]contrat.Etat{}, inbox: map[string]bool{}, devis: map[string]tarif.Devis{}}}
 }
 
 // Do exécute f dans une transaction.
@@ -53,7 +58,7 @@ func (s *Store) Do(ctx context.Context, f func(ctx context.Context, r app.Reposi
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	tx := &txState{s.state.clone()}
-	if err := f(ctx, app.Repositories{Contrats: tx, Outbox: tx, Courriers: courriers{tx}, Inbox: tx}); err != nil {
+	if err := f(ctx, app.Repositories{Contrats: tx, Outbox: tx, Courriers: courriers{tx}, Inbox: tx, Tarifs: tarifs{tx}}); err != nil {
 		return err // la copie est abandonnée : annulation
 	}
 	s.state = tx.state
@@ -152,4 +157,50 @@ func (c courriers) ListerParContrat(_ context.Context, n contrat.Numero) ([]app.
 		}
 	}
 	return res, nil
+}
+
+// tarifs implémente TarifRepository (chapitre V.9).
+type tarifs struct{ t *txState }
+
+func (r tarifs) ListerGrilles(_ context.Context, nom string) ([]tarif.Grille, error) {
+	var res []tarif.Grille
+	for _, g := range r.t.grilles {
+		if g.Nom == nom {
+			res = append(res, g)
+		}
+	}
+	return res, nil
+}
+
+func (r tarifs) LireGrille(_ context.Context, id int64) (tarif.Grille, error) {
+	for _, g := range r.t.grilles {
+		if g.ID == id {
+			return g, nil
+		}
+	}
+	return tarif.Grille{}, fmt.Errorf("grille %d : %w", id, app.ErrIntrouvable)
+}
+
+func (r tarifs) PublierGrille(_ context.Context, g tarif.Grille) (int64, error) {
+	for _, x := range r.t.grilles {
+		if x.Nom == g.Nom && x.Depuis.Equal(g.Depuis) && x.Version == g.Version {
+			return 0, fmt.Errorf("%s : %w", g.Ref(), app.ErrDejaExistant)
+		}
+	}
+	g.ID = int64(len(r.t.grilles) + 1)
+	r.t.grilles = append(r.t.grilles, g)
+	return g.ID, nil
+}
+
+func (r tarifs) CreerDevis(_ context.Context, d tarif.Devis) error {
+	r.t.devis[d.ID] = d
+	return nil
+}
+
+func (r tarifs) LireDevis(_ context.Context, id string) (tarif.Devis, error) {
+	d, ok := r.t.devis[id]
+	if !ok {
+		return tarif.Devis{}, fmt.Errorf("devis %s : %w", id, app.ErrIntrouvable)
+	}
+	return d, nil
 }

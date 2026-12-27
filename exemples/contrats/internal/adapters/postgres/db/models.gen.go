@@ -55,6 +55,17 @@ type Courrier struct {
 	CreeLe       time.Time
 }
 
+type Devis struct {
+	ID        uuid.UUID
+	Risque    []byte
+	Effet     pgtype.Date
+	GrilleID  int64
+	Prime     int64
+	Lignes    []byte
+	CalculeLe time.Time
+	ExpireLe  time.Time
+}
+
 type Garantie struct {
 	Numero            string
 	Rang              int32
@@ -65,6 +76,16 @@ type Garantie struct {
 	FranchiseMax      int64
 	Plafond           int64
 	VetustePourcent   int32
+}
+
+type Grille struct {
+	ID         int64
+	Nom        string
+	Version    int32
+	Depuis     pgtype.Date
+	PublieeLe  time.Time
+	Motif      string
+	Parametres []byte
 }
 
 type ProcessedMessage struct {

@@ -1,0 +1,30 @@
+== une correction ne refait pas le passé (le domaine)
+  le 05/01/2027, correction publiée : habitation 2027, version 2 (zone 3 : 135 % et non 140 %)
+    devis du voisin, le 06/01, même risque : habitation 2027, version 2, 279,17 €
+  le 10/01, le prospect demande pourquoi son devis du 20/12 vaut plus :
+    grille du devis            : habitation 2027, version 1
+    prime du devis             : 286,81 €
+    refaite avec cette grille  : 286,81 €, à l'identique : true
+    grille d'aujourd'hui       : habitation 2027, version 2, 279,17 €
+    devis encore valable       : true (jusqu'au 19/01/2027)
+--- PASS: TestUneCorrectionNeRefaitPasLePasse
+PASS
+
+== les grilles et le devis en base
+  les grilles :
+    id 1  version 1  depuis le 01/01/2026  publiée le 15/12/2025 09h  zone 3 : 130 %  « grille de l'année »
+    id 2  version 1  depuis le 01/01/2027  publiée le 15/12/2026 09h  zone 3 : 140 %  « grille de l'année »
+    id 3  version 2  depuis le 01/01/2027  publiée le 05/01/2027 14h  zone 3 : 135 %  « zone 3 : 135 % et non 140 % »
+  le devis du 20/12/2026 :
+    effet le 01/01/2027  grille_id 2  prime 28681 centimes  4 lignes  expire le 19/01/2027
+  le 10/01/2027, son explication : habitation 2027, version 1 refaite 286,81 €, à l'identique true ; aujourd'hui habitation 2027, version 2, 279,17 €
+--- PASS: TestLesGrillesEtLesDevisEnBase
+PASS
+
+== une grille publiée ne bouge plus
+  UPDATE grilles SET parametres = jsonb_set(parametres, '{zones,3}', '135') WHERE version = 1 AND depuis = '2027-01-01'
+    refusé (23001) : grille 2 publiée : elle ne se modifie pas, publiez une nouvelle version
+  DELETE FROM grilles WHERE depuis = '2027-01-01'
+    refusé (23001) : grille 2 publiée : elle ne se modifie pas, publiez une nouvelle version
+--- PASS: TestUneGrillePublieeNeBougePas
+PASS

@@ -58,6 +58,7 @@ func (u *UnitOfWork) Do(ctx context.Context, f func(ctx context.Context, r app.R
 			Courriers: courrierRepository{q},
 			Inbox:     inbox{q},
 			Audit:     a,
+			Tarifs:    tarifRepository{q},
 		})
 	})
 }

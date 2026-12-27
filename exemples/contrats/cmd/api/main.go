@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -14,6 +15,7 @@ import (
 	"time"
 
 	"github.com/ThreeDotsLabs/watermill"
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/adapters/coffre"
@@ -21,6 +23,7 @@ import (
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/adapters/messaging"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/adapters/postgres"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/app"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/tarif"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/platform/config"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/platform/health"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/platform/httpmw"
@@ -65,12 +68,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	// (le conteneur d'initialisation du pod, chapitre VIII.3) ; le service
 	// démarre ensuite avec un compte qui n'a que les droits sur les données.
 	if migrateOnly {
-		v, err := postgres.Migrate(cfg.Postgres.URL)
-		if err != nil {
-			return err
-		}
-		log.Info("database migrated", "schema_version", v)
-		return nil
+		return migrer(ctx, cfg.Postgres.URL, log)
 	}
 
 	// La télémétrie d'abord : les connexions créées ensuite (PostgreSQL)
@@ -92,11 +90,9 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	}()
 
 	if cfg.Postgres.AutoMigrate {
-		v, err := postgres.Migrate(cfg.Postgres.URL)
-		if err != nil {
+		if err := migrer(ctx, cfg.Postgres.URL, log); err != nil {
 			return err
 		}
-		log.Info("database migrated", "schema_version", v)
 	}
 	pool, err := postgres.Connect(ctx, cfg.Postgres.URL, cfg.Postgres.MaxConns)
 	if err != nil {
@@ -155,7 +151,14 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	h.Add(broker.Name(), broker.Check)
 	mux := http.NewServeMux()
 	h.Register(mux)
-	httpapi.New(mux, contrats, log)
+	api := httpapi.New(mux, contrats, log)
+	// La tarification (chapitre V.9) : le devis est ouvert à l'anonyme ; les
+	// grilles de référence sont publiées avec les migrations (migrer).
+	devis := app.NewDevisService(uow, time.Now, nouvelIDDevis)
+	if cfg.Autorisation.Enabled {
+		devis.ExigerAutorisation()
+	}
+	httpapi.EnregistrerDevis(api, devis, log)
 	// Route nomme chaque span par sa route : il se place juste devant mux.
 	var handler = httpmw.Route(mux)
 	if cfg.Autorisation.Enabled {
@@ -190,6 +193,32 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 // configOptions lit les options de la ligne de commande : le fichier désigné
 // par -config ou CONFIG_FILE (obligatoire alors), sinon configs/api.yaml s'il
 // existe ; -print-config affiche la configuration effective, sans démarrer ;
+func nouvelIDDevis() string { return uuid.Must(uuid.NewV7()).String() }
+
+// migrer applique les migrations, puis publie les grilles de tarif de
+// référence si la base n'en a aucune (chapitre V.9) : ce sont des données de
+// référence, écrites par le compte propriétaire du schéma, comme le schéma.
+func migrer(ctx context.Context, url string, log *slog.Logger) error {
+	v, err := postgres.Migrate(url)
+	if err != nil {
+		return err
+	}
+	log.Info("database migrated", "schema_version", v)
+	pool, err := postgres.Connect(ctx, url, 2)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	n, err := app.NewDevisService(postgres.NewUnitOfWork(pool, nil), time.Now, nouvelIDDevis).Amorcer(ctx, tarif.Reference())
+	if err != nil {
+		return fmt.Errorf("grilles de référence : %w", err)
+	}
+	if n > 0 {
+		log.Info("grilles de référence publiées", "nombre", n)
+	}
+	return nil
+}
+
 // -migrate applique les migrations, sans démarrer.
 func configOptions(args []string) (opts config.Options, printConfig, migrateOnly bool, err error) {
 	fs := flag.NewFlagSet("api", flag.ContinueOnError)

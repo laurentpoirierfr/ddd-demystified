@@ -1,0 +1,26 @@
+== la règle du chapitre IV.5, portée dans le service
+    Mme Petit, grille habitation 2026 : 836,58 €
+--- PASS: TestLaRegleDuChapitreIV5
+PASS
+
+== la grille se choisit à deux dates
+    devis du 10/12/2026, effet au 01/01/2027 : habitation 2026, version 1 261,36 €
+    devis du 20/12/2026, effet au 01/01/2027 : habitation 2027, version 1 286,81 €
+    devis du 20/12/2026, effet au 28/12/2026 : habitation 2026, version 1 261,36 €
+  le calcul du devis du 20/12, effet au 01/01/2027 :
+    base         appartement, 92 m² × 1,66 €                152,72 €
+    zone         zone 3 : × 140 %                           213,81 €
+    option-vol   option vol : + 48,00 €                     261,81 €
+    option-bris  option bris de glace : + 25,00 €           286,81 €
+    valable jusqu'au 19/01/2027
+--- PASS: TestLaGrilleSeChoisitADeuxDates
+PASS
+
+== ce que le devis refuse
+    résidence secondaire inondable, vol sans serrure : refusé (non-souscriptible) — risque non souscriptible : vol demandé sans serrure trois points ; résidence secondaire en zone inondable
+    maison de 450 m², 4 sinistres en trois ans      : refusé (non-souscriptible) — risque non souscriptible : surface de plus de 400 m² ; plus de 3 sinistres en trois ans
+    zone 4                                          : demande invalide : risque.zone : zone inconnue de la grille habitation 2027, version 1
+    effet au 01/12/2026, déjà passé                 : demande invalide : effet : aujourd'hui ou plus tard
+    le 01/12/2025, effet au 20/12/2025           : effet le 2025-12-20 : aucune grille ne s'applique à cette date d'effet
+--- PASS: TestLesRefusDuDevis
+PASS

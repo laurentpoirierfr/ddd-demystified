@@ -116,8 +116,9 @@ devient un lien quand il est publié.
 - **V.8** [Les avenants dans le service](docs/backend/avenants/) : dates
   d'effet et de saisie dans l'agrégat et en base, l'avenant rétroactif, la
   suspension, les garanties d'un contrat le jour du sinistre.
-- **V.9** Le tarif dans le service : des grilles versionnées et datées, une
-  prime qui s'explique après coup.
+- **V.9** [Le tarif dans le service](docs/backend/tarif/) : des grilles
+  versionnées et datées, une prime qui s'explique après coup, le devis sans
+  compte.
 - **V.10** Les tests de contrat entre contextes : un contrat d'événement
   vérifié par celui qui publie et par celui qui lit.
 - **V.11** L'event sourcing : le dossier de sinistre rebâti de ses

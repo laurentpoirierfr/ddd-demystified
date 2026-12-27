@@ -11,6 +11,21 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Appel struct {
+	Ref             string
+	Contrat         string
+	Echeance        pgtype.Date
+	MontantCentimes int64
+	Rum             string
+	Iban            string
+	Etat            string
+	Presentations   int32
+	PresenterLe     pgtype.Date
+	Motif           string
+	MiseEnDemeure   pgtype.Date
+	Version         int32
+}
+
 type Audit struct {
 	Seq        int64
 	Le         time.Time
@@ -66,6 +81,15 @@ type Devis struct {
 	ExpireLe  time.Time
 }
 
+type Echeancier struct {
+	Contrat       string
+	PrimeCentimes int64
+	Fois          int32
+	Debut         pgtype.Date
+	Rum           string
+	Iban          string
+}
+
 type Garantie struct {
 	Numero            string
 	Rang              int32
@@ -86,6 +110,27 @@ type Grille struct {
 	PublieeLe  time.Time
 	Motif      string
 	Parametres []byte
+}
+
+type LignesReleve struct {
+	ID              string
+	Prelevement     string
+	MontantCentimes int64
+	Paye            bool
+	Motif           string
+	Issue           string
+	Le              time.Time
+}
+
+type Prelevement struct {
+	ID              string
+	Appel           string
+	MontantCentimes int64
+	Rum             string
+	Iban            string
+	NoteLe          time.Time
+	ChezPrestataire *string
+	EnvoyeLe        pgtype.Timestamptz
 }
 
 type ProcessedMessage struct {

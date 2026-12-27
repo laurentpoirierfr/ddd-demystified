@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" role="img" aria-labelledby="titre">
+  <title id="titre">La vie d'un appel de cotisation. L'émission, un traitement par lots, crée l'appel à partir de l'échéancier : il est à présenter. La présentation note le prélèvement, puis l'envoie au prestataire avec son identifiant pour clé d'idempotence : il est présenté. Le relevé du prestataire, rapproché, le dit payé ; ou rejeté faute de provision une première fois, et il redevient à présenter sept jours plus tard ; ou rejeté pour de bon, et il est impayé, l'assuré mis en demeure. Trente jours plus tard, la garantie du contrat est suspendue, et l'événement contrat.suspendu.v1 est publié, que Sinistres ne lit pas encore. En bas à gauche, la couche anticorruption traduit la langue du prestataire : la clé d'idempotence, les codes de rejet SEPA.</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}.lab{fill:#111827}.s{font-size:12px;fill:#4b5563}.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:pre}
+    .zone{fill:none;stroke:#9ca3af;stroke-width:1.2;stroke-dasharray:6 4}
+    .boite{fill:#dbeafe;stroke:#1d4ed8;stroke-width:1.2}
+    .doc{fill:#fef3c7;stroke:#b45309;stroke-width:1.4}
+    .ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.4}
+    .ko{fill:#fee2e2;stroke:#b91c1c;stroke-width:1.4}
+    .fl{stroke:#374151;stroke-width:1.4;fill:none}.pt{fill:#374151}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}.lab{fill:#f9fafb}
+      .zone{stroke:#6b7280}.boite{fill:#1e3a8a;stroke:#93c5fd}.doc{fill:#78350f;stroke:#fcd34d}
+      .ok{fill:#14532d;stroke:#86efac}.ko{fill:#7f1d1d;stroke:#fca5a5}
+      .fl{stroke:#d1d5db}.pt{fill:#d1d5db}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="pt"/></marker>
+  </defs>
+
+  <rect x="20" y="30" width="150" height="56" rx="6" class="doc"/>
+  <text x="95" y="54" text-anchor="middle">échéancier</text>
+  <text x="95" y="72" text-anchor="middle" class="s">365 € en 12 fois</text>
+  <path d="M170,58 H238" class="fl" marker-end="url(#f)"/>
+  <text x="204" y="50" text-anchor="middle" class="s">émission</text>
+  <text x="204" y="78" text-anchor="middle" class="s">par lots</text>
+
+  <rect x="240" y="30" width="160" height="56" rx="6" class="boite"/>
+  <text x="320" y="54" text-anchor="middle" class="b">à présenter</text>
+  <text x="320" y="72" text-anchor="middle" class="m">H-1042/2026-04</text>
+  <path d="M400,58 H488" class="fl" marker-end="url(#f)"/>
+  <text x="444" y="50" text-anchor="middle" class="s">présenter :</text>
+  <text x="444" y="78" text-anchor="middle" class="s">noter, envoyer</text>
+
+  <rect x="490" y="30" width="160" height="56" rx="6" class="boite"/>
+  <text x="570" y="54" text-anchor="middle" class="b">présenté</text>
+  <text x="570" y="72" text-anchor="middle" class="m">…/P1</text>
+  <path d="M650,58 H728" class="fl" marker-end="url(#f)"/>
+  <text x="689" y="50" text-anchor="middle" class="s">relevé :</text>
+  <text x="689" y="78" text-anchor="middle" class="s">payé</text>
+
+  <rect x="730" y="30" width="150" height="56" rx="6" class="ok"/>
+  <text x="805" y="63" text-anchor="middle" class="b">payé</text>
+
+  <!-- représentation -->
+  <path d="M540,86 V130 H320 V88" class="fl" marker-end="url(#f)"/>
+  <text x="430" y="148" text-anchor="middle" class="s">provision insuffisante, premier rejet : de nouveau dans 7 jours (…/P2)</text>
+
+  <!-- impayé -->
+  <path d="M600,86 V198" class="fl" marker-end="url(#f)"/>
+  <text x="610" y="170" class="s">rejet définitif,</text>
+  <text x="610" y="186" class="s">ou second rejet</text>
+  <rect x="490" y="200" width="160" height="56" rx="6" class="ko"/>
+  <text x="570" y="224" text-anchor="middle" class="b">impayé</text>
+  <text x="570" y="242" text-anchor="middle" class="s">mise en demeure</text>
+  <path d="M650,228 H728" class="fl" marker-end="url(#f)"/>
+  <text x="689" y="220" text-anchor="middle" class="s">+ 30 jours</text>
+  <text x="689" y="248" text-anchor="middle" class="s">L113-3</text>
+  <rect x="730" y="200" width="150" height="56" rx="6" class="ko"/>
+  <text x="805" y="224" text-anchor="middle" class="b">suspendu</text>
+  <text x="805" y="242" text-anchor="middle" class="s">la garantie du contrat</text>
+  <path d="M805,256 V298" class="fl" marker-end="url(#f)"/>
+  <rect x="660" y="300" width="220" height="56" rx="6" class="doc"/>
+  <text x="770" y="324" text-anchor="middle" class="m">contrat.suspendu.v1</text>
+  <text x="770" y="342" text-anchor="middle" class="s">publié ; Sinistres l'ignore encore</text>
+
+  <!-- couche anticorruption -->
+  <rect x="20" y="190" width="420" height="166" rx="8" class="zone"/>
+  <text x="36" y="212" class="b lab">couche anticorruption : le prestataire</text>
+  <text xml:space="preserve" x="36" y="240" class="m">POST /v1/direct_debits</text>
+  <text xml:space="preserve" x="36" y="258" class="m">Idempotency-Key: H-1042/2026-04/P1</text>
+  <text xml:space="preserve" x="36" y="282" class="m">relevé CSV, codes de rejet SEPA :</text>
+  <text xml:space="preserve" x="36" y="300" class="m">  AM04 → provision insuffisante</text>
+  <text xml:space="preserve" x="36" y="318" class="m">  AC04 → compte clos</text>
+  <text xml:space="preserve" x="36" y="336" class="m">  MD06 → contesté par le débiteur</text>
+</svg>

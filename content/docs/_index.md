@@ -46,6 +46,7 @@ reprend celui de la précédente.
   - **V.9** [Le tarif dans le service](backend/tarif/)
   - **V.10** [Les tests de contrat entre contextes](backend/tests-contrat/)
   - **V.11** [L'*event sourcing*](backend/event-sourcing/)
+  - **V.12** [Les échéances et les paiements](backend/encaissement/)
 - **[Partie VI — L'interface](interface/)**
   - **VI.1** [Le BFF](interface/bff/)
   - **VI.2** [Le frontend React](interface/frontend/)

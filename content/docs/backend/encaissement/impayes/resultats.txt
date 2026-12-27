@@ -1,0 +1,36 @@
+== TestDemoImpayes
+  1. Le 05/04 : cinq appels d'avril émis et présentés
+     5 prélèvements présentés, 5 débits chez le prestataire
+  2. Le relevé du 08/04 : deux rejets, une ligne manquante, un montant faux, une ligne inconnue
+     reçu, 5 lignes : inconnue 1, rapprochée 3, écart de montant 1
+     reçu une seconde fois, 5 lignes : déjà appliquée 5
+       H-1042/2026-04  a_presenter 1 présentation(s), provision insuffisante
+       H-1043/2026-04  paye        1 présentation(s)
+       H-1044/2026-04  impaye      1 présentation(s), compte clos, mise en demeure le 08/04
+       H-1045/2026-04  presente    1 présentation(s)
+       H-1046/2026-04  presente    1 présentation(s)
+  3. Le 12/04 : ce que le relevé n'a pas dit
+     H-1045/2026-04/P1 : présenté le 05/04, aucune ligne rapprochée
+     H-1046/2026-04/P1 : présenté le 05/04, aucune ligne rapprochée
+  4. Le 15/04 : la représentation ; le relevé du 18/04
+     1 prélèvement présenté de nouveau
+     reçu, 6 lignes : déjà appliquée 3, rapprochée 3
+       H-1042/2026-04  impaye      2 présentation(s), provision insuffisante, mise en demeure le 18/04
+       H-1043/2026-04  paye        1 présentation(s)
+       H-1044/2026-04  impaye      1 présentation(s), compte clos, mise en demeure le 08/04
+       H-1045/2026-04  paye        1 présentation(s)
+       H-1046/2026-04  paye        1 présentation(s)
+  5. Trente jours après la mise en demeure, la garantie est suspendue
+     07/05 : 0 contrat(s) suspendu(s)
+     08/05 : 1 contrat(s) suspendu(s)
+     18/05 : 1 contrat(s) suspendu(s)
+     H-1042 : garantie suspendue à compter du 18/05/2026
+     H-1044 : garantie suspendue à compter du 08/05/2026
+     événements contrat.suspendu.v1 dans l'outbox : 2
+       H-1042/2026-04  suspendu    2 présentation(s), provision insuffisante, mise en demeure le 18/04
+       H-1043/2026-04  paye        1 présentation(s)
+       H-1044/2026-04  suspendu    1 présentation(s), compte clos, mise en demeure le 08/04
+       H-1045/2026-04  paye        1 présentation(s)
+       H-1046/2026-04  paye        1 présentation(s)
+--- PASS: TestDemoImpayes
+PASS

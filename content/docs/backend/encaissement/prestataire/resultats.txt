@@ -1,0 +1,22 @@
+== TestDemoPrestataire
+  1. Sans clé d'idempotence : la réponse du prestataire se perd, le prélèvement est renvoyé
+     05/04, présentation : prélèvement H-1042/2026-04/P1 : prestataire injoignable (POST /v1/direct_debits) : EOF
+     en base : 1 prélèvement noté, 0 accepté par le prestataire
+     passage suivant : 1 renvoyé ; le prestataire l'appelle dd_000002
+     chez le prestataire : H-1042/2026-04/P1 reçu 2 fois, 60,84 € à débiter sur le compte de Mme Martin
+  2. Avec l'identifiant du prélèvement pour clé d'idempotence : la même panne
+     05/04, présentation : prélèvement H-1042/2026-04/P1 : prestataire injoignable (POST /v1/direct_debits) : EOF
+     en base : 1 prélèvement noté, 0 accepté par le prestataire
+     passage suivant : 1 renvoyé ; le prestataire l'appelle dd_000001
+     chez le prestataire : H-1042/2026-04/P1 reçu 1 fois, 30,42 € à débiter sur le compte de Mme Martin
+     la demande, telle qu'il l'a reçue : {"amount":3042,"currency":"EUR","mandate":{"reference":"RUM-H-1042","iban":"FR7630006000011234567890189"},"end_to_end_id":"H-1042/2026-04/P1","collection_date":"2026-04-05"}
+     la même clé pour 300,00 € : refusé par le prestataire : idempotency_key_reused (clé déjà utilisée pour une autre demande)
+  3. Le relevé du prestataire, traduit dans les mots de l'encaissement
+     H-1042/2026-04/P1  30,42 €  rejeté : provision insuffisante (nouvelle tentative : true)
+     H-1043/2026-04/P1  30,42 €  payé
+     H-1044/2026-04/P1  30,42 €  rejeté : compte clos (nouvelle tentative : false)
+     H-1047/2026-04/P1  30,42 €  rejeté : contesté par le débiteur (nouvelle tentative : false)
+     H-1048/2026-04/P1  30,42 €  rejeté : code AG01 (nouvelle tentative : false)
+     une ligne en dollars : relevé, ligne 3 : devise "USD" : la compagnie n'encaisse qu'en euros
+--- PASS: TestDemoPrestataire
+PASS

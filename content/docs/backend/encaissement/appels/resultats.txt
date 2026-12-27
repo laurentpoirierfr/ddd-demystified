@@ -1,0 +1,20 @@
+== TestDemoAppels
+  1. L'échéancier de Mme Martin : H-1042, 365,00 € par an, en 12 fois, à partir du 05/01/2026
+     05/01 30,42 €   05/02 30,42 €   05/03 30,42 €   05/04 30,42 €   05/05 30,42 €   05/06 30,42 €
+     05/07 30,42 €   05/08 30,42 €   05/09 30,41 €   05/10 30,41 €   05/11 30,41 €   05/12 30,41 €
+     12 échéances, 365,00 € en tout
+     ouvert le 31/01 : 31/01 28/02 31/03 30/04 31/05 30/06 ; AddDate(0, 1, 0) aurait donné le 03/03
+  2. Le portefeuille : 2 000 échéanciers ouverts dans l'année (graine fixe)
+     1 214 mensuels, 288 trimestriels, 498 annuels
+  3. L'émission du 05/04/2026, par lots de 100 échéanciers, une transaction par lot
+     la base tombe à la 7e transaction : 6 lots validés, 2 790 appels créés
+     erreur : connexion à la base perdue
+     en base : 2 790 appels
+     relancée : 20 lots, 6 548 appels créés, 2 790 déjà là, en 1,4 s
+     en base : 9 338 appels, 0 en double
+     relancée encore : 0 appel créé, 9 338 déjà là
+  4. Deux émissions en même temps, sur une base neuve
+     A : 9 338 créés, 0 déjà là ; B : 0 créés, 9 338 déjà là
+     en base : 9 338 appels, 0 en double
+--- PASS: TestDemoAppels
+PASS

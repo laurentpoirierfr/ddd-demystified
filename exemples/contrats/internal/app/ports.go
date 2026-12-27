@@ -85,6 +85,9 @@ type Repositories struct {
 	Audit Audit
 	// Tarifs : les grilles et les devis (chapitre V.9).
 	Tarifs TarifRepository
+	// Encaissement : les échéanciers et les appels de cotisation (chapitre
+	// V.12). Nul dans la base en mémoire.
+	Encaissement EncaissementRepository
 }
 
 // TarifRepository range les grilles de tarif, jamais modifiées, et les

@@ -205,10 +205,20 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   production. Fait le 2026-12-27. Reste possible : les droits du compte du
   service sur faits_sinistres si l'option devenait la règle ; un fait de
   reprise pour les dossiers ouverts avant une bascule
-- [ ] **V.12 Les échéances et les paiements** (idée 5) : appels de
-  cotisation, prélèvements SEPA, un prestataire de paiement externe
-  (anticorruption), clés d'idempotence, rapprochement, impayés ; du
-  traitement par lots dans un monde d'événements
+- [x] **V.12 Les échéances et les paiements** (idée 5) : l'encaissement
+  dans Contrats (domain/encaissement : échéancier, appels, prélèvements,
+  relevé ; app/encaissement.go : Emettre par lots, Presenter en trois
+  temps, Rapprocher ligne par ligne, SansNouvelles, Suspendre par
+  ContratService.Modifier) ; migration 000007_encaissement (echeanciers,
+  appels, prelevements, lignes_releve) ; couche anticorruption
+  adapters/psp (client, codes SEPA, relevé CSV) et simulateur du
+  prestataire (clé d'idempotence, réponses perdues, rejets) ; bogue du 31
+  du mois trouvé par la démonstration et corrigé ; démonstrations
+  encaissement_demo_test.go. Fait le 2026-12-27. Reste possible : un
+  verrou consultatif pour l'émission ; l'IBAN des prélèvements scellé ;
+  la résiliation dix jours après la suspension ; la reprise d'une
+  garantie suspendue au paiement ; Sinistres qui apprend
+  contrat.suspendu.v1 ; l'API et les écrans de l'encaissement
 - [ ] **V.13 Les documents** (idée 6) : l'attestation d'assurance en PDF,
   la signature électronique, l'archivage à valeur probante, relié à
   l'audit (VII.4) et au coffre (VII.5)

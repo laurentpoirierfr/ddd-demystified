@@ -42,6 +42,10 @@ second, `exemples/sinistres`, au chapitre V.4.
 - **V.11** [L'*event sourcing*](event-sourcing/) : le dossier de sinistre
   rangé par ses faits, rejoué à l'identique ; instantanés, projection
   refaite, formes des faits, effacement, et quand le choisir.
+- **V.12** [Les échéances et les paiements](encaissement/) : les
+  cotisations appelées par lots, le prestataire de paiement derrière sa
+  couche anticorruption, la clé d'idempotence, le rapprochement des
+  relevés, l'impayé jusqu'à la suspension de la garantie.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

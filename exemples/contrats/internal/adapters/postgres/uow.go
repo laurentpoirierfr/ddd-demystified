@@ -60,6 +60,7 @@ func (u *UnitOfWork) Do(ctx context.Context, f func(ctx context.Context, r app.R
 			Audit:        a,
 			Tarifs:       tarifRepository{q},
 			Encaissement: encaissementRepository{q},
+			Archives:     archiveRepository{q},
 		})
 	})
 }

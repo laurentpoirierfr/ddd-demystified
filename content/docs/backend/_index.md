@@ -46,6 +46,9 @@ second, `exemples/sinistres`, au chapitre V.4.
   cotisations appelées par lots, le prestataire de paiement derrière sa
   couche anticorruption, la clé d'idempotence, le rapprochement des
   relevés, l'impayé jusqu'à la suspension de la garantie.
+- **V.13** [Les documents](documents/) : l'attestation tirée du contrat à
+  une date, un PDF aux octets reproductibles, le sceau de la compagnie et
+  ses limites, l'archive à valeur probante reliée au journal d'audit.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

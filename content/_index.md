@@ -129,8 +129,9 @@ devient un lien quand il est publié.
   les cotisations appelées par lots, le prestataire derrière sa couche
   anticorruption, la clé d'idempotence, le rapprochement, l'impayé jusqu'à
   la suspension.
-- **V.13** Les documents : l'attestation, la signature, l'archivage à valeur
-  probante.
+- **V.13** [Les documents](docs/backend/documents/) : l'attestation, une
+  vue datée du contrat ; le sceau, et ce qu'il ne prouve pas ; l'archive à
+  valeur probante, reliée au journal d'audit.
 - **V.14** Les données pour l'analyse : un entrepôt pour les actuaires, sans
   données personnelles.
 

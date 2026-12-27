@@ -32,7 +32,7 @@ func TestContract(t *testing.T) {
 // Relancer les migrations ne change rien.
 func TestMigrateIdempotent(t *testing.T) {
 	v, err := postgres.Migrate(testenv.PostgresURL(t))
-	if err != nil || v != 7 {
+	if err != nil || v != 8 {
 		t.Errorf("version %d, err %v", v, err)
 	}
 }

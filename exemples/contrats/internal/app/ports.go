@@ -11,6 +11,7 @@ import (
 
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/app/audit"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/contrat"
+	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/document"
 	"github.com/laurentpoirierfr/ddd-demystified/exemples/contrats/internal/domain/tarif"
 )
 
@@ -88,6 +89,18 @@ type Repositories struct {
 	// Encaissement : les échéanciers et les appels de cotisation (chapitre
 	// V.12). Nul dans la base en mémoire.
 	Encaissement EncaissementRepository
+	// Archives : les documents remis, tels quels (chapitre V.13). Nul dans
+	// la base en mémoire.
+	Archives ArchiveRepository
+}
+
+// ArchiveRepository garde les documents remis : on y ajoute, on y lit,
+// rien ne s'y modifie.
+type ArchiveRepository interface {
+	// Deposer archive le document ; faux s'il l'était déjà (même empreinte).
+	Deposer(ctx context.Context, a document.Archive) (bool, error)
+	Lire(ctx context.Context, empreinte string) (document.Archive, error)
+	DeLObjet(ctx context.Context, objet string) ([]document.Archive, error)
 }
 
 // TarifRepository range les grilles de tarif, jamais modifiées, et les

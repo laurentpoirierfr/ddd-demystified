@@ -1,0 +1,28 @@
+== TestDemoAttestation
+  1. Le 15/03 à 10:00, Mme Martin télécharge son attestation, pour son propriétaire
+     | ATTESTATION D'ASSURANCE HABITATION
+     | 
+     | La compagnie atteste que le contrat H-1042, souscrit par Mme Martin,
+     | garantit le logement situé 12 rue des Lilas, Lyon,
+     | le 15/03/2026, au titre des garanties suivantes :
+     | 
+     | - Incendie : plafond 140 000,00 €, franchise fixe 300,00 €
+     | - Dégât des eaux : plafond 2 000,00 €, franchise fixe 300,00 €
+     | - Catastrophe naturelle : plafond 140 000,00 €, franchise 10 % des dommages, entre 380,00 € et 1 500,00 €
+     | 
+     | Période du contrat : depuis le 01/01/2026.
+     | Établie le 15/03/2026 à 10:00 UTC, pour valoir ce que de droit.
+     PDF de 1630 octets, sha256 2153c5cc0082a23e…
+     imprimée une seconde fois : sha256 2153c5cc0082a23e…, mêmes octets : true
+  2. Le 21/03, le vol est ajouté ; le 05/04, l'avenant du courrier égaré porte le plafond dégât des eaux à 5 000 € au 01/03
+  3. Le 10/09, l'expert demande : quelle attestation Mme Martin avait-elle en main le 15/03 ?
+     refaite le 10/09, pour le 15/03                Dégât des eaux : plafond 5 000,00 €, franchise fixe 300,00 € ; sha256 57a7f4fc15d0bcb4…, celle remise : false
+     refaite avec ce qu'on savait le 15/03 à 10:00  Dégât des eaux : plafond 2 000,00 €, franchise fixe 300,00 € ; sha256 2153c5cc0082a23e…, celle remise : true
+     la même, avec le modèle de juin                Dégât des eaux : plafond 2 000,00 €, franchise fixe 300,00 € ; sha256 7a7ce32ac06ab4b1…, celle remise : false
+     l'archive                                      Dégât des eaux : plafond 2 000,00 €, franchise fixe 300,00 € ; sha256 2153c5cc0082a23e…, archivée le 15/03 10:00
+  4. Les attestations qu'on n'établit pas
+     M. Durand, un autre assuré, demande celle de H-1042 : contrat H-1042 : introuvable
+     pour le 20/09, après la suspension du 15/09 : pas d'attestation possible : la garantie du contrat H-1042 est suspendue au 20/09/2026
+     pour le 20/12/2025, avant la souscription : pas d'attestation possible : contrat H-1042, 2025-12-20 : le contrat ne courait pas ce jour-là
+--- PASS: TestDemoAttestation
+PASS

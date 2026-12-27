@@ -1,0 +1,19 @@
+== TestDemoSceau
+  1. L'attestation du 15/03 et son sceau
+     clé sceau-2026, publique 07af0a8243e248f0… (32 octets)
+     signée le 15/03/2026 10:00, signature fb81d49386a69053… (64 octets)
+     vérifiée : valide
+  2. Ce que le sceau refuse
+     le plafond porté à 9 000 € dans le PDF (1630 octets, même taille) : sceau invalide : le document ou sa date ont changé depuis la signature
+     la date de la signature avancée au 10/03 : sceau invalide : le document ou sa date ont changé depuis la signature
+     vérifiée avec une autre clé publique : sceau invalide : le document ou sa date ont changé depuis la signature
+  3. Le 01/07, la clé change : sceau-2026b ; sceau-2026 ne signe plus, mais reste au trousseau
+     l'attestation du 15/03 : valide
+     signée le 15/09 avec sceau-2026b : valide
+     signée le 15/09 avec sceau-2026 : sceau invalide : la clé sceau-2026 ne signait pas le 15/09/2026
+  4. Le 20/10, on apprend que sceau-2026 a fuité ; elle est révoquée au 20/10
+     une attestation fabriquée avec la clé volée, plafond dégât des eaux 50 000,00 €,
+     datée par le faussaire du 10/03 : valide
+     la même, datée du 25/10 : sceau invalide : la clé sceau-2026 ne signait pas le 25/10/2026
+--- PASS: TestDemoSceau
+PASS

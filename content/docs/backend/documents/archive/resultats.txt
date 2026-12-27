@@ -1,0 +1,23 @@
+== TestDemoArchive
+  1. Le 15/03, l'attestation est remise : archivée, et le geste inscrit au journal d'audit
+     demandée deux fois dans la même seconde : 1 ligne(s) dans archives
+     archive 2153c5cc0082a23e… : attestation, H-1042, conservée jusqu'au 15/03/2031
+     journal n° 2 : martin, attester H-1042, attestation du 2026-03-15, sha256 2153c5cc0082a23e…, sceau sceau-2026
+     journal n° 3 : martin, attester H-1042, attestation du 2026-03-15, sha256 2153c5cc0082a23e…, sceau sceau-2026
+  2. Ce que la base refuse, à tout compte qui écrit dans la table
+     UPDATE archives SET objet = 'H-9999' → archives : UPDATE refusé, un document archivé ne change pas et se garde jusqu'à la fin de sa conservation
+     DELETE FROM archives               → archives : DELETE refusé, un document archivé ne change pas et se garde jusqu'à la fin de sa conservation
+     TRUNCATE archives                  → archives : TRUNCATE refusé, un document archivé ne change pas et se garde jusqu'à la fin de sa conservation
+  3. Le 10/09, Mme Martin demande l'effacement de ses données
+     l'attestation, qui porte son nom et son adresse : archives : DELETE refusé, un document archivé ne change pas et se garde jusqu'à la fin de sa conservation
+  4. Le 25/10, une attestation fabriquée avec la clé volée, datée du 10/03, est présentée
+     son sceau : valide
+     dans l'archive : archive 683a51b1a05f… : introuvable
+     au journal d'audit, une remise de sha256 683a51b1a05f6fd0… : 0
+     le journal : 3 entrées, chaîne intacte : true, tête 5e398a4c2030…
+  5. Un administrateur désactive les déclencheurs et retouche le PDF archivé
+     le contenu seul : sceau invalide : le contenu archivé n'a plus l'empreinte 2153c5cc0082… (il a 5f927311e3b9…)
+     le contenu et son nom : sceau invalide : le document ou sa date ont changé depuis la signature
+     l'empreinte inscrite au journal le 15/03 dans l'archive : 0 ligne(s)
+--- PASS: TestDemoArchive
+PASS

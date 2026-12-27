@@ -219,9 +219,20 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   la résiliation dix jours après la suspension ; la reprise d'une
   garantie suspendue au paiement ; Sinistres qui apprend
   contrat.suspendu.v1 ; l'API et les écrans de l'encaissement
-- [ ] **V.13 Les documents** (idée 6) : l'attestation d'assurance en PDF,
-  la signature électronique, l'archivage à valeur probante, relié à
-  l'audit (VII.4) et au coffre (VII.5)
+- [x] **V.13 Les documents** (idée 6) : l'attestation d'assurance tirée
+  de la couverture bitemporelle (domain/document : Etablir, Lignes,
+  Empreinte), imprimée en PDF sans bibliothèque et aux octets
+  reproductibles (adapters/pdf, Modele) ; le sceau Ed25519 et son
+  trousseau (clés retirées, révoquées) ; l'archive (migration
+  000008_archives : nommée par l'empreinte, déclencheurs contre UPDATE,
+  DELETE avant la fin de conservation, TRUNCATE ; droits.sql retire
+  UPDATE, DELETE, TRUNCATE au compte du service) ; DocumentService.Attester
+  archive et inscrit au journal d'audit dans la même transaction ;
+  démonstrations documents_demo_test.go, attestation.pdf publié. Fait le
+  2026-12-27. Reste possible : l'API et l'écran « mes documents » de
+  l'espace assuré ; un horodatage RFC 3161 par un tiers ; la clé du sceau
+  dans le coffre ou un KMS ; la purge planifiée ; les autres documents
+  (avis d'échéance, mise en demeure du chapitre V.12)
 - [ ] **V.14 Les données pour l'analyse** (idée 9) : alimenter un entrepôt
   pour les actuaires depuis les événements (ou par CDC), sans données
   personnelles : pseudonymisation, ce que permettent les clés du coffre

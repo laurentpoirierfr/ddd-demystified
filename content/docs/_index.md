@@ -76,3 +76,4 @@ reprend celui de la précédente.
   - **VIII.11** [Déployer depuis git](deployer/gitops/)
 - **[Annexes](annexes/)**
   - **A** [Glossaire DDD](annexes/glossaire-ddd/)
+  - **B** [Glossaire de l'assurance](annexes/glossaire-assurance/)

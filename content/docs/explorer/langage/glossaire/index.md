@@ -54,7 +54,7 @@ non dans un wiki à part. Trois raisons :
 
 Ce choix a un coût : le métier ne lit pas un dépôt Git. Le glossaire se
 publie donc aussi sous une forme lisible, page web ou document, générée à
-partir du fichier. L'annexe B de ce livre en sera une.
+partir du fichier. L'[annexe B](../../../annexes/glossaire-assurance/contextes/) de ce livre en est une.
 
 ## Qui le tient à jour
 

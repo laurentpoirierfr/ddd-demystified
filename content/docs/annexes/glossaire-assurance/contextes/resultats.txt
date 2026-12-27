@@ -1,0 +1,41 @@
+== go run . glossaire glossaire.yaml
+Glossaire : 12 termes dans 4 contextes
+Homonyme « Contrat » :
+  - contrats : l'engagement en vigueur, avec ses conditions particulières et ses avenants
+  - souscription : le devis accepté, au moment de la signature
+
+== go run . table glossaire.yaml souscription
+Contexte souscription (2 termes)
+  Devis                code Devis            interdits : quote, cotation
+                       un tarif proposé pour un risque décrit par le prospect
+  Contrat              code Contrat          interdits : police
+                       le devis accepté, au moment de la signature
+
+== go run . table glossaire.yaml contrats
+Contexte contrats (2 termes)
+  Contrat              code Contrat          interdits : police, policy
+                       l'engagement en vigueur, avec ses conditions particulières et ses avenants
+  Avenant              code Avenant          interdits : amendment, modification contrat
+                       une modification du contrat, à une date d'effet
+
+== go run . table glossaire.yaml sinistres
+Contexte sinistres (6 termes)
+  Dossier de sinistre  code DossierSinistre  interdits : claim, sinistre client, ticket
+                       le travail de la compagnie sur un sinistre, de la déclaration à la clôture
+  Survenance           code Survenance       interdits : date sinistre, date incident, occurred at
+                       le jour où l'événement couvert s'est produit
+  Garantie             code Garantie         interdits : couverture, coverage
+                       l'engagement de la compagnie pour un type d'événement, avec sa franchise et son plafond
+  Prise en charge      code PriseEnCharge    interdits : validation, accord, approval
+                       la décision du gestionnaire d'indemniser le sinistre
+  Assuré               code Assure           interdits : client, customer
+                       la personne dont les biens sont couverts
+  Réclamation          code Reclamation      interdits : plainte
+                       la contestation, par l'assuré, d'une décision de la compagnie
+
+== go run . table glossaire.yaml indemnisation
+Contexte indemnisation (2 termes)
+  Décompte             code Decompte         interdits : settlement, calcul indemnisation
+                       la suite d'étapes qui mène des dommages à l'indemnité
+  Indemnité            code Indemnite        interdits : remboursement, payout
+                       la somme versée au titre d'un sinistre

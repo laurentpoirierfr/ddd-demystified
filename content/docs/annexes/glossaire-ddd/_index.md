@@ -18,7 +18,7 @@ et le démontre. Une définition de glossaire ne remplace pas le
 chapitre : elle aide à s'en souvenir.
 
 Le vocabulaire de l'assurance (garantie, franchise, avenant, sinistre…)
-sera dans l'annexe B.
+est dans l'[annexe B](../glossaire-assurance/).
 
 ## Plan de l'annexe
 

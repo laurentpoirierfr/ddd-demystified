@@ -75,3 +75,4 @@ reprend celui de la précédente.
   - **VIII.10** [Du sidecar au maillage](deployer/maillage/)
   - **VIII.11** [Déployer depuis git](deployer/gitops/)
 - **[Annexes](annexes/)**
+  - **A** [Glossaire DDD](annexes/glossaire-ddd/)

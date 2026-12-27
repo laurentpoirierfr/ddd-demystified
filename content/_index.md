@@ -222,7 +222,7 @@ devient un lien quand il est publié.
 
 ### Annexes
 
-- **A** Glossaire DDD : les termes du DDD et de la sécurité, en français et en
+- **A** [Glossaire DDD](docs/annexes/glossaire-ddd/) : les termes du DDD et de la sécurité, en français et en
   anglais.
 - **B** Glossaire de l'assurance : le vocabulaire métier du fil rouge.
 - **C** Aide-mémoire : la légende de l'Event Storming, les motifs tactiques,

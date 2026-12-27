@@ -120,6 +120,9 @@ spec:
                 - sh
                 - -euc
                 - |
+                  # Une sauvegarde manquée part au redémarrage du cluster,
+                  # avant le coffre : elle l'attend (chapitre VIII.11).
+                  for _ in $(seq 60); do pg_isready -q -d "$COFFRE_URL" && break; sleep 5; done
                   f=/sauvegardes/coffre-$(date -u +%Y%m%dT%H%M%SZ).dump
                   pg_dump --format=custom --file="$f" "$COFFRE_URL"
                   echo "sauvegarde : $(basename "$f")"

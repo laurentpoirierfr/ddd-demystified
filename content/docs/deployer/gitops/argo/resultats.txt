@@ -1,0 +1,36 @@
+== Le dépôt, sans les secrets
+  le dépôt de la forge               : 48 fichiers, commit a31f836
+  Secrets dans le dépôt              : 0
+  Argo CD                            : Synced, Progressing, commit a31f836
+  pods sans leur configuration       : 13
+  pourquoi                           : secret "coffre-comptes" not found
+
+== Les Secrets, créés à la main hors de git
+  Secrets créés                      : 23
+  Argo CD                            : Synced, Healthy, commit a31f836
+  en mauvaise santé                  : aucun
+  le menu                            : 200
+
+== Un changement par git : trois pods de menu
+  commit                             : 53a1018
+  Argo CD                            : Synced, Progressing, commit 53a1018
+  pods de menu                       : 3, 9 s après le push
+
+== Un changement à la main : kubectl scale --replicas=1
+  aussitôt                           : 1 pod(s) demandé(s)
+  Argo CD le défait                  : 3 pods demandés, après 0,6 s
+
+== Un mauvais commit : une image qui n'existe pas
+  commit                             : 2d3b16c
+  Argo CD                            : Synced, Progressing, commit 2d3b16c
+  le nouveau pod de menu             : Init:ImagePullBackOff
+  les anciens pods                   : 3 en service
+  le menu                            : 200
+  git revert                         : 2a5723d
+  Argo CD                            : Synced, Healthy, commit 2a5723d
+
+== L'historique : le dépôt dit qui a changé quoi
+  2a5723d Revert "Le menu en 9.9.9"
+  2d3b16c Le menu en 9.9.9
+  53a1018 Trois pods de menu
+  a31f836 Les manifestes du livre

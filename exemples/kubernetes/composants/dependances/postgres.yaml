@@ -140,6 +140,10 @@ spec:
                 - sh
                 - -euc
                 - |
+                  # Une sauvegarde manquée (le cluster arrêté à 2 h) part au
+                  # redémarrage, avant PostgreSQL : elle l'attend jusqu'à
+                  # cinq minutes (chapitre VIII.11).
+                  for _ in $(seq 60); do pg_isready -q -h postgres && break; sleep 5; done
                   d=/archives/base/$(date -u +%Y%m%dT%H%M%SZ)
                   # -X none : les journaux de la sauvegarde sont dans
                   # l'archive ; pg_basebackup attend qu'ils y soient.

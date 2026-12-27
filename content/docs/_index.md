@@ -65,4 +65,5 @@ reprend celui de la précédente.
   - **VIII.8** [La reprise après sinistre](deployer/reprise/)
   - **VIII.9** [Tenir la charge](deployer/charge/)
   - **VIII.10** [Du sidecar au maillage](deployer/maillage/)
+  - **VIII.11** [Déployer depuis git](deployer/gitops/)
 - **[Annexes](annexes/)**

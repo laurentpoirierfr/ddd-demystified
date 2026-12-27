@@ -206,8 +206,9 @@ devient un lien quand il est publié.
 - **VIII.10** [Du sidecar au maillage](docs/deployer/maillage/) : Istio
   ambient, le fil chiffré, une identité plutôt qu'une étiquette, le jeton
   au waypoint comparé à oauth2-proxy.
-- **VIII.11** Déployer depuis git : Argo CD, les secrets hors du dépôt,
-  l'admission des seules images signées.
+- **VIII.11** [Déployer depuis git](docs/deployer/gitops/) : Argo CD et
+  une forge dans le cluster, les secrets scellés dans le dépôt, les images
+  désignées par digest, signées et vérifiées par Kyverno.
 
 ### Annexes
 

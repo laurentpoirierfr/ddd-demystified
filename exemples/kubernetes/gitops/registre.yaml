@@ -1,0 +1,76 @@
+# Le registre d'images du cluster (chapitre VIII.11.3) : les images du
+# livre y sont poussées depuis le poste, signées, puis tirées par le nœud.
+# Un registre de démonstration, en HTTP, sans compte : dans un vrai
+# cluster, le registre de l'entreprise, en TLS et authentifié.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: registre
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: registre
+  namespace: registre
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 4Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: registre
+  namespace: registre
+  labels: {app.kubernetes.io/name: registre}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: registre}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: registre}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: registre
+          image: docker.io/library/registry:3.1.5
+          env:
+            # Les images supprimées se retirent vraiment (nettoyage).
+            - {name: REGISTRY_STORAGE_DELETE_ENABLED, value: "true"}
+          ports:
+            - {name: http, containerPort: 5000}
+          readinessProbe:
+            httpGet: {path: /v2/, port: http}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: donnees, mountPath: /var/lib/registry}
+      volumes:
+        - name: donnees
+          persistentVolumeClaim: {claimName: registre}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: registre
+  namespace: registre
+spec:
+  selector: {app.kubernetes.io/name: registre}
+  ports:
+    - {name: http, port: 5000, targetPort: http}

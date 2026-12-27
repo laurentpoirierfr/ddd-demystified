@@ -181,10 +181,17 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   l'écran de devis de l'espace assuré ; souscrire à partir d'un devis (le
   contrat reprend le risque et la prime) ; images du cluster non
   reconstruites (migrations 000005 et 000006)
-- [ ] **V.10 Les tests de contrat entre contextes** (idée 3) : Contrats
-  publie, Sinistres consomme ; un contrat d'événement vérifié des deux
-  côtés (schéma partagé ou Pact), la construction qui casse avant la
-  production ; à relier à VIII.7 (versionner les événements)
+- [x] **V.10 Les tests de contrat entre contextes** (idée 3) : contrat
+  piloté par le consommateur, sans outil externe. Sinistres déduit ses
+  attentes de ses structures de décodage (attentes.go, réflexion, étiquette
+  attendu:"facultatif") et les versionne dans api/attentes-contrats.json
+  (test : à jour) ; Contrats encode un échantillon par Type() et les
+  confronte (consommateurs_test.go : versions, en-têtes, champs, sortes,
+  échantillon manquant) ; échange d'échantillons entre les deux décodeurs
+  (TestEchantillons, TestLireLesEchantillons). Démonstrations sur une copie
+  jetable des exemples. Fait le 2026-12-27. Reste possible : les attentes
+  de l'espace assuré envers les API (OpenAPI), et celles de Sinistres
+  envers les nouveaux événements des avenants quand il les apprendra
 - [ ] **V.11 L'event sourcing** (idée 4) : le dossier de sinistre
   reconstruit à partir de ses événements, comparé à l'état et l'outbox ;
   instantanés, projections rejouées, migration des événements ; quand le

@@ -119,8 +119,9 @@ devient un lien quand il est publié.
 - **V.9** [Le tarif dans le service](docs/backend/tarif/) : des grilles
   versionnées et datées, une prime qui s'explique après coup, le devis sans
   compte.
-- **V.10** Les tests de contrat entre contextes : un contrat d'événement
-  vérifié par celui qui publie et par celui qui lit.
+- **V.10** [Les tests de contrat entre contextes](docs/backend/tests-contrat/) :
+  le consommateur dit ce qu'il lit, le producteur le vérifie à chaque
+  construction.
 - **V.11** L'event sourcing : le dossier de sinistre rebâti de ses
   événements, ce qu'il apporte et ce qu'il coûte.
 - **V.12** Les échéances et les paiements : appels de cotisation,

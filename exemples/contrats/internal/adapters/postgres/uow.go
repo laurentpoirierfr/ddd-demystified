@@ -53,12 +53,13 @@ func (u *UnitOfWork) Do(ctx context.Context, f func(ctx context.Context, r app.R
 			a = auditRepository{q}
 		}
 		return f(ctx, app.Repositories{
-			Contrats:  contratRepository{q},
-			Outbox:    outbox,
-			Courriers: courrierRepository{q},
-			Inbox:     inbox{q},
-			Audit:     a,
-			Tarifs:    tarifRepository{q},
+			Contrats:     contratRepository{q},
+			Outbox:       outbox,
+			Courriers:    courrierRepository{q},
+			Inbox:        inbox{q},
+			Audit:        a,
+			Tarifs:       tarifRepository{q},
+			Encaissement: encaissementRepository{q},
 		})
 	})
 }

@@ -117,6 +117,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | V.11.1 | `content/docs/backend/event-sourcing/etat/demo.sh` | le dossier de Mme Martin rangé par son état puis par ses faits, et les questions du médiateur | Go, Testcontainers |
 | V.11.2 | `content/docs/backend/event-sourcing/rejouer/demo.sh` | six mois de sinistres rangés des deux façons et comparés, deux écritures concurrentes, un fait qu'on voudrait corriger | Go, Testcontainers |
 | V.11.3 | `content/docs/backend/event-sourcing/prix/demo.sh` | la lecture selon le nombre de faits, la projection refaite, les formes d'un fait, l'IBAN effacé | Go, Testcontainers |
+| V.12.1 | `content/docs/backend/encaissement/appels/demo.sh` | l'échéancier et ses centimes, deux mille échéanciers appelés par lots, la base perdue en route, deux émissions en même temps | Go, Testcontainers |
+| V.12.2 | `content/docs/backend/encaissement/prestataire/demo.sh` | la réponse du prestataire perdue, avec et sans clé d'idempotence, le relevé traduit | Go, Testcontainers |
+| V.12.3 | `content/docs/backend/encaissement/impayes/demo.sh` | les relevés rapprochés, ce qui manque, la représentation, la mise en demeure, la suspension | Go, Testcontainers |
 | VI.1.1 | `content/docs/interface/bff/passerelle/demo.sh` | six gestes devant un BFF qui relaie tout, puis devant celui de l'espace assuré | Go, curl, jq, Docker |
 | VI.1.2 | `content/docs/interface/bff/composition/demo.sh` | l'écran « mon contrat » en une requête, ses durées, puis Sinistres et Contrats arrêtés | Go, curl, jq, Docker |
 | VI.1.3 | `content/docs/interface/bff/traduire/demo.sh` | les champs écartés, les refus du métier relayés, les dépendances du BFF | Go, curl, jq, Docker |

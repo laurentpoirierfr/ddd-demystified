@@ -125,8 +125,10 @@ devient un lien quand il est publié.
 - **V.11** [L'*event sourcing*](docs/backend/event-sourcing/) : le dossier
   de sinistre rangé par ses faits et rejoué, ce qu'il apporte et ce qu'il
   coûte.
-- **V.12** Les échéances et les paiements : appels de cotisation,
-  prélèvements, idempotence et rapprochement.
+- **V.12** [Les échéances et les paiements](docs/backend/encaissement/) :
+  les cotisations appelées par lots, le prestataire derrière sa couche
+  anticorruption, la clé d'idempotence, le rapprochement, l'impayé jusqu'à
+  la suspension.
 - **V.13** Les documents : l'attestation, la signature, l'archivage à valeur
   probante.
 - **V.14** Les données pour l'analyse : un entrepôt pour les actuaires, sans

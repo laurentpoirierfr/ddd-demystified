@@ -446,7 +446,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   maillage sur plusieurs nœuds
 
 ### Annexes
-- [ ] **A Glossaire DDD** : les termes du DDD et de la sécurité, en français
+- [x] **A Glossaire DDD** : les termes du DDD et de la sécurité, en français
   et en anglais
 - [ ] **B Glossaire de l'assurance** : le vocabulaire métier du fil rouge
 - [ ] **C Aide-mémoire** : la légende de l'Event Storming, les motifs

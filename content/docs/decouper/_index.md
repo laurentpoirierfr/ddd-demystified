@@ -19,3 +19,5 @@ Le DDD stratégique : sous-domaines, contextes délimités, carte des contextes,
   Topologies, et un contexte par équipe.
 - **III.5** [La couche anticorruption](anticorruption/) : traduire l'export
   du système historique, refuser ce qui ne se traduit pas, l'éteindre.
+- **III.6** [Remplacer l'existant pas à pas](etrangleur/) : un contrat à la
+  fois, un seul propriétaire, revenir en arrière.

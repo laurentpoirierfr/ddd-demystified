@@ -63,6 +63,9 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | III.5.1 | `content/docs/decouper/anticorruption/historique/demo.sh` | l'export du système historique, tel quel | Go |
 | III.5.2 | `content/docs/decouper/anticorruption/traduction/demo.sh` | la traduction de l'export en contrats | Go |
 | III.5.3 | `content/docs/decouper/anticorruption/evolution/demo.sh` | les tests de la couche, et un export qui change | Go |
+| III.6.1 | `content/docs/decouper/etrangleur/aiguillage/demo.sh` | l'aiguillage, et la reprise des contrats de l'export un par un | Go |
+| III.6.2 | `content/docs/decouper/etrangleur/ecriture/demo.sh` | dix mille avenants simulés : la double écriture comparée au propriétaire unique | Go |
+| III.6.3 | `content/docs/decouper/etrangleur/retour/demo.sh` | les tests de l'aiguillage, le retour arrière avec et sans synchronisation, une correction dans l'ancien système | Go |
 | IV.1.1 | `content/docs/modeliser/objets-valeurs/primitifs/demo.sh` | la règle d'indemnité en types primitifs, et en objets-valeurs | Go |
 | IV.1.2 | `content/docs/modeliser/objets-valeurs/construction/demo.sh` | construire, comparer et répartir des objets-valeurs | Go |
 | IV.1.3 | `content/docs/modeliser/objets-valeurs/franchise/demo.sh` | la franchise fixe et la franchise proportionnelle | Go |

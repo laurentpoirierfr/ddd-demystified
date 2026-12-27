@@ -3,6 +3,12 @@
 //
 //	go run . brut historique/export.csv
 //	go run . traduire historique/export.csv
+//
+// Et pour le chapitre III.6 (remplacer l'ancien système pas à pas) :
+//
+//	go run . aiguiller historique/export.csv
+//	go run . doubler
+//	go run . rendre historique/export.csv
 package main
 
 import (
@@ -17,8 +23,12 @@ import (
 )
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "doubler" {
+		doubler()
+		return
+	}
 	if len(os.Args) != 3 {
-		fmt.Fprintln(os.Stderr, "usage : anticorruption brut|traduire export.csv")
+		fmt.Fprintln(os.Stderr, "usage : anticorruption brut|traduire|aiguiller|rendre export.csv, ou anticorruption doubler")
 		os.Exit(2)
 	}
 	f, err := os.Open(os.Args[2])
@@ -26,7 +36,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	es, err := historique.Lire(f)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -88,6 +98,10 @@ func main() {
 				c.PrimeAnnuelle/100, c.PrimeAnnuelle%100, c.Fractionnement, strings.Join(gs, ", "))
 		}
 		fmt.Printf("%d traduits, %d refusés, sur %d\n", n, len(es)-n, len(es))
+	case "aiguiller":
+		aiguiller(es)
+	case "rendre":
+		rendre(es)
 	default:
 		os.Exit(2)
 	}

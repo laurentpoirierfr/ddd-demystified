@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-labelledby="titre">
+  <title id="titre">Le figuier étrangleur. Les écrans appellent un aiguillage, qui connaît le propriétaire de chaque contrat. Un contrat de l'ancien système est lu par la couche anticorruption et modifié dans l'ancien système. Un contrat repris est lu et modifié dans le contexte Contrats ; ses avenants sont réécrits dans l'ancien système par une file, que les éditions et la comptabilité lisent encore. La reprise traduit le contrat, vérifie qu'il se retraduit à l'identique, l'écrit, puis change son propriétaire ; rendre le contrat le fait revenir à l'ancien système. Au fil du temps, la part de l'ancien système diminue jusqu'à zéro, et la couche disparaît avec lui.</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}.s{font-size:12px;fill:#4b5563}.t{font-size:15px;font-weight:700}
+    .ecran{fill:#fff;stroke:#9ca3af;stroke-width:1.2}
+    .aig{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.2}
+    .anc{fill:#fef3c7;stroke:#b45309;stroke-width:1.2}
+    .nouv{fill:#dcfce7;stroke:#15803d;stroke-width:1.2}
+    .acl{fill:#f3e8ff;stroke:#7e22ce;stroke-width:1.2}
+    .l{fill:none;stroke:#374151;stroke-width:1.3}
+    .file{fill:none;stroke:#15803d;stroke-width:1.6;stroke-dasharray:6 4}
+    .fl{fill:#374151}.fv{fill:#15803d}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}
+      .ecran{fill:#1f2937;stroke:#6b7280}.aig{fill:#0c4a6e;stroke:#7dd3fc}
+      .anc{fill:#78350f;stroke:#fbbf24}.nouv{fill:#14532d;stroke:#86efac}
+      .acl{fill:#581c87;stroke:#d8b4fe}
+      .l{stroke:#d1d5db}.fl{fill:#d1d5db}.file{stroke:#86efac}.fv{fill:#86efac}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fl"/></marker>
+    <marker id="v" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fv"/></marker>
+  </defs>
+
+  <rect x="330" y="20" width="240" height="46" rx="6" class="ecran"/>
+  <text x="450" y="40" text-anchor="middle" class="b">les écrans</text>
+  <text x="450" y="57" text-anchor="middle" class="s">espace assuré, gestionnaire</text>
+
+  <rect x="300" y="100" width="300" height="64" rx="6" class="aig"/>
+  <text x="450" y="122" text-anchor="middle" class="b">l'aiguillage</text>
+  <text x="450" y="140" text-anchor="middle" class="s">un propriétaire par contrat :</text>
+  <text x="450" y="156" text-anchor="middle" class="s">H-1042 → nouveau, H-0312 → ancien</text>
+  <path d="M450,66 V98" class="l" marker-end="url(#f)"/>
+
+  <!-- l'ancien système -->
+  <rect x="40" y="230" width="230" height="110" rx="8" class="anc"/>
+  <text x="155" y="255" text-anchor="middle" class="b">l'ancien système</text>
+  <text x="155" y="275" text-anchor="middle" class="s">CD_ETAT, LST_GAR, MT_PRIME…</text>
+  <text x="155" y="300" text-anchor="middle" class="s">ses éditions et la comptabilité</text>
+  <text x="155" y="318" text-anchor="middle" class="s">le lisent encore</text>
+
+  <rect x="320" y="240" width="160" height="56" rx="6" class="acl"/>
+  <text x="400" y="263" text-anchor="middle" class="b">anticorruption</text>
+  <text x="400" y="281" text-anchor="middle" class="s">traduire, retraduire</text>
+
+  <!-- le contexte Contrats -->
+  <rect x="630" y="230" width="230" height="110" rx="8" class="nouv"/>
+  <text x="745" y="255" text-anchor="middle" class="b">le contexte Contrats</text>
+  <text x="745" y="275" text-anchor="middle" class="s">le modèle du chapitre III.5</text>
+  <text x="745" y="300" text-anchor="middle" class="s">fait foi pour les contrats</text>
+  <text x="745" y="318" text-anchor="middle" class="s">repris</text>
+
+  <!-- flux -->
+  <path d="M360,164 V238" class="l" marker-end="url(#f)"/>
+  <text x="352" y="205" text-anchor="end" class="s">contrat de l'ancien</text>
+  <path d="M320,268 H272" class="l" marker-end="url(#f)"/>
+  <path d="M540,164 L700,228" class="l" marker-end="url(#f)"/>
+  <text x="640" y="190" class="s">contrat repris</text>
+  <path d="M480,268 H628" class="l" marker-end="url(#f)"/>
+  <text x="555" y="260" text-anchor="middle" class="s">reprendre</text>
+
+  <path d="M745,340 V375 H155 V342" class="file" marker-end="url(#v)"/>
+  <text x="450" y="368" text-anchor="middle" class="s">la file : chaque avenant d'un contrat repris, réécrit dans l'ancien système</text>
+  <text x="450" y="405" text-anchor="middle" class="s">Rendre un contrat le fait revenir à l'ancien système ; le dernier repris, la couche se supprime.</text>
+</svg>

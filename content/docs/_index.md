@@ -26,6 +26,7 @@ reprend celui de la précédente.
   - **III.3** [La carte des contextes](decouper/carte/)
   - **III.4** [Contextes et équipes](decouper/equipes/)
   - **III.5** [La couche anticorruption](decouper/anticorruption/)
+  - **III.6** [Remplacer l'existant pas à pas](decouper/etrangleur/)
 - **[Partie IV — Modéliser en Go](modeliser/)**
   - **IV.1** [Les objets-valeurs](modeliser/objets-valeurs/)
   - **IV.2** [Entités et agrégats](modeliser/agregats/)

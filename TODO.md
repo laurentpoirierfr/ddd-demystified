@@ -103,10 +103,15 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [x] **III.5 La couche anticorruption** : intégrer le système de gestion
   historique sans en adopter le modèle
 
-- [ ] **III.6 Remplacer l'existant pas à pas** (idée 10, 2026-12-22) : le
-  figuier étrangleur ; le système de gestion historique cède les contrats
-  un par un au contexte Contrats, l'anticorruption (III.5) comme couture,
-  la double écriture évitée, la bascule et le retour arrière
+- [x] **III.6 Remplacer l'existant pas à pas** (idée 10, 2026-12-22) : le
+  figuier étrangleur dans exemples/anticorruption (paquets ancien, nouveau,
+  etrangleur ; acl/retour.go pour la traduction inverse) ; un aiguillage et
+  un propriétaire par contrat, la reprise vérifiée par aller-retour, la
+  double écriture simulée (graine fixe) contre le propriétaire unique et sa
+  file, le retour arrière avec et sans synchronisation retour, une
+  correction dans l'ancien système. Fait le 2026-12-27. Reste possible :
+  la reprise par lots à l'échéance, la comparaison en parallèle (lecture
+  dans les deux systèmes) avant la bascule, l'aiguillage dans le BFF
 ### Partie IV — Modéliser en Go
 
 - [x] **IV.1 Les objets-valeurs** : montant, période de garantie, franchise ;

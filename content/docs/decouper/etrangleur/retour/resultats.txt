@@ -1,0 +1,54 @@
+== go test -v ./etrangleur
+=== RUN   TestUnContratReprisEstServiParLeNouveauContexte
+--- PASS: TestUnContratReprisEstServiParLeNouveauContexte
+=== RUN   TestUnAvenantReprisEstReecritDansLAncienSysteme
+--- PASS: TestUnAvenantReprisEstReecritDansLAncienSysteme
+=== RUN   TestLeRetourArriereGardeLAvenant
+--- PASS: TestLeRetourArriereGardeLAvenant
+=== RUN   TestPasDeRetourArriereAvantLaSynchronisation
+--- PASS: TestPasDeRetourArriereAvantLaSynchronisation
+=== RUN   TestUnAllerRetourInexactEmpecheLaReprise
+--- PASS: TestUnAllerRetourInexactEmpecheLaReprise
+=== RUN   TestLeProprietaireUniqueNeDivergeJamais
+--- PASS: TestLeProprietaireUniqueNeDivergeJamais
+=== RUN   TestAllerRetour
+--- PASS: TestAllerRetour
+PASS
+ok  	github.com/laurentpoirierfr/ddd-demystified/exemples/anticorruption/etrangleur
+== go run . rendre historique/export.csv
+Propriétaires : 4 dans l'ancien système, 5 dans le contexte Contrats
+
+== Un retour arrière, avec la synchronisation retour
+Avenant H-1042 à 430,00 € : accepté par nouveau
+  dans l'ancien système : H-1042 MT_PRIME=000043000
+Rendre H-1042 : fait
+Lire H-1042 : servi par ancien, H-1042 habitation, en vigueur, 430,00 € par an
+
+== Un retour arrière, sans la synchronisation retour
+Avenant A-5520 à 650,00 € : accepté par nouveau
+  dans l'ancien système : A-5520 MT_PRIME=000062000
+Rendre A-5520 : fait
+Lire A-5520 : servi par ancien, A-5520 automobile, en vigueur, 620,00 € par an
+
+== Un retour arrière pendant une panne de l'ancien système
+Avenant H-2087 à 400,00 € : accepté par nouveau
+En attente de l'ancien système : 1
+Rendre H-2087 : refus, synchronisation vers l'ancien système en attente
+L'ancien système revient ; en attente après synchronisation : 0
+Rendre H-2087 : fait
+Lire H-2087 : servi par ancien, H-2087 habitation, en vigueur, 400,00 € par an
+
+== Corriger dans l'ancien système, puis reprendre
+H-0999 : DT_EFF=20240230 DT_ECH=0230, reprise : refus, traduction : date d'effet "20240230" invalide
+H-0999 : DT_EFF=20240229 DT_ECH=0230, reprise : refus, aller-retour inexact : DT_ECH "0230" relu "0229"
+H-0999 : DT_EFF=20240229 DT_ECH=0229, reprise : fait
+
+== Ce qui reste dans l'ancien système
+Reprise des contrats de l'ancien système :
+  repris   A-5520
+  reste    H-0312 : invariant : résilié sans date de résiliation
+  repris   H-1042
+  reste    H-1200 : invariant : prime annuelle nulle
+  reste    H-1300 : traduction : garantie inconnue "XXX"
+  repris   H-2087
+Propriétaires : 3 dans l'ancien système, 6 dans le contexte Contrats

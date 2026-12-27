@@ -48,6 +48,7 @@ reprend celui de la précédente.
   - **V.11** [L'*event sourcing*](backend/event-sourcing/)
   - **V.12** [Les échéances et les paiements](backend/encaissement/)
   - **V.13** [Les documents](backend/documents/)
+  - **V.14** [Les données pour l'analyse](backend/analyse/)
 - **[Partie VI — L'interface](interface/)**
   - **VI.1** [Le BFF](interface/bff/)
   - **VI.2** [Le frontend React](interface/frontend/)

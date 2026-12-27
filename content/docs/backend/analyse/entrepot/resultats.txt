@@ -1,0 +1,34 @@
+== TestDemoEntrepot
+  1. Ce que publie Contrats quand Mme Martin souscrit, et ce que l'entrepôt en garde
+     contrat.souscrit.v2, evt-007018
+     assure.nom coffre:v1:JGtC8Ybd…  assure.courriel coffre:v1:fTD4Vshg…  bien.adresse coffre:v1:ZQel5Ta8…
+     bien.valeur_centimes 30000000, effet 2026-01-01, 3 garanties
+  2. Le chargement : deux ans de journaux, contrats et sinistres mêlés dans l'ordre de publication
+     7 021 messages rangés en 6,8 s
+     contrats    5 001 lignes : contrat_p, effet, fin, tranche
+     garanties  18 786 lignes : contrat_p, nature, du, au, plafond_centimes
+     sinistres     650 lignes : sinistre_p, contrat_p, nature, survenu, etat, indemnite_centimes, sequence
+     H-1042 dans l'entrepôt : contrat_p 468c581738e5094a, effet 01/01/2026, tranche « 200 à 400 k€ »
+  3. La sinistralité de 2026, par garantie : ce que demandent les actuaires
+     bris-de-glace                             1 433 contrats   1 253,2 c.-a.    45 sinistres  fréq.   3,59 %  coût moyen     431,95 €
+     catastrophe-naturelle                     4 888 contrats   4 295,7 c.-a.    30 sinistres  fréq.   0,70 %  coût moyen   9 033,59 €
+     degat-des-eaux                            4 888 contrats   4 295,7 c.-a.   281 sinistres  fréq.   6,54 %  coût moyen   1 521,93 €
+     incendie                                  4 888 contrats   4 295,7 c.-a.    13 sinistres  fréq.   0,30 %  coût moyen  42 855,58 €
+     vol                                       2 271 contrats   1 939,1 c.-a.    46 sinistres  fréq.   2,37 %  coût moyen   2 324,46 €
+  4. Les journaux livrés une seconde fois (au moins une fois, chapitre V.4)
+     0 message rangé, 7 021 déjà lus ; le tableau identique : true
+--- PASS: TestDemoEntrepot
+PASS
+
+== TestLireLesEchantillons : les messages encodés par Contrats, lus par l'entrepôt
+     contrat.souscrit.v2                  rangé
+     contrat.avenant-retroactif.v1        ignoré
+     contrat.bien-change.v1               ignoré
+     contrat.garantie-ajoutee.v2          rangé
+     contrat.garantie-retiree.v1          rangé
+     contrat.plafond-modifie.v1           ignoré
+     contrat.remis-en-vigueur.v1          ignoré
+     contrat.resilie.v1                   rangé
+     contrat.suspendu.v1                  ignoré
+--- PASS: TestLireLesEchantillons
+PASS

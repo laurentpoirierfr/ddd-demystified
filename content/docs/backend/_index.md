@@ -49,6 +49,7 @@ second, `exemples/sinistres`, au chapitre V.4.
 - **V.13** [Les documents](documents/) : l'attestation tirée du contrat à
   une date, un PDF aux octets reproductibles, le sceau de la compagnie et
   ses limites, l'archive à valeur probante reliée au journal d'audit.
+- **V.14** [Les données pour l'analyse](analyse/) : un entrepôt nourri par
+  les événements, des pseudonymes dérivés des clés du coffre, les
+  quasi-identifiants et les petites cases, l'oubli jusque dans l'entrepôt.
 
-*Les chapitres suivants sont en cours de rédaction : voir la table des
-matières prévue dans la [préface](../../).*

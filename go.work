@@ -8,6 +8,7 @@ use (
 	./exemples/ateliers
 	./exemples/contextes
 	./exemples/contrats
+	./exemples/entrepot
 	./exemples/espace-assure
 	./exemples/indemnisation
 	./exemples/langage

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" role="img" aria-labelledby="titre">
+  <title id="titre">L'entrepôt des actuaires. Les topics contrats et sinistres portent des événements dont les données personnelles sont déjà scellées. L'entrepôt les lit une seule fois chacun, ne garde que ce que l'analyse demande, remplace les numéros par des pseudonymes que le coffre dérive de la clé de chaque contrat, et généralise la valeur du bien en tranche. Les actuaires reçoivent des tableaux dont les cases de moins de dix contrats sont masquées. Quand une clé est oubliée, le pseudonyme ne se recalcule plus : les lignes restent, rattachées à personne.</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}.s{font-size:12px;fill:#4b5563}.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+    .topic{fill:#fef3c7;stroke:#b45309;stroke-width:1.4}
+    .svc{fill:#dbeafe;stroke:#1d4ed8;stroke-width:1.2}
+    .coffre{fill:#ede9fe;stroke:#6d28d9;stroke-width:1.4}
+    .ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.4}
+    .zone{fill:none;stroke:#9ca3af;stroke-width:1.2;stroke-dasharray:6 4}
+    .fl{stroke:#374151;stroke-width:1.4;fill:none}.pt{fill:#374151}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}
+      .topic{fill:#78350f;stroke:#fcd34d}.svc{fill:#1e3a8a;stroke:#93c5fd}.coffre{fill:#4c1d95;stroke:#c4b5fd}
+      .ok{fill:#14532d;stroke:#86efac}.zone{stroke:#6b7280}.fl{stroke:#d1d5db}.pt{fill:#d1d5db}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="pt"/></marker>
+  </defs>
+
+  <rect x="20" y="40" width="180" height="70" rx="6" class="topic"/>
+  <text x="110" y="64" text-anchor="middle" class="b">topic contrats</text>
+  <text x="110" y="82" text-anchor="middle" class="s">nom, courriel, adresse</text>
+  <text x="110" y="98" text-anchor="middle" class="s">déjà scellés (VII.5)</text>
+  <rect x="20" y="140" width="180" height="70" rx="6" class="topic"/>
+  <text x="110" y="164" text-anchor="middle" class="b">topic sinistres</text>
+  <text x="110" y="182" text-anchor="middle" class="s">dossier, contrat, nature,</text>
+  <text x="110" y="198" text-anchor="middle" class="s">survenance, indemnité</text>
+
+  <path d="M200,75 H250 V115 H278" class="fl" marker-end="url(#f)"/>
+  <path d="M200,175 H250 V135 H278" class="fl" marker-end="url(#f)"/>
+
+  <rect x="280" y="70" width="230" height="110" rx="6" class="svc"/>
+  <text x="395" y="94" text-anchor="middle" class="b">entrepôt : la lecture</text>
+  <text x="395" y="114" text-anchor="middle" class="s">chaque message une fois (lus)</text>
+  <text x="395" y="132" text-anchor="middle" class="s">ne lit que ce qu'il analyse</text>
+  <text x="395" y="150" text-anchor="middle" class="s">valeur du bien → tranche</text>
+  <text x="395" y="168" text-anchor="middle" class="s">numéros → pseudonymes</text>
+
+  <rect x="300" y="250" width="190" height="90" rx="6" class="coffre"/>
+  <text x="395" y="274" text-anchor="middle" class="b">coffre</text>
+  <text x="395" y="294" text-anchor="middle" class="s">une clé par contrat</text>
+  <text x="395" y="312" text-anchor="middle" class="m">HMAC(clé, « entrepot »)</text>
+  <text x="395" y="330" text-anchor="middle" class="s">clé oubliée : plus de lien</text>
+  <path d="M395,248 V182" class="fl" marker-end="url(#f)"/>
+  <text x="405" y="222" class="s">pseudonyme</text>
+
+  <path d="M510,125 H568" class="fl" marker-end="url(#f)"/>
+  <rect x="570" y="60" width="140" height="130" rx="6" class="svc"/>
+  <text x="640" y="84" text-anchor="middle" class="b">tables</text>
+  <text x="640" y="106" text-anchor="middle" class="m">contrats</text>
+  <text x="640" y="124" text-anchor="middle" class="m">garanties</text>
+  <text x="640" y="142" text-anchor="middle" class="m">sinistres</text>
+  <text x="640" y="166" text-anchor="middle" class="s">aucune donnée</text>
+  <text x="640" y="182" text-anchor="middle" class="s">personnelle</text>
+
+  <path d="M710,125 H748" class="fl" marker-end="url(#f)"/>
+  <rect x="750" y="60" width="130" height="130" rx="6" class="ok"/>
+  <text x="815" y="84" text-anchor="middle" class="b">actuaires</text>
+  <text x="815" y="106" text-anchor="middle" class="s">fréquence,</text>
+  <text x="815" y="122" text-anchor="middle" class="s">coût moyen</text>
+  <text x="815" y="146" text-anchor="middle" class="s">cases de moins</text>
+  <text x="815" y="162" text-anchor="middle" class="s">de 10 contrats</text>
+  <text x="815" y="178" text-anchor="middle" class="s">masquées</text>
+
+  <rect x="540" y="240" width="340" height="100" rx="8" class="zone"/>
+  <text x="556" y="262" class="b">Ce qui identifie encore, sans nom</text>
+  <text x="556" y="284" class="s">une empreinte SHA-256 du numéro : 11 millions d'essais</text>
+  <text x="556" y="302" class="s">la valeur exacte du bien : 98,8 % de valeurs uniques</text>
+  <text x="556" y="320" class="s">une case de 7 contrats : le château et son incendie</text>
+</svg>

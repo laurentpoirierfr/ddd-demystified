@@ -1,0 +1,14 @@
+== TestDemoOubli
+  1. Mme Martin dans l'entrepôt, sous son pseudonyme
+     pseudonyme de H-1042 : 468c581738e5094a ; contrat 1 ligne(s), garanties 4, sinistres 1 (1 640,00 €)
+  2. Mme Martin demande l'effacement : le coffre oublie la clé de H-1042 (chapitre VII.5)
+     le pseudonyme de H-1042, recalculé : coffre : clé oubliée
+     les lignes de 468c581738e5094a : contrat 1 ligne(s), garanties 4, sinistres 1 (1 640,00 €)
+     la sinistralité de 2026, inchangée : true
+  3. L'entrepôt reconstruit depuis le début des journaux
+     7 021 messages rangés ; 6 pseudonymes demandés pour un contrat oublié, tirés au hasard, gardés nulle part
+     les lignes de 468c581738e5094a : contrat 0 ligne(s), garanties 0, sinistres 0 (0,00 €)
+     le dégât des eaux du 08/09 (1 640,00 €) est toujours là, sous un autre pseudonyme : true
+     la sinistralité de 2026, inchangée : true
+--- PASS: TestDemoOubli
+PASS

@@ -1,0 +1,24 @@
+== TestDemoPseudonymes
+  1. Une empreinte SHA-256 du numéro n'est pas un pseudonyme
+     sha256("H-1042") = aadd023ae6c70ea5…
+     tous les numéros de 4 à 7 chiffres essayés : 11 110 000 empreintes calculées en 3,9 s
+     les 5 001 numéros du portefeuille, retrouvés depuis leur empreinte : 5 001
+  2. Le pseudonyme de l'entrepôt : HMAC, avec une clé du coffre propre au contrat
+     H-1042, usage « entrepot »   : 468c581738e5094a
+     H-1042, usage « partenaire » : 4cb18382c1b62ff5
+     ses sinistres retrouvés par le pseudonyme : 1, réglé(s) 1 640,00 €
+  3. Ce qui identifie sans nom : la valeur exacte du bien, telle que les événements la publient
+     4 942 biens sur 5 001 ont une valeur que nul autre ne partage (98,8 %)
+     l'entrepôt ne garde que la tranche : moins de 200 k€ : 1 523 ; 200 à 400 k€ : 2 734 ; 400 k€ à 1 M€ : 737 ; 1 M€ et plus : 7
+  4. La sinistralité de 2026 par tranche de valeur, cases de moins de 10 contrats masquées
+     degat-des-eaux         moins de 200 k€    1 489 contrats   1 308,9 c.-a.    89 sinistres  fréq.   6,80 %  coût moyen   1 608,99 €
+     degat-des-eaux         200 à 400 k€       2 679 contrats   2 349,8 c.-a.   158 sinistres  fréq.   6,72 %  coût moyen   1 445,70 €
+     degat-des-eaux         400 k€ à 1 M€        713 contrats     630,7 c.-a.    34 sinistres  fréq.   5,39 %  coût moyen   1 676,72 €
+     degat-des-eaux         1 M€ et plus      — moins de 10 contrats, masquée
+     incendie               moins de 200 k€    1 489 contrats   1 308,9 c.-a.     4 sinistres  fréq.   0,31 %  coût moyen  32 862,25 €
+     incendie               200 à 400 k€       2 679 contrats   2 349,8 c.-a.     4 sinistres  fréq.   0,17 %  coût moyen  29 140,50 €
+     incendie               400 k€ à 1 M€        713 contrats     630,7 c.-a.     4 sinistres  fréq.   0,63 %  coût moyen  28 752,00 €
+     incendie               1 M€ et plus      — moins de 10 contrats, masquée
+     sans le masque, incendie, 1 M€ et plus : 7 contrats, 1 sinistre(s), coût moyen 180 000,00 €
+--- PASS: TestDemoPseudonymes
+PASS

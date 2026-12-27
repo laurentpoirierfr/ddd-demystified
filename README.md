@@ -193,6 +193,7 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VIII.11.2 | `content/docs/deployer/gitops/secrets/demo.sh` | les Secrets scellés dans le dépôt, le realm sans secrets, un fichier recopié refusé, la clé du contrôleur perdue puis restaurée | Podman, kubectl, minikube, Gitea, Argo CD, kubeseal, git, jq |
 | VIII.11.3 | `content/docs/deployer/gitops/signees/demo.sh` | les sept images poussées dans le registre et signées, désignées par digest ; une image non signée et une image par tag refusées par Kyverno | Podman, kubectl, minikube, Gitea, Argo CD, cosign, Kyverno, git, jq |
 | B.3 | `content/docs/annexes/glossaire-assurance/contextes/demo.sh` | le glossaire vivant du dépôt, publié contexte par contexte | Go |
+| C.3 | `content/docs/annexes/aide-memoire/carte/demo.sh` | la carte des contextes de la compagnie, vérifiée | Go |
 
 ## Soutenir
 

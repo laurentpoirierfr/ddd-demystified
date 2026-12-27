@@ -13,5 +13,7 @@ aide-mémoire des ateliers et des motifs.
   sécurité, en français et en anglais.
 - **B** [Glossaire de l'assurance](glossaire-assurance/) : le vocabulaire
   métier du fil rouge.
+- **C** [Aide-mémoire](aide-memoire/) : la légende de l'Event Storming, les
+  motifs tactiques, les relations de la carte des contextes.
 
-*Les annexes suivantes sont en cours de rédaction.*
+*L'annexe D est en cours de rédaction.*

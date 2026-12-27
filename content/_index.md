@@ -225,7 +225,7 @@ devient un lien quand il est publié.
 - **A** [Glossaire DDD](docs/annexes/glossaire-ddd/) : les termes du DDD et de la sécurité, en français et en
   anglais.
 - **B** [Glossaire de l'assurance](docs/annexes/glossaire-assurance/) : le vocabulaire métier du fil rouge.
-- **C** Aide-mémoire : la légende de l'Event Storming, les motifs tactiques,
+- **C** [Aide-mémoire](docs/annexes/aide-memoire/) : la légende de l'Event Storming, les motifs tactiques,
   les relations de la carte des contextes.
 
 ## Licence

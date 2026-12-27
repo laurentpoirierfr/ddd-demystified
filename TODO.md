@@ -449,7 +449,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
 - [x] **A Glossaire DDD** : les termes du DDD et de la sécurité, en français
   et en anglais
 - [x] **B Glossaire de l'assurance** : le vocabulaire métier du fil rouge
-- [ ] **C Aide-mémoire** : la légende de l'Event Storming, les motifs
+- [x] **C Aide-mémoire** : la légende de l'Event Storming, les motifs
   tactiques, les relations de la carte des contextes
 - [ ] **D Personnaliser la mire de connexion Keycloak** : un thème de
   connexion au style de l'espace assuré (clair et sombre, en français),

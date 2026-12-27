@@ -1,0 +1,13 @@
+== go run . carte rapport carte.yaml
+Compagnie d'assurance, carte des contextes : 8 contextes, 9 relations
+  attention Comptabilité → Indemnisation : un contexte cœur adopte le modèle d'un autre
+  ok      relations cohérentes
+  Souscription       → Contrats       client-fournisseur ; amont : langage publié
+  Gestion historique → Contrats       aucune ; aval : anticorruption
+  Contrats           → Sinistres      client-fournisseur ; amont : hôte ouvert, langage publié ; aval : anticorruption
+  Sinistres          ⇄ Indemnisation  partenariat
+  Comptabilité       → Indemnisation  aucune ; aval : conformiste
+  Comptabilité       → Contrats       aucune ; aval : conformiste
+  Contrats           → Espace assuré  client-fournisseur ; amont : hôte ouvert ; aval : conformiste
+  Sinistres          → Espace assuré  client-fournisseur ; amont : hôte ouvert ; aval : conformiste
+  Identité           → Espace assuré  aucune ; amont : langage publié ; aval : conformiste

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Une maison qui abrite un bouclier">
+<!-- L'icône de l'espace assuré (annexe D) : une maison, et le bouclier de la
+     garantie à l'abri de son toit. Couleurs des schémas du livre ; le mode
+     sombre suit celui de la page qui affiche l'image. -->
+<style>
+.trait{fill:none;stroke:#0369a1;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.mur{fill:#e0f2fe}.bouclier{fill:#0369a1}.coche{fill:none;stroke:#e0f2fe;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-color-scheme: dark){.trait{stroke:#7dd3fc}.mur{fill:#0c4a6e}.bouclier{fill:#7dd3fc}.coche{stroke:#0c4a6e}}
+</style>
+<path class="mur" d="M14 28 L32 13 L50 28 V54 H14 Z"/>
+<path class="trait" d="M7 31 L32 10 L57 31"/>
+<path class="trait" d="M14 27 V54 H50 V27"/>
+<path class="bouclier" d="M32 26 L43 30.5 V38 C43 44.5 38.5 49 32 51.5 C25.5 49 21 44.5 21 38 V30.5 Z"/>
+<path class="coche" d="M26.5 38.5 L30.5 42.5 L37.5 34.5"/>
+</svg>

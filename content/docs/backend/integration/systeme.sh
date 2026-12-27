@@ -197,7 +197,7 @@ navigateur() {
   shift
   mkdir -p "$BIN/sortie" && chmod 777 "$BIN/sortie"
   docker run --rm --network host -e HOME=/tmp \
-    -e ESPACE="$ESPACE" -e CONTRATS="$CONTRATS" -e SINISTRES="$SINISTRES" \
+    -e ESPACE="$ESPACE" -e CONTRATS="$CONTRATS" -e SINISTRES="$SINISTRES" -e KEYCLOAK="$KEYCLOAK" \
     --volume "$(cd "$(dirname "$script")" && pwd):/usr/src/app/demo:ro" \
     --volume "$BIN/sortie:/sortie" \
     "$NAVIGATEUR" node "demo/$(basename "$script")" "$@"

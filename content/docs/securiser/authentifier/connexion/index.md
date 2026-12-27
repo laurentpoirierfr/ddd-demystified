@@ -69,7 +69,9 @@ Lu ligne à ligne :
    connecter » ;
 2. le BFF prépare la connexion et renvoie vers Keycloak ;
 3. Keycloak affiche son formulaire. Le mot de passe est saisi **chez
-   Keycloak**, jamais dans l'espace assuré ;
+   Keycloak**, jamais dans l'espace assuré (la mire est celle de Keycloak ;
+   l'[annexe D](../../../annexes/mire-keycloak/) lui donne l'allure de
+   l'espace) ;
 4. Keycloak vérifie le mot de passe et renvoie vers le BFF avec un **code**
    à usage unique ;
 5. le BFF échange ce code contre les jetons, de serveur à serveur, puis

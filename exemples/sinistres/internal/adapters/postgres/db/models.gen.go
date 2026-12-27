@@ -75,6 +75,23 @@ type Echeance struct {
 	TraiteeLe pgtype.Timestamptz
 }
 
+type FaitsSinistre struct {
+	Numero   string
+	Sequence int32
+	Type     string
+	Forme    int32
+	Le       time.Time
+	Donnees  []byte
+	Position int64
+}
+
+type InstantanesSinistre struct {
+	Numero   string
+	Sequence int32
+	Forme    int32
+	Document []byte
+}
+
 type ProcessedMessage struct {
 	Consumer    string
 	MessageID   string

@@ -10,6 +10,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -49,6 +50,7 @@ type dossier struct {
 	maintenant time.Time
 	echeances  []sinistre.Echeance
 	echues     []sinistre.Echeance
+	faits      []sinistre.Fait // tous les faits enregistrés, pour les rejouer
 }
 
 // pas est une phrase du given ou du when, et ce qu'elle fait au dossier.
@@ -101,6 +103,10 @@ func jouer(t *testing.T, r string, sc scenario) {
 		ok = false
 		fmt.Fprintf(&b, "    %-5s %s   ✗ obtenu : %s\n", mot(k, "then"), a.phrase, e)
 	}
+	if e := rejoue(d); e != "" {
+		ok = false
+		fmt.Fprintf(&b, "    rejoué depuis ses faits, le dossier diffère : %s\n", e)
+	}
 	switch {
 	case !ok:
 		t.Error("\nrègle : " + r + "\n" + b.String())
@@ -122,6 +128,7 @@ func (d *dossier) effets() ([]sinistre.Commande, []sinistre.Echeance, []sinistre
 	if d.s == nil {
 		return nil, nil, nil
 	}
+	d.faits = append(d.faits, d.s.Nouveaux()...)
 	c, e, v := d.s.Effets()
 	d.echeances = append(d.echeances, e...)
 	return c, e, v
@@ -383,4 +390,23 @@ func joindre[T ~string](v []T) string {
 		s[k] = string(x)
 	}
 	return strings.Join(s, ", ")
+}
+
+// rejoue refait le dossier à partir de ses faits (chapitre V.11) : il doit
+// être celui que les commandes ont construit, à la version près (le nombre
+// d'enregistrements pour l'un, de faits pour l'autre).
+func rejoue(d *dossier) string {
+	if d.s == nil {
+		return ""
+	}
+	r, err := sinistre.Rejouer(d.faits)
+	if err != nil {
+		return err.Error()
+	}
+	a, b := d.s.Photo(), r.Photo()
+	a.Version, b.Version = 0, 0
+	if !reflect.DeepEqual(a, b) {
+		return fmt.Sprintf("%+v au lieu de %+v", b, a)
+	}
+	return ""
 }

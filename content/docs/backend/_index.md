@@ -39,6 +39,9 @@ second, `exemples/sinistres`, au chapitre V.4.
 - **V.10** [Les tests de contrat entre contextes](tests-contrat/) : les
   attentes de Sinistres déduites de son décodeur, vérifiées par Contrats
   contre ses vrais messages ; la construction casse avant la production.
+- **V.11** [L'*event sourcing*](event-sourcing/) : le dossier de sinistre
+  rangé par ses faits, rejoué à l'identique ; instantanés, projection
+  refaite, formes des faits, effacement, et quand le choisir.
 
 *Les chapitres suivants sont en cours de rédaction : voir la table des
 matières prévue dans la [préface](../../).*

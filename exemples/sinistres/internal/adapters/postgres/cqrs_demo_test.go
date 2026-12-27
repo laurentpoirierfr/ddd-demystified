@@ -55,7 +55,7 @@ func milliers(n int64) string {
 // jouerSemestre déclare, expertise et règle des sinistres jour après jour,
 // du 5 janvier au 30 juin 2026, avec une graine fixe : les mêmes dossiers à
 // chaque passage.
-func jouerSemestre(t *testing.T, parJour int) *semestre {
+func jouerSemestre(t *testing.T, parJour int, options ...func(*postgres.UnitOfWork)) *semestre {
 	t.Helper()
 	ctx := context.Background()
 	pool, err := postgres.Connect(ctx, testenv.PostgresURL(t), 8)
@@ -67,6 +67,9 @@ func jouerSemestre(t *testing.T, parJour int) *semestre {
 		Outbox:  func(tx pgx.Tx) app.Outbox { return commandes.NewOutbox(tx, watermill.NopLogger{}) },
 		Journal: func(tx pgx.Tx) app.Journal { return messaging.NewJournal(tx, watermill.NopLogger{}) },
 	})
+	for _, o := range options {
+		o(uow)
+	}
 	h := &horloge{t: time.Date(2026, 1, 5, 9, 0, 0, 0, time.UTC)}
 	s := &semestre{pool: pool, horloge: h, sinistres: app.NewSinistreService(uow, h.now)}
 	couvertures := app.NewCouvertureService(uow)

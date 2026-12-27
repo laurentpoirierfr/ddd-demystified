@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410" width="900" height="410" role="img" aria-labelledby="titre">
+  <title id="titre">Deux façons de ranger le dossier de sinistre. En haut, rangé par son état, comme aux chapitres V.2 à V.10 : la commande fait décider le dossier, qui change son état ; la ligne de la table sinistres est réécrite à chaque enregistrement, et l'outbox, qui porte les commandes et les événements, est effacée une fois relayée. Il reste le dernier état et l'historique en phrases. En bas, rangé par ses faits, comme dans ce chapitre : le dossier décide et enregistre un fait ; les faits sont ajoutés à la table faits_sinistres, numérotés, jamais modifiés. Le dossier se rejoue à partir d'eux ; la table sinistres en devient une projection, écrite dans la même transaction ; les instantanés en sont un cache.</title>
+  <style>
+    text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;fill:#1f2937}
+    .b{font-weight:600}.lab{fill:#111827}.s{font-size:12px;fill:#4b5563}.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:pre}
+    .zone{fill:none;stroke:#9ca3af;stroke-width:1.2;stroke-dasharray:6 4}
+    .boite{fill:#dbeafe;stroke:#1d4ed8;stroke-width:1.2}
+    .doc{fill:#fef3c7;stroke:#b45309;stroke-width:1.4}
+    .ok{fill:#dcfce7;stroke:#15803d;stroke-width:1.4}
+    .ko{fill:#fee2e2;stroke:#b91c1c;stroke-width:1.4}
+    .fl{stroke:#374151;stroke-width:1.4;fill:none}.pt{fill:#374151}
+    @media (prefers-color-scheme: dark){
+      text{fill:#e5e7eb}.s{fill:#9ca3af}.lab{fill:#f9fafb}
+      .zone{stroke:#6b7280}.boite{fill:#1e3a8a;stroke:#93c5fd}.doc{fill:#78350f;stroke:#fcd34d}
+      .ok{fill:#14532d;stroke:#86efac}.ko{fill:#7f1d1d;stroke:#fca5a5}
+      .fl{stroke:#d1d5db}.pt{fill:#d1d5db}
+    }
+  </style>
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="pt"/></marker>
+  </defs>
+
+  <!-- Rangé par son état -->
+  <rect x="10" y="10" width="880" height="180" rx="8" class="zone"/>
+  <text x="30" y="34" class="b lab">Rangé par son état (chapitres V.2 à V.10)</text>
+  <rect x="30" y="76" width="140" height="56" rx="6" class="boite"/>
+  <text x="100" y="99" text-anchor="middle">commande</text>
+  <text x="100" y="118" text-anchor="middle" class="s">Expertiser, Recevoir…</text>
+  <path d="M170,104 H208" class="fl" marker-end="url(#f)"/>
+  <rect x="210" y="76" width="180" height="56" rx="6" class="boite"/>
+  <text x="300" y="99" text-anchor="middle">le dossier décide</text>
+  <text x="300" y="118" text-anchor="middle" class="s">et change son état</text>
+  <path d="M390,96 L448,74" class="fl" marker-end="url(#f)"/>
+  <path d="M390,112 L448,134" class="fl" marker-end="url(#f)"/>
+  <rect x="450" y="48" width="240" height="52" rx="6" class="ko"/>
+  <text x="570" y="70" text-anchor="middle">sinistres : une ligne</text>
+  <text x="570" y="88" text-anchor="middle" class="s">réécrite à chaque enregistrement</text>
+  <rect x="450" y="110" width="240" height="52" rx="6" class="ko"/>
+  <text x="570" y="132" text-anchor="middle">outbox : commandes, événements</text>
+  <text x="570" y="150" text-anchor="middle" class="s">effacée une fois relayée</text>
+  <text x="790" y="86" text-anchor="middle" class="b">ce qui reste</text>
+  <text x="790" y="106" text-anchor="middle" class="s">le dernier état,</text>
+  <text x="790" y="124" text-anchor="middle" class="s">l'historique en phrases</text>
+
+  <!-- Rangé par ses faits -->
+  <rect x="10" y="210" width="880" height="190" rx="8" class="zone"/>
+  <text x="30" y="234" class="b lab">Rangé par ses faits (ce chapitre)</text>
+  <rect x="30" y="282" width="140" height="56" rx="6" class="boite"/>
+  <text x="100" y="305" text-anchor="middle">commande</text>
+  <text x="100" y="324" text-anchor="middle" class="s">la même</text>
+  <path d="M170,310 H208" class="fl" marker-end="url(#f)"/>
+  <rect x="210" y="282" width="180" height="56" rx="6" class="boite"/>
+  <text x="300" y="305" text-anchor="middle">le dossier décide</text>
+  <text x="300" y="324" text-anchor="middle" class="m">enregistrer(fait)</text>
+  <path d="M390,310 H428" class="fl" marker-end="url(#f)"/>
+  <rect x="430" y="246" width="240" height="140" rx="6" class="doc"/>
+  <text x="550" y="268" text-anchor="middle" class="b m">faits_sinistres</text>
+  <text xml:space="preserve" x="450" y="292" class="m">1  declare</text>
+  <text xml:space="preserve" x="450" y="310" class="m">2  expertise</text>
+  <text xml:space="preserve" x="450" y="328" class="m">3  reglement-demande</text>
+  <text xml:space="preserve" x="450" y="346" class="m">4  reglement-rejete  …</text>
+  <text x="550" y="372" text-anchor="middle" class="s">ajoutés, jamais modifiés</text>
+  <path d="M670,268 H718" class="fl" marker-end="url(#f)"/>
+  <path d="M670,316 H718" class="fl" marker-end="url(#f)"/>
+  <path d="M670,364 H718" class="fl" marker-end="url(#f)"/>
+  <rect x="720" y="246" width="160" height="44" rx="6" class="ok"/>
+  <text x="800" y="264" text-anchor="middle">le dossier rejoué</text>
+  <text x="800" y="281" text-anchor="middle" class="m">appliquer(fait)</text>
+  <rect x="720" y="294" width="160" height="44" rx="6" class="ok"/>
+  <text x="800" y="312" text-anchor="middle">table sinistres</text>
+  <text x="800" y="329" text-anchor="middle" class="s">une projection</text>
+  <rect x="720" y="342" width="160" height="44" rx="6" class="ok"/>
+  <text x="800" y="360" text-anchor="middle">instantanés</text>
+  <text x="800" y="377" text-anchor="middle" class="s">un cache</text>
+</svg>

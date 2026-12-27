@@ -110,6 +110,9 @@ type Sinistre struct {
 	commandes  []Commande
 	echeances  []Echeance
 	evenements []Evenement
+	// Les faits enregistrés depuis la lecture, pour le dépôt d'événements
+	// (chapitre V.11).
+	nouveaux []Fait
 }
 
 // Declaration est ce que l'assuré déclare.
@@ -133,22 +136,23 @@ func Declarer(d Declaration, c *couverture.Couverture, maintenant time.Time) (*S
 	if d.IBAN == (valeur.IBAN{}) {
 		return nil, ErrIBANManquant
 	}
-	s := &Sinistre{numero: d.Numero, contrat: d.Contrat, nature: d.Nature, survenu: d.Survenu,
-		declareLe: maintenant, description: d.Description, iban: d.IBAN}
-	// L'état est décidé avant d'écrire la déclaration : l'événement
-	// « déclaré » porte déjà l'issue (en expertise, ou refusé).
+	ouvert := DossierOuvert{Le: maintenant, Numero: d.Numero, Contrat: d.Contrat, Nature: d.Nature, Survenu: d.Survenu,
+		Description: d.Description, IBAN: d.IBAN}
+	s := &Sinistre{}
+	// L'issue est décidée avant d'écrire la déclaration : le fait « ouvert »
+	// la porte déjà (en expertise, ou refusé).
 	g, err := c.Couvre(d.Nature, d.Survenu)
 	switch {
 	case errors.Is(err, couverture.ErrHorsPeriode), errors.Is(err, couverture.ErrNonCouverte):
-		s.etat, s.motif = Refuse, err.Error()
-		s.tracer(maintenant, EvtDeclare, "déclaration : %s le %s", d.Nature, d.Survenu.Format("02/01/2006"))
-		s.tracer(maintenant, EvtRefuse, "refusé : %s", err)
+		ouvert.Motif = err.Error()
+		s.enregistrer(ouvert)
+		s.enregistrer(DossierRefuse{Le: maintenant, Motif: err.Error(), Cause: ParLaCouverture})
 		return s, nil
 	case err != nil:
 		return nil, err
 	}
-	s.garantie, s.etat = g, EnExpertise
-	s.tracer(maintenant, EvtDeclare, "déclaration : %s le %s", d.Nature, d.Survenu.Format("02/01/2006"))
+	ouvert.Garantie = g
+	s.enregistrer(ouvert)
 	s.planifier(RelanceExpert, maintenant.Add(DelaiRelanceExpert), "")
 	s.planifier(EscaladeExpertise, maintenant.Add(DelaiEscalade), "")
 	return s, nil
@@ -162,18 +166,9 @@ func (s *Sinistre) EnregistrerExpertise(dommages valeur.Montant, maintenant time
 	if s.etat != EnExpertise {
 		return s.refuser("expertise")
 	}
-	s.dommages = dommages
 	retenus := valeur.ApresVetuste(dommages, s.garantie.Vetuste)
-	s.indemnite = valeur.Indemnite(retenus, s.garantie.Franchise, s.garantie.Plafond)
-	if s.indemnite.EstNul() {
-		s.etat = SansIndemnite
-	}
-	vetuste := ""
-	if s.garantie.Vetuste > 0 {
-		vetuste = fmt.Sprintf(", vétusté %d %% → %s", s.garantie.Vetuste, retenus)
-	}
-	s.tracer(maintenant, EvtExpertise, "expertise : dommages %s%s, franchise %s, plafond %s → indemnité %s",
-		dommages, vetuste, s.garantie.Franchise.Sur(retenus), s.garantie.Plafond, s.indemnite)
+	s.enregistrer(ExpertiseRendue{Le: maintenant, Dommages: dommages, Retenus: retenus,
+		Indemnite: valeur.Indemnite(retenus, s.garantie.Franchise, s.garantie.Plafond)})
 	if s.etat == EnExpertise {
 		s.demanderReglement(maintenant)
 	}
@@ -190,8 +185,7 @@ func (s *Sinistre) Missionner(expert string, maintenant time.Time) error {
 	if expert == "" {
 		return fmt.Errorf("%w : expert non désigné", ErrMission)
 	}
-	s.expert = expert
-	s.tracer(maintenant, EvtExpertMissionne, "expert missionné : %s", expert)
+	s.enregistrer(ExpertMissionne{Le: maintenant, Expert: expert})
 	return nil
 }
 
@@ -202,19 +196,16 @@ func (s *Sinistre) RectifierCoordonnees(iban valeur.IBAN, maintenant time.Time) 
 	if s.etat != CoordonneesARectifier {
 		return s.refuser("rectification des coordonnées")
 	}
-	s.iban = iban
-	s.tracer(maintenant, EvtCoordonneesRectifiees, "coordonnées rectifiées : %s", iban.Masque())
+	s.enregistrer(CoordonneesRectifiees{Le: maintenant, IBAN: iban})
 	s.demanderReglement(maintenant)
 	return nil
 }
 
 func (s *Sinistre) demanderReglement(maintenant time.Time) {
-	s.reglements++
-	s.relances = 0
-	s.etat = ReglementDemande
+	s.enregistrer(ReglementEnvoye{Le: maintenant, Demande: fmt.Sprintf("%s/R%d", s.numero, s.reglements+1),
+		Montant: s.indemnite, IBAN: s.iban})
 	s.commandes = append(s.commandes, s.reglement())
 	s.planifier(RelanceReglement, maintenant.Add(DelaiReponseReglement), s.Demande())
-	s.tracer(maintenant, EvtReglementDemande, "règlement %s demandé : %s sur %s", s.Demande(), s.indemnite, s.iban.Masque())
 }
 
 func (s *Sinistre) reglement() ReglerIndemnite {
@@ -232,32 +223,27 @@ func (s *Sinistre) Recevoir(r Reponse, maintenant time.Time) bool {
 	case ReglementEffectue:
 		switch s.etat {
 		case ReglementDemande:
-			s.etat = Regle
-			s.tracer(maintenant, EvtRegle, "règlement %s effectué le %s", r.DemandeID, r.Le.Format("02/01/2006"))
+			s.enregistrer(IndemnitePayee{Le: maintenant, Demande: r.DemandeID, Effectue: r.Le})
 			return true
 		case AnnulationDemandee:
 			// Trop tard : le virement était parti. La compensation change de
 			// nature : on ne peut plus annuler, il faut recouvrer.
-			s.etat = ARecouvrer
+			s.enregistrer(RecoursEngage{Le: maintenant, Demande: r.DemandeID, Montant: s.indemnite, Motif: s.motif, Cause: ParLeVirementParti})
 			s.commandes = append(s.commandes, RecouvrerIndemnite{DemandeID: r.DemandeID, Sinistre: s.numero, Montant: s.indemnite, Motif: s.motif})
-			s.tracer(maintenant, EvtRecoursEngage, "règlement %s effectué avant l'annulation : recours engagé pour %s", r.DemandeID, s.indemnite)
 			return true
 		}
 	case ReglementRejete:
 		switch s.etat {
 		case ReglementDemande:
-			s.etat, s.motif = CoordonneesARectifier, r.Motif
-			s.tracer(maintenant, EvtReglementRejete, "règlement %s rejeté : %s ; coordonnées à rectifier", r.DemandeID, r.Motif)
+			s.enregistrer(VirementRejete{Le: maintenant, Demande: r.DemandeID, Motif: r.Motif})
 			return true
 		case AnnulationDemandee:
-			s.etat = Refuse
-			s.tracer(maintenant, EvtRefuse, "règlement %s rejeté, rien n'a été payé : dossier refusé", r.DemandeID)
+			s.enregistrer(DossierRefuse{Le: maintenant, Motif: s.motif, Cause: ParLeRejet, Demande: r.DemandeID})
 			return true
 		}
 	case ReglementAnnule:
 		if s.etat == AnnulationDemandee {
-			s.etat = Refuse
-			s.tracer(maintenant, EvtRefuse, "règlement %s annulé avant le virement : dossier refusé", r.DemandeID)
+			s.enregistrer(DossierRefuse{Le: maintenant, Motif: s.motif, Cause: ParLAnnulation, Demande: r.DemandeID})
 			return true
 		}
 	}
@@ -275,16 +261,13 @@ func (s *Sinistre) ContratClos(fin time.Time, maintenant time.Time) bool {
 	motif := fmt.Sprintf("contrat résilié au %s, avant le sinistre", fin.Format("02/01/2006"))
 	switch s.etat {
 	case EnExpertise, CoordonneesARectifier:
-		s.etat, s.motif = Refuse, motif
-		s.tracer(maintenant, EvtRefuse, "refusé : %s", motif)
+		s.enregistrer(DossierRefuse{Le: maintenant, Motif: motif, Cause: ParLaResiliation})
 	case ReglementDemande:
-		s.etat, s.motif = AnnulationDemandee, motif
+		s.enregistrer(AnnulationEnvoyee{Le: maintenant, Demande: s.Demande(), Motif: motif})
 		s.commandes = append(s.commandes, AnnulerReglement{DemandeID: s.Demande(), Sinistre: s.numero})
-		s.tracer(maintenant, EvtAnnulationDemandee, "%s : annulation du règlement %s demandée", motif, s.Demande())
 	case Regle:
-		s.etat, s.motif = ARecouvrer, motif
+		s.enregistrer(RecoursEngage{Le: maintenant, Demande: s.Demande(), Montant: s.indemnite, Motif: motif, Cause: ParLaResiliation})
 		s.commandes = append(s.commandes, RecouvrerIndemnite{DemandeID: s.Demande(), Sinistre: s.numero, Montant: s.indemnite, Motif: motif})
-		s.tracer(maintenant, EvtRecoursEngage, "%s : recours engagé pour %s", motif, s.indemnite)
 	default:
 		return false
 	}
@@ -299,13 +282,12 @@ func (s *Sinistre) Echoir(e Echeance, maintenant time.Time) bool {
 	switch e.Type {
 	case RelanceExpert:
 		if s.etat == EnExpertise {
-			s.tracer(maintenant, EvtExpertRelance, "expert relancé : pas de rapport après %d jours", jours(maintenant.Sub(s.declareLe)))
+			s.enregistrer(ExpertRelance{Le: maintenant, Jours: jours(maintenant.Sub(s.declareLe))})
 			return true
 		}
 	case EscaladeExpertise:
 		if s.etat == EnExpertise && !s.escalade {
-			s.escalade = true
-			s.tracer(maintenant, EvtDossierEscalade, "dossier confié à un gestionnaire senior : pas de rapport après %d jours", jours(maintenant.Sub(s.declareLe)))
+			s.enregistrer(DossierEscalade{Le: maintenant, Cause: ParLExpertise, Jours: jours(maintenant.Sub(s.declareLe))})
 			return true
 		}
 	case RelanceReglement:
@@ -316,16 +298,14 @@ func (s *Sinistre) Echoir(e Echeance, maintenant time.Time) bool {
 			if s.escalade {
 				return false
 			}
-			s.escalade = true
-			s.tracer(maintenant, EvtDossierEscalade, "règlement %s sans réponse après %d relances : dossier confié à un gestionnaire senior", s.Demande(), s.relances)
+			s.enregistrer(DossierEscalade{Le: maintenant, Cause: ParLeReglement, Demande: s.Demande(), Relances: s.relances})
 			return true
 		}
 		// La même demande, renvoyée telle quelle : Indemnisation reconnaît
 		// son identifiant et ne paie pas deux fois.
-		s.relances++
+		s.enregistrer(ReglementRelance{Le: maintenant, Demande: s.Demande(), Relance: s.relances + 1})
 		s.commandes = append(s.commandes, s.reglement())
 		s.planifier(RelanceReglement, maintenant.Add(DelaiReponseReglement), s.Demande())
-		s.tracer(maintenant, EvtReglementRelance, "règlement %s sans réponse : demande renvoyée (relance %d)", s.Demande(), s.relances)
 		return true
 	}
 	return false
@@ -335,14 +315,6 @@ func jours(d time.Duration) int { return int(d.Hours() / 24) }
 
 func (s *Sinistre) refuser(quoi string) error {
 	return fmt.Errorf("%w : %s d'un sinistre à l'état %s", ErrEtat, quoi, s.etat)
-}
-
-// tracer écrit une ligne de l'historique, et l'événement qui l'accompagne.
-// Il s'appelle après le changement d'état : l'événement porte l'état
-// nouveau.
-func (s *Sinistre) tracer(le time.Time, t TypeEvenement, format string, args ...any) {
-	s.historique = append(s.historique, Trace{le, fmt.Sprintf(format, args...)})
-	s.evenements = append(s.evenements, Evenement{Type: t, Sequence: len(s.historique), Le: le, Dossier: s.resume()})
 }
 
 func (s *Sinistre) planifier(t TypeEcheance, le time.Time, ref string) {
@@ -361,7 +333,7 @@ func (s *Sinistre) Demande() string {
 // depuis le dernier appel, et les oublie.
 func (s *Sinistre) Effets() ([]Commande, []Echeance, []Evenement) {
 	c, e, v := s.commandes, s.echeances, s.evenements
-	s.commandes, s.echeances, s.evenements = nil, nil, nil
+	s.commandes, s.echeances, s.evenements, s.nouveaux = nil, nil, nil, nil
 	return c, e, v
 }
 

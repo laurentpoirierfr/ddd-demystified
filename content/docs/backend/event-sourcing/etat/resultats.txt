@@ -1,0 +1,41 @@
+== TestDemoMediateur
+  1. Le dossier de Mme Martin, joué par le service
+     16/03 déclaré : dégât des eaux du 14/03, IBAN FR76 3000 6000 0112 3456 7890 189
+     17/03 rapport de l'expert : dommages 2 000,00 € ; règlement S-000001/R1 demandé
+     18/03 Indemnisation : virement S-000001/R1 rejeté, compte clos
+     02/04 l'assurée donne un nouvel IBAN : FR76 3000 4000 0312 3456 7890 143 ; règlement S-000001/R2 demandé
+     03/04 Indemnisation : virement S-000001/R2 effectué
+  2. Rangé par son état : la ligne de la table sinistres
+     etat regle, version 5, 2 règlements demandés, motif « compte clos »
+     iban FR7630004000031234567890143 : le dernier donné, le seul gardé
+     dommages 2 000,00 €, indemnité 1 700,00 €
+     historique, en phrases :
+       16/03 déclaration : degat-des-eaux le 14/03/2026
+       17/03 expertise : dommages 2 000,00 €, franchise 300,00 €, plafond 2 000,00 € → indemnité 1 700,00 €
+       17/03 règlement S-000001/R1 demandé : 1 700,00 € sur FR76 **** **** 0189
+       18/03 règlement S-000001/R1 rejeté : compte clos ; coordonnées à rectifier
+       02/04 coordonnées rectifiées : FR76 **** **** 0143
+       02/04 règlement S-000001/R2 demandé : 1 700,00 € sur FR76 **** **** 0143
+       03/04 règlement S-000001/R2 effectué le 03/04/2026
+  3. Ce que portent les outbox, en attendant le relais (qui les efface, DeleteOnAck)
+     watermill_outbox, les commandes pour Indemnisation : 2
+     watermill_journal, les événements publiés : 7
+     l'événement reglement-rejete (rang 4) : état coordonnees_a_rectifier, motif « compte clos », indemnité 1 700,00 € ; un IBAN : false
+  4. Le même dossier, rangé par ses faits : la table faits_sinistres
+     1  16/03  declare                v1  {"iban": "FR7630006000011234567890189", "nature": "degat-des-eaux", "numero": "S-000001", "contrat": "H-1042", "survenu": "2026-03-14", "garantie": {…}}
+     2  17/03  expertise              v2  {"retenus_centimes": 200000, "dommages_centimes": 200000, "indemnite_centimes": 170000}
+     3  17/03  reglement-demande      v1  {"iban": "FR7630006000011234567890189", "demande": "S-000001/R1", "montant_centimes": 170000}
+     4  18/03  reglement-rejete       v1  {"motif": "compte clos", "demande": "S-000001/R1"}
+     5  02/04  coordonnees-rectifiees v1  {"iban": "FR7630004000031234567890143"}
+     6  02/04  reglement-demande      v1  {"iban": "FR7630004000031234567890143", "demande": "S-000001/R2", "montant_centimes": 170000}
+     7  03/04  regle                  v1  {"demande": "S-000001/R2", "effectue_le": "2026-04-03T09:00:00Z"}
+  5. Les questions du médiateur, posées aux faits
+     17/03 : règlement S-000001/R1, 1 700,00 € sur FR76 3000 6000 0112 3456 7890 189
+     18/03 : virement S-000001/R1 rejeté (compte clos)
+     02/04 : nouvel IBAN, 15 jours après le rejet
+     02/04 : règlement S-000001/R2, 1 700,00 € sur FR76 3000 4000 0312 3456 7890 143
+     03/04 : virement S-000001/R2 effectué
+     le dossier au 25/03, rejoué : 4 faits, état coordonnees_a_rectifier, IBAN FR76 3000 6000 0112 3456 7890 189
+     le dossier au 03/04, rejoué : 7 faits, état regle, IBAN FR76 3000 4000 0312 3456 7890 143
+--- PASS: TestDemoMediateur
+PASS

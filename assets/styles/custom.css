@@ -260,3 +260,17 @@
   /* GenericUnderline */ .chroma .gl { text-decoration:underline }
   /* TextWhitespace */ .chroma .w { color:#6e7681 }
 }
+
+/* Soutenir l'auteur : encadré sous le menu (layouts/_partials/docs/inject/menu-after.html) */
+.book-soutien {
+  margin: 1.5rem 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--gray-200, #e5e7eb);
+  border-radius: 0.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+}
+.book-soutien a { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-decoration: none; color: inherit; }
+.book-soutien-titre { font-weight: 600; }
+.book-soutien img { width: 140px; height: 140px; border-radius: 0.4rem; background: #fff; padding: 0.3rem; }
+.book-soutien-texte { color: var(--gray-500, #6b7280); line-height: 1.3; }

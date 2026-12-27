@@ -166,6 +166,13 @@ dossier de la page, dont la sortie est recopiée dans `resultats.txt`.
 | VIII.10.2 | `content/docs/deployer/maillage/identites/demo.sh` | l'imposteur hors du maillage, dans le maillage sans politique, puis avec les politiques par identité ; un sinistre jusqu'au règlement | Podman, kubectl, minikube, Helm, Istio, curl, jq |
 | VIII.10.3 | `content/docs/deployer/maillage/jetons/demo.sh` | le jeton vérifié par un waypoint et par oauth2-proxy, les mêmes appels par les deux chemins ; la mémoire de chacun | Podman, kubectl, minikube, Helm, Istio, curl, jq |
 
+## Soutenir
+
+Ce livre est gratuit. S'il vous a été utile, vous pouvez offrir un café à
+l'auteur : <https://buymeacoffee.com/laurentpoirierfr>.
+
+<a href="https://buymeacoffee.com/laurentpoirierfr"><img src="static/soutenir/bmc_qr.png" alt="QR code vers buymeacoffee.com/laurentpoirierfr" width="160"></a>
+
 ## Licence
 
 Le livre est sous licence CC BY-NC-ND 4.0, le code sous licence MIT : voir

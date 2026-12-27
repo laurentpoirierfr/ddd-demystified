@@ -113,7 +113,9 @@ déjà en mouvements : une comptabilité, où le solde n'est que la somme des
 écritures ; une piste d'audit exigée par le régulateur, où rien ne doit
 pouvoir être réécrit. Sinistres n'en est pas là : son historique dans le
 dossier et son journal publié répondent aux questions posées, sans qu'il
-faille relire des événements pour savoir où en est un dossier.
+faille relire des événements pour savoir où en est un dossier. Le chapitre
+[V.11](../../event-sourcing/) l'essaie pourtant, avec les mêmes tests, et
+mesure ce qu'il apporte et ce qu'il coûte.
 
 ## Ce qu'il faut retenir du chapitre
 

@@ -122,8 +122,9 @@ devient un lien quand il est publié.
 - **V.10** [Les tests de contrat entre contextes](docs/backend/tests-contrat/) :
   le consommateur dit ce qu'il lit, le producteur le vérifie à chaque
   construction.
-- **V.11** L'event sourcing : le dossier de sinistre rebâti de ses
-  événements, ce qu'il apporte et ce qu'il coûte.
+- **V.11** [L'*event sourcing*](docs/backend/event-sourcing/) : le dossier
+  de sinistre rangé par ses faits et rejoué, ce qu'il apporte et ce qu'il
+  coûte.
 - **V.12** Les échéances et les paiements : appels de cotisation,
   prélèvements, idempotence et rapprochement.
 - **V.13** Les documents : l'attestation, la signature, l'archivage à valeur

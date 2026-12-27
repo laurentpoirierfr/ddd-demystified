@@ -1,0 +1,27 @@
+== TestDemoPrix
+  1. Lire un dossier : médiane de 51 lectures, en millisecondes
+     faits   par l'état   par les faits   faits et instantané
+         10         0,23            0,31                  0,37
+        100         0,50            0,52                  0,53
+      1 000         2,01            2,73                  3,07
+     10 000        13,28           14,75                 13,81
+     le dossier de 10 000 faits : document 917 ko, instantané 917 ko, faits 145 ko en tout
+     dont l'historique, dans le document : 916 ko
+  2. La table sinistres abîmée, puis refaite à partir des seuls faits
+     552 dossiers ; après le bogue, 0 gardent leur état
+     2 341 faits relus, 552 dossiers réécrits, en 0,1 s
+     identiques à ceux d'avant le bogue : 552
+  3. Un fait d'une forme ancienne, un fait d'une forme inconnue
+     S-000001, expertise v1 : expertise : dommages 2 000,00 €, franchise 300,00 €, plafond 2 000,00 € → indemnité 1 700,00 €
+     S-000001, état reglement_demande, indemnité 1 700,00 €
+     S-000002, expertise v3, écrite par un programme plus récent : sinistre S-000002, fait 2 : fait expertise : forme 3, inconnue de ce programme (il connaît la 2)
+  4. L'IBAN effacé de faits qui ne se modifient pas
+     7 faits ; IBAN scellés : 4, en clair : 0
+     la clé du contrat H-1042 oubliée :
+     S-000001 rejoué : état regle, indemnité 1 700,00 €, IBAN ""
+       17/03 règlement S-000001/R1 demandé : 1 700,00 € sur (IBAN effacé)
+       02/04 coordonnées rectifiées : (IBAN effacé)
+       02/04 règlement S-000001/R2 demandé : 1 700,00 € sur (IBAN effacé)
+     faits en base : 7, inchangés
+--- PASS: TestDemoPrix
+PASS

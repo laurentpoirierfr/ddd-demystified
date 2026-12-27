@@ -192,10 +192,19 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait.
   jetable des exemples. Fait le 2026-12-27. Reste possible : les attentes
   de l'espace assuré envers les API (OpenAPI), et celles de Sinistres
   envers les nouveaux événements des avenants quand il les apprendra
-- [ ] **V.11 L'event sourcing** (idée 4) : le dossier de sinistre
-  reconstruit à partir de ses événements, comparé à l'état et l'outbox ;
-  instantanés, projections rejouées, migration des événements ; quand le
-  choisir, ce qu'il coûte
+- [x] **V.11 L'event sourcing** (idée 4) : le dossier de sinistre rangé
+  par ses faits (domain/sinistre/faits.go : treize faits, enregistrer puis
+  appliquer, Rejouer et Poursuivre ; chaque scénario des règles rejoue ses
+  faits) ; dépôt d'événements PostgreSQL (migration 000007 : faits_sinistres,
+  clé (numero, sequence) pour verrou optimiste, déclencheurs contre UPDATE,
+  DELETE et TRUNCATE, instantanes_sinistres ; adapters/postgres/faits.go :
+  formes et montée, IBAN scellé, table sinistres en projection,
+  ReconstruireSinistres) ; option UnitOfWork.ParLesFaits(n), les suites de
+  contrat et de service passent dessus (TestParLesFaits) ; démonstrations
+  faits_demo_test.go. Sinistres garde le rangement par l'état en
+  production. Fait le 2026-12-27. Reste possible : les droits du compte du
+  service sur faits_sinistres si l'option devenait la règle ; un fait de
+  reprise pour les dossiers ouverts avant une bascule
 - [ ] **V.12 Les échéances et les paiements** (idée 5) : appels de
   cotisation, prélèvements SEPA, un prestataire de paiement externe
   (anticorruption), clés d'idempotence, rapprochement, impayés ; du

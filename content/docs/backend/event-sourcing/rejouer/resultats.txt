@@ -1,0 +1,29 @@
+== TestDemoRejouer
+  1. Six mois de sinistres, joués deux fois par le service (graine fixe)
+     rangés par leur état : 1 808 dossiers, 8 226 transactions, en 13 s
+     rangés par leurs faits : 1 808 dossiers, 8 226 transactions, en 11 s
+  2. Le dépôt d'événements
+     7 418 faits pour 1 808 dossiers : 1 à 11 par dossier, 4 au milieu
+       declare                 1 808
+       reglement-demande       1 266
+       expertise               1 239
+       regle                   1 209
+       expert-relance            972
+       dossier-escalade          471
+       refuse                    364
+       reglement-rejete           45
+       coordonnees-rectifiees     44
+  3. Chaque dossier, lu par son état et rejoué par ses faits
+     1 808 dossiers lus de chaque côté : 1 808 identiques (la version mise à part)
+  4. Deux écritures sur le même dossier, à partir de la même lecture
+     A lit S-000030 : 3 faits
+     B lit S-000030 : 3 faits ; missionne l'expert EXP-0007, écrit le fait 4, valide
+     A missionne l'expert EXP-0012, et veut écrire le fait 4
+     A : sinistre S-000030, fait 4 déjà écrit : modification concurrente
+     A est annulé, et peut relire puis rejouer sa commande : errors.Is(err, app.ErrConflit) = true
+  5. Corriger un fait
+     UPDATE : ERROR: faits_sinistres : un fait ne se modifie ni ne se supprime (S-000030, rang 4) (SQLSTATE 23001)
+     DELETE : ERROR: faits_sinistres : un fait ne se modifie ni ne se supprime (S-000030, rang 4) (SQLSTATE 23001)
+     TRUNCATE : ERROR: faits_sinistres : les faits ne se vident pas (SQLSTATE 23001)
+--- PASS: TestDemoRejouer
+PASS

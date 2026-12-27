@@ -26,6 +26,18 @@ type UnitOfWork struct {
 	sorties Sorties
 	audit   bool
 	coffre  Coffre
+	// faits : les dossiers sont rangés par leurs faits (chapitre V.11), avec
+	// un instantané tous les instantanes faits (0 : jamais).
+	faits       bool
+	instantanes int
+}
+
+// ParLesFaits range les dossiers de sinistre par leurs faits, dans le dépôt
+// d'événements (chapitre V.11), et non plus par leur état ; un instantané
+// est écrit tous les instantanes faits (0 : jamais).
+func (u *UnitOfWork) ParLesFaits(instantanes int) *UnitOfWork {
+	u.faits, u.instantanes = true, instantanes
+	return u
 }
 
 // AvecAudit donne aux transactions le journal d'audit (chapitre VII.4).
@@ -66,7 +78,11 @@ func (u *UnitOfWork) Do(ctx context.Context, f func(ctx context.Context, r app.R
 		if u.audit {
 			a = auditRepository{q}
 		}
-		return f(ctx, app.Repositories{Couvertures: couvertureRepository{q, donnees{u.coffre}}, Sinistres: sinistreRepository{q, donnees{u.coffre}},
+		var sinistres app.SinistreRepository = sinistreRepository{q, donnees{u.coffre}}
+		if u.faits {
+			sinistres = faitsRepository{q, donnees{u.coffre}, u.instantanes}
+		}
+		return f(ctx, app.Repositories{Couvertures: couvertureRepository{q, donnees{u.coffre}}, Sinistres: sinistres,
 			Echeances: echeancier{q}, Outbox: outbox, Journal: journal, Inbox: inbox{q}, Idempotence: idempotence{q},
 			Audit: a})
 	})
